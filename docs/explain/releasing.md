@@ -85,15 +85,16 @@ $ gh attestation verify raes-mcp-<version>-linux-amd64.tar.gz \
     --signer-workflow OpenRAE/sdl/.github/workflows/go-release.yml
 ```
 
-## Release bookkeeping does not re-run checks
+## Release bookkeeping does not re-run CI
 
 The release PR and the back-merge PR from `main` to `dev` change only the files that Release Please manages.
 These are `CHANGELOG.md`, `.release-please-manifest.json`, and `implementations/go/internal/base/release/release.go`.
-The check workflows list exactly these files under `paths-ignore`.
-Every check already ran on the `dev` to `main` promotion (#1266).
+The CI, documentation, title and body workflows list exactly these files under `paths-ignore`.
+Their checks already ran on the `dev` to `main` promotion (#1266).
+The sign-off, CodeQL and maintainer gate workflows have no such filter.
 
-The required checks therefore never report on these two PRs. An administrator merges both.
-Any other change in either PR starts the full check suite again.
+The required checks of the CI, title and body workflows therefore never report on these two PRs. An administrator merges both.
+Any other change in either PR removes this exclusion.
 The `dev` merge queue (ADR-122) does not block the back-merge, because its ruleset lets administrators bypass the queue.
 
 Publication verification always runs. The Release stays a draft until the canonical graph passes for the exact commit.

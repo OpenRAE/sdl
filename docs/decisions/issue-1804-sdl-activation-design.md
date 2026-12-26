@@ -500,7 +500,7 @@ Delivery 3 installs the prepared release workflows after the protected dry run p
 | Breaking change below 1.0.0 | It increases the minor version, as #2109 decided. |
 | Settings location | The repository root. One location prevents a second version record. |
 | Signer | Only `go-release.yml` on `main`. The `go-cutover` identity ended with the dry run. |
-| Documentation | Only the deployment job on `main` publishes to GitHub Pages. Read the Docs cancels pull request previews. |
+| Documentation | Only the deployment job on `main` publishes to GitHub Pages. Read the Docs builds the versions that its project settings select. The configuration cancels pull request previews. |
 
 The intake step reads the Release list. GitHub finds only published Releases by tag, so a search by tag does not find the draft.
 

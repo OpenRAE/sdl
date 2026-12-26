@@ -4,7 +4,7 @@ name: Release Go modules and artifacts
 # release PR. After its merge, this workflow verifies, builds, signs and admits the
 # exact release commit. Only then does the publisher create the Go module tag.
 # The release PR and the back-merge PR change only files that Release Please manages,
-# so the check workflows do not start for them (#1266).
+# so the CI, documentation, title and body workflows do not start for them (#1266).
 # Release guide: docs/explain/releasing.md.
 on:
   push:
@@ -142,4 +142,4 @@ jobs:
           fi
           gh pr create --repo "${GITHUB_REPOSITORY}" --base dev --head main \
             --title "chore: back-merge ${TAG} into dev" \
-            --body "Automated back-merge of the ${TAG} release commit (version bump + CHANGELOG) from \`main\` into \`dev\`, so \`dev\` stays in sync. \`main\` is ahead of \`dev\` only by the release commit (fast-forward). It changes only Release Please-managed files, so \`dev\`'s check workflows do not trigger on it — merge it directly (admin)."
+            --body "Automated back-merge of the ${TAG} release commit (version bump + CHANGELOG) from \`main\` into \`dev\`, so \`dev\` stays in sync. \`main\` is ahead of \`dev\` only by the release commit (fast-forward). It changes only Release Please-managed files, so the CI workflow does not start for it — merge it directly (admin)."

@@ -103,6 +103,7 @@ Do these steps in a second change, after the dry run passes.
 
 The release workflow builds and admits the release again on `main` before it publishes.
 A push to `main` publishes the documentation to GitHub Pages.
+The project settings of Read the Docs select the versions that it builds.
 
 ### Verify before publication
 
