@@ -43,8 +43,8 @@ those modules. A source hash identifies the reference; it does not prove coverag
 ## Defect-case families
 
 The tests use the native boundary that owns each invariant. A Python function
-that also starts a backend or a worker is not evidence that those other
-components have been exercised by a pure compiler test.
+can also start a backend or a worker. A pure compiler test does not exercise
+those other components.
 
 | Reference family | Native evidence |
 | --- | --- |
@@ -110,7 +110,9 @@ Recovery keeps frozen records and the full replacement chain. Slot restore
 either succeeds or keeps the prior set.
 
 The user chose manual work without the Ground Control workflow. Both automated
-pre-push review attempts timed out. Neither returned a verdict. This record
+pre-push review attempts timed out. Neither returned a verdict.
+
+This record
 makes no completed-review attestation. The PR records the final commands and
 CI results. CI keeps the 90% Go statement coverage requirement. It runs the
 full test and race groups.

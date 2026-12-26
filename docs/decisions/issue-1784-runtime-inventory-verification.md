@@ -11,6 +11,7 @@ The starting Go revision is `17bf4515bf12747af69c8598a2fc82d73e9651b9`.
 Each new fixture records the unchanged Python source revision.
 The recorder refuses a different revision.
 The runtime constructor manifest lists all 180 published model definitions and their Python owners.
+
 It retains 4,406 independent constructor verdicts.
 Shared baselines and existing field-change records avoid repeated input bodies.
 Every model has a positive case.

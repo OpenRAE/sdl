@@ -9,6 +9,7 @@ The supplied issue is the contract. There is no formal requirement UID.
 Reuse `agents.*.starting_assertions` as the SDL release precondition.
 Reuse propositions, precondition assertions, and `proposition-truth-result/v1`
 for backend reports about that precondition. Add a scoped runtime entry for reports.
+
 Enforce the gate in the existing scheduler.
 One shared assertion can release several participants.
 Different assertions can release separate groups. All declared starting assertions must be true.
@@ -66,6 +67,7 @@ also requires an evaluator whenever propositions or assertions exist.
 outcomes, evidence channels, time domains, and binding provenance.
 It currently requires scoring or objective support as well.
 Keep that installed, truthful capability path.
+
 Never invent a scoring claim or bypass this gate for a backend that only reports readiness.
 A report-only backend without an evaluator needs an explicit capability-contract
 extension, rather than a local runtime exception to this gate.
@@ -100,6 +102,7 @@ At a later episode start, check its current admitted basis again.
 Bind the release basis to the target and run.
 Include compiled participant and assertion addresses and declaration content.
 Also bind it to the provisioning incarnation and the relevant lifecycle generation.
+
 Use existing operation commitments, policy digests, generations, and shared-time
 segments where they carry those identities. A timestamp or assertion name alone
 cannot prove freshness. Unrelated snapshot changes need not make a report stale.
@@ -117,6 +120,7 @@ It takes the existing truth-result carriers.
 Its trusted context supplies producer authority and the release basis.
 Those facts are absent from the truth-result envelope.
 It admits only the addressed assertions and their result updates.
+
 It cannot replace the snapshot, grant general evaluation authority, or rewrite history.
 Use existing manifest/capability admission and target shape checks for any
 installed reporter binding. Reuse the existing evaluator role and its admitted
@@ -124,6 +128,7 @@ truth capabilities; add no separate readiness service.
 
 Keep native report production separate from participant dispatch.
 Commit the report before release. A failed or conflicting report commit must not start participants.
+
 Re-read and claim the release against the
 current state before dispatch. Persist the start claim before native work.
 Use the existing invocation ledger and uncertain-effect recovery if a start
@@ -136,9 +141,11 @@ Retain early valid reports without dispatch until prerequisite phases commit.
 Their proposition and assertion entries must already be admitted.
 Unknown declarations still fail the existing truth-result checks.
 Expose the wait through progress and readback.
+
 Keep it distinct from failed provisioning and a successful start phase.
 Durable progress must not record that start phase as complete while it is waiting.
 Synchronous resource handoff must expose the wait without claiming participants are running.
+
 A readiness producer must work before release.
 Do not depend on actions or observations that require the waiting participant to start.
 Reject known dependency cycles through the existing compiler graph checks.
@@ -147,6 +154,7 @@ Do not hold worker capacity or native in-flight reservations during the wait.
 Use `RuntimeRunContext`, `runtime_run_driver`, `control_plane_mutation`,
 `ControlPlaneStore`, snapshot revision CAS, owner leases, actor-scoped idempotency,
 and atomic operation/snapshot/audit commits. P0 retains its in-process guarantee.
+
 Durable guarantees depend on the selected store profile.
 Reuse local/PostgreSQL codecs and recovery admission. Do not add another store,
 queue, event bus, polling thread, or Temporal workflow.
@@ -156,6 +164,7 @@ Keep a waiting participant's attempts, random draws, reservations, and action
 history untouched. Reuse service readback with `not_ready` and
 `accepting_new_work=False` where its contextual invariants permit it.
 Do not publish synthetic ready evidence or refer to nonexistent scheduler states.
+
 Keep any retained release state consistent across public snapshots and durable codecs.
 Concurrent snapshot merging and conformance must use the same state.
 Scheduler loops currently expect initialized state for every policy member.
@@ -166,6 +175,7 @@ Shared-time cadence is a design constraint, not a polling detail.
 `participant_scheduler_time.py` rejects missed cadence points.
 The clock driver selects due ticks from scheduler state. A delayed release must not create stale
 tick-zero work, consume random draws while waiting, or spin on an overdue tick.
+
 Keep authored cadence/window semantics and shared-clock authority.
 Use admitted future boundaries or explicit existing lifecycle controls; do not
 silently rebase time, reset a shared clock, or catch up missed native actions.
@@ -236,8 +246,9 @@ Required behavioral evidence includes no native initialization/action/tool call
 before release, successful release after a post-handoff report, independent
 participant groups, and all autonomous profiles.
 Cover polarity and missing/false/unknown/unsupported results, invalid evidence,
-wrong producer/run/target, changed declarations, stale generations, report replay,
-reports racing apply/stop/reset, report-commit failure, and restart around native start.
+wrong producer/run/target, changed declarations, stale generations, and report replay.
+Cover reports racing apply/stop/reset, report-commit failure, and restart around native start.
+
 Cover direct lifecycle and clock paths, durable phase completion, cadence/window
 expiry, no extra random draws/attempts, and value-free errors/audit/readback.
 Use explicit native-call counters and meaningful state assertions.
@@ -252,6 +263,6 @@ and `test_issue_1740_invocation_tool_actions.py`, or their Go owner equivalents.
 Inert stubs prove portable ordering and refusal; LilRAE owns live preparation evidence.
 
 Non-goals: implement LilRAE setup, add a general workflow engine, change action
-preconditions or human-participant launch, create continuous readiness monitoring,
-add automatic retries/rollback, change clocks, migrate live stores, or publish a release.
+preconditions or human-participant launch, or create continuous readiness monitoring.
+Also do not add automatic retries/rollback, change clocks, migrate live stores, or publish a release.
 This preflight changes guidance only and is not an implementation plan.

@@ -16,6 +16,7 @@ The existing boundaries in ADR-009, ADR-036, ADR-104, ADR-115, and ADR-116 apply
 The source checkout, installed distribution, and published release are distinct
 identities. Record the actual source commit and installed package version with
 the reference review. Local metadata reports `raes` 10.2.0 and Sphinx 9.1.0.
+
 That result does not prove that this branch is the published release.
 `docs/public/conf.py` derives its release label from distribution metadata.
 Its repository source links currently select `main`. Check their destination
@@ -34,7 +35,9 @@ Build the coverage comparison from source. Do not derive it from existing pages.
 For Python, examine packaged modules and exports. Check lazy export maps,
 supported submodule imports, and relevant tests too. Start with
 `implementations/python/pyproject.toml` and the package facades under
-`implementations/python/packages/`. Include `raes`, `raes_processor`,
+`implementations/python/packages/`.
+
+Include `raes`, `raes_processor`,
 `raes_contracts`, `raes_runtime`, backend protocols, and conformance surfaces
 when their release support evidence applies. Installed code, a public-looking
 name, or an `__all__` entry alone does not establish released support.
@@ -109,7 +112,9 @@ The canonical surfaces are `docs/public/conf.py`, `docs/Makefile`,
 `.readthedocs.yaml`, `tools/nox_support/test_lanes.py`, and
 `.github/workflows/canonical-verification.yml`. Reuse `docs-prose`, the existing
 Sphinx HTML build, and public source/output checks. Run targeted local checks;
-CI owns full verification. Relevant existing tests include
+CI owns full verification.
+
+Relevant existing tests include
 `test_public_docs_policy.py`, `test_issue_954_docs_publication_boundary.py`,
 `test_semantic_cli.py`, `test_runtime_control_plane_api.py`, and the
 `test_issue_1678_*` boundary tests. Add no tests that merely restate prose.
@@ -128,6 +133,7 @@ rely on an arbitrary new redirect passing by default. Prefer stable routes and
 heading anchors. Build and inspect signatures, alias targets, source links,
 heading order, descriptive links, diagram alternatives, and search results for
 exact symbol and command names. Inspect the rendered view of repository prose.
+
 Check keyboard access if navigation changes. Vale does not prove meaning,
 coverage, accessibility, or STE conformance. Source comments need direct review
 and rendered inspection because `docs-prose` selects Markdown and RST only.
@@ -163,6 +169,7 @@ the maintained source prose that generates it.
 The file-local repo policy check passed before and after the note was added.
 The explicit-path `docs-prose` check, `tools/check_public_docs.py`, and
 `git diff --check` passed. Both CLI help commands cited above returned exit 0.
+
 Local HTML rendering confirmed heading order, table structure, and both local
 link targets. Chrome could not start under the host restrictions, so visual
 browser review is unverified. No navigation, controls, or diagrams changed.

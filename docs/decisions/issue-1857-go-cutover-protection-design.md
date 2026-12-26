@@ -14,6 +14,7 @@ the single-maintainer model. Automatic merging remains disabled.
 
 Use the existing workflow graph without copying its commands or module inventory.
 `verify` covers mutation, architecture, and parity through the canonical aggregate.
+
 `sonar` remains a separate quality check. Require the observed security, compatibility,
 fuzz, and PR-policy contexts separately. Bind each context to its observed GitHub App.
 Keep the existing non-strict base-update policy. A new head still needs its own checks.
@@ -36,6 +37,7 @@ flowchart LR
 The API credential crosses the local host boundary through existing CLI authentication.
 Do not record credentials. The rules and check stores cross the contributor trust boundary
 at admission. Required PRs prevent direct updates. App bindings reduce check impersonation.
+
 Existing workflow review and base-loaded PR validators protect the check producers.
 The aggregate rejects failed, cancelled, or unexpectedly skipped dependencies.
 GitHub can accept neutral or skipped individual checks; document this platform limitation.
@@ -77,6 +79,7 @@ At head `9856498860d5e38fac785e924c691f91f0a039f9`, GraphQL returned
 `isDraft: false`, `mergeable: MERGEABLE`, and `mergeStateStatus: BLOCKED`.
 Its check rollup was `PENDING`. Required contexts included in-progress
 `title-guard`, `body-guard`, `supply-chain`, `fuzz`, and language analysis jobs.
+
 These check runs identified GitHub Actions App `15368`. GitGuardian App `46505`
 had passed. The PR had no automatic merge request. The rule required zero approvals.
 Thus neither conflicts, draft state, nor missing approvals explained the blocked state.
@@ -113,7 +116,9 @@ Pytest changes its user, session, and worker directory names across runs.
 When a CLI invocation combines temporary files with repository fixtures, the
 common input base can expose those generated directories in case identities.
 Map only that generated prefix, under the system temporary directory, to a
-stable path components at the same depth. Apply the same mapping to file keys, directory
+stable path components at the same depth.
+
+Apply the same mapping to file keys, directory
 setup, and path arguments. Keep paths below that prefix and all input bytes.
 Reject duplicate mapped file names instead of replacing an input silently.
 Do not normalize UUIDs, timestamps, payload values, or authored file names.
@@ -133,6 +138,7 @@ The capture boundary accepts only repository and temporary input files.
 Path normalization must not admit another file or change a file's content.
 Tests cover relocation invariance, dependency replay, and rejected paths.
 The former path mapping is a mutation that must fail the invariance test.
+
 Regenerate the corpus in CI and retain its source and environment identity.
 Promote the generated artifact only after its credential scan passes.
 Keep exact reproduction and digest checks enabled after promotion.
@@ -149,8 +155,10 @@ CI run `41584912067` recorded the replacement corpus from source head
 [Artifact 13209080095](https://github.com/OpenRAE/rae/actions/runs/41584912067/artifacts/13209080095)
 contains 45,304 generated files. Its archive SHA-256 is
 `86127b46234a6fcd758f5df1d4b0d93d36e82b90939a2299fdb1ab0edc3a544a`.
+
 The downloaded archive matches that digest. Source, test, environment, and recorder
 identities matched the producer tree at promotion. All blob digests passed validation.
+
 All 7,044 static reference cases remain unchanged. The complete inventory remains true.
 The existing corpus writer promoted the artifact bytes without editing expected results.
 CI must reproduce the promoted corpus before readiness.
@@ -173,6 +181,7 @@ The decoded-input credential scan passed.
 [Artifact 13210304784](https://github.com/OpenRAE/rae/actions/runs/41592002988/artifacts/13210304784)
 contains 45,304 generated files. Its archive SHA-256 is
 `4e8e37a1a81adcdecbf55fbb14a07e04149255e83a107ebe2ac7a1ca8388f553`.
+
 The downloaded digest, source identities, complete inventory, and blob digests passed validation.
 All 7,044 static reference cases remain unchanged.
 All 13 backend CLI invocation argument sets remain identical between the two captures.

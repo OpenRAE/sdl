@@ -30,6 +30,7 @@ The Go structural checker currently follows the published schema in each case.
 On 2026-11-03, the maintainer selected option 1: require the published schema types.
 The recorded reply was `1.` to the choice between schema types and Python conversions per field.
 Go rejects values accepted only through implicit type conversion in Python.
+
 This includes strings and Booleans supplied to integer fields.
 Integral JSON numbers such as `32.0` remain valid where the schema permits integers.
 The decision applies to the shared Go contract boundary.

@@ -101,7 +101,9 @@ an explicit maintainer decision and separately visible reference results.
 Without a token adapter, the standard JSON decoder cannot keep duplicate
 detection or the reference error precedence. It also replaces lone surrogates. A
 streaming token adapter also imposes its 10,000-depth ceiling. The existing
-parser is therefore retained rather than replaced with another parser. The
+parser is therefore retained rather than replaced with another parser.
+
+The
 standard URI parser rejects malformed percent escapes and accepts different
 scheme/host syntax. Thus the small compatibility splitter stays isolated in
 `urisafety`. `netip` and the maintained Unicode tables do the complex host and
@@ -118,7 +120,7 @@ spellings compare equal without losing a unit. An independent inventory of
 implemented commands prevents a deleted runner from silently becoming a skip.
 
 Corpus provenance binds the unchanged Python package source tree and dependency
-lock to a deterministic content hash, and records a separate recorder hash,
+lock to a deterministic content hash. It records a separate recorder hash,
 Python ABI and Unicode-table version. The loader rejects missing or malformed
 reference identities; CI re-recording detects source, recorder, dependency or
 environment drift. The complete source identity is independent of the branch
@@ -127,8 +129,8 @@ name or commit used to package the same source.
 ## Maintainer decision, 2026-11-02
 
 During review of PR #1822, the maintainer explicitly approved retaining strict
-UTF-8, the bounded default decoder depth, and current Unicode tables, with
-reference and Go outcomes recorded explicitly in the corpus. Unpaired surrogate
+UTF-8, the bounded default decoder depth, and current Unicode tables.
+The corpus records reference and Go outcomes explicitly. Unpaired surrogate
 inputs therefore remain `invalid-json` in Go; default decoding stops at 65,000
 levels. Explicit limits can lower, but cannot raise, that safety ceiling.
 The Unicode dependency remains at its admitted version. A URI containing the
