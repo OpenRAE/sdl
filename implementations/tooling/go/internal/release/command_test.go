@@ -114,7 +114,7 @@ func fixtureVerifiedReply(t *testing.T, f *releaseFixture, filename string) []by
 	if err != nil {
 		t.Fatal(err)
 	}
-	statement := map[string]any{"predicateType": "https://slsa.dev/provenance/v1", "subject": []any{map[string]any{"name": filename, "digest": map[string]string{"sha256": digestBytes(data)}}}, "predicate": map[string]any{"buildDefinition": map[string]any{"resolvedDependencies": []any{map[string]any{"uri": "git+https://github.com/" + f.identity.Repository, "digest": map[string]string{"gitCommit": f.identity.SourceSHA}}}}, "runDetails": map[string]any{"metadata": map[string]string{"invocationId": "https://github.com/" + f.identity.Repository + "/actions/runs/42/attempts/1"}}}}
+	statement := map[string]any{"predicateType": "https://slsa.dev/provenance/v1", "subject": []any{map[string]any{"name": filename, "digest": map[string]string{"sha256": digestBytes(data)}}}, "predicate": map[string]any{"buildDefinition": map[string]any{"resolvedDependencies": []any{map[string]any{"uri": "git+https://github.com/" + f.identity.Repository + "@refs/heads/go-cutover", "digest": map[string]string{"gitCommit": f.identity.SourceSHA}}}}, "runDetails": map[string]any{"metadata": map[string]string{"invocationId": "https://github.com/" + f.identity.Repository + "/actions/runs/42/attempts/1"}}}}
 	result, err := json.Marshal([]any{map[string]any{"verificationResult": map[string]any{"signature": map[string]any{"certificate": validCertificate()}, "statement": statement}}})
 	if err != nil {
 		t.Fatal(err)
