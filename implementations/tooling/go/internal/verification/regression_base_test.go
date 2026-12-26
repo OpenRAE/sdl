@@ -25,7 +25,7 @@ func (r signOffRepository) regressionBase(base, cutover string) (string, error) 
 }
 
 // A base from before the Go cutover has no verifier and no Go package to replay.
-func TestRegressionReplaySelectsABaseWithAVerifier(t *testing.T) {
+func TestReplaySelectsABaseWithAVerifier(t *testing.T) {
 	r := newSignOffRepository(t)
 	before := r.git("rev-parse", "HEAD")
 	write(t, r.dir, "implementations/tooling/go/cmd/regressiontest/main.go", "package main\n")
