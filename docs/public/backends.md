@@ -50,9 +50,9 @@ No native cleanup is needed for this check.
 
 A valid SDL document can exceed the selected backend's capabilities.
 A manifest claim does not prove that the declared code is installed.
-Start with the [backend-manifest schemas](https://github.com/OpenRAE/sdl/tree/go-cutover/contracts/schemas/backend-manifest)
+Start with the [backend-manifest schemas](https://github.com/OpenRAE/sdl/tree/main/contracts/schemas/backend-manifest)
 and [Go conformance API](api/contracts.md).
-The [runtime contract reference](https://github.com/OpenRAE/sdl/blob/go-cutover/specs/formal/runtime-contracts/README.md)
+The [runtime contract reference](https://github.com/OpenRAE/sdl/blob/main/specs/formal/runtime-contracts/README.md)
 gives exact portable result and capability rules for that release.
 Read its implementation evidence before treating a schema as proof of native support.
 

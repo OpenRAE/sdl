@@ -59,7 +59,7 @@ cite OpenRAE in your work, use the [citation guide](https://openrae.github.io/sd
   [quickstart](https://github.com/OpenRAE/env-packs/blob/main/docs/public/quickstart.md).
 - **Go and CLI users:** Use the [Go guide](https://openrae.github.io/sdl/guides/go.html), the
   [command-line guide](https://openrae.github.io/sdl/guides/cli.html), the
-  [public Go SDL source](https://github.com/OpenRAE/sdl/tree/go-cutover/implementations/go/sdl).
+  [public Go SDL source](implementations/go/sdl).
   To serve the runtime over HTTP, read
   [serve the runtime control plane](https://openrae.github.io/sdl/guides/control-plane.html). Connect an approved client through the [MCP guide](https://openrae.github.io/sdl/guides/mcp.html).
 

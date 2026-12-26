@@ -12,6 +12,18 @@ function git(cwd, ...args) {
   return execFileSync('git', args, {cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024}).trim();
 }
 
+// The publisher creates the tag only after admission. If a merged release did not
+// publish, the commit that set its manifest version is the same boundary.
+function releaseBoundary(cwd, version, head) {
+  const tag = `refs/tags/${tagPrefix}${version}`;
+  if (git(cwd, 'for-each-ref', '--format=%(refname)', tag)) return git(cwd, 'rev-parse', '--verify', `${tag}^{commit}`);
+  const commit = git(cwd, 'log', '--first-parent', '-n1', '--format=%H', head, '--', manifestFile);
+  if (!commit || JSON.parse(git(cwd, 'show', `${commit}:${manifestFile}`))['.'] !== version) {
+    throw new Error('The manifest version has no module tag and no release commit');
+  }
+  return commit;
+}
+
 // Keep upstream commit objects (including PR overrides), but select by ancestry.
 // Buffer before yielding so a truncated API response cannot produce partial notes.
 function useReleaseRange(github, cwd, version, head) {
@@ -20,8 +32,7 @@ function useReleaseRange(github, cwd, version, head) {
     throw new Error('Expected a stable manifest version and an exact head SHA');
   }
   if (!/^[01]\./.test(version)) throw new Error('Go module version requires its existing import path');
-  const base = git(cwd, 'rev-parse', '--verify', `refs/tags/${tagPrefix}${version}^{commit}`);
-  useCommitRange(github, cwd, base, head);
+  useCommitRange(github, cwd, releaseBoundary(cwd, version, head), head);
 }
 
 function useCommitRange(github, cwd, base, head) {

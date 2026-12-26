@@ -4,7 +4,7 @@ Produce a bundle that accounts for every started run, including runs with missin
 
 ## Before you start
 
-Use the Go runtime in the prepared cutover checkout.
+Use a host that installs the Go control plane.
 Keep the `control.ControlPlane` that admitted your experiment, its `experiment_id`, stores, and installed evidence owners.
 The caller needs the original experiment's actor scope.
 An experiment ID alone grants no access.

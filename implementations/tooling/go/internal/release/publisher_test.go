@@ -15,6 +15,7 @@ import (
 type storedAsset struct {
 	ID      int    `json:"id"`
 	Name    string `json:"name"`
+	State   string `json:"state"`
 	Content []byte `json:"content"`
 }
 type publisherState struct {
@@ -23,6 +24,7 @@ type publisherState struct {
 	Uploads    int                    `json:"uploads"`
 	Files      map[string]storedAsset `json:"files"`
 	TagCreated bool                   `json:"tag_created"`
+	Deleted    []string               `json:"deleted"`
 }
 
 // TestMain lets the test executable serve as the maintained client's fixture.
@@ -78,6 +80,9 @@ func fixtureAPI(state *publisherState, endpoint, method, input string) int {
 		return fixtureGitAPI(state, endpoint, method)
 	}
 	if strings.Contains(endpoint, "/releases/assets/") {
+		if method == "DELETE" {
+			return fixtureDelete(state, endpoint)
+		}
 		return fixtureDownload(state, endpoint)
 	}
 	if strings.Contains(endpoint, "/assets?name=") {
@@ -154,6 +159,17 @@ func fixtureDownload(state *publisherState, endpoint string) int {
 	return 1
 }
 
+func fixtureDelete(state *publisherState, endpoint string) int {
+	for name, a := range state.Files {
+		if strings.HasSuffix(endpoint, "/"+strconv.Itoa(a.ID)) {
+			delete(state.Files, name)
+			state.Deleted = append(state.Deleted, name)
+			return 0
+		}
+	}
+	return 1
+}
+
 func fixtureUpload(state *publisherState, endpoint, input string) int {
 	_, name, ok := strings.Cut(endpoint, "?name=")
 	if !ok {
@@ -167,7 +183,7 @@ func fixtureUpload(state *publisherState, endpoint, input string) int {
 		return 1
 	}
 	state.Uploads++
-	asset := storedAsset{ID: 100 + state.Uploads, Name: name, Content: data}
+	asset := storedAsset{ID: 100 + state.Uploads, Name: name, State: "uploaded", Content: data}
 	state.Files[name] = asset
 	if state.Mode == "uncertain-upload" {
 		return 1
@@ -266,6 +282,40 @@ func publisherCase(t *testing.T, mode string) {
 	}
 }
 
+// GitHub can keep an empty asset in the starter state after a failed upload.
+func TestNativePublisherReplacesOnlyIncompleteDraftAssets(t *testing.T) {
+	const name = "raes-mcp-0.1.0-linux-amd64.tar.gz"
+	for _, test := range []struct {
+		title, state string
+		draft, want  bool
+	}{
+		{"draft", "starter", true, true},
+		{"unknown state", "open", true, false},
+		{"published", "starter", false, false},
+	} {
+		t.Run(test.title, func(t *testing.T) {
+			f := nativeFixture(t)
+			assets, err := f.verify()
+			if err != nil {
+				t.Fatal(err)
+			}
+			state := publisherState{Draft: true, Files: map[string]storedAsset{}, TagCreated: !test.draft}
+			seedPublisher(t, f, assets, &state, "already-public")
+			state.Draft = test.draft
+			state.Files[name] = storedAsset{ID: 90, Name: name, State: test.state}
+			err = runPublisher(t, f, assets, &state, t.TempDir())
+			if test.want {
+				checkPublisherResult(t, &state, err, true)
+				if state.Uploads != 1 || len(state.Deleted) != 1 || state.Deleted[0] != name {
+					t.Errorf("uploads = %d, deleted = %v; want one replacement", state.Uploads, state.Deleted)
+				}
+			} else if err == nil || state.Uploads != 0 || len(state.Deleted) != 0 {
+				t.Errorf("error = %v, uploads = %d, deleted = %v; want a refusal without a change", err, state.Uploads, state.Deleted)
+			}
+		})
+	}
+}
+
 func checkPublisherResult(t *testing.T, state *publisherState, err error, wantSuccess bool) {
 	t.Helper()
 	if !wantSuccess {
@@ -304,7 +354,7 @@ func seedPublisher(t *testing.T, f *releaseFixture, assets []asset, state *publi
 		if mode == "conflict" {
 			data = []byte("different retained bytes")
 		}
-		state.Files[record.Filename] = storedAsset{ID: i + 1, Name: record.Filename, Content: data}
+		state.Files[record.Filename] = storedAsset{ID: i + 1, Name: record.Filename, State: "uploaded", Content: data}
 		if mode != "already-public" {
 			break
 		}

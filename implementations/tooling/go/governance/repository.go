@@ -205,6 +205,15 @@ func (r *repository) file(name string) bool {
 	return err == nil && info.Mode().IsRegular()
 }
 
+func (r *repository) exists(name string) bool {
+	resolved, err := r.resolve(name)
+	if err != nil {
+		return false
+	}
+	_, err = r.root.Stat(resolved)
+	return err == nil
+}
+
 func (r *repository) git(ctx context.Context, input string, args ...string) ([]byte, error) {
 	// The trusted caller selects Git through PATH; candidate files cannot change
 	// this process environment. Resolution occurs before entering the repository.

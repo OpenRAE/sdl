@@ -54,6 +54,8 @@ It requires authenticated provenance for all six files, including the index.
 The expected candidate SHA, workflow revision and current run remain separate values.
 The certificate identifies the protected workflow revision; the signed SLSA predicate binds the candidate and run.
 
+The `workflow_ref` value in the index names the workflow that started the run. The certificate names the workflow that signed.
+
 `--emit-subjects PATH` applies only to verification.
 The path must be new, and its parent must exist without symbolic links.
 Complete admission creates one atomic `assets=JSON` line with all six names, sizes and digests.

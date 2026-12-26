@@ -122,6 +122,14 @@ jobs:
           if [ "${initial_draft}" = false ]; then
             test "$(jq -r '.[].name' <<<"${attached}" | LC_ALL=C sort)" = "${expected_names}"
           fi
+          # A failed upload can leave an empty asset in the starter state. Only a draft permits its replacement.
+          jq -e 'all(.[]; .state == "uploaded" or .state == "starter")' <<<"${attached}" >/dev/null
+          while IFS= read -r incomplete; do
+            test "${initial_draft}" = true
+            test "$(revalidate)" = true
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${incomplete}"
+          done < <(jq -r '.[] | select(.state == "starter") | .id' <<<"${attached}")
+          attached="$(jq -c 'map(select(.state == "uploaded"))' <<<"${attached}")"
           expected_ids='{}'
           while IFS=$'\t' read -r name size digest; do
             verify_local "${name}" "${size}" "${digest}"
@@ -156,7 +164,7 @@ jobs:
           fi
           test "$(revalidate)" = false
           final_assets="$(gh api --method GET --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases/${EXPECTED_RELEASE_ID}/assets")"
-          test "$(jq -er 'add | .[].name' <<<"${final_assets}" | LC_ALL=C sort)" = "${expected_names}"
+          test "$(jq -er 'add | .[] | select(.state == "uploaded") | .name' <<<"${final_assets}" | LC_ALL=C sort)" = "${expected_names}"
           final_ids="$(jq -cS 'add | map({key:.name,value:(.id | tostring)}) | from_entries' <<<"${final_assets}")"
           test "${final_ids}" = "$(jq -cS . <<<"${expected_ids}")"
           echo 'Published the exact admitted Go artifacts and retained evidence.'

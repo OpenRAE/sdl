@@ -142,11 +142,7 @@ func (site *nativeDocSite) checkLink(pageURL *url.URL, raw string, output map[st
 		if !link.IsAbs() && link.Host == "" {
 			return "", "link leaves the documentation site path"
 		}
-		target.Fragment, target.RawFragment = "", ""
-		if nativeOwnRepositoryLink(target) {
-			return "", ""
-		}
-		return target.String(), ""
+		return site.checkOutsideLink(target)
 	}
 	if !output[route] {
 		return "", "link target is missing from the generated site: " + route
@@ -155,6 +151,19 @@ func (site *nativeDocSite) checkLink(pageURL *url.URL, raw string, output map[st
 		return "", "link fragment is missing from the generated site: " + route
 	}
 	return "", ""
+}
+
+func (site *nativeDocSite) checkOutsideLink(target *url.URL) (string, string) {
+	target.Fragment, target.RawFragment = "", ""
+	source, own := nativeOwnSource(target)
+	switch {
+	case !own:
+		return target.String(), ""
+	case !site.repo.exists(source):
+		return "", "source link target is missing from the checkout: " + target.Path
+	default:
+		return "", ""
+	}
 }
 
 func (site *nativeDocSite) localRoute(target *url.URL) (string, bool) {
@@ -171,10 +180,19 @@ func (site *nativeDocSite) localRoute(target *url.URL) (string, bool) {
 	return route, contained
 }
 
-func nativeOwnRepositoryLink(link *url.URL) bool {
-	repository := strings.ToLower(link.Path)
-	return link.Hostname() == "github.com" &&
-		(repository == "/openrae/rae" || strings.HasPrefix(repository, "/openrae/rae/"))
+// nativeOwnSource returns the repository path of a source link to main. The site
+// publishes from main, so the checkout shows if the target will exist.
+func nativeOwnSource(link *url.URL) (string, bool) {
+	const repository = "/openrae/sdl/"
+	if link.Hostname() != "github.com" || len(link.Path) < len(repository) || !strings.EqualFold(link.Path[:len(repository)], repository) {
+		return "", false
+	}
+	view, source, _ := strings.Cut(link.Path[len(repository):], "/")
+	if view != "blob" && view != "tree" {
+		return "", false
+	}
+	branch, source, _ := strings.Cut(source, "/")
+	return source, branch == pythonMainBranch
 }
 
 func nativeHTTPURL(link *url.URL) bool {

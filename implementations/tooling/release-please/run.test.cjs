@@ -125,6 +125,35 @@ test('PR overrides and metadata survive and released ancestors are excluded', as
   assert.equal((await candidates(f.github))[0].version.toString(), '2.0.0');
 });
 
+// A merged release that did not publish has no tag. Its successor starts after the release commit.
+test('an unpublished release does not stop the next release PR', async t => {
+  const f = fixture(t, 'feat: add SDL authoring', '0.16.0');
+  f.git('tag', '-d', 'implementations/go/v0.16.0');
+  f.git('add', '.release-please-manifest.json');
+  const release = f.commit('chore(main): release 0.16.0', '2026-11-02T00:00:00Z');
+  const repair = f.commit('fix: repair the release workflow', '2026-11-03T00:00:00Z');
+  f.commits.unshift(...[repair, release].map(sha => ({sha, message: f.git('show', '-s', '--format=%B', sha), files: ['source.py']})));
+  f.github.releaseIterator = async function* () {};
+  f.github.tagIterator = async function* () {};
+  f.github.createPullRequest = f.github.updatePullRequest = async () => {};
+  let proposed;
+  t.mock.method(Manifest.prototype, 'createPullRequests', async function () { proposed = await this.buildPullRequests(); });
+  await maintainReleasePr(f.github, f.cwd, repair);
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].version.toString(), '0.16.1');
+  assert.match(proposed[0].body.toString(), /repair the release workflow/);
+  assert.doesNotMatch(proposed[0].body.toString(), /add SDL authoring/);
+});
+
+test('an unpublished release range needs the commit that set the version', async t => {
+  const f = fixture(t, 'feat: add SDL authoring', '0.16.0');
+  f.git('tag', '-d', 'implementations/go/v0.16.0');
+  assert.throws(() => useReleaseRange(f.github, f.cwd, '0.16.0', f.head), /release commit/);
+  f.git('add', '.release-please-manifest.json');
+  const release = f.commit('chore(main): release 0.16.0', '2026-11-02T00:00:00Z');
+  assert.throws(() => useReleaseRange(f.github, f.cwd, '0.17.0', release), /release commit/);
+});
+
 test('missing tags and an insufficient search depth fail closed', async t => {
   const f = fixture(t);
   assert.throws(() => useReleaseRange(f.github, f.cwd, '1.2.0', f.head));

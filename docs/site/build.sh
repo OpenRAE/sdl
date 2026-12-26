@@ -34,10 +34,8 @@ cp -R docs/site/layouts docs/site/hugo.toml "$site/"
 cp -R docs/public/_static "$site/static/"
 revision=$(git rev-parse --verify HEAD)
 changes=$(git status --porcelain)
-version=$(sed -nE 's/^const version = "([0-9]+\.[0-9]+\.[0-9]+)" .*$/\1/p' implementations/go/internal/base/release/release.go)
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-jq -cn --arg revision "$revision" --arg version "$version" --arg changes "$changes" \
-    '{revision: $revision, version: $version, modified: ($changes != "")}' > "$site/data/build.json"
+jq -cn --arg revision "$revision" --arg changes "$changes" \
+    '{revision: $revision, modified: ($changes != "")}' > "$site/data/build.json"
 # Retain the former Sphinx image and download URLs with byte-identical copies.
 legacy_download="$site/static/_downloads/33ceaca1f681410287c1ff566e955355"
 mkdir -p "$site/static/_images" "$legacy_download"

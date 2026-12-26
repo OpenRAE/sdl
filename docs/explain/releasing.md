@@ -110,12 +110,20 @@ The publisher compares each file and completes only the outstanding work:
 | --- | --- |
 | File not attached | Uploads it and reads the stored bytes back. |
 | File already attached | Keeps it after a byte comparison. |
+| Incomplete upload on a draft | Deletes the incomplete file and uploads it again. |
 | Uncertain outcome | Reads the Release and compares bytes before it does anything. |
 | Release query fails | Stops. An unavailable answer is never read as "not published". |
 | Same version, different bytes | Stops. This is an incident, not a retry. |
 
+A re-run of a failed `release-please` job can create a second draft for the same tag. The `resolve-release` job then stops.
+Delete the newer draft, and re-run the failed jobs.
+
 A re-run uses the original workflow definition. It does not get a fix that merged later.
 If the workflow has a defect, or the artifacts expired, stop and publish a new patch version through the normal process.
+
+Merge the repair as a `fix` change. The next release PR starts after the release commit of the version that did not publish.
+Delete the draft of that version. Its entry stays in `CHANGELOG.md`.
+
 If the Release holds different bytes, find their origin first. Do not overwrite the file, move the tag, or rebuild.
 
 ## Verify branch and tag controls
