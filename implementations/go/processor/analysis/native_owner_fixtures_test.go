@@ -39,7 +39,7 @@ func TestNativeOwnerContractFixtures(t *testing.T) {
 		t.Fatal(err)
 	}
 	validate := func(id string, data []byte, limits ingress.Limits) (validation.Value, error) {
-		return owner.Validate(id, data, limits, witnessPhaseOwner{ctx: t.Context()})
+		return owner.Validate(id, data, limits, newWitnessPhaseOwner(t.Context()))
 	}
 	for path, reference := range references {
 		t.Run(path, func(t *testing.T) { checkNativeOwnerFixture(t, packaged, schemas, validate, path, reference) })

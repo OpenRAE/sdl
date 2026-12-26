@@ -107,11 +107,13 @@ func candidateDialect(value any, python bool) string {
 	plain := strings.TrimSuffix(dialect, "#")
 	// These are dialect identifiers, never transport URLs. offlineSchemas refuses
 	// external retrieval; the compiler supplies its embedded historical metaschemas.
-	for _, scheme := range []string{"http://", "https://"} {
-		for _, draft := range []string{"draft-04", "draft-06", "draft-07", "draft/2019-09", "draft/2020-12"} {
-			if plain == scheme+"json-schema.org/"+draft+"/schema" {
-				return dialect
-			}
+	scheme, name, _ := strings.Cut(plain, "://")
+	if scheme != "http" && scheme != researchHTTPS {
+		return defaultMetaschema
+	}
+	for _, draft := range []string{"draft-04", "draft-06", "draft-07", "draft/2019-09", "draft/2020-12"} {
+		if name == "json-schema.org/"+draft+"/schema" {
+			return dialect
 		}
 	}
 	return defaultMetaschema

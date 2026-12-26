@@ -27,7 +27,7 @@ func schemaDigest(t *testing.T) string {
 	return d
 }
 
-func schemaModel(t *testing.T, document string, extra string) string {
+func schemaModel(t *testing.T, document, extra string) string {
 	t.Helper()
 	d, err := Digest(value(t, document))
 	if err != nil {

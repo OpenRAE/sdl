@@ -53,7 +53,7 @@ func checkSatisfiabilityStages(t *testing.T, request Request) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	phase, err := (witnessPhaseOwner{ctx: t.Context()}).CompileMaterialization(admission.MaterializationCompileRequest{ContractID: "instantiated-scenario-v1", Source: raw})
+	phase, err := newWitnessPhaseOwner(t.Context()).CompileMaterialization(admission.MaterializationCompileRequest{ContractID: "instantiated-scenario-v1", Source: raw})
 	if err != nil {
 		t.Fatalf("phase: %v", err)
 	}

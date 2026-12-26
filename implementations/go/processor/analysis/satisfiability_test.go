@@ -74,7 +74,7 @@ func TestSatisfiabilityGoldenControlAndReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	admitted, err := owner.Validate("scenario-satisfiability-evidence-v2", encoded, ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}, witnessPhaseOwner{ctx: context.Background()})
+	admitted, err := owner.Validate("scenario-satisfiability-evidence-v2", encoded, ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}, newWitnessPhaseOwner(context.Background()))
 	if err != nil {
 		t.Fatal(err)
 	}

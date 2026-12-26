@@ -215,9 +215,8 @@ func (r *repository) exists(name string) bool {
 }
 
 func (r *repository) git(ctx context.Context, input string, args ...string) ([]byte, error) {
-	// The trusted caller selects Git through PATH; candidate files cannot change
-	// this process environment. Resolution occurs before entering the repository.
-	cmd := exec.CommandContext(ctx, "git", args...) // #nosec G204 -- The executable is fixed; private callers validate revisions and construct Git argument arrays.
+	// This is the reviewed Git client of every host profile. PATH does not select it.
+	cmd := exec.CommandContext(ctx, "/usr/bin/git", args...) // #nosec G204 -- The executable is fixed; private callers validate revisions and construct Git argument arrays.
 	cmd.Dir = r.dir
 	if input != "" {
 		cmd.Stdin = strings.NewReader(input)

@@ -23,7 +23,7 @@ func selectionInvalid() error { return fault.New(fault.InvalidInput, "sdl-select
 
 // Select applies complete recorded outcomes against one unchanged admitted family.
 // It grants no random generation, host access, or execution permission.
-func (p *Parser) Select(document *Document, outcomes []byte, trial []byte) (*Document, error) {
+func (p *Parser) Select(document *Document, outcomes, trial []byte) (*Document, error) {
 	if document == nil || !document.Validated() {
 		return nil, selectionInvalid()
 	}
