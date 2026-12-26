@@ -1012,12 +1012,15 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Build the base verifier and replay the candidate tests
+      - name: Select the regression base
+        id: regression-base
+        # A merge base from before the Go cutover has no verifier and no package
+        # to replay. The reviewed cutover revision is then the base.
         working-directory: candidate
         env:
           EXPECTED_SHA: ${{ inputs.ref }}
           REQUESTED_BASE: ${{ inputs.base-rev }}
-          MODULE_PATH: ${{ matrix.path }}
+          CUTOVER_REVISION: 456687cb4aee353587a8d81eb16dcd6d6c416e8f
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
@@ -1027,6 +1030,21 @@ jobs:
           fi
           [[ "${base}" =~ ^[0-9a-f]{40}$ ]]
           merge_base="$(git merge-base "${base}" HEAD)"
+          verifier="$(git ls-tree --name-only "${merge_base}" implementations/tooling/go/cmd/regressiontest/main.go)"
+          if [[ -z "${verifier}" ]]; then
+            merge_base="$(git merge-base "${CUTOVER_REVISION}" HEAD)"
+            test "${merge_base}" = "${CUTOVER_REVISION}"
+          fi
+          echo "revision=${merge_base}" >> "${GITHUB_OUTPUT}"
+      - name: Build the base verifier and replay the candidate tests
+        working-directory: candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+          MERGE_BASE: ${{ steps.regression-base.outputs.revision }}
+          MODULE_PATH: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          merge_base="${MERGE_BASE}"
           verifier_root="${RUNNER_TEMP}/regression-verifier"
           git worktree add --detach "${verifier_root}" "${merge_base}"
           go -C "${verifier_root}/implementations/tooling/go" build \
