@@ -96,11 +96,13 @@ The dry run has no publication job and no permission to write contents.
 
 Do these steps in a second change, after the dry run passes.
 
-1. Replace `.github/workflows/go-release.yml` with the prepared file. Install the other prepared workflows and the Release Please settings from `implementations/tooling/release/`.
-2. Set the first Go version and the reviewed `bootstrap-sha`.
-3. Make sure that every required check passed for this commit.
+1. Replace the dry run with the release and publisher workflows. Replace the root Release Please settings with the Go settings.
+2. Set the first Go version to 0.16.0. Set `bootstrap-sha` to the commit of `v0.15.0`.
+3. Permit the documentation workflow and Read the Docs to publish the Go documentation.
+4. Make sure that every required check passed for this commit.
 
-The prepared workflow builds and admits the release again on `main` before it publishes.
+The release workflow builds and admits the release again on `main` before it publishes.
+A push to `main` publishes the documentation to GitHub Pages.
 
 ### Verify before publication
 

@@ -47,7 +47,7 @@ func sourceBuildFixture(t *testing.T, tamper bool) (builtFixture, error) {
 	workspace := t.TempDir()
 	f := nativeFixture(t)
 	f.identity.Repository = "OpenRAE/sdl"
-	f.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/go-cutover"
+	f.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"
 	f.profile.Repository = "OpenRAE/sdl"
 	f.profile.Producers = []producer{{Issuer: "https://token.actions.githubusercontent.com", Repository: "OpenRAE/sdl", WorkflowRef: f.identity.WorkflowRef}}
 	writeFixture(t, filepath.Join(root, "implementations/go/go.mod"), []byte("module github.com/OpenRAE/rae/implementations/go\ngo 1.27.5\n"))

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"os"
 	"strings"
 	"testing"
 
@@ -23,25 +22,14 @@ func TestOpacityModelCheckReferenceAndReleaseIdentity(t *testing.T) {
 	}
 	// This static published fixture predates the current product release. Rebind
 	// its checker release identity to the release authority, without changing it.
-	raw, err := os.ReadFile(root + ".release-please-manifest.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var releases map[string]string
-	if err = json.Unmarshal(raw, &releases); err != nil {
-		t.Fatal(err)
-	}
-	if release.Version() != releases["."] {
-		t.Fatal("checker package version differs from the release manifest")
-	}
-	if err = referenceReleaseMetadata(want); err != nil {
+	if err := referenceReleaseMetadata(want); err != nil {
 		t.Fatal(err)
 	}
 	got, err := Analyze(Request{Kind: "participant-opacity-model-check", Input: &JSONInput{Data: input}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err = json.Marshal(got.Document)
+	raw, err := json.Marshal(got.Document)
 	if err != nil {
 		t.Fatal(err)
 	}

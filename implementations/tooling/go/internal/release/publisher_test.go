@@ -177,7 +177,7 @@ func fixtureUpload(state *publisherState, endpoint, input string) int {
 
 func publisherScript(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("../../../../../implementations/tooling/release/go-publish.yml")
+	data, err := os.ReadFile("../../../../../.github/workflows/go-publish.yml")
 	if err != nil {
 		t.Fatal(err)
 	}

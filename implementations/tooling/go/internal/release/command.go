@@ -110,7 +110,7 @@ func loadProfile(root *os.Root) (releaseProfile, error) {
 		return releaseProfile{}, refuse(profileInvalidCode)
 	}
 	for _, producer := range profile.Producers {
-		if producer.Issuer != "https://token.actions.githubusercontent.com" || producer.Repository != profile.Repository || producer.WorkflowRef != profile.Repository+"/"+nativeWorkflow+"@refs/heads/main" && producer.WorkflowRef != profile.Repository+"/"+nativeWorkflow+"@refs/heads/go-cutover" {
+		if producer.Issuer != "https://token.actions.githubusercontent.com" || producer.Repository != profile.Repository || producer.WorkflowRef != profile.Repository+"/"+nativeWorkflow+"@refs/heads/main" {
 			return releaseProfile{}, refuse(profileInvalidCode)
 		}
 	}

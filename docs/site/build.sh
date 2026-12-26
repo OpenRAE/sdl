@@ -34,7 +34,8 @@ cp -R docs/site/layouts docs/site/hugo.toml "$site/"
 cp -R docs/public/_static "$site/static/"
 revision=$(git rev-parse --verify HEAD)
 changes=$(git status --porcelain)
-version=$(jq -er '."." | strings | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.+-]+)?$"))' .release-please-manifest.json)
+version=$(sed -nE 's/^const version = "([0-9]+\.[0-9]+\.[0-9]+)" .*$/\1/p' implementations/go/internal/base/release/release.go)
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 jq -cn --arg revision "$revision" --arg version "$version" --arg changes "$changes" \
     '{revision: $revision, version: $version, modified: ($changes != "")}' > "$site/data/build.json"
 # Retain the former Sphinx image and download URLs with byte-identical copies.

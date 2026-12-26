@@ -19,7 +19,7 @@ func commandContextFixture(t *testing.T, f *releaseFixture) options {
 		t.Fatal(err)
 	}
 	f.identity.Repository = "OpenRAE/sdl"
-	f.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/go-cutover"
+	f.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"
 	f.profile.Repository = "OpenRAE/sdl"
 	f.profile.Producers = []producer{{Issuer: "https://token.actions.githubusercontent.com", Repository: "OpenRAE/sdl", WorkflowRef: f.identity.WorkflowRef}}
 	t.Setenv("GITHUB_REPOSITORY", f.identity.Repository)

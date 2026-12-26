@@ -1,7 +1,8 @@
 name: Docs
 
-# Validate the Go documentation before the cutover. Issue #1804 enables
-# publication after the Go guides and runtime repository are ready.
+# Build and check the documentation on each pull request. Publish the same output
+# to GitHub Pages from `main`. The `push` trigger has no path filter, because the
+# published pages show the release version.
 on:
   push:
     branches: [main]
@@ -39,3 +40,24 @@ jobs:
         run: go -C implementations/tooling/go run ./cmd/policycheck -repo-root "${GITHUB_WORKSPACE}" -tool tooling-artifact-policy -json
       - name: Validate and build public docs
         run: make -C docs docs
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs/_build/html
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,4 +1,3 @@
-# Prepared for #1804. Install at .github/workflows/go-publish.yml with the native caller.
 name: Publish admitted Go artifacts
 on:
   workflow_call:

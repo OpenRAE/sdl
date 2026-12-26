@@ -12,10 +12,7 @@ A release publishes the Go module `github.com/OpenRAE/rae/implementations/go` an
 [OpenRAE/runtime](https://github.com/OpenRAE/runtime) publishes the `raes` executable.
 The [release reference](reference/go-release.md) gives the commands, inputs, files, and limits.
 
-The active `.github/workflows/go-release.yml` is a dry run. It builds, signs, and admits the files, and it does not publish.
-The publisher and its Release Please settings are prepared in `implementations/tooling/release/`.
-The [activation runbook](../migration/go-cutover.md#install-the-publisher) installs them after the dry run passes.
-The sequence below describes the installed publisher.
+The first Go release is 0.16.0. Its notes start after the last Python release, 0.15.0.
 
 <a id="how-a-release-happens"></a>
 
@@ -61,8 +58,8 @@ The `openrae-sdl` Python distributions stay at their published versions. No late
 
 ## Configuration
 
-- `implementations/tooling/release/release-please-config.json` gives the Go release type, the tag form, and the changelog sections.
-- `implementations/tooling/release/manifest.json` becomes the version source of truth at the first Go release.
+- `release-please-config.json` gives the Go release type, the first version, the tag form, and the changelog sections.
+- `.release-please-manifest.json` is the version source of truth. It is empty until the first Go release.
 - `implementations/go/internal/base/release/release.go` holds the version literal that Release Please rewrites.
 - `implementations/tooling/release/profile.json` fixes the target, the entry points, and the source selection.
 - `.github/workflows/canonical-verification.yml` is the verification graph for both CI and the release workflow.

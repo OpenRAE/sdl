@@ -13,7 +13,11 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
+const onlyMain = "github.ref == 'refs/heads/main'"
+
 type authorityJob struct {
+	If          string            `yaml:"if"`
+	Needs       any               `yaml:"needs"`
 	Permissions map[string]string `yaml:"permissions"`
 	Environment any               `yaml:"environment"`
 	Steps       []struct {
@@ -95,27 +99,51 @@ func checkScorecardSteps(t *testing.T, analysis authorityJob) {
 	}
 }
 
-// The documentation workflow builds the site. It has no right to publish it.
-func TestDocumentationWorkflowCannotPublish(t *testing.T) {
+// Only the deployment job on main can publish the documentation. The build job,
+// which runs pull request content, has read access only.
+func TestDocumentationPublishesOnlyFromMain(t *testing.T) {
 	workflow, _ := readAuthorityWorkflow(t, "docs.yml")
 	readOnly := map[string]string{"contents": "read"}
 	if diff := cmp.Diff(readOnly, workflow.Permissions); diff != "" {
 		t.Errorf("workflow permissions (-want +got):\n%s", diff)
 	}
-	for name, job := range workflow.Jobs {
-		if job.Environment != nil || (job.Permissions != nil && !cmp.Equal(readOnly, job.Permissions)) {
-			t.Errorf("job %s can publish: %v %v", name, job.Environment, job.Permissions)
-		}
-		for _, step := range job.Steps {
-			if strings.HasPrefix(step.Uses, "actions/upload-pages-artifact@") || strings.HasPrefix(step.Uses, "actions/deploy-pages@") {
-				t.Errorf("job %s uses %s", name, step.Uses)
-			}
-		}
+	if len(workflow.Jobs) != 2 {
+		t.Fatalf("jobs = %d", len(workflow.Jobs))
+	}
+	build, deploy := workflow.Jobs["build"], workflow.Jobs["deploy"]
+	if build.Environment != nil || build.Permissions != nil {
+		t.Errorf("the build job can publish: %v %v", build.Environment, build.Permissions)
+	}
+	checkSiteUpload(t, build)
+	want := map[string]string{"pages": "write", "id-token": "write"}
+	if diff := cmp.Diff(want, deploy.Permissions); diff != "" || deploy.If != onlyMain || deploy.Needs != "build" {
+		t.Errorf("deployment: if %q, needs %v, permissions (-want +got):\n%s", deploy.If, deploy.Needs, diff)
+	}
+	if len(deploy.Steps) != 1 || !strings.HasPrefix(deploy.Steps[0].Uses, "actions/deploy-pages@") {
+		t.Errorf("the deployment job does more than deploy: %v", deploy.Steps)
 	}
 }
 
-// Exit code 183 cancels a Read the Docs build before it can publish.
-func TestReadTheDocsCancelsUnpublishedVersions(t *testing.T) {
+func checkSiteUpload(t *testing.T, build authorityJob) {
+	t.Helper()
+	uploads := 0
+	for _, step := range build.Steps {
+		if !strings.HasPrefix(step.Uses, "actions/upload-pages-artifact@") {
+			continue
+		}
+		uploads++
+		if step.If != onlyMain || step.With["path"] != "docs/_build/html" {
+			t.Errorf("site upload: if %q, with %v", step.If, step.With)
+		}
+	}
+	if uploads != 1 {
+		t.Errorf("site uploads = %d", uploads)
+	}
+}
+
+// Exit code 183 cancels a Read the Docs build. A pull request preview is
+// cancelled, and a published version builds.
+func TestReadTheDocsBuildsOnlyPublishedVersions(t *testing.T) {
 	data, err := os.ReadFile("../../../../../.readthedocs.yaml")
 	if err != nil {
 		t.Fatal(err)
@@ -130,10 +158,15 @@ func TestReadTheDocsCancelsUnpublishedVersions(t *testing.T) {
 	if err = yaml.Unmarshal(data, &config); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.CommandContext(t.Context(), "bash", "-ec", strings.Join(config.Build.Jobs.PostCheckout, "\n")) // #nosec G204 G702 -- Execute the repository-owned step without credentials.
-	cmd.Env = append(commandEnvironment(), "READTHEDOCS_VERSION_TYPE=external", "READTHEDOCS_VERSION=2082")
-	err = cmd.Run()
-	if exit := (*exec.ExitError)(nil); !errors.As(err, &exit) || exit.ExitCode() != 183 {
-		t.Errorf("the build continues: %v", err)
+	for versionType, want := range map[string]int{"external": 183, "branch": 0, "tag": 0} {
+		cmd := exec.CommandContext(t.Context(), "bash", "-ec", strings.Join(config.Build.Jobs.PostCheckout, "\n")) // #nosec G204 G702 -- Execute the repository-owned step without credentials.
+		cmd.Env = append(commandEnvironment(), "READTHEDOCS_VERSION_TYPE="+versionType, "READTHEDOCS_VERSION=2082")
+		code := 0
+		if exit := (*exec.ExitError)(nil); errors.As(cmd.Run(), &exit) {
+			code = exit.ExitCode()
+		}
+		if code != want {
+			t.Errorf("%s build: exit code %d, want %d", versionType, code, want)
+		}
 	}
 }

@@ -91,7 +91,7 @@ func sdlReleaseFixture(t *testing.T) (*sdlFixture, *releaseFixture, options) {
 	f.sha = sdlGitTree(t, f.root, f.files)
 	fixtureJSON(t, filepath.Join(f.root, sdlSelectionPath), f.selection)
 	released.identity.Repository = "OpenRAE/sdl"
-	released.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/go-cutover"
+	released.identity.WorkflowRef = "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"
 	released.identity.SourceSHA = f.sha
 	for key, value := range map[string]string{"GITHUB_REPOSITORY": released.identity.Repository, "GITHUB_WORKFLOW_REF": released.identity.WorkflowRef, "GITHUB_WORKFLOW_SHA": released.identity.WorkflowSHA, "GITHUB_RUN_ID": released.identity.RunID, "GITHUB_RUN_ATTEMPT": released.identity.RunAttempt} {
 		t.Setenv(key, value)
