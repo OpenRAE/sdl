@@ -97,6 +97,7 @@ Every subject, sidecar and the index require a maintained `gh attestation verify
 The verifier pins the certificate's source and signer digests to the protected workflow revision.
 
 The trusted attester supplies a standard SLSA v1 predicate with the candidate SHA and run invocation.
+The predicate has each parameter of the [GitHub workflow build type](https://actions.github.io/buildtypes/workflow/v1). GitHub refuses an incomplete predicate.
 Admission checks those authenticated predicate fields against the independently resolved candidate and current run.
 The certificate's source digest cannot stand in for the candidate SHA when the revisions differ.
 The producer must match the reviewed issuer, repository and workflow.

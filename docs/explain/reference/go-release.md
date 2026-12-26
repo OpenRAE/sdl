@@ -53,6 +53,7 @@ It uses `/usr/bin/gh attestation verify` from the hosted runner.
 It requires authenticated provenance for all six files, including the index.
 The expected candidate SHA, workflow revision and current run remain separate values.
 The certificate identifies the protected workflow revision; the signed SLSA predicate binds the candidate and run.
+The source reference in the predicate must name the branch of the protected workflow.
 
 `--emit-subjects PATH` applies only to verification.
 The path must be new, and its parent must exist without symbolic links.

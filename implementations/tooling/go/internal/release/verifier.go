@@ -47,8 +47,9 @@ func verifyStatement(data []byte, expected releaseIdentity, record asset) error 
 	if statement.PredicateType != "https://slsa.dev/provenance/v1" || statement.Predicate.RunDetails.Metadata.Invocation != invocation {
 		return refuse(runIdentityMismatchCode)
 	}
+	_, ref, _ := strings.Cut(expected.WorkflowRef, "@")
 	dependencies := statement.Predicate.BuildDefinition.Dependencies
-	if len(dependencies) != 1 || dependencies[0].URI != "git+https://github.com/"+expected.Repository || dependencies[0].Digest["gitCommit"] != expected.SourceSHA {
+	if len(dependencies) != 1 || dependencies[0].URI != "git+https://github.com/"+expected.Repository+"@"+ref || dependencies[0].Digest["gitCommit"] != expected.SourceSHA {
 		return refuse(runIdentityMismatchCode)
 	}
 	matches := 0

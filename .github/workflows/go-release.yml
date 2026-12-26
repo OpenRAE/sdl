@@ -158,6 +158,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
           RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          BUILDER_REF: ${{ job.workflow_ref }}
         run: |
           set -euo pipefail
           version="${RELEASE_TAG#implementations/go/v}"
@@ -166,10 +167,14 @@ jobs:
           expected_evidence="$(printf '%s\n' 'f build-inventory.json' 'f release-evidence-index.json' "f rae-${version}-source.tar.gz.cdx.json" "f raes-mcp-${version}-linux-amd64.tar.gz.cdx.json" | LC_ALL=C sort)"
           test "$(find evidence -mindepth 1 -maxdepth 1 -printf '%y %f\n' | LC_ALL=C sort)" = "${expected_evidence}"
           sha256sum dist/* evidence/*
+          # GitHub refuses a predicate without each parameter of this build type:
+          # https://actions.github.io/buildtypes/workflow/v1
           jq -n --arg repository "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" \
-            --arg workflow "${GITHUB_WORKFLOW_REF}" --arg workflow_sha "${GITHUB_WORKFLOW_SHA}" \
+            --arg workflow "${GITHUB_WORKFLOW_REF}" --arg ref "${GITHUB_WORKFLOW_REF##*@}" --arg builder "${BUILDER_REF}" \
+            --arg event "${GITHUB_EVENT_NAME}" --arg repository_id "${GITHUB_REPOSITORY_ID}" \
+            --arg owner_id "${GITHUB_REPOSITORY_OWNER_ID}" --arg runner "${RUNNER_ENVIRONMENT}" \
             --arg invocation "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
-            '{buildDefinition:{buildType:"https://actions.github.io/buildtypes/workflow/v1",externalParameters:{workflow:($workflow|ltrimstr($repository+"/")|split("@")|{ref:.[1],repository:("https://github.com/"+$repository),path:.[0]})},internalParameters:{workflow_sha:$workflow_sha},resolvedDependencies:[{uri:("git+https://github.com/"+$repository),digest:{gitCommit:$sha}}]},runDetails:{builder:{id:("https://github.com/"+$workflow)},metadata:{invocationId:$invocation}}}' > "${RUNNER_TEMP}/provenance.json"
+            '{buildDefinition:{buildType:"https://actions.github.io/buildtypes/workflow/v1",externalParameters:{workflow:($workflow|ltrimstr($repository+"/")|split("@")|{ref:.[1],repository:("https://github.com/"+$repository),path:.[0]})},internalParameters:{github:{event_name:$event,repository_id:$repository_id,repository_owner_id:$owner_id,runner_environment:$runner}},resolvedDependencies:[{uri:("git+https://github.com/"+$repository+"@"+$ref),digest:{gitCommit:$sha}}]},runDetails:{builder:{id:("https://github.com/"+$builder)},metadata:{invocationId:$invocation}}}' > "${RUNNER_TEMP}/provenance.json"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
