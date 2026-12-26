@@ -9,7 +9,7 @@ import (
 )
 
 // TestVersionMatchesTheReleaseManifest keeps the Go version on the release
-// that Release Please records.
+// that Release Please records. The record is empty until the first Go release.
 func TestVersionMatchesTheReleaseManifest(t *testing.T) {
 	raw, err := os.ReadFile("../../../../../.release-please-manifest.json")
 	if err != nil {
@@ -19,7 +19,11 @@ func TestVersionMatchesTheReleaseManifest(t *testing.T) {
 	if err = json.Unmarshal(raw, &releases); err != nil {
 		t.Fatal(err)
 	}
-	if got := release.Version(); got != releases["."] {
-		t.Fatalf("Version() = %q, release manifest = %q", got, releases["."])
+	recorded, released := releases["."]
+	if got := release.Version(); released && got != recorded {
+		t.Fatalf("Version() = %q, release manifest = %q", got, recorded)
+	}
+	if !released && len(releases) != 0 {
+		t.Fatalf("release manifest has no root package: %v", releases)
 	}
 }

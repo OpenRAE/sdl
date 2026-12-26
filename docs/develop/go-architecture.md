@@ -119,7 +119,7 @@ P3 coordinated multi-process, multi-tenant service remains a nonclaim.
 
 The [native release design](../decisions/issue-1802-go-release-design.md) adds `releaseevidence` in the tooling module.
 It prepares Go archives, SBOMs and admission evidence with protected policy.
-The activation change runs the protected dry run. A second change installs the publisher.
+The activation change ran the protected dry run. A second change installed the publisher.
 
 ## Data flows and protection boundaries
 

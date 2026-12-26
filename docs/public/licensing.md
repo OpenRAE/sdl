@@ -70,4 +70,4 @@ The index binds each file to a digest and to the resolved release commit.
 Use `releaseevidence verify-sdl` with the resolved release SHA and tag.
 The verifier checks attestations through `gh attestation verify`.
 Admission emits the asset names, sizes, and digests only after all checks pass.
-See the [release reference](https://github.com/OpenRAE/sdl/blob/go-cutover/docs/explain/reference/go-release.md) for the commands and limits.
+See the [release reference](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/go-release.md) for the commands and limits.

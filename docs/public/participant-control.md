@@ -1,7 +1,7 @@
 # Control participant input and output
 
 Select a task that sets what may cross a participant boundary and retains the right evidence.
-These routes use the prepared Go checkout. Each route needs the exact compiled policy and installed owners.
+Each route needs the exact compiled policy and installed owners.
 A manifest declaration alone does not install enforcement.
 
 ## Before you start
@@ -146,7 +146,7 @@ The stub test double declares all six participant-policy features
 `unsupported`. Some tests use stronger manifests. Those tests do not make the
 stub a native implementation. OpenRAE ships no concrete backend. Start with the
 [backend guide](backends.md). Then read the
-[feature-admission implementation](https://github.com/OpenRAE/sdl/tree/go-cutover/implementations/go/backend),
+[feature-admission implementation](https://github.com/OpenRAE/sdl/tree/main/implementations/go/backend),
 and
 [finite participant-policy probes](https://github.com/OpenRAE/runtime/tree/1aee4a442f94bc8db707bec835aed1789d673452/implementations/go/runtime/conformance).
 

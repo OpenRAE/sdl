@@ -31,6 +31,26 @@ With the guidance profile, users get:
 The profile is not a permission system and does not execute SDL. It is a
 read-only guidance surface.
 
+## Supported routes
+
+The guidance tools work from a released `raes-mcp` executable and from a source build.
+The build puts copies of the documents in the executable. The guidance tools do not write files.
+
+| Route | Command | Source of the documents |
+| --- | --- | --- |
+| Release | `raes-mcp` | Copies from the tagged source |
+| Source build | [Build the server](../../public/guides/mcp.md#build-and-connect), then run it | Copies from the checkout at build time |
+
+You can start the server from any directory.
+It does not read documents from the current directory or from a repository above the executable.
+
+The executable includes the guidance profile, and the documents and examples that the reference tools return.
+It does not include all the files that `source_refs` names.
+Read those files at the tag of your release:
+
+1. Call `raes_reference_manifests`. The `processor.identity.version` field gives the version of the release.
+2. Open `https://github.com/OpenRAE/sdl/blob/implementations/go/v<version>/<path>`. Replace `<path>` with the source reference.
+
 ## MCP tool
 
 Call `raes_agent_guidance` after `raes_tool_surface` and before an agent starts

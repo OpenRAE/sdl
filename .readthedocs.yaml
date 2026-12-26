@@ -6,12 +6,12 @@ build:
     golang: "1.26"
   apt_packages: [jq]
   jobs:
-    # Issue #1804 provisions the locked Go toolchain and enables publication.
-    # Cancel branch and preview builds now.
+    # Exit code 183 cancels the build of a pull request preview.
     post_checkout:
-      - exit 183
+      - if [ "$READTHEDOCS_VERSION_TYPE" = external ]; then exit 183; fi
     build:
       html:
-        - make -C docs docs-local
+        # The build uses the locked Go toolchain. Read the Docs requires one entry in `tools`.
+        - go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "$HOME/go-kit")" && PATH="$go_bin:$PATH" make -C docs docs-local
         - mkdir -p "$READTHEDOCS_OUTPUT/html"
         - cp -R docs/_build/html/. "$READTHEDOCS_OUTPUT/html/"

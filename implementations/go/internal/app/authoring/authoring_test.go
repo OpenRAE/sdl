@@ -155,3 +155,17 @@ func TestEntityDisplayStopsAtTheDepthLimit(t *testing.T) {
 		t.Errorf("Summarize() of entities nested past the depth limit has no truncation marker:\n%s", got)
 	}
 }
+
+func TestOverviewStatesTheAssertionRules(t *testing.T) {
+	got := service(t).Overview()
+	for _, want := range []string{
+		"Objective success references invariant or postcondition `assertions`.",
+		"Workflow predicates and events reference precondition `assertions`.",
+		"`conditions` only declare probes.",
+		"| `events` | Triggered actions combining precondition assertions + injects |",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("Overview() does not contain %q", want)
+		}
+	}
+}

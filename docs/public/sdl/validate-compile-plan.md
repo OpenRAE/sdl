@@ -480,7 +480,7 @@ Correct the named declaration after a validation failure, then repeat validation
 Do not treat the intentional `capture.offer-missing` plan failure as permission to execute.
 Delete your local scenario, `plan.json` when the exercise is finished.
 No native cleanup is needed because no backend ran.
-Read the [Go command source](https://github.com/OpenRAE/sdl/tree/go-cutover/implementations/go/command/authoring) and [artifact concepts](../concepts.md) after completing the exercise.
+Read the [Go command source](https://github.com/OpenRAE/sdl/tree/main/implementations/go/command/authoring) and [artifact concepts](../concepts.md) after completing the exercise.
 
 ## Know where OpenRAE stops
 

@@ -16,6 +16,11 @@ import (
 
 func publicDoc(t *testing.T, name string) string {
 	t.Helper()
+	return repositoryDoc(t, "docs/public/"+name)
+}
+
+func repositoryDoc(t *testing.T, name string) string {
+	t.Helper()
 	root, err := os.OpenRoot("../../../..")
 	if err != nil {
 		t.Fatal(err)
@@ -25,7 +30,7 @@ func publicDoc(t *testing.T, name string) string {
 			t.Error(closeErr)
 		}
 	}()
-	content, err := root.ReadFile("docs/public/" + name)
+	content, err := root.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,6 +135,24 @@ func TestPublicGoLibraryExample(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) { checkDocClient(t, binary, test.args, test.code, test.out) })
 	}
+}
+
+func TestFamilySelectionExample(t *testing.T) {
+	page := repositoryDoc(t, "docs/explain/sdl/variation-points.md")
+	block := func(language string) string {
+		found := regexp.MustCompile("(?s)```" + language + "\\n(.*?\\n)```").FindStringSubmatch(page)
+		if found == nil {
+			t.Fatalf("the page has no %s block", language)
+		}
+		return found[1]
+	}
+	directory := t.TempDir()
+	writeDocFixture(t, directory, "payload-family.sdl.yaml", block("yaml"))
+	binary := filepath.Join(directory, "select-member")
+	runDocGo(t, "build", "-mod=readonly", "-o", binary, writeDocFixture(t, directory, "main.go", block("go")))
+	want := block("text")
+	t.Chdir(directory)
+	checkDocClient(t, binary, nil, 0, want)
 }
 
 func checkDocClient(t *testing.T, binary string, args []string, wantCode int, wantOut string) {

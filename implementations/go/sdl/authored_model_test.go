@@ -85,6 +85,19 @@ func TestAssertionUsesRequireTheirRole(t *testing.T) {
 	}
 }
 
+// A condition can realize a declared proposition only.
+func TestConditionBindsADeclaredProposition(t *testing.T) {
+	const binding = "conditions:\n  probe: {proposition: ready, command: /bin/true, interval: 15}\n"
+	if err := parseText(t, assertionScenario+binding); err != nil {
+		t.Fatalf("a condition with a declared proposition was refused: %v\n%s", err, boundaryFindings(err))
+	}
+	err := parseText(t, assertionScenario+strings.Replace(binding, "ready", "absent", 1))
+	want := "Condition 'probe' proposition 'absent' not in propositions section"
+	if found := boundaryFindings(err); !strings.Contains(found, want) {
+		t.Errorf("findings = %s; want %q", found, want)
+	}
+}
+
 func TestScenarioModelRefusesUndeclaredFields(t *testing.T) {
 	if err := parseText(t, "name: closed\nnodes: {web: {type: compute}}\n"); err != nil {
 		t.Fatalf("the declared fields were refused: %v", err)

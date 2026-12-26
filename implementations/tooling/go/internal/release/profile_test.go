@@ -22,4 +22,8 @@ func TestNativeReviewedReleaseProfile(t *testing.T) {
 	if profile.Repository != "OpenRAE/sdl" || profile.Binary != "raes-mcp" || len(profile.Targets) != 1 {
 		t.Errorf("profile=%v", profile)
 	}
+	want := producer{Issuer: "https://token.actions.githubusercontent.com", Repository: "OpenRAE/sdl", WorkflowRef: "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"}
+	if len(profile.Producers) != 1 || profile.Producers[0] != want {
+		t.Errorf("producers=%v", profile.Producers)
+	}
 }

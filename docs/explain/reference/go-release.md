@@ -1,7 +1,7 @@
 # Native artifact tooling
 
 The Go release command prepares the SDL module and its `raes-mcp` executable.
-Release Please and the publisher are not installed until the dry run passes.
+Release Please and the publisher run only on `main`.
 [ADR-107](../../decisions/adrs/adr-107-artifact-promotion-and-release-admission.md) defines admission and publication authority.
 The [design](../../decisions/issue-1802-go-release-design.md) defines the artifact and evidence contracts.
 The [case inventory](go-release-case-inventory.md) records the coverage of the earlier Python release cases.
@@ -55,6 +55,8 @@ The expected candidate SHA, workflow revision and current run remain separate va
 The certificate identifies the protected workflow revision; the signed SLSA predicate binds the candidate and run.
 The source reference in the predicate must name the branch of the protected workflow.
 
+The `workflow_ref` value in the index names the workflow that started the run. The certificate names the workflow that signed.
+
 `--emit-subjects PATH` applies only to verification.
 The path must be new, and its parent must exist without symbolic links.
 Complete admission creates one atomic `assets=JSON` line with all six names, sizes and digests.
@@ -67,40 +69,31 @@ JSON has a nesting limit of 512 and the shared limit of 4,300 integer digits.
 The verifier has a 120-second deadline; each Go subprocess has a ten-minute deadline, and the MCP smoke has 30 seconds.
 Links, special files, undeclared output files, missing subjects and ambiguous verifier results cause refusal.
 
-## Protected dry run
+## Release workflows
 
-`.github/workflows/go-release.yml` provides a dry run on `main` or `go-cutover`.
-Changes to the native workflow or release tooling trigger it after merge to `go-cutover`.
-This protected push route makes the first observation possible before the workflow reaches the default branch.
-The manual route uses `workflow_dispatch`, subject to GitHub's [default-branch availability rule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
-An empty source input selects the protected workflow commit.
-The tag input labels the evidence; it creates no Git tag or GitHub Release.
-
-The workflow calls canonical verification for the exact candidate.
-It builds in a read-only job, signs in a separate attester and admits with protected tooling and policy.
+`.github/workflows/release-please.yml` starts on a push to `main`.
+It maintains the release PR, binds the draft Release, and calls `.github/workflows/go-release.yml`.
+That workflow runs only on `main`, and it calls canonical verification for the exact release commit.
+It builds in a read-only job, signs in a separate attester, and admits with protected tooling and policy.
 The candidate never executes with signing or publication authority.
-The dry run has no publication job.
-Its Actions artifacts expire after seven days.
+`.github/workflows/go-publish.yml` publishes the admitted files.
 
 The `install-go.sh` script installs the locked Go toolchain from the protected revision.
-The build job installs the existing distribution-provided Bubblewrap capability and verifies that its namespaces work.
+The build job installs the Bubblewrap package of the distribution and verifies that its namespaces work.
 Local fixtures test verifier behavior; they do not prove a real signature or grant admission authority.
-The protected hosted dry run supplies that observation after the workflow is available on its protected branch.
 
-## Prepared production files
+## Version and publication
 
-`implementations/tooling/release/` contains the production workflow and Release Please settings.
-They are prepared files, not active workflows.
-Activation installs the reusable Go build and publisher workflows and replaces the root release workflow and settings together.
-The parent invokes the existing Release Please adapter with `--native`.
-
-The initial manifest is empty.
-The activation must select the first independent Go version and configure the reviewed `bootstrap-sha` before the adapter can create its first release PR.
-The Python release history does not allocate that version.
+`release-please-config.json` and `.release-please-manifest.json` hold the Release Please settings and the released version.
+The manifest is empty until the first Go release.
+`initial-version` selects 0.16.0 for that release.
+`bootstrap-sha` starts its notes after the last Python release, 0.15.0.
+The adapter `implementations/tooling/release-please/run.cjs` selects the commits by Git ancestry.
 Subdirectory tags publish `github.com/OpenRAE/rae/implementations/go`; major versions above 1 require a separate module-path decision.
 
 Release Please creates a draft bound to its exact source SHA and numeric Release ID.
 `force-tag-creation` stays false: a Go module tag makes source available to module consumers.
+The intake step selects that draft from the Release list, because GitHub finds only published Releases by tag.
 The publisher creates that tag only after admission and successful asset readback.
 It accepts an existing tag only when its fully dereferenced commit matches the admitted source.
 A failed reference listing never establishes absence.

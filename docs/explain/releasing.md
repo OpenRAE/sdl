@@ -12,10 +12,7 @@ A release publishes the Go module `github.com/OpenRAE/rae/implementations/go` an
 [OpenRAE/runtime](https://github.com/OpenRAE/runtime) publishes the `raes` executable.
 The [release reference](reference/go-release.md) gives the commands, inputs, files, and limits.
 
-The active `.github/workflows/go-release.yml` is a dry run. It builds, signs, and admits the files, and it does not publish.
-The publisher and its Release Please settings are prepared in `implementations/tooling/release/`.
-The [activation runbook](../migration/go-cutover.md#install-the-publisher) installs them after the dry run passes.
-The sequence below describes the installed publisher.
+The first Go release is 0.16.0. Its notes start after the last Python release, 0.15.0.
 
 <a id="how-a-release-happens"></a>
 
@@ -61,8 +58,8 @@ The `openrae-sdl` Python distributions stay at their published versions. No late
 
 ## Configuration
 
-- `implementations/tooling/release/release-please-config.json` gives the Go release type, the tag form, and the changelog sections.
-- `implementations/tooling/release/manifest.json` becomes the version source of truth at the first Go release.
+- `release-please-config.json` gives the Go release type, the first version, the tag form, and the changelog sections.
+- `.release-please-manifest.json` is the version source of truth. It is empty until the first Go release.
 - `implementations/go/internal/base/release/release.go` holds the version literal that Release Please rewrites.
 - `implementations/tooling/release/profile.json` fixes the target, the entry points, and the source selection.
 - `.github/workflows/canonical-verification.yml` is the verification graph for both CI and the release workflow.
@@ -88,15 +85,16 @@ $ gh attestation verify raes-mcp-<version>-linux-amd64.tar.gz \
     --signer-workflow OpenRAE/sdl/.github/workflows/go-release.yml
 ```
 
-## Release bookkeeping does not re-run checks
+## Release bookkeeping does not re-run CI
 
 The release PR and the back-merge PR from `main` to `dev` change only the files that Release Please manages.
 These are `CHANGELOG.md`, `.release-please-manifest.json`, and `implementations/go/internal/base/release/release.go`.
-The check workflows list exactly these files under `paths-ignore`.
-Every check already ran on the `dev` to `main` promotion (#1266).
+The CI, documentation, title and body workflows list exactly these files under `paths-ignore`.
+Their checks already ran on the `dev` to `main` promotion (#1266).
+The sign-off, CodeQL and maintainer gate workflows have no such filter.
 
-The required checks therefore never report on these two PRs. An administrator merges both.
-Any other change in either PR starts the full check suite again.
+The required checks of the CI, title and body workflows therefore never report on these two PRs. An administrator merges both.
+Any other change in either PR removes this exclusion.
 The `dev` merge queue (ADR-122) does not block the back-merge, because its ruleset lets administrators bypass the queue.
 
 Publication verification always runs. The Release stays a draft until the canonical graph passes for the exact commit.
@@ -112,12 +110,20 @@ The publisher compares each file and completes only the outstanding work:
 | --- | --- |
 | File not attached | Uploads it and reads the stored bytes back. |
 | File already attached | Keeps it after a byte comparison. |
+| Incomplete upload on a draft | Deletes the incomplete file and uploads it again. |
 | Uncertain outcome | Reads the Release and compares bytes before it does anything. |
 | Release query fails | Stops. An unavailable answer is never read as "not published". |
 | Same version, different bytes | Stops. This is an incident, not a retry. |
 
+A re-run of a failed `release-please` job can create a second draft for the same tag. The `resolve-release` job then stops.
+Delete the newer draft, and re-run the failed jobs.
+
 A re-run uses the original workflow definition. It does not get a fix that merged later.
 If the workflow has a defect, or the artifacts expired, stop and publish a new patch version through the normal process.
+
+Merge the repair as a `fix` change. The next release PR starts after the release commit of the version that did not publish.
+Delete the draft of that version. Its entry stays in `CHANGELOG.md`.
+
 If the Release holds different bytes, find their origin first. Do not overwrite the file, move the tag, or rebuild.
 
 ## Verify branch and tag controls

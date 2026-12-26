@@ -65,6 +65,6 @@ backend-contract surfaces.
 Both commands accept `--format text`; JSON remains the default.
 The report separates requested scope, achieved scope, support gaps, and evidence limits.
 Fixture success proves no native backend execution.
-See the [Go command source](https://github.com/OpenRAE/sdl/tree/go-cutover/implementations/go/command/authoring) for the command implementation.
+See the [Go command source](https://github.com/OpenRAE/sdl/tree/main/implementations/go/command/authoring) for the command implementation.
 
 Read [artifact concepts](concepts.md) for the boundary between accepted structure and realized behavior.

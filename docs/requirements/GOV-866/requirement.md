@@ -25,8 +25,8 @@ Issue 866 is a hard-cutover project rename that needs a durable governance and t
 - IMPLEMENTS → PULL_REQUEST `879` (PR #879 fix(release): publish package as raes)
 - IMPLEMENTS → ADR `docs/decisions/adrs/adr-093-raes-rename-and-compatibility-boundaries.md` (ADR-093 RAES rename and compatibility boundaries)
 - IMPLEMENTS → DOCUMENTATION `docs/migration/raes-rename.md` (RAES hard cutover migration map)
-- IMPLEMENTS → CONFIG `release-please-config.json` (release-please package name set to raes)
-- IMPLEMENTS → CONFIG `.github/workflows/release-please.yml` (release workflow validates raes wheel artifacts)
+- IMPLEMENTS → CONFIG `release-please-config.json` (Release Please settings of the Go module)
+- IMPLEMENTS → CONFIG `.github/workflows/release-please.yml` (Release workflow of the Go module and `raes-mcp`)
 - IMPLEMENTS → SPEC `specs/agent-guidance/agent-guidance.yaml` (RAES canonical agent guidance profile id)
 - IMPLEMENTS → CODE_FILE `implementations/tooling/go/governance/guidance.go`
 - TESTS → TEST `implementations/go/internal/adapter/mcp/server_test.go`

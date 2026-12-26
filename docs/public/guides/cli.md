@@ -10,7 +10,7 @@ These instructions use local files and the composed command tree of the referenc
 
 Save the [first scenario](../_static/examples/first-scenario.sdl.yaml) as `scenario.sdl.yaml`.
 For the portable-record check, save the
-[successful operation fixture](https://github.com/OpenRAE/sdl/blob/go-cutover/contracts/fixtures/control-plane/operation-status-v1/valid/succeeded.json)
+[successful operation fixture](https://github.com/OpenRAE/sdl/blob/main/contracts/fixtures/control-plane/operation-status-v1/valid/succeeded.json)
 as `operation-status.json`. You need read access to both files.
 Run these commands from the directory that holds your input files.
 

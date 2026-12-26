@@ -83,15 +83,13 @@ func TestProtectedJobsInstallGoFromOneReviewedRevision(t *testing.T) {
 func TestGoInstallerNeverRunsFromACandidate(t *testing.T) {
 	root := os.DirFS("../../../../..")
 	installs := 0
-	for _, pattern := range []string{".github/workflows/*.yml", "implementations/tooling/release/*.yml"} {
-		names, err := fs.Glob(root, pattern)
-		if err != nil || len(names) == 0 {
-			t.Fatalf("%s: %v, %v", pattern, names, err)
-		}
-		for _, name := range names {
-			for job, steps := range allWorkflowSteps(t, root, name) {
-				installs += checkCandidateOrder(t, name+": job "+job, steps)
-			}
+	names, err := fs.Glob(root, ".github/workflows/*.yml")
+	if err != nil || len(names) == 0 {
+		t.Fatalf("workflows: %v, %v", names, err)
+	}
+	for _, name := range names {
+		for job, steps := range allWorkflowSteps(t, root, name) {
+			installs += checkCandidateOrder(t, name+": job "+job, steps)
 		}
 	}
 	if installs == 0 {

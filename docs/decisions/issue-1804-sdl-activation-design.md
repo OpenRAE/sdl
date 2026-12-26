@@ -1,6 +1,6 @@
 # SDL source and verification after extraction
 
-This design covers delivery 2 of #1804.
+This design covers deliveries 2 and 3 of #1804.
 
 Delivery 2 has two pull requests into `go-cutover`.
 The first adds the Go installer, license evaluation and Go traceability while Python stays active.
@@ -8,7 +8,7 @@ The second pins the protected jobs to the merged result and removes Python.
 
 The [source index](issue-1804-sdl-activation-index.md) identifies the inputs at `7dbfca0e7b2a90152bf8ed059f4381070d4ec4a2`.
 The [migration procedure](../migration/go-cutover.md) separates activation from publication.
-This design gives no publication authority.
+Delivery 2 gives no publication authority. The section [Publisher](#publisher) covers delivery 3.
 
 ## Product boundary
 
@@ -488,6 +488,25 @@ The [Go module reference](https://go.dev/ref/mod) defines version tags for a mod
 The [Go command reference](https://go.dev/cmd/go/#hdr-Internal_Directories) defines access to internal packages.
 GitHub can bind a check to its [source application](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 The [merge group event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#merge_group) has its own commit identity.
+
+## Publisher
+
+Delivery 3 installs the prepared release workflows after the protected dry run passes.
+
+| Subject | Decision |
+| --- | --- |
+| First version | 0.16.0. The maintainer selected it. It continues the sequence after 0.15.0. |
+| Release notes | They start after the commit of `v0.15.0`. |
+| Breaking change below 1.0.0 | It increases the minor version, as #2109 decided. |
+| Settings location | The repository root. One location prevents a second version record. |
+| Signer | Only `go-release.yml` on `main`. The `go-cutover` identity ended with the dry run. |
+| Documentation | Only the deployment job on `main` publishes to GitHub Pages. Read the Docs builds the versions that its project settings select. The configuration cancels pull request previews. |
+
+The intake step reads the Release list. GitHub finds only published Releases by tag, so a search by tag does not find the draft.
+
+`TestReleaseIntakeBindsOneUntaggedDraft` checks the intake step.
+`TestDocumentationPublishesOnlyFromMain` checks the documentation rights.
+`run.test.cjs` checks the first version and its commit range with the release engine.
 
 ## Typed API commitments
 

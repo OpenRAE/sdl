@@ -1,34 +1,40 @@
-name: Go release dry run
+name: Build and admit Go release artifacts
 
 on:
-  push:
-    branches: [go-cutover]
-    paths:
-      - .github/workflows/go-release.yml
-      - implementations/tooling/release/**
-      - implementations/tooling/go/internal/release/**
-      - implementations/tooling/go/cmd/releaseevidence/**
-  workflow_dispatch:
+  workflow_call:
     inputs:
       source-sha:
-        description: Exact candidate commit; empty selects this protected workflow commit
         type: string
-        default: ""
+        required: true
+      base-sha:
+        type: string
+        required: true
       tag:
-        description: Independent Go module tag for the dry run; no tag is created
         type: string
-        default: implementations/go/v0.0.0
+        required: true
+      release-id:
+        type: string
+        required: true
+      release-is-draft:
+        type: boolean
+        required: true
+      publish:
+        type: boolean
+        default: false
+    outputs:
+      published:
+        value: ${{ jobs.publish.outputs.published }}
 
 permissions:
   contents: read
 
 concurrency:
-  group: go-release-dry-run
+  group: go-release
   cancel-in-progress: false
 
 jobs:
   resolve:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/go-cutover'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -36,6 +42,8 @@ jobs:
       source_sha: ${{ steps.resolve.outputs.source_sha }}
       base_sha: ${{ steps.resolve.outputs.base_sha }}
       tag: ${{ steps.resolve.outputs.tag }}
+      release_id: ${{ steps.resolve.outputs.release_id }}
+      release_is_draft: ${{ steps.resolve.outputs.release_is_draft }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,17 +54,24 @@ jobs:
         id: resolve
         env:
           INPUT_SHA: ${{ inputs.source-sha }}
-          INPUT_TAG: ${{ github.event_name == 'push' && 'implementations/go/v0.0.0' || inputs.tag }}
+          INPUT_TAG: ${{ inputs.tag }}
           WORKFLOW_SHA: ${{ github.workflow_sha }}
+          INPUT_BASE: ${{ inputs.base-sha }}
+          RELEASE_ID: ${{ inputs.release-id }}
+          RELEASE_DRAFT: ${{ inputs.release-is-draft }}
         run: |
           set -euo pipefail
-          source_sha="${INPUT_SHA:-${WORKFLOW_SHA}}"
+          source_sha="${INPUT_SHA}"
           [[ "${source_sha}" =~ ^[0-9a-f]{40}$ ]]
           [[ "${INPUT_TAG}" =~ ^implementations/go/v[01]\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$(git cat-file -t "${source_sha}")" = commit
           git merge-base --is-ancestor "${source_sha}" "${WORKFLOW_SHA}"
           base_sha="$(git rev-parse "${source_sha}^")"
           [[ "${base_sha}" =~ ^[0-9a-f]{40}$ ]]
+          test "${base_sha}" = "${INPUT_BASE}"
+          [[ "${RELEASE_ID}" =~ ^[1-9][0-9]*$ ]]
+          [[ "${RELEASE_DRAFT}" = true || "${RELEASE_DRAFT}" = false ]]
+          printf 'release_id=%s\nrelease_is_draft=%s\n' "${RELEASE_ID}" "${RELEASE_DRAFT}" >> "${GITHUB_OUTPUT}"
           printf 'source_sha=%s\nbase_sha=%s\ntag=%s\n' "${source_sha}" "${base_sha}" "${INPUT_TAG}" >> "${GITHUB_OUTPUT}"
 
   verify-source:
@@ -113,13 +128,14 @@ jobs:
         env:
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
           RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_ID: ${{ needs.resolve.outputs.release_id }}
           GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           set -euo pipefail
           go -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/releaseevidence" ./cmd/releaseevidence
           "${RUNNER_TEMP}/releaseevidence" build-sdl --repo-root "${GITHUB_WORKSPACE}" \
             --candidate-root "${GITHUB_WORKSPACE}/candidate" --source-sha "${SOURCE_SHA}" \
-            --release-tag "${RELEASE_TAG}" --distribution-dir "${RUNNER_TEMP}/dist" --evidence-dir "${RUNNER_TEMP}/evidence"
+            --release-tag "${RELEASE_TAG}" --release-id "${RELEASE_ID}" --distribution-dir "${RUNNER_TEMP}/dist" --evidence-dir "${RUNNER_TEMP}/evidence"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: go-release-distributions-${{ needs.resolve.outputs.source_sha }}
@@ -134,12 +150,9 @@ jobs:
           retention-days: 7
 
   attest:
+    # This condition keeps the default rule that each needed job must succeed.
     needs: [resolve, verify-source, build]
-    if: >-
-      always()
-      && needs.resolve.result == 'success'
-      && needs.verify-source.result == 'success'
-      && needs.build.result == 'success'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -158,6 +171,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
           RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_ID: ${{ needs.resolve.outputs.release_id }}
           BUILDER_REF: ${{ job.workflow_ref }}
         run: |
           set -euo pipefail
@@ -185,6 +199,8 @@ jobs:
           push-to-registry: false
 
   admit:
+    outputs:
+      assets: ${{ steps.admit.outputs.assets }}
     needs: [resolve, verify-source, build, attest]
     if: >-
       always()
@@ -235,9 +251,11 @@ jobs:
           /usr/bin/bwrap --unshare-all --unshare-user --disable-userns --die-with-parent --new-session --clearenv \
             --cap-drop ALL --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 /usr/bin/true
       - name: Admit with protected code and policy
+        id: admit
         env:
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
           RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_ID: ${{ needs.resolve.outputs.release_id }}
           GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -246,7 +264,43 @@ jobs:
           go -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/releaseevidence" ./cmd/releaseevidence
           "${RUNNER_TEMP}/releaseevidence" verify-sdl --repo-root "${GITHUB_WORKSPACE}" \
             --candidate-root "${GITHUB_WORKSPACE}/candidate" --source-sha "${SOURCE_SHA}" \
-            --release-tag "${RELEASE_TAG}" --distribution-dir "${GITHUB_WORKSPACE}/dist" --evidence-dir "${GITHUB_WORKSPACE}/evidence" \
+            --release-tag "${RELEASE_TAG}" --release-id "${RELEASE_ID}" --distribution-dir "${GITHUB_WORKSPACE}/dist" --evidence-dir "${GITHUB_WORKSPACE}/evidence" \
             --emit-subjects "${RUNNER_TEMP}/admitted.env"
           test -s "${RUNNER_TEMP}/admitted.env"
-          echo 'Go release dry run reached artifact admission. No publication was authorized.'
+          test "$(wc -l < "${RUNNER_TEMP}/admitted.env")" -eq 1
+          cat "${RUNNER_TEMP}/admitted.env" >> "${GITHUB_OUTPUT}"
+
+  publication-authorized:
+    needs: [resolve, verify-source, build, attest, admit]
+    if: >-
+      always()
+      && needs.resolve.result == 'success'
+      && needs.verify-source.result == 'success'
+      && needs.build.result == 'success'
+      && needs.attest.result == 'success'
+      && needs.admit.result == 'success'
+      && inputs.publish
+      && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require the bound release object
+        env:
+          RELEASE_ID: ${{ needs.resolve.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          [[ "${RELEASE_ID}" =~ ^[1-9][0-9]*$ ]]
+
+  publish:
+    needs: [resolve, admit, publication-authorized]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/go-publish.yml
+    with:
+      source-sha: ${{ needs.resolve.outputs.source_sha }}
+      tag: ${{ needs.resolve.outputs.tag }}
+      release-id: ${{ needs.resolve.outputs.release_id }}
+      release-is-draft: ${{ needs.resolve.outputs.release_is_draft == 'true' }}
+      assets: ${{ needs.admit.outputs.assets }}

@@ -63,7 +63,7 @@ This requirement comes from the requirement inventory expansion. Reusable assets
 - IMPLEMENTS → CODE_FILE `implementations/tooling/go/governance/release_workflows.go`
 - IMPLEMENTS → CODE_FILE `implementations/tooling/go/internal/release/admission.go`
 - IMPLEMENTS → CODE_FILE `implementations/tooling/go/internal/release/verifier.go`
-- IMPLEMENTS → CONFIG `.github/workflows/release-please.yml` (Evidence generation, protected signing, admission gate, and durable retention)
+- IMPLEMENTS → CONFIG `.github/workflows/go-release.yml` (Evidence generation, protected signing, and admission gate)
 - IMPLEMENTS → CONFIG `implementations/tooling/admission-policy.json` (Approved release producer identities)
 - TESTS → TEST `implementations/tooling/go/internal/release/admission_test.go`
 - TESTS → TEST `implementations/tooling/go/internal/release/command_failures_test.go`

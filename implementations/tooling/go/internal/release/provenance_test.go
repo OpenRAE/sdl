@@ -61,45 +61,41 @@ func writeProvenance(t *testing.T, f *releaseFixture, script string) []byte {
 // GitHub refuses a predicate that does not have each parameter of its workflow
 // build type: https://actions.github.io/buildtypes/workflow/v1.
 func TestProvenanceStepWritesTheGitHubWorkflowBuildType(t *testing.T) {
-	for _, name := range []string{".github/workflows/go-release.yml", "implementations/tooling/release/go-release.yml"} {
-		t.Run(name, func(t *testing.T) {
-			f := nativeFixture(t)
-			script, env := provenanceStep(t, filepath.Join("../../../../..", name))
-			if env["BUILDER_REF"] != "${{ job.workflow_ref }}" {
-				t.Errorf("builder = %q; want the workflow that defines the job", env["BUILDER_REF"])
-			}
-			var got map[string]any
-			data := writeProvenance(t, f, script)
-			if err := json.Unmarshal(data, &got); err != nil {
-				t.Fatal(err)
-			}
-			repository := "https://github.com/OpenRAE/rae"
-			want := map[string]any{
-				"buildDefinition": map[string]any{
-					"buildType": "https://actions.github.io/buildtypes/workflow/v1",
-					"externalParameters": map[string]any{"workflow": map[string]any{
-						"ref": "refs/heads/go-cutover", "repository": repository, "path": ".github/workflows/release-please.yml",
-					}},
-					"internalParameters": map[string]any{
-						"github": map[string]any{
-							"event_name": "push", "repository_id": "7", "repository_owner_id": "8", "runner_environment": "github-hosted",
-						},
-					},
-					"resolvedDependencies": []any{map[string]any{
-						"uri": "git+" + repository + "@refs/heads/go-cutover", "digest": map[string]any{"gitCommit": f.identity.SourceSHA},
-					}},
-				},
-				"runDetails": map[string]any{
-					"builder":  map[string]any{"id": repository + "/.github/workflows/go-release.yml@refs/heads/go-cutover"},
-					"metadata": map[string]any{"invocationId": repository + "/actions/runs/42/attempts/1"},
-				},
-			}
-			if diff := cmp.Diff(want, got); diff != "" {
-				t.Errorf("predicate (-want +got):\n%s", diff)
-			}
-			checkAdmittedPredicate(t, f, got)
-		})
+	f := nativeFixture(t)
+	script, env := provenanceStep(t, "../../../../../.github/workflows/go-release.yml")
+	if env["BUILDER_REF"] != "${{ job.workflow_ref }}" {
+		t.Errorf("builder = %q; want the workflow that defines the job", env["BUILDER_REF"])
 	}
+	var got map[string]any
+	data := writeProvenance(t, f, script)
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	repository := "https://github.com/OpenRAE/rae"
+	want := map[string]any{
+		"buildDefinition": map[string]any{
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": map[string]any{"workflow": map[string]any{
+				"ref": "refs/heads/go-cutover", "repository": repository, "path": ".github/workflows/release-please.yml",
+			}},
+			"internalParameters": map[string]any{
+				"github": map[string]any{
+					"event_name": "push", "repository_id": "7", "repository_owner_id": "8", "runner_environment": "github-hosted",
+				},
+			},
+			"resolvedDependencies": []any{map[string]any{
+				"uri": "git+" + repository + "@refs/heads/go-cutover", "digest": map[string]any{"gitCommit": f.identity.SourceSHA},
+			}},
+		},
+		"runDetails": map[string]any{
+			"builder":  map[string]any{"id": repository + "/.github/workflows/go-release.yml@refs/heads/go-cutover"},
+			"metadata": map[string]any{"invocationId": repository + "/actions/runs/42/attempts/1"},
+		},
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("predicate (-want +got):\n%s", diff)
+	}
+	checkAdmittedPredicate(t, f, got)
 }
 
 func checkAdmittedPredicate(t *testing.T, f *releaseFixture, predicate map[string]any) {

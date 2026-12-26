@@ -11,11 +11,6 @@
       "issuer": "https://token.actions.githubusercontent.com",
       "repository": "OpenRAE/sdl",
       "workflow_ref": "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"
-    },
-    {
-      "issuer": "https://token.actions.githubusercontent.com",
-      "repository": "OpenRAE/sdl",
-      "workflow_ref": "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/go-cutover"
     }
   ]
 }

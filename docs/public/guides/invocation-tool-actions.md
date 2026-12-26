@@ -123,5 +123,5 @@ Closing an invocation withholds pending children but does not undo native effect
 The tool implementation owns native cleanup after verified cessation.
 
 External tool behavior is unverified without the exact implementation release, admitted binding, dispatch receipt, native readback, and cleanup evidence.
-Read the [Go backend interfaces](https://github.com/OpenRAE/sdl/blob/go-cutover/implementations/go/backend/optional.go)
+Read the [Go backend interfaces](https://github.com/OpenRAE/sdl/blob/main/implementations/go/backend/optional.go)
 and [delivery-tool semantics](https://github.com/OpenRAE/sdl/blob/main/specs/formal/participant-semantics/delivery-tool-actions.md).

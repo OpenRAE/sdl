@@ -144,7 +144,8 @@
       "limitation": "Conditions are probe realizations and cannot substitute command success for truth.",
       "evidence": [
         {"kind": "implementation", "path": "implementations/go/internal/sdl/authoring/semantic_propositions.go", "claim": "Explicit condition-to-proposition binding."},
-        {"kind": "test", "path": "implementations/go/processor/planning/capability_refusals_test.go", "claim": "Evaluator capability support and rejection cases."}
+        {"kind": "test", "path": "implementations/go/processor/planning/capability_refusals_test.go", "claim": "Evaluator capability support and rejection cases."},
+        {"kind": "test", "path": "implementations/go/sdl/authored_model_test.go", "claim": "Acceptance of a declared proposition and refusal of an undeclared proposition."}
       ]
     },
     {

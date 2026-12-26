@@ -162,9 +162,21 @@ func TestNativeDocumentationLinkTargets(t *testing.T) {
 		})
 	}
 	files := nativeDocumentationFixture(t)
-	files["site/index.html"] = `<a href="mailto:docs@example.invalid">Mail</a><a href="https://github.com/OpenRAE/rae/tree/main">Source</a><a href="/rae">Home</a>`
+	files["site/index.html"] = `<a href="mailto:docs@example.invalid">Mail</a><a href="https://github.com/OpenRAE/sdl/tree/main">Source</a><a href="https://github.com/OpenRAE/sdl/blob/main/docs/public/index.md#guide">Page source</a><a href="/rae">Home</a>`
 	if report := checkNativeDocumentation(t, files, publicDocsLinksCheck); report.ExitCode != 0 {
 		t.Fatalf("valid handles and repository links failed: %v", report.Findings)
+	}
+}
+
+// The site publishes from main, so a source link to main must exist in the checked revision.
+func TestNativeDocumentationSourceLinksMatchTheCheckout(t *testing.T) {
+	for _, target := range []string{"blob/main/docs/public/absent.md", "tree/main/absent", "blob/main/%2e%2e/outside"} {
+		t.Run(target, func(t *testing.T) {
+			files := nativeDocumentationFixture(t)
+			files["site/index.html"] = fmt.Sprintf(`<a href=%q>Source</a>`, "https://github.com/OpenRAE/sdl/"+target)
+			report := checkNativeDocumentation(t, files, "public-docs")
+			requireNativeDocumentationFinding(t, report, nativeHome)
+		})
 	}
 }
 

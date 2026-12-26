@@ -1,9 +1,9 @@
 # Objective semantics
 
-Implementer-facing reference for the declarative-objective semantics (`SEM-207`),
-governed by ADR-016. The formal artifact is
-{download}`specs/formal/objectives/declarative-objective-semantics.md <../../../specs/formal/objectives/declarative-objective-semantics.md>`;
-this note is the working summary.
+This is the reference for developers who implement `SEM-207` (declarative
+objective semantics). ADR-016 governs it. The formal file is
+{download}`specs/formal/objectives/declarative-objective-semantics.md <../../../specs/formal/objectives/declarative-objective-semantics.md>`.
+This note is the working summary.
 
 ## What an objective is
 
@@ -72,7 +72,7 @@ rule. Thus a change to a success assertion refreshes the objective and each
 objective that depends on it.
 
 A compiled address has a kind, such as `evaluation.objective.<n>` or
-`orchestration.story.<n>`. Thus a condition and an objective with the same SDL
+`orchestration.story.<n>`. Thus an assertion and an objective with the same SDL
 name stay different.
 
 ## Cross-stage agreement

@@ -22,7 +22,7 @@ The SDL release does not contain the `raes` executable.
 The repositories have independent versions; matching version numbers do not establish compatibility.
 
 The release rehearsal records the SDL candidate, contract identities, checksums, and installation results.
-The [cutover reference](https://github.com/OpenRAE/sdl/blob/go-cutover/docs/migration/go-cutover.md) links to that record.
+The [cutover reference](https://github.com/OpenRAE/sdl/blob/main/docs/migration/go-cutover.md) links to that record.
 Select an exact published version. Do not select `latest` or treat a checkout as a release.
 
 For deployment migration, read the same cutover reference.
