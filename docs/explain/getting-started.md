@@ -79,6 +79,9 @@ go -C implementations/go build -mod=readonly -o ../../.cache/raes-mcp ./cmd/raes
 .cache/raes-mcp
 ```
 
+If you have a released `raes-mcp` executable, run it from any directory.
+The [agent guidance profile](sdl/agent-guidance.md#supported-routes) describes both routes.
+
 Start with `raes_tool_surface`, then inspect `raes_agent_guidance` and `raes_intended_use_profiles`.
 Use `sdl_claims_assessment` before making research or readiness claims.
 These tools do not execute participant actions or start a live range.

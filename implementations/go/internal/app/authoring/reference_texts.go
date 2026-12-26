@@ -27,14 +27,14 @@ composition fields, and optional authoring sections organized by concern.
 | ` + "`" + `features` + "`" + ` | Software (Service/Configuration/Artifact) deployed to compute nodes |
 | ` + "`" + `conditions` + "`" + ` | Health checks (command+interval or library source) |
 
-Per ADR-073 the OCR scoring pipeline (` + "`" + `metrics` + "`" + ` / ` + "`" + `evaluations` + "`" + ` / ` + "`" + `tlos` + "`" + ` / ` + "`" + `goals` + "`" + `) and ` + "`" + `agents.reward_calculator` + "`" + ` were removed from the SDL. Objective success references observable state (` + "`" + `conditions` + "`" + `); graded scoring, reward, and evaluation outputs live in the experiment/evaluator plane (ADR-055/064/069).
+Per ADR-073 the OCR scoring pipeline (` + "`" + `metrics` + "`" + ` / ` + "`" + `evaluations` + "`" + ` / ` + "`" + `tlos` + "`" + ` / ` + "`" + `goals` + "`" + `) and ` + "`" + `agents.reward_calculator` + "`" + ` were removed from the SDL. Objective success references invariant or postcondition ` + "`" + `assertions` + "`" + `. Workflow predicates and events reference precondition ` + "`" + `assertions` + "`" + `. ` + "`" + `conditions` + "`" + ` only declare probes. Graded scoring, reward, and evaluation outputs live in the experiment/evaluator plane (ADR-055/064/069).
 
 ### Exercise Orchestration
 | Section | Purpose |
 |---------|---------|
 | ` + "`" + `entities` + "`" + ` | Teams, organizations, people (recursive hierarchy) |
 | ` + "`" + `injects` + "`" + ` | Actions between entities |
-| ` + "`" + `events` + "`" + ` | Triggered actions combining conditions + injects |
+| ` + "`" + `events` + "`" + ` | Triggered actions combining precondition assertions + injects |
 | ` + "`" + `scripts` + "`" + ` | Timed event sequences with human-readable durations |
 | ` + "`" + `stories` + "`" + ` | Top-level orchestration grouping scripts |
 
