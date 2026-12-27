@@ -1,11 +1,8 @@
 name: Canonical Verification
 
 # One exact-SHA admission graph shared by protected-branch CI and release
-# publication. It preserves the existing proof-bearing nox verification lanes and
-# the ADR-103 coverage authority, but distributes the default-marker test suite
-# across deterministic concurrent shards (#935) so a full run finishes sooner and
-# SonarCloud can start as soon as the combined coverage is ready instead of after
-# the whole graph. Optional and networked jobs remain in the calling CI workflow.
+# publication. The Go lanes own static checks, tests, proofs and the coverage
+# floor. Optional and networked jobs remain in the calling CI workflow.
 #
 # The caller sees this reusable workflow as one atomic job, so it exposes two
 # decoupled outcomes: `gate-outcome` (every required test/coverage/policy/proof
@@ -35,6 +32,11 @@ on:
         required: false
         default: false
         type: boolean
+      race-tests:
+        description: Run the Go race test lanes in addition to the coverage lanes
+        required: false
+        default: true
+        type: boolean
       sonar-pull-request:
         description: Queued pull request number; set only for a merge group
         required: false
@@ -61,17 +63,61 @@ permissions:
   contents: read
 
 env:
-  # The number of concurrent default-suite shards. Keep this equal to the length
-  # of the test-shard matrix below; the reducer's completeness proof fails closed
-  # if they ever drift. There is no per-module shard table (#935).
-  RAES_CI_SHARD_COUNT: "8"
+  # Same reviewed Ubuntu base as the development container.
+  RAES_GO_TEST_SANDBOX_IMAGE: docker.io/library/ubuntu@sha256:a61567bd31828687156d735ea8eb01ba4e37636e225dd6a48ba94136a70d9d61
 
 jobs:
+  # Each verification job checks out inputs.ref and runs its code. Admit only the
+  # commit that triggered this run, or a commit in its history, so that no caller
+  # can route other code into the run's cache and token scope (CodeQL CWE-349).
+  # The triggering ref already trusts its own history.
+  trust-ref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      go-modules: ${{ steps.go-modules.outputs.paths }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit only the triggering commit or its history
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+          TRIGGER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${REQUESTED_REF}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "The verified ref must be a full lowercase commit SHA, got '${REQUESTED_REF}'" >&2
+            exit 1
+          fi
+          if [ "${REQUESTED_REF}" = "${TRIGGER_SHA}" ]; then
+            echo "Verified ref ${REQUESTED_REF} is the triggering commit"
+            exit 0
+          fi
+          if git merge-base --is-ancestor "${REQUESTED_REF}" "${TRIGGER_SHA}"; then
+            echo "Verified ref ${REQUESTED_REF} is in the history of ${TRIGGER_SHA}"
+            exit 0
+          fi
+          echo "Refusing ${REQUESTED_REF}: it is not the triggering commit ${TRIGGER_SHA} or in its history" >&2
+          exit 1
+      - name: Read the admitted Go module paths
+        id: go-modules
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          paths=$(git show "${REQUESTED_REF}:implementations/architecture.json" | jq -ce '
+            [.modules[].dir] | select(length > 0 and length == (unique | length)) |
+            select(all(.[]; test("^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)+$")))')
+          echo "paths=${paths}" >> "${GITHUB_OUTPUT}"
+
   proof-archive:
     # The official proof archive host is not always reachable, so the Actions
     # cache keeps a verified copy, keyed by the locked digest. This job checks
     # out the triggering commit, never a caller-selected ref, so code under
     # verification cannot write the cache.
+    needs: trust-ref
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -90,24 +136,17 @@ jobs:
           path: .canonical-tool-inputs/archives/isabelle
           key: isabelle-raw-${{ steps.isabelle-lock.outputs.sha256 }}
           lookup-only: true
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.isabelle-cache.outputs.cache-hit != 'true'
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        if: steps.isabelle-cache.outputs.cache-hit != 'true'
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
       - name: Fetch the locked proof archive with the qualified client
         # Ubuntu 22.04's native curl predates the qualified client floor, so the
         # proof host receives the exact reviewed archive as a verified local input.
         # The client verifies the size and the digest before the cache keeps it.
         if: steps.isabelle-cache.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          "${go_bin}/go" -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/devartifact" ./cmd/devartifact
           mkdir .canonical-tool-inputs
-          uv run --project implementations/python --frozen python -m tools.bootstrap_profile fetch-inputs \
+          "${RUNNER_TEMP}/devartifact" --repo-root "${PWD}" bootstrap fetch-inputs \
             proof-ubuntu-22.04-x86_64 .canonical-tool-inputs --artifact-id isabelle \
             --locator-ref official-isabelle-release
       - name: Save the verified proof archive
@@ -117,28 +156,131 @@ jobs:
           path: .canonical-tool-inputs/archives/isabelle
           key: isabelle-raw-${{ steps.isabelle-lock.outputs.sha256 }}
 
+  go-proof-build:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    outputs:
+      go-proof-revision: ${{ steps.go-proof.outputs.revision }}
+      go-proof-binary-sha256: ${{ steps.go-proof.outputs.binary_sha256 }}
+      go-proof-coverage-binary-sha256: ${{ steps.go-proof.outputs.coverage_binary_sha256 }}
+      go-proof-inputs-sha256: ${{ steps.go-proof.outputs.inputs_sha256 }}
+      go-proof-qualification-sha256: ${{ steps.go-proof.outputs.qualification_sha256 }}
+      go-capture-replay-sha256: ${{ steps.go-proof.outputs.capture_replay_sha256 }}
+      go-capture-tool-sha256: ${{ steps.go-proof.outputs.capture_tool_sha256 }}
+      go-crossing-capture-sha256: ${{ steps.go-proof.outputs.crossing_capture_sha256 }}
+      go-crossing-model-sha256: ${{ steps.go-proof.outputs.crossing_model_sha256 }}
+      go-crossing-inputs-sha256: ${{ steps.go-proof.outputs.crossing_inputs_sha256 }}
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The proof configuration binds files from the source history.
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: Build the portable Go proof and qualification binaries
+        id: go-proof
+        env:
+          GOTOOLCHAIN: local
+          GOFLAGS: -mod=readonly
+          GOWORK: "off"
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          proof="${RUNNER_TEMP}/go-proof"
+          mkdir "${proof}"
+          go_tool="$(command -v go)"
+          "${go_tool}" -C implementations/tooling/go mod download
+          "${go_tool}" -C implementations/go mod download
+          "${go_tool}" -C implementations/go mod verify
+          "${go_tool}" -C implementations/tooling/go mod verify
+          export GOPROXY=off GOSUMDB=off
+          "${go_tool}" -C implementations/tooling/go build -mod=readonly -trimpath -buildvcs=true -o "${proof}/prooftool" ./cmd/prooftool
+          "${go_tool}" -C implementations/tooling/go build -mod=readonly -trimpath -buildvcs=true \
+            -cover -covermode=atomic -coverpkg=./... -o "${proof}/prooftool-coverage" ./cmd/prooftool
+          "${go_tool}" -C implementations/tooling/go build -mod=readonly -trimpath -buildvcs=true -o "${proof}/researchcapture" ./cmd/researchcapture
+          "${go_tool}" -C implementations/tooling/go build -mod=readonly -trimpath -buildvcs=true -cover -covermode=atomic -coverpkg=./... -o "${proof}/researchcapture-crossing" ./cmd/researchcapture
+          "${go_tool}" -C implementations/tooling/go build -mod=readonly -trimpath -buildvcs=true -o "${proof}/crossingcheck" -cover -covermode=atomic -coverpkg=./... ./cmd/crossingcheck
+          "${go_tool}" -C implementations/tooling/go list -mod=readonly -deps -json ./cmd/crossingcheck ./cmd/researchcapture ./cmd/prooftool > "${proof}/crossing-tooling-closure.json"
+          module_cache="$("${go_tool}" env GOMODCACHE)"
+
+          "${go_tool}" -C implementations/tooling/go test -c -trimpath -covermode=atomic -coverpkg=./... \
+            -o "${proof}/qualification.test" ./install
+          "${go_tool}" -C implementations/tooling/go test -c -trimpath -covermode=atomic -coverpkg=./... \
+            -o "${proof}/capture-replay.test" ./internal/researchcapture
+          go_sha="$(jq -er '.artifacts[] | select(.artifact_id == "go") | .platforms[]
+            | select(.platform_id == "linux-x86_64") | .raw_manifest[0].sha256' implementations/tooling/artifacts.lock.json)"
+          "${proof}/prooftool" proof inputs --go-executable "${go_tool}" --go-archive-sha256 "${go_sha}" > "${proof}/inputs.json"
+          "${proof}/researchcapture" --repo-root "${GITHUB_WORKSPACE}" crossing closure "${proof}" "${module_cache}"
+          tar -C "${module_cache}" -czf "${proof}/crossing-modules.tar.gz" --null --verbatim-files-from -T "${proof}/crossing-cache-paths.nul"
+          (
+            cd "${proof}"
+            sha256sum crossing-tooling-closure.json crossing-modules.tar.gz > crossing-inputs.sha256
+          )
+          # A differently built executable must refuse the admitted proof configuration.
+          mkdir "${proof}/coverage"
+          status=0
+          GOCOVERDIR="${proof}/coverage" "${proof}/prooftool-coverage" proof inputs \
+            --go-executable "${go_tool}" --go-archive-sha256 "${go_sha}" 2>"${RUNNER_TEMP}/coverage-proof-refusal.log" || status=$?
+          test "${status}" -eq 1
+          grep -Fx 'participant-opacity-proof: the proof binary differs from the build of the approved inputs' \
+            "${RUNNER_TEMP}/coverage-proof-refusal.log"
+          {
+            printf 'revision=%s\n' "$(git rev-parse --verify HEAD)"
+            printf 'binary_sha256=%s\n' "$(sha256sum "${proof}/prooftool" | cut -d ' ' -f 1)"
+            printf 'coverage_binary_sha256=%s\n' "$(sha256sum "${proof}/prooftool-coverage" | cut -d ' ' -f 1)"
+            printf 'inputs_sha256=%s\n' "$(sha256sum "${proof}/inputs.json" | cut -d ' ' -f 1)"
+            printf 'qualification_sha256=%s\n' "$(sha256sum "${proof}/qualification.test" | cut -d ' ' -f 1)"
+            printf 'capture_replay_sha256=%s\n' "$(sha256sum "${proof}/capture-replay.test" | cut -d ' ' -f 1)"
+            printf 'capture_tool_sha256=%s\n' "$(sha256sum "${proof}/researchcapture" | cut -d ' ' -f 1)"
+            printf 'crossing_capture_sha256=%s\n' "$(sha256sum "${proof}/researchcapture-crossing" | cut -d ' ' -f 1)"
+            printf 'crossing_model_sha256=%s\n' "$(sha256sum "${proof}/crossingcheck" | cut -d ' ' -f 1)"
+            printf 'crossing_inputs_sha256=%s\n' "$(sha256sum "${proof}/crossing-inputs.sha256" | cut -d ' ' -f 1)"
+          } >> "${GITHUB_OUTPUT}"
+      - name: Carry the Go proof and qualification binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-proof-binaries-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-proof
+          if-no-files-found: error
+          retention-days: 1
+
   generic-tool-local-inputs:
     needs: proof-archive
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
       - name: Fetch locked generic-tool inputs with the qualified client
         run: |
+          set -euo pipefail
+          go -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/devartifact" ./cmd/devartifact
           mkdir .canonical-tool-inputs
-          uv run --project implementations/python --frozen python -m tools.bootstrap_profile fetch-inputs \
+          "${RUNNER_TEMP}/devartifact" --repo-root "${PWD}" bootstrap fetch-inputs \
             public-ubuntu-24.04-x86_64 .canonical-tool-inputs \
-            --artifact-id conftest --artifact-id gitleaks --artifact-id osv-scanner --artifact-id vale
+            --artifact-id conftest --artifact-id doc-tools --artifact-id gitleaks \
+            --artifact-id osv-scanner --artifact-id ste-cli --artifact-id vale
       - name: Read the locked proof archive identity
         id: isabelle-lock
         run: |
@@ -166,12 +308,12 @@ jobs:
         # this job fetches the archive itself.
         if: steps.isabelle-cache.outputs.cache-hit != 'true'
         run: |
-          uv run --project implementations/python --frozen python -m tools.bootstrap_profile fetch-inputs \
+          "${RUNNER_TEMP}/devartifact" --repo-root "${PWD}" bootstrap fetch-inputs \
             proof-ubuntu-22.04-x86_64 .canonical-tool-inputs --artifact-id isabelle \
             --locator-ref official-isabelle-release
       - name: Fetch the locked model checker
         run: >-
-          uv run --project implementations/python --frozen python -m tools.bootstrap_profile fetch-inputs
+          "${RUNNER_TEMP}/devartifact" --repo-root "${PWD}" bootstrap fetch-inputs
           model-check-ubuntu-26.04-x86_64 .canonical-tool-inputs --artifact-id mcrl2
       - name: Carry locked generic-tool inputs to the dependent jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -182,23 +324,15 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  model-check:
-    needs: generic-tool-local-inputs
+  go-model-check:
+    needs: [generic-tool-local-inputs, go-proof-build]
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
       - name: Receive locked inputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -208,254 +342,115 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y bubblewrap dpkg util-linux libc6 libstdc++6 libgcc-s1
-      - name: Admit the locked model checker
-        run: >-
-          uv run --project implementations/tooling/python --frozen --no-default-groups
-          python -m tools.mcrl2_tool acquire
-          --local-input .canonical-tool-inputs/archives/mcrl2/mcrl2-202607.0_x86_64.deb
-      - name: Prepare the locked Python verification environment
-        run: uv sync --project implementations/python --frozen --all-extras
-      - name: Check the current finite model and negative controls
-        env:
-          PYTHONPATH: implementations/python/packages:.
-          RAES_REQUIREMENT_UID: SEM-232
-        run: >-
-          uv run --offline --no-sync --project implementations/tooling/python --frozen --no-default-groups
-          nox -f noxfile.py -s participant-crossing-machine-check
-
-  # Deterministic concurrent shards of the default-marker suite. Each shard owns a
-  # SHA-256 partition of the collected node ids, runs xdist within its shard, and
-  # emits a combinable coverage data file plus an ownership manifest. Shards are
-  # credential-free and need no locked tool inputs (pure pytest).
-  test-shard:
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
-      - name: Run deterministic test shard
-        env:
-          # Write coverage/manifest artifacts under the runner temp dir, never the
-          # checkout: a new top-level directory in the checkout would fail the
-          # authority-boundary policy that the integration lane exercises.
-          RAES_SHARD_COUNT: ${{ env.RAES_CI_SHARD_COUNT }}
-          RAES_SHARD_INDEX: ${{ matrix.shard }}
-          RAES_SHARD_SOURCE_SHA: ${{ inputs.ref }}
-          RAES_VERIFY_COVERAGE_FILE: ${{ runner.temp }}/shard-out/.coverage.shard-${{ matrix.shard }}
-          RAES_SHARD_MANIFEST: ${{ runner.temp }}/shard-out/shard-${{ matrix.shard }}.json
-        run: |
-          mkdir -p "${{ runner.temp }}/shard-out"
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-shard
-      - name: Upload shard coverage data and ownership manifest
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-shard-${{ matrix.shard }}-${{ inputs.ref }}
-          path: |
-            ${{ runner.temp }}/shard-out/.coverage.shard-${{ matrix.shard }}
-            ${{ runner.temp }}/shard-out/shard-${{ matrix.shard }}.json
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 1
-
-  # Integration-marker suite with disposable self-hosted ledger and engine
-  # fixtures. Its coverage joins the shards before the line floor and Sonar
-  # gates, including the native service paths rather than skipping them.
-  # Integration-marked policy tests exercise installed generic tools, so this
-  # lane installs them from the same-run locked inputs.
-  integration:
-    needs: generic-tool-local-inputs
-    runs-on: ubuntu-24.04
-    services:
-      ledger:
-        # Disposable fixture credentials; no production data or identities.
-        image: docker.io/library/postgres@sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df
-        env:
-          POSTGRES_DB: rae_ledger
-          POSTGRES_USER: rae_ledger
-          POSTGRES_PASSWORD: integration-only
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U rae_ledger -d rae_ledger"
-          --health-interval 5s --health-timeout 5s --health-retries 12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
-      - name: Receive locked generic-tool inputs
+      - name: Receive the Go proof binary for model-tool qualification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: canonical-generic-tool-inputs-${{ inputs.ref }}
-          path: .canonical-tool-inputs
-      - name: Install locked generic tools from local inputs
-        run: >-
-          uv run --project implementations/tooling/python --frozen --no-default-groups
-          python -m tools.bootstrap_profile
-          generic-tools --local-input-root .canonical-tool-inputs
-      - name: Fetch and verify the locked Temporal test server
-        run: |
-          mkdir -p implementations/tooling/.cache/runtime-integration-inputs
-          uv run --project implementations/tooling/python --frozen --no-default-groups python -m tools.bootstrap_profile fetch-inputs \
-            public-ubuntu-24.04-x86_64 implementations/tooling/.cache/runtime-integration-inputs --artifact-id temporal-cli-runtime-test
-          uv run --project implementations/tooling/python --frozen --no-default-groups python -m implementations.tooling.runtime_execution_ci \
-            implementations/tooling/.cache/runtime-integration-inputs/archives/temporal-cli-runtime-test/temporal_cli_1.9.1_linux_amd64.tar.gz \
-            implementations/tooling/.cache/runtime-integration-inputs/bin/temporal
-      - name: Run integration lane
+          name: go-proof-binaries-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-proof
+      - name: Qualify the locked model checker and its decisions
         env:
-          RAES_EXECUTION_INTEGRATION: "1"
-          RAES_TEST_PG_HOST: "127.0.0.1"
-          RAES_TEMPORAL_CLI: ${{ github.workspace }}/implementations/tooling/.cache/runtime-integration-inputs/bin/temporal
-          RAES_VERIFY_COVERAGE_FILE: ${{ runner.temp }}/shard-out/.coverage.integration
-        run: |
-          mkdir -p "${{ runner.temp }}/shard-out"
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-integration-lane
-      - name: Upload integration coverage data
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-integration-${{ inputs.ref }}
-          path: ${{ runner.temp }}/shard-out/.coverage.integration
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 1
-
-  # Static hygiene, repository policy (requirement-aware, base-diff), lint,
-  # governed contract graph, and deterministic docs. These lanes produce no
-  # coverage; they run in parallel with the shards.
-  checks:
-    needs: generic-tool-local-inputs
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          ref: ${{ inputs.ref }}
-      - name: Bind verification to the exact commit and resolve policy base
-        id: commit
-        env:
-          EXPECTED_SHA: ${{ inputs.ref }}
-          REQUESTED_BASE_SHA: ${{ inputs.base-rev }}
+          BUILD_REVISION: ${{ needs.go-proof-build.outputs.go-proof-revision }}
+          BINARY_SHA256: ${{ needs.go-proof-build.outputs.go-proof-coverage-binary-sha256 }}
         run: |
           set -euo pipefail
-          if ! printf '%s\n' "${EXPECTED_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "Canonical verification requires a full lowercase commit SHA, got '${EXPECTED_SHA}'" >&2
-            exit 1
-          fi
-          actual_sha="$(git rev-parse HEAD)"
-          if [ "${actual_sha}" != "${EXPECTED_SHA}" ]; then
-            echo "Checkout mismatch: expected ${EXPECTED_SHA}, got ${actual_sha}" >&2
-            exit 1
-          fi
-          base_sha="${REQUESTED_BASE_SHA}"
-          if ! printf '%s\n' "${base_sha}" | grep -Eq '^[0-9a-f]{40}$' \
-            || [ "${base_sha}" = "0000000000000000000000000000000000000000" ] \
-            || [ "${base_sha}" = "${EXPECTED_SHA}" ] \
-            || ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
-            if ! base_sha="$(git rev-parse "${EXPECTED_SHA}^")"; then
-              echo "Cannot resolve a policy base for root commit ${EXPECTED_SHA}" >&2
-              exit 1
-            fi
-          fi
-          echo "Verified exact commit ${EXPECTED_SHA}; policy base ${base_sha}"
-          echo "base_rev=${base_sha}" >> "${GITHUB_OUTPUT}"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+          proof="${RUNNER_TEMP}/go-proof"
+          model_tool="${proof}/prooftool-coverage"
+          test "$(git rev-parse --verify HEAD)" = "${BUILD_REVISION}"
+          printf '%s  %s\n' "${BINARY_SHA256}" "${model_tool}" | sha256sum --check --strict
+          chmod u+x "${model_tool}"
+          export GOCOVERDIR="${RUNNER_TEMP}/go-model-coverage"
+          mkdir "${GOCOVERDIR}"
+          archive=".canonical-tool-inputs/archives/mcrl2/mcrl2-202607.0_x86_64.deb"
+          "${model_tool}" mcrl2 acquire --local-input "${archive}"
+          "${model_tool}" mcrl2 check-installation
+          printf 'des (0, 0, 1)\n' > "${proof}/empty.aut"
+          printf 'des (0, 1, 1)\n(0,"crossing.request",0)\n' > "${proof}/visible.aut"
+          for case in empty:true visible:false; do
+            "${model_tool}" mcrl2 compare --mode bisim --left "${proof}/empty.aut" --right "${proof}/${case%%:*}.aut" \
+              | jq -e --argjson expected "${case#*:}" '. == {equivalent: $expected, formula: null}'
+          done
+      - name: Run the Go participant machine check
+        env:
+          BUILD_REVISION: ${{ needs.go-proof-build.outputs.go-proof-revision }}
+          CAPTURE_SHA256: ${{ needs.go-proof-build.outputs.go-crossing-capture-sha256 }}
+          PROOF_SHA256: ${{ needs.go-proof-build.outputs.go-proof-binary-sha256 }}
+          MODEL_SHA256: ${{ needs.go-proof-build.outputs.go-crossing-model-sha256 }}
+          INPUTS_SHA256: ${{ needs.go-proof-build.outputs.go-crossing-inputs-sha256 }}
+        run: |
+          set -euo pipefail
+          proof="${RUNNER_TEMP}/go-proof"
+          test "$(git rev-parse --verify HEAD)" = "${BUILD_REVISION}"
+          printf '%s  %s\n' "${CAPTURE_SHA256}" "${proof}/researchcapture-crossing" \
+            "${PROOF_SHA256}" "${proof}/prooftool" "${MODEL_SHA256}" "${proof}/crossingcheck" \
+            "${INPUTS_SHA256}" "${proof}/crossing-inputs.sha256" | sha256sum --check --strict
+          (cd "${proof}" && sha256sum --check --strict crossing-inputs.sha256)
+          chmod u+x "${proof}/researchcapture-crossing" "${proof}/prooftool" "${proof}/crossingcheck"
+          module_cache="${HOME}/go/pkg/mod"
+          mkdir -p "${module_cache}"
+          tar -C "${module_cache}" -xzf "${proof}/crossing-modules.tar.gz"
+          archive="${GITHUB_WORKSPACE}/.canonical-tool-inputs/archives/mcrl2/mcrl2-202607.0_x86_64.deb"
+          export GOCOVERDIR="${RUNNER_TEMP}/go-model-coverage"
+          "${proof}/researchcapture-crossing" crossing \
+            --model-tool "${proof}/crossingcheck" --model-tool-sha256 "${MODEL_SHA256}" \
+            --validation-tool "${proof}/crossingcheck" --validation-tool-sha256 "${MODEL_SHA256}" \
+            --proof-tool "${proof}/prooftool" --proof-tool-sha256 "${PROOF_SHA256}" \
+            --coverage-dir "${RUNNER_TEMP}/go-crossing-coverage" \
+            --module-cache "${module_cache}" \
+            --build-closure "${proof}/crossing-tooling-closure.json=$(sha256sum "${proof}/crossing-tooling-closure.json" | cut -d ' ' -f 1)" \
+            --mcrl2-archive "${archive}" --export-dir "${RUNNER_TEMP}/go-crossing-candidate" > "${proof}/crossing-run.json"
+          capture="$(jq -er .path "${proof}/crossing-run.json")"
+          jq -e --arg expected "${CAPTURE_SHA256}" ' .executables.coordinator == $expected' "${capture}/run.json" > /dev/null
+          jq -e '.equivalent == true and .claim != null' "${capture}/machine/result.json" > /dev/null
+      - name: Retain the immutable Go crossing candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+          name: go-crossing-candidate-${{ inputs.ref }}
+          path: |
+            ${{ runner.temp }}/go-crossing-candidate
+            ${{ runner.temp }}/go-proof/crossing-run.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Combine covered tooling stages
+        run: cp "${RUNNER_TEMP}/go-crossing-coverage/tooling/"cov* "${RUNNER_TEMP}/go-model-coverage/"
+      - name: Carry covered model-tool execution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          enable-cache: false
-          version: "0.13.4"
-      - name: Receive locked generic-tool inputs
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: canonical-generic-tool-inputs-${{ inputs.ref }}
-          path: .canonical-tool-inputs
-      - name: Install locked generic tools from local inputs
-        run: >-
-          uv run --project implementations/tooling/python --frozen --no-default-groups
-          python -m tools.bootstrap_profile
-          generic-tools --local-input-root .canonical-tool-inputs
-      - name: Resolve requirement UID from branch
-        id: requirement
-        env:
-          BRANCH: ${{ inputs.requirement-branch }}
-        run: |
-          REQ_UID="$(uv run --project implementations/tooling/python --frozen --no-default-groups python -m tools.requirement_context --branch "${BRANCH}")"
-          echo "uid=${REQ_UID}" >> "${GITHUB_OUTPUT}"
-      - name: Run static, policy, and lint lanes
-        env:
-          RAES_REQUIREMENT_UID: ${{ steps.requirement.outputs.uid }}
-          RAES_REQUIREMENT_BRANCH: ${{ inputs.requirement-branch }}
-          GC_BASE_URL: ${{ vars.GC_BASE_URL }}
-        run: |
-          verify_args=(--include-policy --base-rev "${{ steps.commit.outputs.base_rev }}")
-          if [ -n "${{ steps.requirement.outputs.uid }}" ]; then
-            verify_args+=(--requirement-uid "${{ steps.requirement.outputs.uid }}")
-          else
-            verify_args+=(--skip-requirement)
-          fi
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-static-lane -- "${verify_args[@]}"
-      - name: Run governed contract graph
-        env:
-          RAES_REQUIREMENT_UID: ${{ steps.requirement.outputs.uid }}
-        run: |
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s contracts -- --base-rev "${{ steps.commit.outputs.base_rev }}"
-      - name: Run deterministic documentation checks
-        env:
-          BASE_REV: ${{ steps.commit.outputs.base_rev }}
-        run: |
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s docs-local -- --base-rev "$BASE_REV"
+          name: go-tool-execution-coverage-mcrl2-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-model-coverage
+          if-no-files-found: error
+          retention-days: 1
 
   # The proof-bearing lane stays on Ubuntu 22.04 so Bubblewrap enforces the
   # sandbox without disabling a host security control on the runner.
-  proof:
-    needs: generic-tool-local-inputs
+  go-proof:
+    needs: [generic-tool-local-inputs, go-proof-build]
     runs-on: ubuntu-22.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
+          fetch-depth: 0
+      - name: Select the admitted proof commit
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "${GITHUB_SHA}"
+          if [[ ! "${REQUESTED_REF}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "The verified ref must be a full lowercase commit SHA" >&2
+            exit 1
+          fi
+          if ! git --no-replace-objects merge-base --is-ancestor "${REQUESTED_REF}" HEAD; then
+            echo "Refusing a proof commit outside the triggering history" >&2
+            exit 1
+          fi
+          git --no-replace-objects -c core.hooksPath=/dev/null switch --detach "${REQUESTED_REF}"
       - name: Receive locked generic-tool inputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: canonical-generic-tool-inputs-${{ inputs.ref }}
           path: .canonical-tool-inputs
-      - name: Install locked generic tools from local inputs
-        run: >-
-          uv run --project implementations/tooling/python --frozen --no-default-groups
-          python -m tools.bootstrap_profile
-          generic-tools --local-input-root .canonical-tool-inputs
       - name: Install proof sandbox
         run: |
           if ! command -v bwrap >/dev/null 2>&1 || ! command -v fc-list >/dev/null 2>&1 || [ -z "$(fc-list --format='%{file}\n' | head -n 1)" ]; then
@@ -465,76 +460,777 @@ jobs:
           test -d /etc/fonts
           test -d /usr/share/fonts
           test -n "$(fc-list --format='%{file}\n' | head -n 1)"
-      - name: Admit the carried Isabelle archive with egress denied
-        run: >-
-          bwrap --dev-bind / / --unshare-net --die-with-parent
-          implementations/tooling/python/.venv/bin/python -m tools.isabelle_tool acquire
-          --local-input .canonical-tool-inputs/archives/isabelle/Isabelle2025-2_linux.tar.gz
-      - name: Replay the pinned participant-opacity proof
+      - name: Receive the Go proof binaries for the verified ref
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: go-proof-binaries-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-proof
+      - name: Replay the locked Isabelle proof and qualify Go proof input
+        env:
+          BUILD_REVISION: ${{ needs.go-proof-build.outputs.go-proof-revision }}
+          BINARY_SHA256: ${{ needs.go-proof-build.outputs.go-proof-binary-sha256 }}
+          COVERAGE_BINARY_SHA256: ${{ needs.go-proof-build.outputs.go-proof-coverage-binary-sha256 }}
+          INPUTS_SHA256: ${{ needs.go-proof-build.outputs.go-proof-inputs-sha256 }}
+          QUALIFICATION_SHA256: ${{ needs.go-proof-build.outputs.go-proof-qualification-sha256 }}
+          CAPTURE_REPLAY_SHA256: ${{ needs.go-proof-build.outputs.go-capture-replay-sha256 }}
+          CAPTURE_TOOL_SHA256: ${{ needs.go-proof-build.outputs.go-capture-tool-sha256 }}
         run: |
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s participant-opacity-proof
-      - name: Qualify proof-input installation slices
-        run: >-
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py
-          -s proof-input-qualification -- --real-installation --output proof-input-qualification.json
-      - name: Retain proof-input installation results
+          set -euo pipefail
+          proof="${RUNNER_TEMP}/go-proof"
+          test "$(git rev-parse --verify HEAD)" = "${BUILD_REVISION}"
+          printf '%s  %s\n' "${BINARY_SHA256}" "${proof}/prooftool" "${INPUTS_SHA256}" "${proof}/inputs.json" \
+            "${QUALIFICATION_SHA256}" "${proof}/qualification.test" "${CAPTURE_REPLAY_SHA256}" "${proof}/capture-replay.test" \
+            "${CAPTURE_TOOL_SHA256}" "${proof}/researchcapture" "${COVERAGE_BINARY_SHA256}" "${proof}/prooftool-coverage" \
+            | sha256sum --check --strict
+          chmod u+x "${proof}/prooftool" "${proof}/qualification.test" "${proof}/capture-replay.test" \
+            "${proof}/researchcapture" "${proof}/prooftool-coverage"
+          "${proof}/researchcapture" verify formal-semantic-validation
+          "${proof}/researchcapture" verify specification-coverage
+          export GOCOVERDIR="${proof}/coverage"
+          archive=.canonical-tool-inputs/archives/isabelle/Isabelle2025-2_linux.tar.gz
+          bwrap --dev-bind / / --unshare-net --die-with-parent "${proof}/prooftool-coverage" isabelle acquire --local-input "${archive}"
+          bwrap --dev-bind / / --unshare-net --die-with-parent "${proof}/prooftool-coverage" isabelle describe-tree --local-input "${archive}" \
+            | jq -cS . > "${proof}/isabelle-tree.json"
+          jq -cS '.artifacts[] | select(.artifact_id == "isabelle") | .platforms[] |
+            select(.platform_id == "linux-x86_64") | .installed_tree' implementations/tooling/artifacts.lock.json \
+            | cmp "${proof}/isabelle-tree.json" -
+          "${proof}/prooftool" proof check --build-record "${proof}/inputs.json" \
+            --build-record-sha256 "${INPUTS_SHA256}" --output "${proof}/replay.json"
+          status=0
+          "${proof}/prooftool-coverage" proof check --build-record "${proof}/inputs.json" \
+            --build-record-sha256 "${INPUTS_SHA256}" --output "${proof}/unapproved-replay.json" \
+            2>"${proof}/handoff-refusal.log" || status=$?
+          test "${status}" -eq 1
+          grep -Fx 'participant-opacity-proof: Go proof build identity differs from the verified handoff' "${proof}/handoff-refusal.log"
+          test ! -e "${proof}/unapproved-replay.json"
+          "${proof}/prooftool-coverage" isabelle check-installation
+          "${proof}/prooftool-coverage" isabelle preflight | jq -e '.outcome == "passed"'
+          "${proof}/prooftool-coverage" isabelle qualification-closure
+          "${proof}/prooftool-coverage" isabelle verify | jq -cS . > "${proof}/covered-result.json"
+          jq -cS .result "${proof}/replay.json" | cmp "${proof}/covered-result.json" -
+          RAES_GO_PROOF_TOOL="${proof}/prooftool" RAES_GO_PROOF_REPO="${GITHUB_WORKSPACE}" \
+            RAES_GO_QUALIFICATION_OUTPUT="${proof}/qualification.json" \
+            "${proof}/qualification.test" -test.run '^TestProofInputQualification$' -test.timeout 4m "-test.gocoverdir=${GOCOVERDIR}"
+          jq -e '(.not_run_cases | length == 0) and (.real_proof_closure.preflight.outcome == "passed") and
+            (.passed_cases | index("T11-egress-denied-admission") != null)' "${proof}/qualification.json"
+          (
+            cd implementations/tooling/go/internal/researchcapture
+            RAES_REQUIRE_GO_CAPTURE_REPLAY=1 "${proof}/capture-replay.test" \
+              -test.run '^Test(GoCaptureRecordAndReplay|GoCaptureRequiresApprovedSourceClosure)$' \
+              -test.timeout 4m "-test.gocoverdir=${GOCOVERDIR}"
+          )
+      - name: Prepare the research capture action fixture
+        id: prepare-capture-fixture
+        env:
+          RAES_CAPTURE_ACTION_FIXTURE: ${{ runner.temp }}/research-capture-fixture
+        run: |
+          set -euo pipefail
+          cd implementations/tooling/go/internal/researchcapture
+          "${RUNNER_TEMP}/go-proof/capture-replay.test" -test.run '^TestPrepareGoCaptureActionFixture$' -test.timeout 2m
+          jq -er 'to_entries[] | "\(.key)=\(.value)"' "${RAES_CAPTURE_ACTION_FIXTURE}/fixture.json" >> "${GITHUB_OUTPUT}"
+      - name: Replay and stage a fixture with the research capture action script
+        id: stage-capture-fixture
+        env:
+          PRODUCER_CHECKOUT: ${{ runner.temp }}/research-capture-fixture/checkout
+          REVISION: ${{ steps.prepare-capture-fixture.outputs.revision }}
+          CAPTURE_TOOL: ${{ runner.temp }}/go-proof/researchcapture
+          CAPTURE_TOOL_SHA256: ${{ needs.go-proof-build.outputs.go-capture-tool-sha256 }}
+          FAMILY: ${{ steps.prepare-capture-fixture.outputs.family }}
+          TEMPLATE: ${{ steps.prepare-capture-fixture.outputs.template }}
+          SNAPSHOT: ${{ steps.prepare-capture-fixture.outputs.snapshot }}
+          ANALYSIS: ${{ steps.prepare-capture-fixture.outputs.analysis }}
+          OBSERVATION_RUN: ${{ steps.prepare-capture-fixture.outputs.run }}
+          SOURCE_INVENTORY: ${{ steps.prepare-capture-fixture.outputs.inventory }}
+          SOURCE_INVENTORY_SHA256: ${{ steps.prepare-capture-fixture.outputs.inventory_sha256 }}
+          MODULE_CACHE: ${{ runner.temp }}/research-capture-fixture/modules
+          INSTRUMENT: ${{ runner.temp }}/research-capture-fixture/instrument
+          INSTRUMENT_SHA256: ${{ steps.prepare-capture-fixture.outputs.instrument_sha256 }}
+          ARTIFACT_REPLACEMENTS: "[]"
+        run: bash .github/actions/research-capture/candidate.sh
+      - name: Upload the replayed research capture fixture
+        id: capture-fixture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-research-capture-qualification
+          path: ${{ steps.stage-capture-fixture.outputs.directory }}
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Check the hosted capture artifact receipt
+        env:
+          CAPTURE_PATH: ${{ steps.stage-capture-fixture.outputs.capture-path }}
+          ARTIFACT_ID: ${{ steps.capture-fixture.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.capture-fixture.outputs.artifact-digest }}
+          INVENTORY_SHA256: ${{ steps.stage-capture-fixture.outputs.inventory-sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "${CAPTURE_PATH}" =~ ^docs/research/specification-coverage/captures/capture-[0-9a-f]{64}/manifest\.json$ ]]
+          [[ "${ARTIFACT_ID}" =~ ^[0-9]+$ ]]
+          [[ "${ARTIFACT_DIGEST}" =~ ^[0-9a-f]{64}$ ]]
+          [[ "${INVENTORY_SHA256}" =~ ^[0-9a-f]{64}$ ]]
+      - name: Retain the Go proof replay and qualification result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-proof-result-${{ inputs.ref }}
+          path: |
+            ${{ runner.temp }}/go-proof/replay.json
+            ${{ runner.temp }}/go-proof/qualification.json
+          if-no-files-found: error
+      - name: Retain the native Go proof and capture coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-tool-execution-coverage-proof-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-proof/coverage
+          if-no-files-found: error
+
+  # The Go lanes of each Go module (ADR-125): tidy and verified dependencies,
+  # strict lint, the repository analyzers, tests with the coverage floor and
+  # the regression-test check. Race tests run when the caller sets race-tests.
+  # The Go toolchain and tools come from their locks.
+  go-test:
+    name: Go tests (${{ matrix.module }}, ${{ matrix.group }}, ${{ matrix.mode }}, ${{ matrix.partition }})
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    # Race jobs compile and test packages serially, in addition to runner setup.
+    # The per-package test timeout below still applies.
+    timeout-minutes: ${{ matrix.mode == 'race' && 60 || 25 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [shared, conformance, authoring, processor, trial, governance, tooling]
+        mode: ${{ fromJSON(inputs.race-tests && '["race", "coverage"]' || '["coverage"]') }}
+        partition: [core, catalog]
+        exclude:
+          - {mode: coverage, partition: catalog}
+          - {group: shared, partition: catalog}
+          - {group: conformance, partition: catalog}
+          - {group: authoring, partition: catalog}
+          - {group: processor, partition: catalog}
+          - {group: trial, partition: catalog}
+          - {group: tooling, partition: catalog}
+        include:
+          - {module: product, group: shared, path: implementations/go, packages: './backend/... ./base/... ./contract/... ./internal/base/... ./internal/contract/... ./internal/sdl/source/...'}
+          - {module: product, group: conformance, path: implementations/go, packages: './conformance/... ./internal/conformance/...'}
+          - {module: product, group: authoring, path: implementations/go, packages: './internal/sdl/authoring/... ./internal/sdl/language/... ./internal/app/... ./internal/adapter/... ./command/... ./cmd/raes-mcp/... ./cmd/researchobserve/...'}
+          - {module: product, group: processor, path: implementations/go, packages: './processor ./processor/analysis/... ./processor/comparison/... ./processor/planning/... ./processor/realization/... ./sdl/...'}
+          - {module: product, group: trial, path: implementations/go, packages: './processor/trial/...'}
+          - {module: tooling, group: governance, path: implementations/tooling/go, packages: './governance/...'}
+          - {module: tooling, group: tooling, path: implementations/tooling/go, packages: './acquire/... ./arch/... ./archive/... ./bootstrap/... ./cmd/... ./contractgen/... ./devtool/... ./install/... ./internal/... ./lint/...'}
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOWORK: "off"
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: Install the locked analysis solver
+        if: matrix.group == 'processor' || matrix.group == 'authoring'
+        run: |
+          solver=$(go -C implementations/tooling/go run ./cmd/devartifact --repo-root "${GITHUB_WORKSPACE}" tool z3-analysis)
+          echo "RAES_TEST_Z3=${solver}" >> "${GITHUB_ENV}"
+      - name: Prepare pinned product dependencies for offline consumer API tests
+        if: matrix.module == 'tooling'
+        run: go -C implementations/go mod download
+      - name: Prepare the locked contract test image
+        if: matrix.module == 'tooling'
+        run: docker pull --platform linux/amd64 "${RAES_GO_TEST_SANDBOX_IMAGE}"
+      - name: Require the research capture replay sandbox
+        if: matrix.module == 'tooling' && matrix.group == 'tooling'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap util-linux apparmor-profiles
+          sudo apparmor_parser --replace /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          bwrap --unshare-net --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 /usr/bin/true
+          echo 'RAES_REQUIRE_GO_CAPTURE_REPLAY=1' >> "${GITHUB_ENV}"
+      - name: Select the complete governance race partition
+        if: matrix.group == 'governance' && matrix.mode == 'race'
+        env:
+          PARTITION: ${{ matrix.partition }}
+        run: |
+          set -euo pipefail
+          names="${RUNNER_TEMP}/go-governance-race-tests.txt"
+          go -C implementations/tooling/go test -race ./governance -list '^(Test|Fuzz|Example)' > "${names}"
+          case "${PARTITION}" in
+            catalog) select_catalog=1 ;;
+            core) select_catalog=0 ;;
+            *) echo "Unknown governance race partition" >&2; exit 1 ;;
+          esac
+          selected="$(awk -v catalog="${select_catalog}" \
+            '/^(Test|Fuzz|Example)[^[:space:]]*$/ { if (($0 ~ /^TestSDLCatalogParity/) == catalog) print }' \
+            "${names}" | paste -sd '|')"
+          test -n "${selected}"
+          printf 'GO_TEST_SELECTOR=^(%s)$\n' "${selected}" >> "${GITHUB_ENV}"
+      - name: Run the package group
+        working-directory: ${{ matrix.path }}
+        env:
+          PACKAGE_PATTERNS: ${{ matrix.packages }}
+          TEST_MODE: ${{ matrix.mode }}
+          TEST_SELECTOR: ${{ env.GO_TEST_SELECTOR }}
+        run: |
+          set -euo pipefail
+          coverage_dir="${RUNNER_TEMP}/go-coverage"
+          mkdir -p "${coverage_dir}/data"
+          read -r -a test_packages <<< "${PACKAGE_PATTERNS}"
+          go list "${test_packages[@]}" > "${coverage_dir}/packages.txt"
+          coverage_arguments=()
+          case "${TEST_MODE}" in
+            race)
+              test_flags=(-race)
+              test_timeout=40m
+              ;;
+            coverage)
+              test_flags=(-covermode=atomic -coverpkg=./... -coverprofile=cover.out)
+              test_timeout=20m
+              coverage_arguments=(-args "-test.gocoverdir=${coverage_dir}/data")
+              ;;
+            *) echo "Unknown Go verification mode" >&2; exit 1 ;;
+          esac
+          if [ -n "${TEST_SELECTOR}" ]; then
+            test_flags+=(-run "${TEST_SELECTOR}")
+          fi
+          log="${RUNNER_TEMP}/go-test-${{ matrix.module }}-${{ matrix.group }}-${TEST_MODE}.log"
+          if ! go test -v "${test_flags[@]}" "${test_packages[@]}" -p 1 -timeout "${test_timeout}" \
+            "${coverage_arguments[@]}" 2>&1 |
+            tee "${log}" |
+            awk '/^=== RUN   Test[^/ ]+$/ || /^--- (PASS|FAIL): Test/ || /^panic:/ || /^FAIL/ { print; fflush() }'; then
+            cat "${log}"
+            exit 1
+          fi
+          awk '/^ok[[:space:]]/ { print }' "${log}"
+          if [ "${TEST_MODE}" = coverage ]; then
+            cp cover.out "${coverage_dir}/package-profile.out"
+          fi
+      - name: Retain Go test diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: proof-input-${{ inputs.ref }}
-          path: proof-input-qualification.json
+          name: go-test-diagnostics-${{ matrix.module }}-${{ matrix.group }}-${{ matrix.mode }}-${{ matrix.partition }}-${{ inputs.ref }}
+          path: |
+            ${{ matrix.path }}/cover.out
+            ${{ runner.temp }}/go-test-${{ matrix.module }}-${{ matrix.group }}-${{ matrix.mode }}.log
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Carry the complete package-group execution data
+        if: matrix.mode == 'coverage'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-test-coverage-${{ matrix.module }}-${{ matrix.group }}-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-coverage
+          if-no-files-found: error
+          retention-days: 1
+
+  go:
+    name: go (${{ matrix.name }}, ${{ matrix.path }})
+    needs: [trust-ref, go-test, go-proof, go-model-check, research-replay]
+    runs-on: ubuntu-24.04
+    cache-mode: read
+    # Tests run in bounded groups; this job retains every module-level gate.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: product, path: implementations/go, shards: 5}
+          - {name: tooling, path: implementations/tooling/go, shards: 2}
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOWORK: "off"
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: Build the locked Go tools
+        run: |
+          go -C implementations/tooling/go build -o "${RUNNER_TEMP}/go-tools/" \
+            github.com/golangci/golangci-lint/v2/cmd/golangci-lint \
+            ./cmd/raesvet
+          echo "${RUNNER_TEMP}/go-tools" >> "${GITHUB_PATH}"
+      - name: Check dependencies, lint, and analyzers
+        working-directory: ${{ matrix.path }}
+        run: |
+          go build ./...
+          go mod tidy -diff
+          go mod verify
+          golangci-lint run --config "${GITHUB_WORKSPACE}/implementations/.golangci.yml" ./...
+          go vet -vettool="$(command -v raesvet)" ./...
+      - name: Check schema bindings, rule specifications, and embedded corpus
+        if: matrix.name == 'product'
+        run: |
+          go -C implementations/tooling/go build -o "${RUNNER_TEMP}/contractgen" ./cmd/contractgen
+          "${RUNNER_TEMP}/contractgen" -check
+      - name: Check the external consumer against the pinned public module
+        if: matrix.name == 'product'
+        working-directory: implementations/go/testdata/consumer
+        env:
+          GOWORK: "off"
+        run: |
+          # The fixture resolves the pinned rae module version from the module
+          # proxy, read-only, with no workspace and no local replacement.
+          test -z "$(go mod edit -json | jq -c '.Replace // empty')"
+          go mod download
+          go mod verify
+          golangci-lint run ./...
+          go vet -vettool="$(command -v raesvet)" ./...
+          go test ./...
+          # Verification must not repair the committed module metadata.
+          git diff --exit-code -- go.mod go.sum
+          test -z "$(git status --porcelain --untracked-files=all -- .)"
+      - name: Prepare pinned product dependencies for offline consumer API tests
+        if: matrix.name == 'tooling'
+        run: go -C implementations/go mod download
+      - name: Collect the complete package-group data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: go-test-coverage-${{ matrix.name }}-*-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-shards
+      - name: Collect proof, capture and model-check coverage
+        if: matrix.name == 'tooling'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: go-tool-execution-coverage-*-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-tool-execution
+      - name: Merge complete module coverage and enforce the floor
+        working-directory: ${{ matrix.path }}
+        env:
+          EXPECTED_GROUPS: ${{ matrix.shards }}
+          TOOLING_COVERAGE: ${{ matrix.name == 'tooling' }}
+          COVERAGE_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          coverage_directories=("${RUNNER_TEMP}/go-shards/"*/data)
+          if [ -d "${RUNNER_TEMP}/go-shards/data" ]; then
+            coverage_directories+=("${RUNNER_TEMP}/go-shards/data")
+          fi
+          if [ "${#coverage_directories[@]}" -ne "${EXPECTED_GROUPS}" ]; then
+            echo "Missing or unexpected Go test-group artifacts" >&2
+            exit 1
+          fi
+          package_inventories=()
+          statement_profiles=()
+          for coverage_directory in "${coverage_directories[@]}"; do
+            group_directory="${coverage_directory%/data}"
+            if [ ! -s "${group_directory}/packages.txt" ] ||
+              [ ! -s "${group_directory}/package-profile.out" ] ||
+              ! compgen -G "${coverage_directory}/covmeta.*" > /dev/null ||
+              ! compgen -G "${coverage_directory}/covcounters.*" > /dev/null; then
+              echo "Missing native Go coverage data for a test group" >&2
+              exit 1
+            fi
+            package_inventories+=("${group_directory}/packages.txt")
+            statement_profiles+=("${group_directory}/package-profile.out")
+          done
+          go list ./... | LC_ALL=C sort > "${RUNNER_TEMP}/expected-go-packages.txt"
+          cat "${package_inventories[@]}" | LC_ALL=C sort > "${RUNNER_TEMP}/tested-go-packages.txt"
+          diff -u "${RUNNER_TEMP}/expected-go-packages.txt" "${RUNNER_TEMP}/tested-go-packages.txt"
+          if [ "${TOOLING_COVERAGE}" = true ]; then
+            for exercise in proof mcrl2 research-replay; do
+              coverage_directory="${RUNNER_TEMP}/go-tool-execution/go-tool-execution-coverage-${exercise}-${COVERAGE_REF}"
+              if ! compgen -G "${coverage_directory}/covmeta.*" > /dev/null ||
+                ! compgen -G "${coverage_directory}/covcounters.*" > /dev/null; then
+                echo "Missing native Go coverage data for ${exercise}" >&2
+                exit 1
+              fi
+              coverage_directories+=("${coverage_directory}")
+            done
+          fi
+          coverage_inputs="$(printf '%s,' "${coverage_directories[@]}")"
+          coverage_inputs="${coverage_inputs%,}"
+          mkdir "${RUNNER_TEMP}/go-merged"
+          go tool covdata merge -i="${coverage_inputs}" -o="${RUNNER_TEMP}/go-merged"
+          go tool covdata textfmt -i="${RUNNER_TEMP}/go-merged" -o=cover.out
+          awk '$1 != "mode:" { print $1, $2 }' "${statement_profiles[@]}" |
+            LC_ALL=C sort -u > "${RUNNER_TEMP}/expected-go-statements.txt"
+          awk '$1 != "mode:" { print $1, $2 }' cover.out |
+            LC_ALL=C sort -u > "${RUNNER_TEMP}/actual-go-statements.txt"
+          diff -u "${RUNNER_TEMP}/expected-go-statements.txt" "${RUNNER_TEMP}/actual-go-statements.txt"
+          total="$(go tool cover -func=cover.out | awk '/^total:/ { sub(/%/, "", $3); print $3 }')"
+          if ! awk -v total="${total}" 'BEGIN { exit !(total >= 90) }'; then
+            echo "Go statement coverage ${total}% is below the 90% floor (ADR-125)" >&2
+            exit 1
+          fi
+          echo "Go module statement coverage ${total}%"
+      - name: Retain module coverage diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-module-diagnostics-${{ matrix.name }}-${{ inputs.ref }}
+          path: |
+            ${{ matrix.path }}/cover.out
+            ${{ runner.temp }}/expected-go-packages.txt
+            ${{ runner.temp }}/tested-go-packages.txt
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Fuzz each fuzz target for a bounded time
+        # Product fuzzing shares the independent Go architecture job below.
+        if: ${{ matrix.name != 'product' }}
+        working-directory: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          # Build only the packages that declare a fuzz target; the test groups build the rest.
+          files="$(git grep -l '^func Fuzz' -- '*_test.go' || [ "$?" -eq 1 ])"
+          if [ -z "${files}" ]; then
+            echo "No fuzz targets"
+            exit 0
+          fi
+          mapfile -t packages < <(printf '%s\n' ${files} | xargs -n 1 dirname | sort -u | sed 's|^|./|')
+          go test -list '^Fuzz' "${packages[@]}" |
+            awk '/^Fuzz/ { targets[++n] = $1 } /^ok/ { for (i = 1; i <= n; i++) print $2, targets[i]; n = 0 }' |
+            while read -r package target; do
+              go test -run '^$' -fuzz "^${target}\$" -fuzztime 20s "${package}" || exit 1
+            done
+      - name: Carry the Go coverage profile to SonarCloud
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-coverage-${{ matrix.name }}-${{ inputs.ref }}
+          path: ${{ matrix.path }}/cover.out
           if-no-files-found: error
 
-  # Prove the shards form a complete, disjoint partition of a fresh collection,
-  # then combine shard + integration coverage once and enforce the 90% floor. Runs
-  # only when both coverage producers succeed, so partial coverage is never
-  # reported.
-  coverage-reduce:
-    needs: [test-shard, integration]
+  go-regression:
+    name: Go regression replay (${{ matrix.path }})
+    needs: trust-ref
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        path: ${{ fromJSON(needs.trust-ref.outputs.go-modules) }}
+    env:
+      GOENV: "off"
+      GOFLAGS: -mod=readonly
+      GOTOOLCHAIN: local
+      GOWORK: "off"
     steps:
+      - name: Checkout the reviewed toolchain bootstrap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: 456687cb4aee353587a8d81eb16dcd6d6c416e8f
+          path: bootstrap
+          persist-credentials: false
+      - name: Install the locked Go toolchain and test image
+        working-directory: bootstrap
+        run: |
+          set -euo pipefail
+          kit="${RUNNER_TEMP}/go-regression-kit"
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${kit}")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+          docker pull --platform linux/amd64 "${RAES_GO_TEST_SANDBOX_IMAGE}"
+      - name: Checkout the workflow launcher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: workflow-source
+          persist-credentials: false
+      - name: Checkout the candidate as input to the verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the regression base
+        id: regression-base
+        # A merge base from before the Go cutover has no verifier and no package
+        # to replay. The reviewed cutover revision is then the base.
+        working-directory: candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+          REQUESTED_BASE: ${{ inputs.base-rev }}
+          CUTOVER_REVISION: 456687cb4aee353587a8d81eb16dcd6d6c416e8f
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
+          base="${REQUESTED_BASE}"
+          if [[ -z "${base}" || "${base}" == "${EXPECTED_SHA}" || "${base}" =~ ^0{40}$ ]]; then
+            base="$(git rev-parse HEAD^)"
+          fi
+          [[ "${base}" =~ ^[0-9a-f]{40}$ ]]
+          merge_base="$(git merge-base "${base}" HEAD)"
+          verifier="$(git ls-tree --name-only "${merge_base}" implementations/tooling/go/cmd/regressiontest/main.go)"
+          if [[ -z "${verifier}" ]]; then
+            merge_base="$(git merge-base "${CUTOVER_REVISION}" HEAD)"
+            test "${merge_base}" = "${CUTOVER_REVISION}"
+          fi
+          echo "revision=${merge_base}" >> "${GITHUB_OUTPUT}"
+      - name: Build the base verifier and replay the candidate tests
+        working-directory: candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+          MERGE_BASE: ${{ steps.regression-base.outputs.revision }}
+          MODULE_PATH: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          merge_base="${MERGE_BASE}"
+          verifier_root="${RUNNER_TEMP}/regression-verifier"
+          git worktree add --detach "${verifier_root}" "${merge_base}"
+          go -C "${verifier_root}/implementations/tooling/go" build \
+            -o "${RUNNER_TEMP}/regressiontest" ./cmd/regressiontest
+          go -C "${verifier_root}/${MODULE_PATH}" mod download
+          RAES_REPLAY_GOROOT="$(go env GOROOT)"
+          RAES_REPLAY_MODCACHE="$(go env GOMODCACHE)"
+          export RAES_REPLAY_GOROOT RAES_REPLAY_MODCACHE
+          mkdir -p "${RAES_REPLAY_MODCACHE}" "${RUNNER_TEMP}/replay-bin"
+          install -m 0755 "${GITHUB_WORKSPACE}/workflow-source/tools/go_regression_sandbox.sh" "${RUNNER_TEMP}/replay-bin/go"
+          echo "Regression candidate ${EXPECTED_SHA}; verifier and replay base ${merge_base}"
+          cd "${MODULE_PATH}"
+          "${RUNNER_TEMP}/replay-bin/go" --probe
+          PATH="${RUNNER_TEMP}/replay-bin:${PATH}" "${RUNNER_TEMP}/regressiontest" -base "${merge_base}"
+      - name: Check a built contract boundary without a checkout
+        if: matrix.path == 'implementations/go'
+        working-directory: candidate/implementations/go
+        run: |
+          set -euo pipefail
+          launcher="${RUNNER_TEMP}/replay-bin/go"
+          go test -c -o "${RUNNER_TEMP}/contract-boundary.test" ./contract/validation
+          go test -c -o "${RUNNER_TEMP}/contract-admission.test" ./contract/admission
+          check_contract() {
+            local binary="$1" selection="$2" expected="$3"
+            go tool test2json "${launcher}" --contract-test "${binary}" \
+              -test.v=test2json -test.count=1 -test.run "${selection}" |
+              jq -es --argjson expected "${expected}" \
+                '[.[] | select(.Action == "pass" and .Test != null) | .Test |
+                  select(contains("/") | not)] | sort == ($expected | sort)'
+          }
+          check_contract "${RUNNER_TEMP}/contract-boundary.test" '^Test(PublishedSchemaBoundary|ImmutableAdmission)$' \
+            '["TestPublishedSchemaBoundary", "TestImmutableAdmission"]'
+          check_contract "${RUNNER_TEMP}/contract-admission.test" '^TestCompleteRegistry$' '["TestCompleteRegistry"]'
+
+  # The golden corpus holds the recorded Python behavior. This job composes the
+  # SDL module with the comparison harness, which the released module excludes.
+  # It scans the decoded text of each compressed fixture for credentials first.
+  parity-corpus:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOWORK: "off"
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.7"
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-          version: "0.13.4"
-      - name: Receive shard coverage data and manifests
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: coverage-shard-*-${{ inputs.ref }}
-          path: ${{ runner.temp }}/reduce
-          merge-multiple: true
-      - name: Receive integration coverage data
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: coverage-integration-${{ inputs.ref }}
-          path: ${{ runner.temp }}/reduce
-      - name: Prove completeness and combine coverage
-        env:
-          # Keep the combined data outside the checkout so it never adds a
-          # top-level directory the authority-boundary policy would reject.
-          RAES_COVERAGE_REDUCE_DIR: ${{ runner.temp }}/reduce
-          RAES_SHARD_COUNT: ${{ env.RAES_CI_SHARD_COUNT }}
-          RAES_SHARD_SOURCE_SHA: ${{ inputs.ref }}
+      - name: Install the locked analysis solver
         run: |
-          uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-coverage-reduce
-      - name: Upload combined coverage report
+          set -euo pipefail
+          solver=$(go -C implementations/tooling/go run ./cmd/devartifact --repo-root "${GITHUB_WORKSPACE}" tool z3-analysis)
+          echo "RAES_TEST_Z3=${solver}" >> "${GITHUB_ENV}"
+      - name: Check that the SDL reproduces the corpus
+        run: |
+          go -C implementations/tooling/go run ./cmd/goverify parity-corpus -repo-root "${GITHUB_WORKSPACE}" \
+            > "${RUNNER_TEMP}/parity-corpus.json"
+      - name: Retain the comparison result
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-report
+          name: parity-corpus-${{ inputs.ref }}
+          path: ${{ runner.temp }}/parity-corpus.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # Static hygiene, policy, lint, generated contracts and documentation.
+  native-graph:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GOENV: "off"
+      GOTOOLCHAIN: local
+      GOWORK: "off"
+      GOFLAGS: -mod=readonly
+      RAES_REQUIREMENT_BRANCH: ${{ inputs.requirement-branch }}
+    steps:
+      - name: Checkout the reviewed toolchain bootstrap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: 456687cb4aee353587a8d81eb16dcd6d6c416e8f
+          path: native-bootstrap
+          persist-credentials: false
+      - name: Install the locked Go toolchain and research solver
+        working-directory: native-bootstrap
+        run: |
+          set -euo pipefail
+          kit="${RUNNER_TEMP}/native-graph-go-kit"
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${kit}")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+          # The protected revision selects the solver and its digest.
+          inputs="${RUNNER_TEMP}/solver-kit"
+          mkdir -m 700 "${inputs}"
+          "${go_bin}/go" -C implementations/tooling/go build -trimpath -o "${inputs}/devartifact" ./cmd/devartifact
+          archive=$("${inputs}/devartifact" --repo-root "${PWD}" bootstrap fetch-inputs \
+            public-ubuntu-24.04-x86_64 "${inputs}" --artifact-id z3-analysis | jq -er '.[0].path')
+          read -r member digest < <(jq -er '.artifacts[] | select(.artifact_id == "z3-analysis") | .platforms[] |
+            select(.host_profile_ids | index("public-ubuntu-24.04-x86_64")) | .installed_manifest[] |
+            select(.executable) | "\(.path) \(.sha256)"' implementations/tooling/artifacts.lock.json)
+          solver="${kit}/z3"
+          unzip -p "${inputs}/${archive}" "${member}" > "${solver}"
+          echo "${digest}  ${solver}" | sha256sum --check --strict
+          chmod 500 "${solver}"
+          echo "RAES_NATIVE_SOLVER=${solver}" >> "${GITHUB_ENV}"
+          echo "RAES_NATIVE_SOLVER_SHA256=$(sha256sum "${solver}" | cut -d ' ' -f 1)" >> "${GITHUB_ENV}"
+      - name: Checkout the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: native-candidate
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+      - name: Run the static graph
+        working-directory: native-candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+          COMPARISON_SHA: ${{ inputs.base-rev }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
+          test -z "$(git status --porcelain --untracked-files=all --ignored=matching)"
+          base="${COMPARISON_SHA}"
+          if [ -z "${base}" ]; then
+            base="$(git rev-parse HEAD^)"
+          fi
+          echo "RAES_NATIVE_BASE=${base}" >> "${GITHUB_ENV}"
+          go -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/goverify" ./cmd/goverify
+          go -C implementations/go build -trimpath -o "${RUNNER_TEMP}/researchobserve" ./cmd/researchobserve
+          observer_sha=$(sha256sum "${RUNNER_TEMP}/researchobserve" | cut -d ' ' -f 1)
+          "${RUNNER_TEMP}/goverify" verify -repo-root "${GITHUB_WORKSPACE}/native-candidate" -base-rev "${base}" \
+            -observer-path "${RUNNER_TEMP}/researchobserve" -observer-sha256 "${observer_sha}" \
+            -solver-path "${RAES_NATIVE_SOLVER}" -solver-sha256 "${RAES_NATIVE_SOLVER_SHA256}" \
+            > "${RUNNER_TEMP}/native-graph.json"
+      # The release workflow also needs this result, so this step stays in the
+      # canonical graph. It reads no runtime repository or service.
+      - name: Build the SDL-only source in isolation
+        working-directory: native-candidate
+        run: |
+          "${RUNNER_TEMP}/goverify" sdl-staging -repo-root "${GITHUB_WORKSPACE}/native-candidate" \
+            > "${RUNNER_TEMP}/sdl-staging.json"
+      - name: Build and check the documentation
+        working-directory: native-candidate
+        run: |
+          "${RUNNER_TEMP}/goverify" docs-local -repo-root "${GITHUB_WORKSPACE}/native-candidate" \
+            -base-rev "${RAES_NATIVE_BASE}" \
+            > "${RUNNER_TEMP}/documentation.json"
+      - name: Run the locked scanner regression
+        working-directory: native-candidate
+        run: |
+          set -euo pipefail
+          go -C implementations/tooling/go build -trimpath -o "${RUNNER_TEMP}/devartifact" ./cmd/devartifact
+          scanner=$("${RUNNER_TEMP}/devartifact" --repo-root "${GITHUB_WORKSPACE}/native-candidate" tool gitleaks)
+          [[ "${scanner}" = /* ]]
+          test -f "${scanner}" && test -x "${scanner}"
+          RAES_GITLEAKS_BINARY="${scanner}" go -C implementations/tooling/go test \
+            ./internal/verification -run '^Test(NativeHygieneWithLockedGitleaks|SecretScanExceptionsStayNarrow)$' -count=1
+      - name: Retain native stage evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-graph-${{ inputs.ref }}
           path: |
-            implementations/python/coverage.xml
-            implementations/python/coverage.json
+            ${{ runner.temp }}/native-graph.json
+            ${{ runner.temp }}/sdl-staging.json
+            ${{ runner.temp }}/documentation.json
           if-no-files-found: error
           retention-days: 1
+
+  # The architecture check of the Go code (ADR-126). It runs once from the
+  # repository root and checks the model, the ADR-126 rule table, and the code
+  # of every Go module. Product fuzz checks reuse its toolchain and run beside
+  # the race/coverage job; both checks remain in the required aggregate.
+  go-architecture:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOWORK: "off"
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: Prepare pinned dependencies for offline API inspection
+        run: |
+          go -C implementations/go mod download
+          go -C implementations/tooling/go mod download
+      - name: Check the Go code against the architecture model
+        run: |
+          go -C implementations/tooling/go build -o "${RUNNER_TEMP}/go-tools/" ./cmd/archcheck
+          "${RUNNER_TEMP}/go-tools/archcheck"
+      - name: Build the product module for each supported system
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          # The named packages fail the build if a constraint excludes them.
+          for target in linux/amd64 darwin/arm64 windows/amd64; do
+            echo "Build for ${target}"
+            GOOS="${target%/*}" GOARCH="${target#*/}" go -C implementations/go build ./... ./sdl ./processor/trial
+          done
+      - name: Fuzz each product fuzz target for a bounded time
+        working-directory: implementations/go
+        # Allow time to discover targets and compile test binaries on a cold runner.
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          # Build only the packages that declare a fuzz target; the test groups build the rest.
+          files="$(git grep -l '^func Fuzz' -- '*_test.go' || [ "$?" -eq 1 ])"
+          if [ -z "${files}" ]; then
+            echo "No fuzz targets"
+            exit 0
+          fi
+          mapfile -t packages < <(printf '%s\n' ${files} | xargs -n 1 dirname | sort -u | sed 's|^|./|')
+          go test -list '^Fuzz' "${packages[@]}" |
+            awk '/^Fuzz/ { targets[++n] = $1 } /^ok/ { for (i = 1; i <= n; i++) print $2, targets[i]; n = 0 }' |
+            while read -r package target; do
+              go test -run '^$' -fuzz "^${target}\$" -fuzztime 20s "${package}" || exit 1
+            done
 
   # SonarCloud quality gate. It runs inside this graph, depending only on the
   # exact source and the combined coverage, so it starts as soon as coverage is
@@ -542,7 +1238,7 @@ jobs:
   # protected pushes exactly like the historical top-level job, so the token is
   # never exposed to fork or Dependabot contexts.
   sonar:
-    needs: coverage-reduce
+    needs: go
     runs-on: ubuntu-24.04
     if: >-
       inputs.sonar-enabled
@@ -562,8 +1258,12 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: coverage-report
-          path: implementations/python/
+          name: go-coverage-product-${{ inputs.ref }}
+          path: implementations/go/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: go-coverage-tooling-${{ inputs.ref }}
+          path: implementations/tooling/go/
       # SonarCloud has no merge queue support. A merge group runs the same
       # pull request analysis and quality gate for the queued pull request
       # against `dev`, on the merge group commit (#2026). The workflow fails
@@ -593,7 +1293,7 @@ jobs:
       - name: SonarCloud Scan
         id: scan
         continue-on-error: true
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:
           args: ${{ steps.target.outputs.args }}
         env:
@@ -602,11 +1302,208 @@ jobs:
         id: result
         run: echo "outcome=${{ steps.scan.outcome }}" >> "${GITHUB_OUTPUT}"
 
+  # Execute the frozen research fixtures and replay the selected captures.
+  research-replay:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+    steps:
+      - name: Checkout the triggering commit for the toolchain installer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install the locked Go toolchain
+        run: |
+          set -euo pipefail
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: Install the locked analysis solver
+        run: |
+          set -euo pipefail
+          solver=$(go -C implementations/tooling/go run ./cmd/devartifact --repo-root "${GITHUB_WORKSPACE}" tool z3-analysis)
+          echo "RAES_TEST_Z3=${solver}" >> "${GITHUB_ENV}"
+      - name: Prepare native research coverage
+        run: mkdir "${RUNNER_TEMP}/go-research-coverage"
+      - name: Check native research execution and replay with the frozen fixtures
+        env:
+          GOWORK: "off"
+        run: |
+          test -x "${RAES_TEST_Z3}"
+          go -C implementations/go mod download
+          go -C implementations/tooling/go test ./governance -timeout 8m \
+            -covermode=atomic -coverpkg=./... \
+            -run '^Test(DSLLanguageEvaluationCompleteExecutionReference|DSLLanguageEvaluationExecutionGraphReference|DSLLanguageEvaluationBoundStrataReference|FormalValidationEntryReplaysSelectedCapture|SpecificationCoverageEntryReplaysSelectedCapture)$' -count=1 -v \
+            -args "-test.gocoverdir=${RUNNER_TEMP}/go-research-coverage"
+      - name: Retain native research replay coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-tool-execution-coverage-research-replay-${{ inputs.ref }}
+          path: ${{ runner.temp }}/go-research-coverage
+          if-no-files-found: error
+          retention-days: 1
+
+  native-research-capture:
+    needs: trust-ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [formal-semantic-validation, specification-coverage]
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOWORK: "off"
+      CGO_ENABLED: "0"
+    steps:
+      - name: Checkout the candidate research sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: candidate
+      - name: Select the admitted research commit
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "${GITHUB_SHA}"
+          if [[ ! "${REQUESTED_REF}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "The verified ref must be a full lowercase commit SHA" >&2
+            exit 1
+          fi
+          if ! git --no-replace-objects merge-base --is-ancestor "${REQUESTED_REF}" HEAD; then
+            echo "Refusing a research commit outside the triggering history" >&2
+            exit 1
+          fi
+          git --no-replace-objects -c core.hooksPath=/dev/null switch --detach "${REQUESTED_REF}"
+      - name: Checkout the reviewed research launcher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.workflow_sha }}
+          path: workflow-source
+      - name: Install and verify the research replay sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap util-linux apparmor-profiles
+          sudo apparmor_parser --replace /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          bwrap --unshare-net --unshare-pid --unshare-ipc --unshare-uts --die-with-parent \
+            --ro-bind / / --dev /dev --proc /proc /usr/bin/true
+      - name: Install the locked Go toolchain and analysis solver
+        working-directory: workflow-source
+        run: |
+          go_bin="$(bash implementations/tooling/install-go.sh public-ubuntu-24.04-x86_64 "${RUNNER_TEMP}/go-kit")"
+          echo "${go_bin}" >> "${GITHUB_PATH}"
+          export PATH="${go_bin}:${PATH}"
+          solver=$(go -C implementations/tooling/go run ./cmd/devartifact --repo-root "${PWD}" tool z3-analysis)
+          echo "RAES_TEST_Z3=${solver}" >> "${GITHUB_ENV}"
+      - name: Build and independently pin the native producer inputs
+        id: build
+        run: |
+          build="${RUNNER_TEMP}/native-research-build"
+          mkdir -m 700 "${build}"
+          go -C implementations/go build -trimpath -o "${build}/researchobserve" ./cmd/researchobserve
+          go -C implementations/tooling/go build -trimpath -o "${build}/researchcheck" ./cmd/researchcheck
+          go -C "${GITHUB_WORKSPACE}/workflow-source/implementations/tooling/go" build -trimpath -o "${build}/researchcapture" ./cmd/researchcapture
+          go -C implementations/go list -deps -json ./cmd/researchobserve > "${build}/observer-closure.json"
+          go -C implementations/tooling/go list -deps -json ./cmd/researchcheck > "${build}/instrument-closure.json"
+          for name in researchobserve researchcheck researchcapture observer-closure.json instrument-closure.json; do
+            identity="$(sha256sum -- "${build}/${name}")"
+            printf '%s_sha256=%s\n' "${name//./_}" "${identity%% *}" >> "${GITHUB_OUTPUT}"
+          done
+          solver_identity="$(sha256sum -- "${RAES_TEST_Z3}")"
+          printf 'solver_sha256=%s\n' "${solver_identity%% *}" >> "${GITHUB_OUTPUT}"
+          printf 'module_cache=%s\n' "$(go env GOMODCACHE)" >> "${GITHUB_OUTPUT}"
+          printf 'revision=%s\n' "$(git rev-parse --verify HEAD)" >> "${GITHUB_OUTPUT}"
+          sha256sum -- "${build}/researchobserve" "${build}/researchcheck" "${build}/researchcapture" \
+            "${build}/observer-closure.json" "${build}/instrument-closure.json" "${RAES_TEST_Z3}" > "${build}/SHA256SUMS"
+          git rev-parse --verify HEAD > "${build}/revision.txt"
+          git -C "${GITHUB_WORKSPACE}/workflow-source" rev-parse --verify HEAD > "${build}/workflow-revision.txt"
+      - name: Collect native observations from the pinned build
+        id: prepare
+        env:
+          FAMILY: ${{ matrix.family }}
+          INSTRUMENT_SHA256: ${{ steps.build.outputs.researchcheck_sha256 }}
+          OBSERVER_SHA256: ${{ steps.build.outputs.researchobserve_sha256 }}
+          SOLVER_SHA256: ${{ steps.build.outputs.solver_sha256 }}
+          OBSERVER_CLOSURE_SHA256: ${{ steps.build.outputs.observer-closure_json_sha256 }}
+          INSTRUMENT_CLOSURE_SHA256: ${{ steps.build.outputs.instrument-closure_json_sha256 }}
+          MODULE_CACHE: ${{ steps.build.outputs.module_cache }}
+        run: |
+          build="${RUNNER_TEMP}/native-research-build"
+          inventory=".cache/native-research/${FAMILY}/replay-inputs.json"
+          "${build}/researchcapture" inputs "${FAMILY}" --output "${inventory}" > "${build}/inputs.json"
+          input_identity="$(jq -er .sha256 "${build}/inputs.json")"
+          "${build}/researchcapture" prepare "${FAMILY}" \
+            --output-dir ".cache/native-research/${FAMILY}/prepared" --module-cache "${MODULE_CACHE}" \
+            --build-closure "${build}/observer-closure.json=${OBSERVER_CLOSURE_SHA256}" \
+            --build-closure "${build}/instrument-closure.json=${INSTRUMENT_CLOSURE_SHA256}" \
+            --instrument "${build}/researchcheck" --instrument-sha256 "${INSTRUMENT_SHA256}" \
+            --observer "${build}/researchobserve" --observer-sha256 "${OBSERVER_SHA256}" \
+            --solver "${RAES_TEST_Z3}" --solver-sha256 "${SOLVER_SHA256}" \
+            --replay-inputs "${inventory}" --replay-inputs-sha256 "${input_identity}" > "${build}/prepared.json"
+          jq -er 'to_entries[] | "\(.key)=\(.value)"' "${build}/prepared.json" >> "${GITHUB_OUTPUT}"
+          printf 'replay_inputs=%s\nreplay_inputs_sha256=%s\n' "${inventory}" "${input_identity}" >> "${GITHUB_OUTPUT}"
+      - name: Replay and export the source-bound native candidate
+        id: native-capture
+        working-directory: workflow-source
+        env:
+          PRODUCER_CHECKOUT: ${{ github.workspace }}/candidate
+          ARTIFACT_REPLACEMENTS: "[]"
+          REVISION: ${{ steps.build.outputs.revision }}
+          CAPTURE_TOOL: ${{ runner.temp }}/native-research-build/researchcapture
+          CAPTURE_TOOL_SHA256: ${{ steps.build.outputs.researchcapture_sha256 }}
+          FAMILY: ${{ matrix.family }}
+          TEMPLATE: ${{ steps.prepare.outputs.template }}
+          SNAPSHOT: ${{ steps.prepare.outputs.snapshot }}
+          ANALYSIS: ${{ steps.prepare.outputs.analysis }}
+          OBSERVATION_RUN: ${{ steps.prepare.outputs.observation_run }}
+          SOURCE_INVENTORY: ${{ steps.prepare.outputs.source_inventory }}
+          SOURCE_INVENTORY_SHA256: ${{ steps.prepare.outputs.source_inventory_sha256 }}
+          MODULE_CACHE: ${{ steps.build.outputs.module_cache }}
+          INSTRUMENT: ${{ runner.temp }}/native-research-build/researchcheck
+          INSTRUMENT_SHA256: ${{ steps.build.outputs.researchcheck_sha256 }}
+          OBSERVER: ${{ runner.temp }}/native-research-build/researchobserve
+          OBSERVER_SHA256: ${{ steps.build.outputs.researchobserve_sha256 }}
+          SOLVER: ${{ env.RAES_TEST_Z3 }}
+          SOLVER_SHA256: ${{ steps.build.outputs.solver_sha256 }}
+          REPLAY_INPUTS: ${{ steps.prepare.outputs.replay_inputs }}
+          REPLAY_INPUTS_SHA256: ${{ steps.prepare.outputs.replay_inputs_sha256 }}
+        run: bash "${GITHUB_WORKSPACE}/workflow-source/.github/actions/research-capture/candidate.sh"
+      - name: Upload the replayed native candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-research-${{ matrix.family }}-${{ steps.build.outputs.revision }}
+          path: ${{ steps.native-capture.outputs.directory }}
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Retain the independent producer build evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-research-build-${{ matrix.family }}-${{ steps.build.outputs.revision }}
+          path: ${{ runner.temp }}/native-research-build
+          if-no-files-found: error
+
   # Fail-closed aggregate over every required job. A skipped or cancelled producer
-  # is distinguished from success, so a missing shard or a skipped reducer fails
-  # the gate rather than silently passing.
+  # is distinguished from success, so a missing test group fails the gate rather
+  # than silently passing.
   gate:
-    needs: [test-shard, integration, checks, proof, model-check, coverage-reduce]
+    needs: [go-proof, go-model-check, go-test, go, go-regression, go-architecture, parity-corpus, research-replay, native-research-capture, native-graph]
     if: always()
     runs-on: ubuntu-24.04
     outputs:
@@ -615,22 +1512,30 @@ jobs:
       - name: Aggregate required job results
         id: aggregate
         env:
-          SHARD_RESULT: ${{ needs.test-shard.result }}
-          INTEGRATION_RESULT: ${{ needs.integration.result }}
-          CHECKS_RESULT: ${{ needs.checks.result }}
-          PROOF_RESULT: ${{ needs.proof.result }}
-          MODEL_CHECK_RESULT: ${{ needs.model-check.result }}
-          REDUCE_RESULT: ${{ needs.coverage-reduce.result }}
+          GO_PROOF_RESULT: ${{ needs.go-proof.result }}
+          GO_MODEL_CHECK_RESULT: ${{ needs.go-model-check.result }}
+          GO_TEST_RESULT: ${{ needs.go-test.result }}
+          GO_RESULT: ${{ needs.go.result }}
+          GO_REGRESSION_RESULT: ${{ needs.go-regression.result }}
+          GO_ARCHITECTURE_RESULT: ${{ needs.go-architecture.result }}
+          PARITY_CORPUS_RESULT: ${{ needs.parity-corpus.result }}
+          RESEARCH_REPLAY_RESULT: ${{ needs.research-replay.result }}
+          NATIVE_RESEARCH_CAPTURE_RESULT: ${{ needs.native-research-capture.result }}
+          NATIVE_GRAPH_RESULT: ${{ needs.native-graph.result }}
         run: |
           set -euo pipefail
           failed=""
           for pair in \
-            "test-shard:${SHARD_RESULT}" \
-            "integration:${INTEGRATION_RESULT}" \
-            "checks:${CHECKS_RESULT}" \
-            "proof:${PROOF_RESULT}" \
-            "model-check:${MODEL_CHECK_RESULT}" \
-            "coverage-reduce:${REDUCE_RESULT}"; do
+            "go-proof:${GO_PROOF_RESULT}" \
+            "go-model-check:${GO_MODEL_CHECK_RESULT}" \
+            "go-test:${GO_TEST_RESULT}" \
+            "go:${GO_RESULT}" \
+            "go-regression:${GO_REGRESSION_RESULT}" \
+            "go-architecture:${GO_ARCHITECTURE_RESULT}" \
+            "parity-corpus:${PARITY_CORPUS_RESULT}" \
+            "research-replay:${RESEARCH_REPLAY_RESULT}" \
+            "native-research-capture:${NATIVE_RESEARCH_CAPTURE_RESULT}" \
+            "native-graph:${NATIVE_GRAPH_RESULT}"; do
             name="${pair%%:*}"
             result="${pair#*:}"
             if [ "${result}" != "success" ]; then

@@ -1,0 +1,24 @@
+{
+  "args": [],
+  "command": "sdl_references",
+  "files": {
+    "arguments.json": "sha256:d7ade7f97a34fa2c413781b4d74d1b6010798387f3a2fbbdad1244aa9f262320"
+  },
+  "name": "examples/library/patterns/participant-behavior-contract-binding.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "definitions": [],
+          "occurrences": [],
+          "status": "ok",
+          "symbol": "web"
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

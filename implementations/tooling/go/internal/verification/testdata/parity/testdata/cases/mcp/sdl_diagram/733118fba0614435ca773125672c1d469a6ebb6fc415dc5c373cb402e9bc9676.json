@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_diagram",
+  "files": {
+    "arguments.json": "sha256:efe196d3ce93a8be8cb2681e4470d0dec78de19fdb38935ce90775e1a347e168"
+  },
+  "name": "examples/library/templates/scenario/segmented-network-scenario.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

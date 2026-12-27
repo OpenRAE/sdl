@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:b596ce2f5a72ec80da67f05dcf08d59c3b76aa7deb569da20322fee7bfb4e772"
+  },
+  "name": "contracts/fixtures/experiment-core/experiment-study-v1/valid/typed-treatment",
+  "result": {
+    "jcs": "sha256:27cfca1d114157289e6bddb4d82fee965844dbadf262e16b6e0211efb750bb2d",
+    "sorted_ascii": "sha256:cd472365037c64a25052ca6f3fdc3a9a8b63524dfb63f216c95361623c9d5ad5",
+    "sorted_unicode": "sha256:cd472365037c64a25052ca6f3fdc3a9a8b63524dfb63f216c95361623c9d5ad5"
+  },
+  "surface": "canonical"
+}

@@ -1,0 +1,14 @@
+{
+  "args": [
+    "admitted-trial-plan-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:5a62f7c5090c87ffa1acd96c720d0942616b6b4749768d21276ad565435399f0"
+  },
+  "name": "contracts/fixtures/plans/admitted-trial-plan-v1/invalid/empty-entries",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

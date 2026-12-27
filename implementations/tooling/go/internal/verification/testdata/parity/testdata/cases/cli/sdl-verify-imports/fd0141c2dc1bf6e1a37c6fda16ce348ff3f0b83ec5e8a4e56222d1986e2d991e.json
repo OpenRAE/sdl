@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/patterns/scenario-reference-integrity.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/patterns/scenario-reference-integrity.yaml": "sha256:735dfabbc0ca2498eb3fcddd47c729317dda223449cfaa7dfe31ba5711960fc0",
+    "setup.json": "sha256:34f087812bd51e1d17c427c28f21e74502a20d04d056cdcda12a9a7c9267351f"
+  },
+  "name": "examples/library/patterns/scenario-reference-integrity.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

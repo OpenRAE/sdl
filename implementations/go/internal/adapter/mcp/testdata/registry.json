@@ -1,0 +1,537 @@
+{
+  "args": [],
+  "command": "registry",
+  "files": {},
+  "name": "reference",
+  "result": {
+    "tools": {
+      "experiment_get_example": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "experiment_get_example"
+      },
+      "experiment_scaffold": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "complexity": {
+              "default": "minimal",
+              "type": "string"
+            },
+            "spec_id": {
+              "default": "my-experiment-spec",
+              "type": "string"
+            },
+            "task_ref_id": {
+              "default": "task-example-v1",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "name": "experiment_scaffold"
+      },
+      "experiment_validate": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "spec_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "spec_content"
+          ],
+          "type": "object"
+        },
+        "name": "experiment_validate"
+      },
+      "raes_agent_guidance": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "audience": {
+              "default": "all",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "name": "raes_agent_guidance"
+      },
+      "raes_intended_use_profiles": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "profile_id": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "name": "raes_intended_use_profiles"
+      },
+      "raes_reference_manifests": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "name": "raes_reference_manifests"
+      },
+      "raes_tool_surface": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "name": "raes_tool_surface"
+      },
+      "sdl_apply_edit": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "type": "string"
+            },
+            "pointer": {
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            },
+            "value_json": {
+              "default": "null",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content",
+            "operation",
+            "pointer"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_apply_edit"
+      },
+      "sdl_check_references": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "element_name": {
+              "default": "",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_check_references"
+      },
+      "sdl_claims_assessment": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "parameters_json": {
+              "default": "{}",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_claims_assessment"
+      },
+      "sdl_compile": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accept_migration_syntax": {
+              "default": false,
+              "type": "boolean"
+            },
+            "parameters_json": {
+              "default": "{}",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_compile"
+      },
+      "sdl_completions": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor_path": {
+              "default": "",
+              "type": "string"
+            },
+            "prefix": {
+              "default": "",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_completions"
+      },
+      "sdl_design_assessment": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "parameters_json": {
+              "default": "{}",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_design_assessment"
+      },
+      "sdl_diagnostics": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            },
+            "semantic_validation": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_diagnostics"
+      },
+      "sdl_diagram": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_diagram"
+      },
+      "sdl_format": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_format"
+      },
+      "sdl_get_element": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "element_name": {
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content",
+            "element_name"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_get_element"
+      },
+      "sdl_get_example": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_get_example"
+      },
+      "sdl_instantiate": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "parameters_json": {
+              "default": "{}",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_instantiate"
+      },
+      "sdl_list_elements": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            },
+            "section": {
+              "default": "all",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_list_elements"
+      },
+      "sdl_overview": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "name": "sdl_overview"
+      },
+      "sdl_parse": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accept_migration_syntax": {
+              "default": false,
+              "type": "boolean"
+            },
+            "sdl_content": {
+              "type": "string"
+            },
+            "semantic_validation": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_parse"
+      },
+      "sdl_parser_reference": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "name": "sdl_parser_reference"
+      },
+      "sdl_plan": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "parameters_json": {
+              "default": "{}",
+              "type": "string"
+            },
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_plan"
+      },
+      "sdl_references": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content",
+            "symbol"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_references"
+      },
+      "sdl_scaffold": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "complexity": {
+              "default": "standard",
+              "type": "string"
+            },
+            "description": {
+              "default": "A new SDL scenario",
+              "type": "string"
+            },
+            "scenario_name": {
+              "default": "my-scenario",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "name": "sdl_scaffold"
+      },
+      "sdl_section_reference": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "section": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "section"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_section_reference"
+      },
+      "sdl_summarize": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sdl_content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_summarize"
+      },
+      "sdl_validate": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accept_migration_syntax": {
+              "default": false,
+              "type": "boolean"
+            },
+            "sdl_content": {
+              "type": "string"
+            },
+            "structural_only": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sdl_content"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_validate"
+      },
+      "sdl_validate_section": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "context_yaml": {
+              "default": "",
+              "type": "string"
+            },
+            "section": {
+              "type": "string"
+            },
+            "section_yaml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "section",
+            "section_yaml"
+          ],
+          "type": "object"
+        },
+        "name": "sdl_validate_section"
+      },
+      "sdl_validation_reference": {
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "name": "sdl_validation_reference"
+      }
+    }
+  },
+  "surface": "mcp-schema"
+}

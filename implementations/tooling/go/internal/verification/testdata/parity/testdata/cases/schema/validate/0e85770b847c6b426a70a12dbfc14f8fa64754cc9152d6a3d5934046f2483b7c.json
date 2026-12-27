@@ -1,0 +1,14 @@
+{
+  "args": [
+    "behavioral-relation-profile-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:6f055a1ccff45ba2df359c6bf9c70698e1253fcb66b840cf645cca1fdb6f1ac3"
+  },
+  "name": "behavioral-relation-profile-v1/routed/contracts/profiles/behavioral-relation/participant-crossing-dpbb-finite-v1.json",
+  "result": {
+    "valid": true
+  },
+  "surface": "schema"
+}

@@ -1,0 +1,14 @@
+{
+  "args": [
+    "controlled-vocabularies-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:4e3547d949026a804b2b333fee7dee0f723fa2a33005cdaddf6078f357450c9d"
+  },
+  "name": "contracts/fixtures/concept-authority/controlled-vocabularies-v1/valid/reference",
+  "result": {
+    "valid": true
+  },
+  "surface": "schema"
+}

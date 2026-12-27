@@ -1,0 +1,64 @@
+{
+  "args": [],
+  "command": "sdl_apply_edit",
+  "files": {
+    "arguments.json": "sha256:ea9d08fdcdf38974cff8b64c933f668f23e53b377c5274b1128f723628def7fe"
+  },
+  "name": "examples/experiments/techvault-variation-selection.exp.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "diagnostics": [
+            {
+              "authored_keys": [
+                "fixed-payload-path",
+                "fixed_payload_path"
+              ],
+              "code": "sdl.noncanonical_field",
+              "path": "/run_plan/selection_policies/fixed_payload_path",
+              "range": {
+                "end": {
+                  "column": 23,
+                  "line": 29
+                },
+                "start": {
+                  "column": 5,
+                  "line": 29
+                }
+              },
+              "severity": "error",
+              "stage": "parse"
+            },
+            {
+              "authored_keys": [
+                "enumerate-payload-host",
+                "enumerate_payload_host"
+              ],
+              "code": "sdl.noncanonical_field",
+              "path": "/run_plan/selection_policies/enumerate_payload_host",
+              "range": {
+                "end": {
+                  "column": 27,
+                  "line": 38
+                },
+                "start": {
+                  "column": 5,
+                  "line": 38
+                }
+              },
+              "severity": "error",
+              "stage": "parse"
+            }
+          ],
+          "stage": "parse",
+          "status": "invalid"
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:f41deadc1efd0368b505fedb130fcc87af7b65a0560ecc32b4d21c168bb76edd"
+  },
+  "name": "contracts/fixtures/concept-authority/behavioral-relations-v1/valid/reference",
+  "result": {
+    "jcs": "sha256:cd44e3e096dbfdd0dfbd256bdf43bb8d530756d16564b10f394439dea7e2b317",
+    "sorted_ascii": "sha256:e01e6fb1d681cf6e96367f3b39f993e04140c39dea8159547c60061000e52ba8",
+    "sorted_unicode": "sha256:cd44e3e096dbfdd0dfbd256bdf43bb8d530756d16564b10f394439dea7e2b317"
+  },
+  "surface": "canonical"
+}

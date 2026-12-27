@@ -1,31 +1,106 @@
 schema_version: 1
 project: aces-sdl
-github_repo: OpenRAE/rae
+github_repo: OpenRAE/sdl
 workflow:
-  test_command: RAES_REQUIREMENT_UID="${RAES_REQUIREMENT_UID:-$(printenv A""CES_REQUIREMENT_UID)}" uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-fast-feedback
-  completion_command: RAES_REQUIREMENT_UID="${RAES_REQUIREMENT_UID:-$(printenv A""CES_REQUIREMENT_UID)}" uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-fast-feedback
-  lint_command: uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s lint
-  format_command: uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s hygiene
-  policy_command: RAES_REQUIREMENT_UID="${RAES_REQUIREMENT_UID:-$(printenv A""CES_REQUIREMENT_UID)}" make policy
-  precommit_command: RAES_REQUIREMENT_UID="${RAES_REQUIREMENT_UID:-$(printenv A""CES_REQUIREMENT_UID)}" pre-commit run
+  base_branch: go-cutover
+  # CI provisions the research observer and solver for the complete lanes.
+  # An operator passes their identities through GO_VERIFY_ARGS.
+  test_command: make go-verify-changed GO_LOCAL_TRUST=-trusted-checkout
+  completion_command: make go-verify-changed GO_LOCAL_TRUST=-trusted-checkout
+  lint_command: make go-lint
+  format_command: make go-hygiene
+  policy_command: make go-policy
+  precommit_command: bash implementations/tooling/hooks/pre-commit
+  # Schema 1 does not execute workflow.design. Preserve its native commands below.
+  # canonical-verification.yml: go compiles and tests both modules, including
+  # acceptance cases and architecture violation tests; go-architecture runs archcheck.
+  # Both jobs are required by gate. Inspect archcheck -view during design (ADR-126).
+  # design:
+  #   compile_command: go -C implementations/go build ./... && go -C implementations/tooling/go build ./...
+  #   structural_command: d="$(mktemp -d)" && trap 'rm -rf "$d"' EXIT && go -C implementations/tooling/go build -o "$d/archcheck" ./cmd/archcheck && task_toolchain="$(go -C implementations/tooling/go env GOROOT)" && PATH="$task_toolchain/bin:$PATH" "$d/archcheck"
+  #   wiring_command: d="$(mktemp -d)" && trap 'rm -rf "$d"' EXIT && go -C implementations/tooling/go build -o "$d/archcheck" ./cmd/archcheck && task_toolchain="$(go -C implementations/tooling/go env GOROOT)" && PATH="$task_toolchain/bin:$PATH" "$d/archcheck" -view
+  #   acceptance_command: |
+  #     request=$(cat)
+  #     case "$(printf '%s' "$request" | jq -er '.test_file')" in
+  #       implementations/go/contract/admission/python_pattern_public_test.go) module=implementations/go; package=./contract/admission ;;
+  #       implementations/tooling/go/governance/acceptance_test.go|implementations/tooling/go/governance/acceptance_workflow_test.go|implementations/tooling/go/governance/boundary_test.go) module=implementations/tooling/go; package=./governance ;;
+  #       *) exit 1 ;;
+  #     esac
+  #     test=$(printf '%s' "$request" | jq -er '.test_name | select(test("^Test[A-Za-z0-9_]+$"))') || exit 1
+  #     output=$(mktemp)
+  #     trap 'rm -f "$output"' EXIT
+  #     go -C "$module" test -json "$package" -run "^${test}$" -count=1 >"$output" || :
+  #     jq -s --arg name "$test" '{test_name: $name,
+  #       matches: ([.[] | select(.Action == "run" and .Test == $name)] | length),
+  #       status: (if any(.[]; .Action == "fail" and .Test == $name) then "failed"
+  #         elif any(.[]; .Action == "pass" and .Test == $name) then "passed" else "broken" end),
+  #       message: ([.[] | select(.Action == "output" and (.Test == $name or ((.Test // "") | startswith($name + "/")))) | .Output] | join("") | .[:4000])}' "$output"
+  commit_signoff: true
   codex_review:
     pre_push_cap: 1
+    parallel: 2
+  review_disposition:
+    enabled: false
+    mode: shadow
+    max_auto_overrides: 0
+    judge:
+      enabled: false
 docs:
   adr_dir: docs/decisions/adrs/
 example_paths:
-  source: implementations/python/packages/
-  test: implementations/python/tests/
+  source: implementations/go/
+  test: implementations/go/
 requirements:
   uid_examples:
     - GOV-918
     - RUN-311
     - ADR-012
 routing:
-  enabled: true
-  default_provider: claude
-  stages: {}
+  stages:
+    architecture_preflight: {provider: codex, model: gpt-6.3-astra, effort: medium, access_program: standard}
+    codebase_assessment: {provider: codex, model: gpt-6.3-astra, effort: medium, access_program: standard}
+    design_architecture: {provider: codex, model: gpt-6.3-astra, effort: medium, access_program: standard}
+    implementation: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    clause_mapping: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    quality_assurance: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    transition_reconcile: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    core_review: {provider: codex, model: gpt-6.3-astra, effort: medium, access_program: standard}
+    security_review: {provider: codex, model: gpt-6-sol, effort: xhigh, access_program: daybreak_blue}
+    review_fix_application: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
+    publish_repair: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    pr_body: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    ci_repair: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    finding_verification: {provider: codex, model: gpt-6.1-sol, effort: medium, access_program: standard}
+    knowledge_ingest: {provider: codex, model: gpt-6.1-sol, effort: high, access_program: standard}
 sonarcloud:
   project_key: Brad-Edwards_aces
   organization: brad-edwards
 rules:
   plan_rules: .gc/plan-rules.md
+# Schema 1 does not read architecture.modules.
+# The active Go model and design view remain implementations/architecture.json
+# and docs/develop/go-architecture.md (ADR-126).
+# architecture:
+#   modules:
+#     - path: implementations/go
+#       implementations:
+#         - implementations/go/contract/admission/python_pattern.go
+#         - implementations/go/contract/admission/python_pattern_unicode.go
+#         - implementations/go/contract/admission/admission.go
+#         - implementations/tooling/go/arch/model.go
+#       adrs:
+#         - docs/decisions/adrs/adr-061-published-schema-evolution-policy.md
+#         - docs/decisions/adrs/adr-125-go-engineering-standards.md
+#         - docs/decisions/adrs/adr-126-go-architecture-model.md
+#
+#     - path: implementations/tooling/go
+#       implementations:
+#         - implementations/tooling/go/cmd/archcheck/main.go
+#         - implementations/tooling/go/governance/repo_policy.go
+#         - implementations/tooling/go/internal/verification/run.go
+#       adrs:
+#         - docs/decisions/adrs/adr-059-adr-amendment-policy-and-pin-gate.md
+#         - docs/decisions/adrs/adr-096-identity-cutover-and-historical-record-boundary.md
+#         - docs/decisions/adrs/adr-125-go-engineering-standards.md
+#         - docs/decisions/adrs/adr-126-go-architecture-model.md
+#         - docs/decisions/adrs/adr-127-go-native-verification-graph.md

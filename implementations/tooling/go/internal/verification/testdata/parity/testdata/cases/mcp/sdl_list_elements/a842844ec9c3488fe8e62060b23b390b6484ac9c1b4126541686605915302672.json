@@ -1,0 +1,37 @@
+{
+  "args": [],
+  "command": "sdl_list_elements",
+  "files": {
+    "arguments.json": "sha256:b88797a698267b6bdbbe32b70c2b2fec2748c52185b348384dd7b55176fa851c"
+  },
+  "name": "examples/scenarios/techvault.sdl.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "infrastructure": [
+            "techvault-webapp",
+            "aptl-dmz",
+            "aptl-internal"
+          ],
+          "nodes": [
+            "techvault-webapp",
+            "aptl-dmz",
+            "aptl-internal"
+          ],
+          "variables": [
+            "app_py_sha256",
+            "requirements_sha256",
+            "style_css_sha256",
+            "webapp_conf_sha256",
+            "wazuh_conf_sha256"
+          ]
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

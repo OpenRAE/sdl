@@ -39,7 +39,7 @@ Three required contexts also had producers that cannot report on a merge group:
 3. Each producer of a required `dev` context runs on every merge group and does a real check there:
    - `ci.yml` runs the full canonical graph on the merge group commit. It reads the queued pull request from the API to get the requirement branch. The policy base is the parent commit, so the diff-scoped checks see only the queued pull request.
    - SonarCloud has no merge queue support. The `sonar` job runs a pull request analysis and quality gate for the queued pull request against `dev`, on the merge group commit.
-   - `codeql.yml` is the advanced CodeQL setup and replaces default setup. It produces the `Analyze (actions)` and `Analyze (python)` contexts on merge groups.
+   - `codeql.yml` is the advanced CodeQL setup and replaces default setup. It produces the `Analyze (actions)` and `Analyze (go)` contexts on merge groups.
    - Code scanning posts the `CodeQL` check on pull request commits only. `dev` uses the ruleset rule "Require code scanning results" for CodeQL instead of that status check.
    - `secret-scan.yml` runs ggshield on `pull_request` and `merge_group` events. Its job produces the `GitGuardian Security Checks` context. The GitGuardian App stays installed.
    - `title-guard` and `body-guard` read the current title and body of the queued pull request from the API. They load their checkers from the merge group base.
@@ -70,3 +70,5 @@ Three required contexts also had producers that cannot report on a merge group:
 | Date | Commit/PR | Summary |
 | --- | --- | --- |
 | 2026-11-11 | #2031 | Decision 3: `dev` uses the CodeQL code scanning rule instead of the `CodeQL` status check, because code scanning does not post that check on merge groups. |
+| 2026-12-22 | #2183 | Reverted `dev` to strict status checks without a merge queue, bound `GitGuardian Security Checks` back to the GitGuardian GitHub App, and removed `secret-scan.yml`. |
+| 2026-12-27 | #1804 | Decision 3: `codeql.yml` produces `Analyze (go)` instead of `Analyze (python)`, because the Go cutover removed the Python code. |

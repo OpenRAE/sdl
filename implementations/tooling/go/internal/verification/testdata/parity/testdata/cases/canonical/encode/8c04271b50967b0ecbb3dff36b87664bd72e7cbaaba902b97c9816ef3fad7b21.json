@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:59940d32058c02689426fabc7bcec324c9bdcbf978327cb372bb7498831453cb"
+  },
+  "name": "contracts/fixtures/plans/admitted-trial-plan-v1/context-invalid/typed-treatment-wrong-family-pin",
+  "result": {
+    "jcs": "sha256:176f2f7277311ac32b40874f6cb1f61d67e344712b9eb6070f3a5895cb5782fb",
+    "sorted_ascii": "sha256:176f2f7277311ac32b40874f6cb1f61d67e344712b9eb6070f3a5895cb5782fb",
+    "sorted_unicode": "sha256:176f2f7277311ac32b40874f6cb1f61d67e344712b9eb6070f3a5895cb5782fb"
+  },
+  "surface": "canonical"
+}

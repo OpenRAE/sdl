@@ -2,7 +2,9 @@
 
 Select your source and target first.
 Then edit the artifact or replace its runtime owner.
-These routes apply to Python OpenRAE 11.0.2.
+Source conversions use the Go [migration operations](../explain/sdl/parser.md).
+
+A guide that names Python OpenRAE 11.0.2 describes that release.
 Keep contract, semantic, profile, and store revisions separate.
 None is a package version.
 No universal migration command combines them.
@@ -18,7 +20,7 @@ Use new content identities.
 | Your source | Task and target |
 | --- | --- |
 | The source has removed classification fields. | [Move classifications](external-classifications.md) to native SDL plus `external-concept-bindings/v1`. |
-| The source uses old implicit policy. | [Adopt progressive semantics](progressive-semantics.md) through an explicit `raes-progressive-semantics/v1` context. |
+| The source uses old implicit policy. | [Adopt progressive semantics](progressive-semantics.md) through an explicit `raes-progressive-semantics/v2` context. |
 | The source uses `Agent.entity` or `Objective.agent/entity`. | [Migrate identity and assignment](participant-identity.md) to affiliations, owner, and assigned participant. |
 | The source has fixed-coordinate mixed control. | [Convert to a finite script](mixed-control-finite-script-conversion.md) under `mixed-control-policy-occurrence/rev1`. |
 | A reference fails eligibility checks. | [Rewrite intended references](reference-eligibility.md) using the current purpose catalogue. |
@@ -73,9 +75,9 @@ After admission, use the [runtime task guides](../public/guides/control-plane.md
 and [experiment records procedure](../public/guides/experiment-records.md).
 Read [participant-control boundaries](../public/participant-control-explanation.md) for the separate authority and evidence planes.
 
-## Prepare for the Go cutover
+## Move from Python to Go
 
-The [Go cutover migration](go-cutover.md) records the deprecation of the `raes` Python distribution.
+The [Go cutover migration](go-cutover.md) records the removal of the `raes` Python distribution.
 It names the Go replacement surfaces and their publishers.
 The Python import API has no Python replacement.
 
@@ -99,7 +101,7 @@ The following paths record the completed layout change:
 - root `conformance/fixtures` and `conformance/profiles` to `contracts/`
 - `docs/adrs/` to `docs/decisions/adrs/`
 - `docs/sdl/` to `docs/explain/sdl/`
-- Python implementation code and tests to `implementations/python/`
+- Python implementation code and tests to `implementations/python/`, which the Go cutover removed
 
 These are historical moves, not instructions to create another directory tree.
 [ADR-010](../decisions/adrs/adr-010-repository-realignment-order-and-compatibility-policy.md)

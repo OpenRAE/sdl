@@ -14,7 +14,7 @@ with the structural mapping codified in
 (see [ADR-018](../../decisions/adrs/adr-018-classification-based-assurance-policy.md)).
 The YAML is the machine-consumable source of truth for level ids, canonical
 level names, change categories, and required artifacts; the structural gate is
-`tools/check_assurance_policy.py`. This document is the contributor-facing
+`implementations/tooling/go/governance/assurance_policy.go`. This document is the contributor-facing
 prose for how to apply that policy in day to day implementation and review.
 
 ## Semantic layers
@@ -22,7 +22,9 @@ prose for how to apply that policy in day to day implementation and review.
 When planning or reviewing a change, first identify which semantic layer it
 touches.
 
-### 1. Syntax / parsing
+<a id="1-syntax--parsing"></a>
+
+### 1. Syntax and parsing
 
 Examples:
 
@@ -70,7 +72,9 @@ This layer is usually `FM2` or `FM3`.
 
 ## Classification levels
 
-### FM0 Structural
+<a id="fm0-structural"></a>
+
+### Structural rules (FM0)
 
 Use for shape/parsing/schema/local validation only.
 
@@ -84,7 +88,9 @@ Do not add TLA+ or Alloy for FM0 work.
 rewrites legacy `start-time` as canonical `start_time` while user-defined names
 remain concrete. Strict `sdl-yaml/v1` parsing accepts only the canonical field.
 
-### FM1 Static Semantic
+<a id="fm1-static-semantic"></a>
+
+### Static semantic rules (FM1)
 
 Use for cross-references, uniqueness, ambiguity, acyclicity, and fail-closed
 resolution.
@@ -101,7 +107,9 @@ Recommended when cheap and useful:
 **Repo example:** relationship and objective target ambiguity, where a bare ref
 such as `web` must fail closed when it could refer to multiple named elements.
 
-### FM2 Semantic Graph / Constraint
+<a id="fm2-semantic-graph--constraint"></a>
+
+### Semantic graph and constraint rules (FM2)
 
 Use for reachability, visibility, dependency propagation, planner ordering, and
 portability rules.
@@ -123,7 +131,9 @@ Current FM2 examples in the repository include:
 - typed planner dependency semantics that distinguish `ordering` from `refresh`
   instead of inferring meaning from local algorithm structure
 
-### FM3 Stateful / Control Semantics
+<a id="fm3-stateful--control-semantics"></a>
+
+### Stateful and control rules (FM3)
 
 Use for state machines, branching, retries, joins, re-entry, lifecycle
 semantics, and result contracts.
@@ -137,16 +147,17 @@ TLA+ or Alloy is recommended only when the change introduces or materially
 alters branching, re-entry, concurrency barriers, or cross-layer portability
 guarantees.
 
-**Repo example:** workflow branching, join, and retry semantics. This includes which transitions are legal and what state is visible before predicates. It also includes the portable outcomes that each step kind can emit.
+**Repo example:** workflow branching, join, and retry semantics.
+These rules define legal transitions, visible state before predicates, and portable outcomes for each step kind.
 
 ## Decision matrix
 
 | Level | Typical problem | Required artifacts | Typical tools |
 |------|------------------|--------------------|---------------|
-| `FM0` | Structural shape only | Unit tests | Parser/model tests |
-| `FM1` | Static semantic rule | Invariants + unit tests | Validator tests, table-driven tests |
-| `FM2` | Graph/constraint semantics | FM1 + typed IR/contract coverage + targeted property/differential tests | Validator/compiler/planner tests |
-| `FM3` | Stateful/control semantics | FM2 + abstract state-machine model | Typed runtime models, semantic tests, optional TLA+/Alloy |
+| `FM0` | Structural | Unit tests | Parser/model tests |
+| `FM1` | Static Semantic | Invariants + unit tests | Validator tests, table-driven tests |
+| `FM2` | Semantic Graph / Constraint | FM1 + typed IR/contract coverage + targeted property/differential tests | Validator/compiler/planner tests |
+| `FM3` | Stateful / Control Semantics | FM2 + abstract state-machine model | Typed runtime models, semantic tests, optional TLA+/Alloy |
 
 ## Use and do not use
 
@@ -163,29 +174,37 @@ Do not escalate into formal methods by default for:
 
 - docs-only edits
 - formatting-only changes
-- small refactors with unchanged semantics
+- refactors with unchanged semantics
 - isolated field additions with no new invariants
 - simple parser normalization or aliasing
-- routine CRUD/config plumbing
+- CRUD and configuration plumbing
 
 ## Minimum artifact expectations
 
-### FM0
+<a id="fm0"></a>
+
+### Artifacts for FM0
 
 - Unit tests only
 
-### FM1
+<a id="fm1"></a>
+
+### Artifacts for FM1
 
 - Invariant list in the plan, ADR, or doc update
 - Unit tests that pin valid and invalid cases
 
-### FM2
+<a id="fm2"></a>
+
+### Artifacts for FM2
 
 - FM1 artifacts
 - Typed IR/contract assertions covering the same rule after validation
 - Property-based or differential tests when they materially improve coverage
 
-### FM3
+<a id="fm3"></a>
+
+### Artifacts for FM3
 
 - FM2 artifacts
 - Short abstract state-machine model describing states, transitions,
@@ -244,19 +263,15 @@ that makes the semantic behavior clear and testable.
 
 ## Static analysis alignment
 
-The Python implementation supports only standard CPython 3.14. It uses Ruff with
-pyupgrade as the local style contract. `Requires-Python` is `>=3.14,<3.15`, and
-the classifiers and the blocking CI job use the same interpreter. A
-scheduled/manual 3.14t lane is preview-only and does not extend the production
-support claim. SonarCloud is advisory but must not contradict that contract.
-Rules that require Python 2 compatibility idioms or mechanical docstrings on
-every private helper are disabled in `sonar-project.properties` rather than
-encoded as source churn.
+The Go implementation follows the accepted Go standards and the executable architecture model.
+Use the exact toolchain in `implementations/go/go.mod` and the admitted tools in the tooling lock.
+The existing golangci-lint, repository analyzers, architecture checks, and SonarCloud gate remain required.
+Use the standard library first and keep public APIs in their declared owning packages.
+Keep exported API declarations, design commitments, and generated architecture views aligned.
 
-Compatibility modules that intentionally re-export symbols, such as
-`raes_processor.models`, may also receive a narrow Sonar unused-import exclusion.
-Those exclusions must stay file-specific and must not hide unused imports in
-owning implementation modules.
+Do not change historical evidence through a Go source edit.
+Use [native verification](../../develop/native-verification.md) for the Go checks.
+Use [contributor setup](../../../CONTRIBUTING.md#set-up-the-repository) before running them.
 
 ## Current scope
 

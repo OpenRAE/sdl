@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_check_references",
+  "files": {
+    "arguments.json": "sha256:35fad07a70cb10926f6536796fc82df657f691f38638a35b47aa88ff9837e4b5"
+  },
+  "name": "examples/experiments/techvault-smoke-run.exp.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

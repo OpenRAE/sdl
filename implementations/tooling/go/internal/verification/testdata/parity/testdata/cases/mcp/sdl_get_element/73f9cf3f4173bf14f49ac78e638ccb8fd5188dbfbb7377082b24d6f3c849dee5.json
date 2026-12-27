@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:48d872117f048a107fe5b9242601ca5f68977ae8967aff302e6f4251e7525bb9"
+  },
+  "name": "examples/library/templates/task/single-objective-task.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

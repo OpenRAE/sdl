@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:540127ebd509e6458fe8711188688b75ac0429d9fa24d88e3488570229c0648d"
+  },
+  "name": "contracts/fixtures/participant-implementation-configuration/participant-configuration-result-v1/valid/reference",
+  "result": {
+    "jcs": "sha256:c6130d29a70e75191e31a3626916c8f855bd8bbb9ba4d20082d6dbdbdbabc43f",
+    "sorted_ascii": "sha256:c6130d29a70e75191e31a3626916c8f855bd8bbb9ba4d20082d6dbdbdbabc43f",
+    "sorted_unicode": "sha256:c6130d29a70e75191e31a3626916c8f855bd8bbb9ba4d20082d6dbdbdbabc43f"
+  },
+  "surface": "canonical"
+}

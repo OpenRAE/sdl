@@ -6,10 +6,8 @@ The backend owner manages native resources, credentials, allocation, and teardow
 
 ## Before you start
 
-Use Python 3.14 and an installed OpenRAE 11.0.2 package.
-Run `python -m pip install raes==11.0.2` inside your virtual environment if needed.
-Installation contacts your configured package source.
-It writes that environment.
+Use the Go `raes` command from the [quickstart](quickstart.md).
+The checkout build reads the locked Go dependencies and writes a local executable.
 The fixture check below needs no backend identity or native resource permissions.
 It reads the packaged corpus and does not deploy infrastructure.
 
@@ -35,7 +33,7 @@ Keep the full report, profile digest, case identities, producer version, and lim
 It checks published contract examples, including expected refusals.
 It does not check your own manifest.
 It does not certify native execution.
-The Python equivalent is `run_fixture_suite(profile=...)` from `raes_conformance.conformance`.
+The public Go `conformance` package owns the portable fixture checks.
 
 If the report fails, inspect its diagnostics before integration.
 A missing corpus produces `conformance.fixture-missing` and exit `1`.
@@ -52,13 +50,13 @@ No native cleanup is needed for this check.
 
 A valid SDL document can exceed the selected backend's capabilities.
 A manifest claim does not prove that the declared code is installed.
-Start with the [backend-manifest schemas](https://github.com/OpenRAE/rae/tree/v11.0.2/contracts/schemas/backend-manifest)
-and [conformance API reference](api/contracts.rst).
-The [runtime contract reference](https://github.com/OpenRAE/rae/blob/v11.0.2/specs/formal/runtime-contracts/README.md)
+Start with the [backend-manifest schemas](https://github.com/OpenRAE/sdl/tree/main/contracts/schemas/backend-manifest)
+and [Go conformance API](api/contracts.md).
+The [runtime contract reference](https://github.com/OpenRAE/sdl/blob/main/specs/formal/runtime-contracts/README.md)
 gives exact portable result and capability rules for that release.
 Read its implementation evidence before treating a schema as proof of native support.
 
-`run_target_conformance(target)` exercises the surface of an explicitly supplied runtime target.
+The runtime-owned live conformance runner exercises the surface of an explicitly supplied runtime target.
 It can invoke target effects. Get resource permissions and a verified cleanup procedure before you call it.
 Use the backend owner's approved disposable environment.
 Retain original readback, evidence, failures, and cleanup results in that owner's release gate.
@@ -69,13 +67,13 @@ A documentation fixture check supplies none of those facts.
 [LilRAE](https://github.com/OpenRAE/lilrae) owns its backend distribution and native lifecycle.
 Choose a LilRAE release with an explicitly supported OpenRAE pairing.
 OpenRAE 7.0.0 was the last release with bundled reference and libvirt backends.
-The [concrete-backend migration](https://github.com/OpenRAE/rae/blob/main/docs/migration/concrete-backends.md)
+The [concrete-backend migration](https://github.com/OpenRAE/sdl/blob/main/docs/migration/concrete-backends.md)
 records removed imports and commands. OpenRAE supplies no replacement libvirt deployment command.
 
 OpenRAE/env-packs owns pack authoring and distribution.
 BigRAE and other adapters retain their own repositories, setup, and evidence boundaries.
-No external backend is qualified by the fixture report above.
-Native integration remains unverified here.
+The fixture report above does not qualify an external backend.
+This page does not verify native integration.
 It needs the exact release pairing and installation.
 It also needs authorized commands, native readback, and cleanup evidence.
 
@@ -83,14 +81,14 @@ It also needs authorized commands, native readback, and cleanup evidence.
 
 Use these exact references when your backend implements the corresponding contract:
 
-- [SDL run records](https://github.com/OpenRAE/rae/blob/main/docs/explain/reference/materialization-attestations.md): backend-reported realization, retained with the run.
-- [Runtime descendant inventory](https://github.com/OpenRAE/rae/blob/main/docs/explain/reference/runtime-descendant-inventory.md): unplanned children and later inventory changes.
-- [Operation supervision](https://github.com/OpenRAE/rae/blob/main/docs/explain/reference/backend-operation-supervision.md): progress, cancellation, and uncertain effects.
-- [Trial unit](https://github.com/OpenRAE/rae/blob/main/docs/explain/reference/backend-trial-unit.md): one admitted entry's execution and separate cleanup observations.
-- [Mixed-backend adoption](https://github.com/OpenRAE/rae/blob/main/docs/migration/mixed-backend-execution.md): installed bridges, time coordination, and independent stage readers.
+- [SDL run records](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/materialization-attestations.md): backend-reported realization, retained with the run.
+- [Runtime descendant inventory](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/runtime-descendant-inventory.md): unplanned children and later inventory changes.
+- [Operation supervision](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/backend-operation-supervision.md): progress, cancellation, and uncertain effects.
+- [Trial unit](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/backend-trial-unit.md): one admitted entry's execution and separate cleanup observations.
+- [Mixed-backend adoption](https://github.com/OpenRAE/sdl/blob/main/docs/migration/mixed-backend-execution.md): installed bridges, time coordination, and independent stage readers.
 
 Reporting does not establish independent observation, successful interruption, or resource reuse.
-For mixed use, check the [current support table](https://github.com/OpenRAE/rae/blob/main/docs/explain/reference/revised-control-semantics.md)
+For mixed use, check the [current support table](https://github.com/OpenRAE/sdl/blob/main/docs/explain/reference/revised-control-semantics.md)
 before composing services. Controlled test examples do not certify a native backend.
 
 ## Finish

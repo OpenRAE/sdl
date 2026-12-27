@@ -5,9 +5,10 @@ Use [SUPPORT.md](SUPPORT.md) for ordinary bugs and documentation problems.
 
 ## Report a vulnerability
 
-Do not report suspected vulnerabilities through public GitHub issues.
+Do not put vulnerability details in public issues, pull requests, or
+discussions.
 
-Use [GitHub private vulnerability reporting](https://github.com/OpenRAE/rae/security/advisories/new) when it is available.
+Use [GitHub private vulnerability reporting](https://github.com/OpenRAE/sdl/security/advisories/new) when it is available.
 If it is unavailable, email **security@autarchy.ai**.
 Put `OpenRAE SDL security report` in the subject or first line.
 

@@ -235,7 +235,8 @@
         },
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
         },
         "support_level": {
           "enum": [
@@ -288,6 +289,13 @@
               ]
             },
             "review_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition_scope": {
+              "const": "upstream-specification-pdf"
+            },
+            "packaged_data_notice": {
               "type": "string",
               "minLength": 1
             }

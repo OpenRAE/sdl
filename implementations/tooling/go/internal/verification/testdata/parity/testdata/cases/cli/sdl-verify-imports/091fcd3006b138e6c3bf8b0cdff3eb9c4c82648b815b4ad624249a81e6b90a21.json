@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/templates/scenario/parameterized-scenario.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/templates/scenario/parameterized-scenario.yaml": "sha256:8072591a315f94228c5e1d8f64a6c7d6b7999f009a6ff10f57eced718dca8bd4",
+    "setup.json": "sha256:cbfb8893b5734d3c90d3792e1d0b38ece6db3a7b9dbefb4cec1ae961c1d7748f"
+  },
+  "name": "examples/library/templates/scenario/parameterized-scenario.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

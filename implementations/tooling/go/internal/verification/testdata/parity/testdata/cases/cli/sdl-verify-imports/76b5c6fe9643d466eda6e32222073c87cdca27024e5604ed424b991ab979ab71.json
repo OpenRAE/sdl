@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/patterns/workflow-explicit-control-graph.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/patterns/workflow-explicit-control-graph.yaml": "sha256:8c7810a98851e3e7bb5f819053c2bb39d71bf7e4c3f45bb460b847b0fa3dc534",
+    "setup.json": "sha256:2cbea016376acb2da3488de02fb0d8092679f9fbbbbbafc57f2d029b0ffca080"
+  },
+  "name": "examples/library/patterns/workflow-explicit-control-graph.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

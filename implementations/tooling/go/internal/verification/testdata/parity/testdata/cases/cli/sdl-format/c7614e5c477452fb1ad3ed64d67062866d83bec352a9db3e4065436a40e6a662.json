@@ -1,0 +1,17 @@
+{
+  "args": [
+    "sdl",
+    "format",
+    "repo/examples/library/templates/run/timed-run-control.yaml"
+  ],
+  "command": "sdl format",
+  "files": {
+    "repo/examples/library/templates/run/timed-run-control.yaml": "sha256:0578dd3b84b751ef7a13fa2d089ae865a992fa0ec39d1f8b9216fd3ba7108375"
+  },
+  "name": "examples/library/templates/run/timed-run-control.yaml",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

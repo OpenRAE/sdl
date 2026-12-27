@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:c27c72b0f482918ddcebd74e037251dc6e8111113170894b3f43c9e615780641"
+  },
+  "name": "contracts/fixtures/experiment-core/experiment-run-v1/context-invalid/typed-treatment-duplicate-point",
+  "result": {
+    "jcs": "sha256:0532246e90551a992f2926625e5fd268fa8b863f71122e9ad9f377a083d65ca8",
+    "sorted_ascii": "sha256:0532246e90551a992f2926625e5fd268fa8b863f71122e9ad9f377a083d65ca8",
+    "sorted_unicode": "sha256:0532246e90551a992f2926625e5fd268fa8b863f71122e9ad9f377a083d65ca8"
+  },
+  "surface": "canonical"
+}

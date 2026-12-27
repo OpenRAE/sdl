@@ -1,0 +1,14 @@
+{
+  "args": [
+    "semantic-comparison-result-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:b9d11efd5b23761ec937833404abadaaae1471b34339730eba01b9d7111b6bbb"
+  },
+  "name": "semantic-comparison-result-v1/routed/contracts/fixtures/semantic-comparison/semantic-comparison-result-v1/valid/changed-with-impact.json",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

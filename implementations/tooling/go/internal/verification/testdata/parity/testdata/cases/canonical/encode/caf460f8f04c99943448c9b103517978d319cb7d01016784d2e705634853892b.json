@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:7c390e57f57fc6d8919965676c45d1dc643604e03dffaaa3d5ba265a5e342ca9"
+  },
+  "name": "contracts/fixtures/plans/mixed-participant-composition-profile-v1/valid/alternative",
+  "result": {
+    "jcs": "sha256:dda8b7fafb4a2f1acd06265bf4c83d89ba9a1f349a76624a9188638a802f1df2",
+    "sorted_ascii": "sha256:dda8b7fafb4a2f1acd06265bf4c83d89ba9a1f349a76624a9188638a802f1df2",
+    "sorted_unicode": "sha256:dda8b7fafb4a2f1acd06265bf4c83d89ba9a1f349a76624a9188638a802f1df2"
+  },
+  "surface": "canonical"
+}

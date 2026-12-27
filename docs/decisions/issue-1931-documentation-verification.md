@@ -197,6 +197,32 @@ record. No page was hosted or uploaded.
 The browser observations cover repository-only prose. PR #1953 changes no public
 page, site navigation, redirect, or publication workflow.
 
+## Required corpus promotion
+
+The 33 new tests change the Python test tree. The existing parity workflow
+therefore collected fresh public inputs in CI, as required by
+`docs/DEVELOPMENT_WORKFLOW.md`. The new capture retains all 19,706 previous test
+identities and adds the 33 documentation tests. It contains 18,134 distinct
+public inputs. The product, contracts, examples, collector and environment
+source identities are unchanged.
+
+CI run `42183463854`, job `127783090198`, produced artifact `13488580027`
+from merge revision `2efca1db4e77e24c1344ded77a0ca9d584ac18df`. Its decoded
+input credential scan passed before upload. The artifact contains 45,304 files.
+Its ZIP SHA-256 is
+`f316e41b742436c3cd83deca4df4ea78dc8fb82a89c9eabab31828f1212b45a0`.
+
+The fresh capture replaces 6,886 input descriptors. Representative differences
+include generated UUIDs, an ephemeral loopback registry port and SQLite backup
+bytes. The complete generated artifact supplies the replacement corpus. No
+expected result or source identity is edited by hand. Hosted checks verify
+reproduction and the Go runners against the promoted cases.
+
+The independent review approved this promotion. It confirmed complete coverage,
+unchanged non-regression inventory and identical replacement groups by surface,
+command, arguments, origin tests and filenames. Fourteen focused storage and
+comparison tests passed. The promoted files match every ZIP entry byte for byte.
+
 ## Sonar maintainability repair
 
 The first complete hosted analysis found two complexity findings in the prose
@@ -204,6 +230,81 @@ stage. Private helpers in the same existing module now own path selection and
 protected-catalog loading. The stage coordinates those helpers and Vale.
 The 33 existing behavior cases passed after extraction. No test source,
 selection rule, protected identity or command behavior changed.
+
+## Base synchronization
+
+The integration branch advanced to
+`68af9beda9890e7bc94c68f5de82b6942d37ec02`. It adds prepared-node content
+placement validation and six regression tests. The source changes merge with
+the documentation work without conflicts.
+
+Both branches refreshed the generated parity corpus from different source
+trees. Their content-addressed metadata therefore conflicts. The resolution
+retains the integration branch's complete corpus for its newer product source;
+it does not combine records from different captures or edit their provenance.
+The documentation implementation and its 33 tests remain present. CI must
+capture the combined source tree and verify the replacement corpus before the
+updated PR is ready to merge.
+
+The 39 targeted documentation and content-placement tests passed on the merged
+tree. File-local policy, changed-prose checks and rendered-page checks passed.
+CI run `42257476199`, job `128034690391`, then captured the combined sources
+and scanned the decoded inputs before uploading artifact `13524627875`.
+This capture supersedes the earlier promotion after the base advancement.
+Its ZIP SHA-256 is
+`edab0d0a309283bcc3cdbf3d9e32ee35312231db7d61a907935a1e13d2cd2ab6`.
+
+The artifact contains 45,304 files, 25,178 cases and 18,134 distinct regression
+inputs. It retains all 19,712 integration-branch test identities and adds the
+33 documentation tests. Its source identity matches the merged product and
+test trees. The promotion uses the complete generated artifact without editing
+expected results or source identities.
+
+Independent review approved the exact artifact. Both inventories are complete;
+all 6,880 replacement groups retain the same case counts. Non-regression
+inventory is unchanged. Eight representative CLI, HTTP, MCP and schema
+replacements have identical recorded results. The provenance commit now names
+the integration branch's squash commit; its product tree is unchanged.
+
+## Targeted replay after user clarification
+
+The user requested that manifests remain while unrelated merges stop forcing
+whole-corpus refreshes. The earlier promotions above record the former workflow.
+The fixed input snapshot now retains its original source identity across test
+and product tree changes. Fresh worker captures still require matching current
+source identities. Blob digests, completeness and live surface coverage remain
+checked. Snapshot completeness describes the recorded collection, not all current
+Python tests.
+
+Every stored case is still replayed. Only a root manifest difference can receive
+metadata-only tolerance, and both recording receipts must have valid schemas,
+fields, hashes, versions and hash seeds. Any other changed input, result or
+inventory file still fails. A replacement candidate retains the current recording
+provenance. The stored snapshot is not rewritten when behavior matches.
+
+The existing CI workflow has an optional `refresh-parity-inputs` boolean.
+It defaults to false. An explicit request uses the existing collection, scan,
+artifact review and promotion path. A missing or invalid snapshot fails ordinary
+CI instead of silently starting full collection.
+
+Three focused tests reproduced the original failures before implementation.
+Local design commit `fefaac0324c3c594f5c165432a95ca9d8d736c3d` contains safe
+refusing validators and the workflow input wiring. Compilation, file-local policy
+and five existing capture/integrity cases passed. Independent design review
+approved the structure and required the invalid-snapshot failure path.
+
+Completed-code review found that Python's JSON parser also accepts UTF-16 and
+UTF-32 receipts. The validator now decodes strict UTF-8 before parsing, matching
+the Go loader. Both encoding regressions pass. The 39 focused refresh cases
+include a real Git merge of an unrelated test and prove the snapshot remains
+usable without changing its bytes. Five mutation checks caught weakened
+provenance, data comparison, validation and refresh controls. A sixth caught
+removal of the UTF-8 guard.
+
+After merging `2f0edc0a35ab9cce48d9bbfae991a15cd93f37b3`, the generated
+corpus exactly matches the integration branch's complete snapshot. This removes
+the documentation PR's unnecessary generated-data changes. The snapshot usability
+command passes on the merged tree without collecting or rewriting inputs.
 
 ## Delivery to dev
 

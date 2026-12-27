@@ -1,0 +1,14 @@
+{
+  "args": [
+    "semantic-projection-report-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:86d4f284f1b2108b6d037813e8c1d3b514e1cdef55a54aa94cd05bd61a1ff7c2"
+  },
+  "name": "semantic-projection-report-v1/routed/contracts/fixtures/concept-authority/semantic-projection-report-v1/valid/declared-attack-enterprise.json",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

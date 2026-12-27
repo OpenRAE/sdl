@@ -1,0 +1,14 @@
+{
+  "args": [
+    "admitted-trial-plan-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:2fd1823ce09a76d5817e517db0314e4bd65bf542c17d0d09c0f803b604fea34c"
+  },
+  "name": "admitted-trial-plan-v1/routed/contracts/fixtures/plans/admitted-trial-plan-v1/valid/factorial-randomized.json",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

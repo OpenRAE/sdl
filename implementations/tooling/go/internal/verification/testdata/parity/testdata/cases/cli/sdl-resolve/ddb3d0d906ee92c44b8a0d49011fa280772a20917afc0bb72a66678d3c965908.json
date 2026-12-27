@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "resolve",
+    "input/root.sdl.yaml"
+  ],
+  "command": "sdl resolve",
+  "files": {
+    "input/root.sdl.yaml": "sha256:14996d6233bd97896c04320c0fca80cfb0339721bf14cd3dfad986abe2842ae9",
+    "input/unit.sdl.yaml": "sha256:d92bcab51e971f1c1160c2e3719cc9df4300bfb6d1db680a19e00d2ed66df379"
+  },
+  "name": "regression/e4a554fbf1730ddf7373459e9d3a766a1ab78a66062c3726ec627e3f1b5689e7",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

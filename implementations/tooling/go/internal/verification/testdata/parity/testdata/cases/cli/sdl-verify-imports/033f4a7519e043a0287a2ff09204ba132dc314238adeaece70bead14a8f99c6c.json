@@ -1,0 +1,17 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/templates/workflow/parallel-objective-workflow.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/templates/workflow/parallel-objective-workflow.yaml": "sha256:e5fb82017185d4ea8ff3df11dbcf5e03ed2eabcbf28716bd299928652fb56bdb"
+  },
+  "name": "examples/library/templates/workflow/parallel-objective-workflow.yaml",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

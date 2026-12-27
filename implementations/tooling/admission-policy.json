@@ -52,11 +52,11 @@
   ],
   "release_producers": [
     {
-      "producer_id": "github-actions-release-please",
+      "producer_id": "github-actions-go-release",
       "issuer": "https://token.actions.githubusercontent.com",
-      "repository": "OpenRAE/rae",
-      "workflow_ref": "OpenRAE/rae/.github/workflows/release-please.yml@refs/heads/main",
-      "signer_workflow": "OpenRAE/rae/.github/workflows/release-please.yml",
+      "repository": "OpenRAE/sdl",
+      "workflow_ref": "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main",
+      "signer_workflow": "OpenRAE/sdl/.github/workflows/go-release.yml",
       "reviewer_roles": ["Maintainer"]
     }
   ],

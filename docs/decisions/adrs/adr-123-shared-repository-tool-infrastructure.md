@@ -124,3 +124,9 @@ The independence check limits the imports of each model file.
 - A new tool imports `direct_launch` and no other path code.
 - The live evidence checks rebuild from the new tool sources. The opacity-proof manifest lists the new validation sources.
 - A tool that a test patches through a removed private name now has a public name for that test.
+
+## Amendments
+
+| Date | Ref | Summary |
+| --- | --- | --- |
+| 2026-12-23 | #1804 | On go-cutover, ADR-123 named the Go engineering standards, now ADR-125. The dev sync brought this accepted ADR; its decision is unchanged. |

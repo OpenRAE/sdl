@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_validate",
+  "files": {
+    "arguments.json": "sha256:d1b103473ff5ae0a06f6fb9fb5bc7f08086e00936c64484c2e197b04080cda31"
+  },
+  "name": "examples/library/patterns/participant-behavior-contract-binding.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

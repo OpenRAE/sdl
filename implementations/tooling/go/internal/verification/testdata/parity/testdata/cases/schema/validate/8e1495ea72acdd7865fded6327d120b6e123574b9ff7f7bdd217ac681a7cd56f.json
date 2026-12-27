@@ -1,0 +1,14 @@
+{
+  "args": [
+    "realized-time-model-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:91e285a9531b4a9e312d4e32200cd4158e3c1d34b89c5070aa738a45e4c44926"
+  },
+  "name": "contracts/fixtures/time/realized-time-model-v1/valid/reference",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

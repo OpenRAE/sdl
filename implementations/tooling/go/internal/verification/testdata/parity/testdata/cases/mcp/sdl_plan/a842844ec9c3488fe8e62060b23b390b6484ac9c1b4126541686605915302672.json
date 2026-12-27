@@ -1,0 +1,44 @@
+{
+  "args": [],
+  "command": "sdl_plan",
+  "files": {
+    "arguments.json": "sha256:b88797a698267b6bdbbe32b70c2b2fec2748c52185b348384dd7b55176fa851c"
+  },
+  "name": "examples/scenarios/techvault.sdl.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "diagnostics": [
+            {
+              "severity": "error",
+              "stage": "instantiation"
+            },
+            {
+              "severity": "error",
+              "stage": "instantiation"
+            },
+            {
+              "severity": "error",
+              "stage": "instantiation"
+            },
+            {
+              "severity": "error",
+              "stage": "instantiation"
+            },
+            {
+              "severity": "error",
+              "stage": "instantiation"
+            }
+          ],
+          "stage": "instantiation",
+          "status": "invalid"
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

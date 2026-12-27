@@ -1,7 +1,7 @@
 # Control participant input and output
 
 Select a task that sets what may cross a participant boundary and retains the right evidence.
-These routes describe OpenRAE 11.0.2. Each route needs the exact compiled policy and installed owners.
+Each route needs the exact compiled policy and installed owners.
 A manifest declaration alone does not install enforcement.
 
 ## Before you start
@@ -9,7 +9,7 @@ A manifest declaration alone does not install enforcement.
 Keep world state, governed participant views, participant-visible history, and protected evidence separate.
 Use only the caller identity and scope admitted by your host.
 Never expose a P2 token, raw snapshot, or store to a participant.
-Read the [participant crossing specification](https://github.com/OpenRAE/rae/blob/main/specs/formal/participant-semantics/information-flow-control.md)
+Read the [participant crossing specification](https://github.com/OpenRAE/sdl/blob/main/specs/formal/participant-semantics/information-flow-control.md)
 before changing policy. It retains normative authority.
 
 ## Choose the route for your role
@@ -45,10 +45,10 @@ observation boundary. Reuse the action, control, or inject carrier.
   carrier.
 
 The
-[mixed-control fixture](https://github.com/OpenRAE/rae/blob/main/contracts/fixtures/sdl/mixed-control-v1/valid/mixed-control-participant.yaml),
-[participant-directed inject fixture](https://github.com/OpenRAE/rae/blob/main/contracts/fixtures/sdl/participant-inject-delivery-v1/valid/participant-directed.yaml),
+[mixed-control fixture](https://github.com/OpenRAE/sdl/blob/main/contracts/fixtures/sdl/mixed-control-v1/valid/mixed-control-participant.yaml),
+[participant-directed inject fixture](https://github.com/OpenRAE/sdl/blob/main/contracts/fixtures/sdl/participant-inject-delivery-v1/valid/participant-directed.yaml),
 and
-[episode policy fixture](https://github.com/OpenRAE/rae/blob/main/contracts/fixtures/sdl/participant-episode-policy-v1/valid/analyst-shift-episode.yaml)
+[episode policy fixture](https://github.com/OpenRAE/sdl/blob/main/contracts/fixtures/sdl/participant-episode-policy-v1/valid/analyst-shift-episode.yaml)
 show the governed authoring shapes. They show SDL checks. They do not show
 runtime delivery or episode execution.
 
@@ -120,7 +120,7 @@ not mean the view was delivered. Retrying the same request returns the denied
 outcome, including after the local store is reopened.
 
 Use the
-[participant-control migration guide](https://github.com/OpenRAE/rae/blob/dev/docs/migration/participant-information-flow-control.md)
+[participant-control migration guide](https://github.com/OpenRAE/sdl/blob/dev/docs/migration/participant-information-flow-control.md)
 for legacy, opt-in, required, rollout, and rollback steps. After the first
 governed write, keep a resolver-aware reader. Keep the crossing history,
 operation, idempotency, and audit write set. Never delete crossing facts. Do
@@ -146,9 +146,9 @@ The stub test double declares all six participant-policy features
 `unsupported`. Some tests use stronger manifests. Those tests do not make the
 stub a native implementation. OpenRAE ships no concrete backend. Start with the
 [backend guide](backends.md). Then read the
-[feature-admission implementation](https://github.com/OpenRAE/rae/blob/main/implementations/python/packages/raes_backend_protocols/participant_feature_admission.py),
+[feature-admission implementation](https://github.com/OpenRAE/sdl/tree/main/implementations/go/backend),
 and
-[finite participant-policy probes](https://github.com/OpenRAE/rae/blob/dev/implementations/python/packages/raes_conformance/conformance/participant_policy_probes.py).
+[finite participant-policy probes](https://github.com/OpenRAE/runtime/tree/1aee4a442f94bc8db707bec835aed1789d673452/implementations/go/runtime/conformance).
 
 ### Researcher
 
@@ -180,7 +180,7 @@ environment values, host paths, and raw proof. Do not place these values in
 responses, logs, fixtures, screenshots, or docs.
 
 For current delivery status, evidence, and known limits, use the
-[participant-control adoption index](https://github.com/OpenRAE/rae/tree/main/docs/research/participant-io-control)
+[participant-control adoption index](https://github.com/OpenRAE/sdl/tree/main/docs/research/participant-io-control)
 and [current project limitations](limitations.md).
 
 ## Select a behavioral claim
@@ -188,6 +188,9 @@ and [current project limitations](limitations.md).
 For the seven existing finite examples, retain the following claim without strengthening its relation or quantifiers.
 The [crossing examples](participant-control-explanation.md#read-the-crossing-examples)
 explain what each case establishes. This is a bounded evidence example, not a live-backend certificate.
+
+The following claim is a historical evidence example of the earlier Python reference.
+It does not qualify the Go implementation or a native provider.
 
 <!-- participant-control-claim:start -->
 ```json
@@ -218,7 +221,7 @@ explain what each case establishes. This is a bounded evidence example, not a li
 ```
 <!-- participant-control-claim:end -->
 
-The existing documentation test validates this JSON through `BehavioralClaimBindingModel` and the canonical relation catalogue.
+The documentation test validates this JSON with the claim rules and the canonical relation catalogue.
 A stronger claim needs its own governed binding and supporting evidence.
 
 ## Finish
@@ -229,7 +232,7 @@ For uncertain effects, preserve reservations and use the original runtime's reco
 Use the backend owner's verified cleanup procedure before resource reuse.
 
 Native enforcement remains unverified without the exact backend release, installed resolver, authorized crossing, readback, and cleanup evidence.
-Read the [runtime API reference](api/runtime.rst) and [participant-control explanation](participant-control-explanation.md).
+Read the [Go runtime source](https://github.com/OpenRAE/runtime/tree/1aee4a442f94bc8db707bec835aed1789d673452/implementations/go/runtime) and the [participant-control explanation](participant-control-explanation.md).
 
 ## Keep four planes separate
 
@@ -282,9 +285,3 @@ Read [treat adversarial participants as a boundary problem](participant-control-
 ## Finite owner-qualified information flow profiles
 
 Read [finite owner-qualified information flow profiles](participant-control-explanation.md#finite-owner-qualified-information-flow-profiles) in the explanation.
-
-```{toctree}
-:hidden:
-
-participant-control-explanation
-```

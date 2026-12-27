@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/patterns/observable-study-conditions.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/patterns/observable-study-conditions.yaml": "sha256:82b041d089b35ca8a451529f33f0ea8589b29f73cf3943571c09fd92c2ee260d",
+    "setup.json": "sha256:3aee0e7a21b0734216b94213baf9700252e766e1884d6ee577a7cd83c5a01fbb"
+  },
+  "name": "examples/library/patterns/observable-study-conditions.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

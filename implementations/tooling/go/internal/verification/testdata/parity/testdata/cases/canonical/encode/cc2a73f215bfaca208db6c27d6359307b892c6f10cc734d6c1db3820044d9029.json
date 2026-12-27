@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:731eebbc1b34f9c7c8ccbd07d653cb7a675f797faead9df58ca8720b7adb4072"
+  },
+  "name": "contracts/fixtures/experiment-core/experiment-study-v1/context-invalid/typed-treatment-source-level",
+  "result": {
+    "jcs": "sha256:d667057972331c1535c98ebb7c719cdd3b60df8e4e7801053566dbdd3b53d8eb",
+    "sorted_ascii": "sha256:af1b2563757a36c88f3f4b482d9dcef67403376428265f30b56ea5710e210983",
+    "sorted_unicode": "sha256:af1b2563757a36c88f3f4b482d9dcef67403376428265f30b56ea5710e210983"
+  },
+  "surface": "canonical"
+}

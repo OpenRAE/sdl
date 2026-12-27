@@ -58,11 +58,16 @@ Structured contracts still require schema, owning-model, and field-selector vali
 
 The validator MUST NOT fetch locators or infer readers from host paths.
 Metadata locators MUST reject inline-content schemes such as `data:`.
+This rule applies to the artifact locator and to each record locator.
 
 Count, per-file, and total byte limits apply before reads.
-Callers can supply `AssociatedArtifactValidationLimits` through `ExperimentRunEvidenceInputs.limits` or final validation's `limits` argument.
+Callers can supply `admission.AssociatedArtifactLimits` with the evidence inputs.
 Structured parsing keeps its existing 64 MiB limit.
 Existing owners still govern retention, export, redaction, sensitivity, authorization, and archive availability.
 
+No redaction verifier exists for whole files.
+A whole-file requirement with a redaction policy MUST fail before effects, even when an offer has the same policy.
+
 Absent collection coverage stays absent from serialized legacy records.
+Supplied capture specs and supplied evidence records MUST each have distinct identities.
 Supplied records MUST match original copies retained in run execution accounting.

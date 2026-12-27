@@ -14,8 +14,14 @@ removing a capture directory is detected. Adding a capture never edits the
 published-history inventory. It also never edits either
 family's narrative `index.md`; describe the new work in its issue or PR instead.
 
-Use the [frozen contributor setup](../../CONTRIBUTING.md#set-up-the-repository) before these commands.
-Run them from the repository root.
+Use the [contributor setup](../../CONTRIBUTING.md#set-up-the-repository) before these commands.
+Build the capture tool from the repository root, and run the commands there:
+
+```sh
+mkdir -p .cache
+capture_tool="$PWD/.cache/researchcapture"
+go -C implementations/tooling/go build -o "$capture_tool" ./cmd/researchcapture
+```
 
 ## Recording a branch capture
 
@@ -29,29 +35,32 @@ Use an admitted manifest as the protocol, corpus and artifact template. Supply
 both freshly prepared documents together:
 
 ```sh
-uv run --project implementations/python --frozen python -m tools.research_capture record formal-semantic-validation \
+"$capture_tool" record formal-semantic-validation \
   --template docs/research/formal-semantic-validation/bundles/retest-v76.json \
   --snapshot docs/research/prepared-formal-snapshot.json \
   --analysis docs/research/prepared-formal-analysis.json
 
-uv run --project implementations/python --frozen python -m tools.research_capture record specification-coverage \
+"$capture_tool" record specification-coverage \
   --template docs/research/specification-coverage/bundles/raes-standardized-specification-coverage-issue-1366-sync-v75.json \
   --snapshot docs/research/prepared-specification-snapshot.json \
   --analysis docs/research/prepared-specification-analysis.json
 ```
 
-The command prints a new manifest path.
-It copies the snapshot without changing observation labels.
-It derives the directory from the document pins.
+The command prints a new manifest path. It copies the snapshot without a change
+to its observations. It derives the directory name from the document pins.
+If the analysis refers to the prepared snapshot path, the recorder changes only
+that reference to `@snapshot`.
 
-If the analysis references the prepared
-snapshot path, the recorder replaces that reference with `@snapshot`.
-During formal validation, this token resolves to the manifest-pinned snapshot.
-Thus the directory name has no self-reference.
+Formal validation reads this token as the snapshot
+that the manifest pins. Thus the directory name, which is a hash, does not refer
+to itself. Other evidence references stay the same, and you must commit their files.
+Keep the new capture directory and its `capture-records` receipt. You do not
+need to commit the prepared input copies.
 
-Other evidence
-references remain unchanged and their referenced files must be committed.
-Keep the resulting capture directory and its `capture-records` receipt; prepared input copies need not be committed.
+A fresh observation can produce new evidence files. To pin a new file in place
+of a template artifact, add `--artifact ARTIFACT_ID=PATH` for each artifact.
+The recorder keeps the artifact kind and pins the SHA-256 of the new file.
+This option requires `--snapshot` and `--analysis`.
 
 For an unchanged historical capture, omit `--snapshot` and `--analysis` to wrap
 its existing exact bytes. Repeating the same capture is idempotent. A different capture creates another directory.
@@ -81,7 +90,7 @@ Source-bound publication still requires the selected capture to match the live i
 After integration and validation, use a clean checkout of `dev`:
 
 ```sh
-uv run --project implementations/python --frozen python -m tools.research_capture publish formal-semantic-validation
+"$capture_tool" publish formal-semantic-validation
 ```
 
 The command selects the current content-addressed capture and writes a small
@@ -98,3 +107,58 @@ Existing open PRs still using global version filenames must adopt captures when
 they next synchronize. This change prevents new capture-allocation collisions;
 it does not resolve unrelated feature-code conflicts or historical collisions
 already present on other branches.
+
+## Go source inventories
+
+Use an isolated candidate checkout for new Go captures.
+Keep the complete source inventory and its SHA-256 from the approved build step.
+Use `go mod verify` in that step before recording source inputs.
+Run the approved Go research instrument to collect a snapshot and its analysis.
+Keep the run record with their hashes, input pins, and source inventory digest.
+
+Run the tool from your candidate checkout.
+Keep `capture_tool` set to the absolute path of the binary.
+Replace the example paths with your prepared files:
+
+```sh
+"$capture_tool" record formal-semantic-validation \
+  --template docs/research/formal-semantic-validation/bundles/retest-v76.json \
+  --snapshot docs/research/prepared-snapshot.json \
+  --analysis docs/research/prepared-analysis.json \
+  --observation-run docs/research/prepared-run.json \
+  --source-inventory docs/research/prepared-source-inventory.json \
+  --source-inventory-sha256 "$source_inventory_sha256" \
+  --module-cache "$module_cache"
+"$capture_tool" verify formal-semantic-validation
+"$capture_tool" replay formal-semantic-validation \
+  --source-profile go-reference-source/v1 \
+  --source-inventory-sha256 "$source_inventory_sha256" \
+  --module-cache "$module_cache" \
+  --instrument /absolute/path/to/approved-instrument \
+  --instrument-sha256 "$instrument_sha256"
+```
+
+Set `instrument_sha256` to the approved SHA-256 of the executable.
+Set `source_inventory_sha256` to the approved build step's inventory digest.
+Set `module_cache` to the absolute path to the verified offline Go module cache.
+Keep the capture directory, its retention receipt, and all referenced files.
+The existing hosted lane tests recording and replay with fixtures from both families.
+It also runs the candidate script and retains an artifact from a modified fixture checkout.
+
+For a prepared Go observation in CI, call the
+[research capture action](../../.github/actions/research-capture/action.yml)
+from the producer job in its isolated candidate checkout.
+Pass the verified Git revision, the Go capture binary built from that revision, and its SHA-256 digest.
+Pass the observation paths, source inventory and its digest, and offline module cache.
+Pass the approved instrument and its SHA-256 digest.
+Supply replacement artifact pins in `ARTIFACT_ID=PATH` form when the observation uses fresh artifacts.
+
+The action records and replays the exact capture and uploads it with an inventory of paths, sizes, and hashes.
+For a modified checkout, the artifact includes the exact project source files from the approved inventory.
+The action leaves the research index in the producer checkout unchanged.
+
+The [research instruments design](../decisions/issue-1800-research-instruments-design.md) describes the instruments for fresh observations.
+Publication uses the same instrument options and requires a clean `dev` checkout.
+The source-bound replay must report no validation findings.
+See the [Go capture design](../decisions/issue-2084-go-proof-and-research-captures-design.md)
+for the run record and replay interface.

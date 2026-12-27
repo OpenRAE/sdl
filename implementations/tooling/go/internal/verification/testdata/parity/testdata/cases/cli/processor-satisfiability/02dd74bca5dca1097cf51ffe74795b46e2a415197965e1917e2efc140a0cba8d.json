@@ -1,0 +1,17 @@
+{
+  "args": [
+    "processor",
+    "satisfiability",
+    "repo/examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml"
+  ],
+  "command": "processor satisfiability",
+  "files": {
+    "repo/examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml": "sha256:2e8206a1a848a38457d47bbd5a902e49be49ae36c208f813f1bd39f6beeb6202"
+  },
+  "name": "examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

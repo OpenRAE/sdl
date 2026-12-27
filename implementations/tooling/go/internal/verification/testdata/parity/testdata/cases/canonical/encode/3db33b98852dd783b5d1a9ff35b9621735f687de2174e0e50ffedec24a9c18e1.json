@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:0549f9c1a13592912ece2e9fd3e1a55d1a9b2579ef4ac410df6e7ea3f007e0f2"
+  },
+  "name": "contracts/fixtures/semantic-comparison/semantic-comparison-request-v1/valid/evidence-specification",
+  "result": {
+    "jcs": "sha256:dbc36ae7951591231878536429852e3e1ae43d0fc4ab487a2914178e8eee6977",
+    "sorted_ascii": "sha256:dbc36ae7951591231878536429852e3e1ae43d0fc4ab487a2914178e8eee6977",
+    "sorted_unicode": "sha256:dbc36ae7951591231878536429852e3e1ae43d0fc4ab487a2914178e8eee6977"
+  },
+  "surface": "canonical"
+}

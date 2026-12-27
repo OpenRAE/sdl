@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml": "sha256:2e8206a1a848a38457d47bbd5a902e49be49ae36c208f813f1bd39f6beeb6202",
+    "setup.json": "sha256:a75fbaafeaad59e592d6101062bd1d86ed4b6b24cd216bc02bf33e6d76abbb35"
+  },
+  "name": "examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

@@ -1,127 +1,97 @@
 # Scenario description language (SDL) reference
 
-OpenRAE SDL is the language that you write scenarios in for Open Reproducible
-Agentic Environments (OpenRAE). It uses YAML. It describes the declared intent
-for agentic environments.
+OpenRAE SDL is the YAML-based authored scenario language within Reproducible
+Agentic Environments System. It describes declared intent for agentic
+environments: settings in which participants can receive observations, take
+actions, interact, and be evaluated under stated controls. The SDL is
+domain-neutral, while its strongest current examples and lineage are in cyber.
 
-In these settings, participants get observations,
-take actions, and work together. They are evaluated under stated controls. The
-SDL does not depend on one domain. But its strongest current examples and its
-lineage are in cyber.
+The language starts from the [Open Cyber Range
+SDL](https://github.com/Open-Cyber-Range/SDL-parser) surface and preserves
+coverage across the OCR-derived sections. It extends that base with content,
+accounts, relationships, agents, objectives, workflows, variables, and other
+scenario concepts. It is intentionally its own SDL rather than a
+clone-level derivative.
 
-The language starts from the
-[Open Cyber Range SDL](https://github.com/Open-Cyber-Range/SDL-parser) surface. It keeps the coverage of the sections that come from OCR. It adds
-content, accounts, relationships, agents, objectives, workflows, variables,
-and other scenario concepts to that base. It is deliberately its own SDL. It
-is not a close copy.
+The SDL describes *what the scenario and experiment mean*; it is not a direct
+deployment recipe. Backend implementations realize SDL specifications as
+concrete agentic environments through runtime contracts. The repository
+includes SDL-native instantiation,
+compilation, planning, contracts, backend stubs, conformance checks, and a
+reference control-plane surface. It does not include a production backend.
 
-The SDL describes *what the scenario and experiment mean*. It is not a direct
-recipe for deployment. Backend implementations use runtime contracts to make
-SDL specifications into concrete agentic environments. The repository has
-these SDL parts: instantiation, compilation, planning, contracts, backend
-stubs, conformance checks, and a reference control-plane surface. It does not
-have a production backend.
+The SDL sits inside a broader ecosystem architecture with several distinct
+surfaces:
 
-The SDL is part of a wider ecosystem architecture. This architecture has
-different surfaces:
+- the **authored scenario and experiment** expressed in SDL
+- the **processor** that instantiates, compiles, plans, and coordinates live
+  execution
+- the **backend** that realizes the scenario against infrastructure or
+  simulation targets
+- optional **participant implementations** such as agents, policies, scripts,
+  or human-control proxies that consume participant contracts during a run
+- **live runtime state** used for operational observation and control
+- **archival run/evidence/provenance artifacts** used for comparison, replay,
+  and experiment review
 
-- The **authored scenario and experiment**, written in SDL.
-- The **processor**. It instantiates, compiles, and plans. It also controls
-  the live run.
-- The **backend**. It realizes the scenario on infrastructure or simulation
-  targets.
-- **Participant implementations**, which are optional. Examples are agents,
-  policies, scripts, and human-control proxies. They use participant contracts
-  during a run.
-- **Live runtime state**. It is for operational observation and control.
-- **Archived files for runs, evidence, and provenance**. They are for
-  comparison, replay, and experiment review.
+Those boundaries matter because authored scenario meaning is separate from the
+apparatus that realizes or evaluates it. Current portability claims are limited
+to the repository's schemas, contracts, stubs, examples, and tests.
 
-These boundaries are important. The authored scenario meaning is separate from
-the apparatus that realizes or evaluates it. The current portability claims
-apply only to the schemas, contracts, stubs, examples, and tests of the
-repository.
-
-The raw YAML document is only the entry point. Layers above the syntax define
-the semantic behavior of the SDL. These layers are the typed SDL models,
-semantic validation, and the contracts of the runtime, compiler, and planner.
-The repository policy that tells when to make these semantic layers formal is
-in the
+The raw YAML document is only the entrypoint. The SDL's semantic behavior is
+defined above that syntax layer through typed SDL models, semantic validation,
+and the runtime/compiler/planner contracts. The repository-wide policy for when
+to formalize those semantic layers lives in the
 [coding standards](../reference/coding-standards.md).
 
-Different SDL concerns come from different families of precedents:
+Different SDL concerns also draw from different precedent families. OCR is the main
+source for the section surface, and CACAO contributes objectives/workflows and
+variables. Mature control-flow systems such as Step Functions, Argo, and SCXML
+further discipline the workflow/runtime semantics. Portable runtime-boundary
+patterns from systems such as Kubernetes and Temporal also apply. The
+crosswalk lives in [Design Precedents](precedents.md).
 
-- OCR is the main source for the sections.
-- CACAO gives objectives, workflows, and variables.
-- Mature control-flow systems make the workflow and runtime semantics stricter.
-  Examples are Step Functions, Argo, and SCXML.
-- Systems such as Kubernetes and Temporal give portable patterns for runtime
-  boundaries.
-
-The full map is in [Design Precedents](precedents.md).
-
-The imported research also informs ecosystem concerns. The current SDL syntax
-shows only part of these concerns. They include decision surfaces of
-participants, hidden benchmark assets, trajectory collections, capture of
-experiment evidence, and the apparatus of participant implementations.
-Research on simulation and co-simulation across domains shows that the time
-model is not a small runtime detail.
-
-These items are part of the wider
-apparatus: clock authority, time domains, pacing, synchronization, and
-guarantees about the realized order. The current SDL syntax shows only a part
-of this surface. It does this through timelines, timeouts, and controls like
-budgets. The
-primary references for this work on time and clocks are reviewed in the
+The imported research also informs ecosystem concerns that the current SDL
+syntax only partly surfaces. These include participant decision surfaces, hidden
+benchmark assets, trajectory corpora, experiment evidence capture, and
+participant-implementation apparatus. Cross-domain simulation and
+co-simulation research shows that the time model cannot be treated as an
+incidental runtime detail. Clock authority, time domains, pacing,
+synchronization, and realized ordering guarantees are part of the broader
+apparatus story. The current SDL syntax exposes only a subset of that surface,
+through timelines, timeouts, and budget-like controls. The primary
+references for that time/clock work are reviewed in the
 [time-model research note](../../research/time-model/prior-art-and-design-criteria.md).
 
 ## Current use boundary
 
-The current Python package supports these tasks:
+The current Go module supports parsing SDL, semantic validation,
+variable instantiation, runtime-model compilation, planning against backend
+manifests, control-plane contract exercise, and backend conformance checks.
+It does not deploy scenarios to a real range by itself. Participant
+implementation manifests, evidence-capture contracts, provenance contracts,
+and the full time/clock authoring model remain partially materialized or
+architecture-level surfaces.
 
-- Parsing SDL.
-- Semantic validation.
-- Instantiation of variables.
-- Compilation of the runtime model.
-- Planning against backend manifests.
-- Tests of the control-plane contracts.
-- Backend conformance checks.
+## Stable identifiers and variable values
 
-It does not deploy scenarios to a real range by itself. Some surfaces are only
-partly done, or exist only in the architecture. These are the manifests for
-participant implementations, the contracts for evidence capture and
-provenance, and the full authoring model for time and clocks.
+The SDL keeps its **symbol table** concrete at parse time. User-defined identifiers are part of the language structure and must be literal. Examples are node keys, feature keys, account keys, relationship keys, entity keys, and other named mapping keys.
 
-## Stable IDs, variable values
+Variables are for **attribute values** on already-declared things. That includes fields such as counts, ports, CIDRs, paths, timings, descriptions, and similar runtime-substituted values.
 
-The SDL keeps its **symbol table** concrete when it parses. User-defined
-identifiers are part of the language structure. They must be literal. Examples
-are node keys, feature keys, account keys, relationship keys, entity keys, and
-other named mapping keys.
+In other words:
 
-Variables are for **attribute values** on things that are already declared.
-Examples are counts, ports, CIDRs, paths, timings, and descriptions. Other
-values that the runtime fills in are also in this group.
+- `nodes: {web: ...}` — `web` is a stable SDL identifier
+- `content.hostname-file.text: ${hostname}` — `${hostname}` is a variable-backed attribute value
 
-Thus:
+This means a hostname, IP, path, or display string can be variable-backed, but a node cannot be created or renamed through `${...}` inside a mapping key.
 
-- `nodes: {web: ...}`: `web` is a stable SDL identifier.
-- `content.hostname-file.text: ${hostname}`: `${hostname}` is an attribute
-  value that a variable sets.
+Generic cross-section refs such as relationship endpoints and objective targets accept either:
 
-A variable can set a hostname, IP, path, or display string. But you cannot use
-`${...}` in a mapping key to make or rename a node.
+- bare names like `webapp` when the name is unambiguous
+- qualified refs like `nodes.webapp`, `features.nginx`, `accounts.db-admin`, or `infrastructure.dmz-net` when disambiguation is needed
 
-Generic references across sections accept two forms. Examples are relationship
-endpoints and objective targets. The forms are as follows:
-
-- A bare name such as `webapp`, when the name is not ambiguous.
-- A qualified reference such as `nodes.webapp`, `features.nginx`,
-  `accounts.db-admin`, or `infrastructure.dmz-net`, when you must remove an
-  ambiguity.
-
-Named service bindings, named ACL rules, and workflow steps keep their current
-qualified forms.
+Named service bindings, named ACL rules, and workflow steps keep their existing qualified forms.
 
 ## Quick example
 
@@ -169,11 +139,11 @@ accounts:
 ```
 
 The example records no weakness classification. The SDL reader rejects the
-old `vulnerabilities` fields with `sdl.classification-migration-required`.
-Classifications are now in separate `external-concept-bindings/v1` documents.
-See the
+former `vulnerabilities` fields with `sdl.classification-migration-required`;
+classifications now live in standalone `external-concept-bindings/v1`
+documents, as the
 [external classification migration guide](../../migration/external-classifications.md)
-for details.
+describes.
 
 ## Documentation
 
@@ -197,25 +167,25 @@ for details.
 
 ## Usage
 
-```python
-from raes import parse_sdl, parse_sdl_file
+The public package is `github.com/OpenRAE/rae/implementations/go/sdl`.
 
-# From a string
-scenario = parse_sdl(yaml_string)
+```go
+options := sdl.DefaultParseOptions()
 
-# From a file
-scenario = parse_sdl_file(Path("scenarios/my-scenario.yaml"))
+// From bytes
+scenario, err := sdl.Parse(source, options)
 
-# Skip semantic validation (structural only)
-scenario = parse_sdl(yaml_string, skip_semantic_validation=True)
+// From a file
+scenario, err = sdl.ParseFile(os.DirFS("scenarios"), "my-scenario.yaml", options)
 
-# Non-fatal authoring advisories
-for advisory in scenario.advisories:
-    print(advisory)
+// Skip semantic validation (structural only)
+scenario, err = sdl.AuthoredScenario(source, options)
+
+// Non-fatal authoring advisories
+advisories, err := sdl.Validate(scenario)
 ```
 
 ## Format boundary
 
-This repository accepts only SDL documents. It does not support older
-scenario formats that use metadata or modes. Migrate them before you parse
-them.
+This repository accepts SDL documents only. Older metadata/mode-based scenario
+formats are out of scope and must be migrated before parsing.

@@ -1,0 +1,28 @@
+{
+  "args": [],
+  "command": "sdl_parse",
+  "files": {
+    "arguments.json": "sha256:4ce8c22c0e9c117f30f62f54eefcfccb1210184e4a9e64e89b4151eb6eb667c0"
+  },
+  "name": "regression/200d9f9e9c008ba3ea7cbd7617edc58bf2503f65357980d5b2274d63d8324f70",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "diagnostics": [
+            {
+              "severity": "error",
+              "stage": "parse"
+            }
+          ],
+          "stage": "parse",
+          "status": "invalid"
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

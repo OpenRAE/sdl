@@ -1,0 +1,14 @@
+{
+  "args": [
+    "sdl-semantic-migration-context-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:9d4c868a773702cb1bb385569cc32cf289b44e21b83a87ec9be834e07416aa75"
+  },
+  "name": "contracts/fixtures/sdl/sdl-semantic-migration-context-v1/invalid/implicit-adoption",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

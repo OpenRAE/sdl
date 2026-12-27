@@ -1,0 +1,17 @@
+{
+  "args": [
+    "processor",
+    "satisfiability",
+    "repo/examples/library/templates/study/two-condition-study-design.yaml"
+  ],
+  "command": "processor satisfiability",
+  "files": {
+    "repo/examples/library/templates/study/two-condition-study-design.yaml": "sha256:06a2f9937abcdf08b1d6236915aeca7f4aae528f7c1828c3a03956ee7752d8b4"
+  },
+  "name": "examples/library/templates/study/two-condition-study-design.yaml",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

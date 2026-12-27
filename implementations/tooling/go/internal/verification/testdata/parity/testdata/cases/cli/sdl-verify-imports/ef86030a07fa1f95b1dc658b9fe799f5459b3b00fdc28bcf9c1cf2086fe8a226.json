@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/templates/run/seeded-run-plan.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/templates/run/seeded-run-plan.yaml": "sha256:17e30292db349f22cbb81222e56dd6946338d8679e94e3ec1663facf1a3671a5",
+    "setup.json": "sha256:8b85c839b1716610577d3efa427e95d58c5fba5f3e9a4c4084a2473e04550994"
+  },
+  "name": "examples/library/templates/run/seeded-run-plan.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

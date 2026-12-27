@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_check_references",
+  "files": {
+    "arguments.json": "sha256:704579a7ea8a0e59649ed1f59ee9a84e69515c94915c0cf82292f1b157571c13"
+  },
+  "name": "examples/experiments/techvault-red-tactic-sweep.exp.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

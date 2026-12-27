@@ -1,0 +1,20 @@
+{
+  "args": [
+    "processor",
+    "reconcile",
+    "repo/examples/library/templates/scenario/minimal-validated-scenario.yaml",
+    "repo/examples/library/templates/scenario/minimal-validated-scenario.yaml",
+    "--format",
+    "json"
+  ],
+  "command": "processor reconcile",
+  "files": {
+    "repo/examples/library/templates/scenario/minimal-validated-scenario.yaml": "sha256:38a01520c8a6f23ffb798016aa2df36bb4a67b60c3d29e3ac57fa117363c68e5"
+  },
+  "name": "examples/library/templates/scenario/minimal-validated-scenario.yaml",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

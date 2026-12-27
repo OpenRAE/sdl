@@ -1,0 +1,14 @@
+{
+  "args": [
+    "participant-configuration-result-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:540127ebd509e6458fe8711188688b75ac0429d9fa24d88e3488570229c0648d"
+  },
+  "name": "participant-configuration-result-v1/routed/contracts/fixtures/participant-implementation-configuration/participant-configuration-result-v1/valid/reference.json",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

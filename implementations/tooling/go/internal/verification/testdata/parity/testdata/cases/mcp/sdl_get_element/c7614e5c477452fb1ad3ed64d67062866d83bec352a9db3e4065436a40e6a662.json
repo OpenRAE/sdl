@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:fcac4e82283eb47f656b504b1fe26d8c84f93605ee822d866acae2f7875e414e"
+  },
+  "name": "examples/library/templates/run/timed-run-control.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

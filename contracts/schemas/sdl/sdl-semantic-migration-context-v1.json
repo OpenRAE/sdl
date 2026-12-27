@@ -136,8 +136,8 @@
       "type": "string"
     },
     "target_revision": {
-      "const": "raes-progressive-semantics/v1",
-      "default": "raes-progressive-semantics/v1",
+      "const": "raes-progressive-semantics/v2",
+      "default": "raes-progressive-semantics/v2",
       "title": "Target Revision",
       "type": "string"
     }
@@ -161,8 +161,7 @@
           "instance_path": "#"
         }
       ],
-      "level": "error",
-      "validator": "raes.semantic_migration_context.SDLSemanticMigrationContext.model_validate"
+      "level": "error"
     }
   ],
   "x-raes-semantic-profile": {

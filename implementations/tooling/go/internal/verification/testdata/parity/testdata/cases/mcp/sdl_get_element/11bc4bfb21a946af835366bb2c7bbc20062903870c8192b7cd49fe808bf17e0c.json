@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:1bbcefbadec2cc3aba1e7fcf98caf322527dfd3758585258dd80d012bb30e38d"
+  },
+  "name": "examples/library/templates/scenario/parameterized-scenario.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}
