@@ -675,6 +675,9 @@ adrs:
       - date: 2026-12-22
         ref: "#2183"
         summary: "Reverted dev to strict status checks without a merge queue, bound GitGuardian Security Checks back to the GitGuardian GitHub App, and removed secret-scan.yml."
+      - date: 2026-12-27
+        ref: "#1804"
+        summary: "Decision 3: codeql.yml produces Analyze (go) instead of Analyze (python), because the Go cutover removed the Python code."
   - id: ADR-123
     path: docs/decisions/adrs/adr-123-shared-repository-tool-infrastructure.md
     amendments:

@@ -538,7 +538,6 @@ ownership:
     - implementations/go/contract/admission/testdata/full-admission-verdicts.json
     - implementations/go/internal/contract/sdlrules/testdata/constructed-reference.json.gz
     - implementations/go/processor/comparison/testdata/reference.json
-    - implementations/go/processor/comparison/testdata/source-case-map.json
     - contracts/fixtures/sdl/sdl-semantic-migration-context-v1
     - implementations/architecture.json
     - implementations/tooling/go/arch/consumer_contracts_test.go

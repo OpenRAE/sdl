@@ -4,7 +4,6 @@ The Go release command prepares the SDL module and its `raes-mcp` executable.
 Release Please and the publisher run only on `main`.
 [ADR-107](../../decisions/adrs/adr-107-artifact-promotion-and-release-admission.md) defines admission and publication authority.
 The [design](../../decisions/issue-1802-go-release-design.md) defines the artifact and evidence contracts.
-The [case inventory](go-release-case-inventory.md) records the coverage of the earlier Python release cases.
 
 ## Commands and inputs
 
