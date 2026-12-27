@@ -69,11 +69,18 @@ func TestIssueScopeEvaluatesEachRequirementForItsOwnFiles(t *testing.T) {
 	}
 }
 
-func scopedWorkflowRules(t *testing.T, files map[string]string, uid string, paths []string) []string {
+// clearRequirementEnvironment removes the settings of the CI event. A promotion
+// from dev to main skips the requirement check that the tests exercise.
+func clearRequirementEnvironment(t *testing.T) {
 	t.Helper()
 	for _, name := range []string{"RAES_REQUIREMENT_BRANCH", "RAES_REQUIREMENT_UID", "GC_BASE_URL", "GC_REQUIRE_GOVERNANCE", "GITHUB_HEAD_REF", "GITHUB_BASE_REF"} {
 		t.Setenv(name, "")
 	}
+}
+
+func scopedWorkflowRules(t *testing.T, files map[string]string, uid string, paths []string) []string {
+	t.Helper()
+	clearRequirementEnvironment(t)
 	dir, branch := t.TempDir(), "9-feature"
 	for name, text := range files {
 		testWrite(t, dir, name, []byte(text))
