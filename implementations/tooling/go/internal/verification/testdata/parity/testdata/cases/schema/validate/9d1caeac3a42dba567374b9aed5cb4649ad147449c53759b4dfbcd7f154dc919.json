@@ -1,0 +1,14 @@
+{
+  "args": [
+    "experiment-run-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:184b0fc9c4c5fc454e0355c3a5e23e0750b6ffbaa39f97266073eeee57f42e65"
+  },
+  "name": "contracts/fixtures/experiment-core/experiment-run-v1/valid/typed-treatment",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

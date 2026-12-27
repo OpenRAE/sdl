@@ -1,0 +1,17 @@
+{
+  "args": [
+    "sdl",
+    "format",
+    "repo/examples/library/templates/run/seeded-run-plan.yaml"
+  ],
+  "command": "sdl format",
+  "files": {
+    "repo/examples/library/templates/run/seeded-run-plan.yaml": "sha256:17e30292db349f22cbb81222e56dd6946338d8679e94e3ec1663facf1a3671a5"
+  },
+  "name": "examples/library/templates/run/seeded-run-plan.yaml",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

@@ -1,7 +1,7 @@
 # Control participant input and output
 
 Select a task that sets what may cross a participant boundary and retains the right evidence.
-These routes describe OpenRAE 11.0.2. Each route needs the exact compiled policy and installed owners.
+Each route needs the exact compiled policy and installed owners.
 A manifest declaration alone does not install enforcement.
 
 ## Before you start
@@ -146,9 +146,9 @@ The stub test double declares all six participant-policy features
 `unsupported`. Some tests use stronger manifests. Those tests do not make the
 stub a native implementation. OpenRAE ships no concrete backend. Start with the
 [backend guide](backends.md). Then read the
-[feature-admission implementation](https://github.com/OpenRAE/sdl/blob/main/implementations/python/packages/raes_backend_protocols/participant_feature_admission.py),
+[feature-admission implementation](https://github.com/OpenRAE/sdl/tree/main/implementations/go/backend),
 and
-[finite participant-policy probes](https://github.com/OpenRAE/sdl/blob/dev/implementations/python/packages/raes_conformance/conformance/participant_policy_probes.py).
+[finite participant-policy probes](https://github.com/OpenRAE/runtime/tree/1aee4a442f94bc8db707bec835aed1789d673452/implementations/go/runtime/conformance).
 
 ### Researcher
 
@@ -189,6 +189,9 @@ For the seven existing finite examples, retain the following claim without stren
 The [crossing examples](participant-control-explanation.md#read-the-crossing-examples)
 explain what each case establishes. This is a bounded evidence example, not a live-backend certificate.
 
+The following claim is a historical evidence example of the earlier Python reference.
+It does not qualify the Go implementation or a native provider.
+
 <!-- participant-control-claim:start -->
 ```json
 {
@@ -218,7 +221,7 @@ explain what each case establishes. This is a bounded evidence example, not a li
 ```
 <!-- participant-control-claim:end -->
 
-The existing documentation test validates this JSON through `BehavioralClaimBindingModel` and the canonical relation catalogue.
+The documentation test validates this JSON with the claim rules and the canonical relation catalogue.
 A stronger claim needs its own governed binding and supporting evidence.
 
 ## Finish
@@ -229,7 +232,7 @@ For uncertain effects, preserve reservations and use the original runtime's reco
 Use the backend owner's verified cleanup procedure before resource reuse.
 
 Native enforcement remains unverified without the exact backend release, installed resolver, authorized crossing, readback, and cleanup evidence.
-Read the [runtime API reference](api/runtime.rst) and [participant-control explanation](participant-control-explanation.md).
+Read the [Go runtime source](https://github.com/OpenRAE/runtime/tree/1aee4a442f94bc8db707bec835aed1789d673452/implementations/go/runtime) and the [participant-control explanation](participant-control-explanation.md).
 
 ## Keep four planes separate
 
@@ -282,9 +285,3 @@ Read [treat adversarial participants as a boundary problem](participant-control-
 ## Finite owner-qualified information flow profiles
 
 Read [finite owner-qualified information flow profiles](participant-control-explanation.md#finite-owner-qualified-information-flow-profiles) in the explanation.
-
-```{toctree}
-:hidden:
-
-participant-control-explanation
-```

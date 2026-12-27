@@ -1,0 +1,14 @@
+{
+  "args": [
+    "admitted-trial-plan-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:7fb9ab9cadfd22698891bbe3120e407cc009d520417bc9cafd0b780f5c2254cc"
+  },
+  "name": "contracts/fixtures/plans/admitted-trial-plan-v1/invalid/unknown-treatment-profile",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

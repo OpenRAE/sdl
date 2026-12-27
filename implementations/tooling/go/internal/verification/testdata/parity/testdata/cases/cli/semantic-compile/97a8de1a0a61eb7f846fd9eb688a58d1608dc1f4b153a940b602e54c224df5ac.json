@@ -1,0 +1,55 @@
+{
+  "args": [
+    "semantic",
+    "compile",
+    "--output",
+    "json",
+    "--contract",
+    "sdl-yaml/v1",
+    "input.yaml"
+  ],
+  "command": "semantic compile",
+  "files": {
+    "input.yaml": "sha256:6cd9786805fe702b981634dc2859792da4090ab798d28e2c8edfa28300853762"
+  },
+  "name": "examples/scenarios/techvault-operational.sdl",
+  "result": {
+    "exit_code": 0,
+    "stdout": {
+      "contract_id": "sdl-yaml/v1",
+      "diagnostics": [],
+      "migration_policy": "reject",
+      "normalization_profile": "raes-sdl-semantic/v2",
+      "operation": "compile",
+      "payload": {
+        "diagnostic_count": 0,
+        "phase": "compiled-runtime-summary",
+        "resource_counts": {
+          "assertions": 0,
+          "events": 0,
+          "feature_bindings": 0,
+          "injects": 0,
+          "networks": 4,
+          "node_deployments": 30,
+          "objectives": 0,
+          "propositions": 0,
+          "scripts": 0,
+          "stories": 0,
+          "workflows": 0
+        },
+        "root_type": "object",
+        "scenario_name": "techvault"
+      },
+      "processor_profile": "raes-compiler/default",
+      "provenance": {
+        "filesystem": "read-only",
+        "network": "disabled"
+      },
+      "source_format": "sdl-yaml/v1",
+      "status": "success",
+      "transform_profile": null,
+      "validation_strength": "semantic"
+    }
+  },
+  "surface": "cli"
+}

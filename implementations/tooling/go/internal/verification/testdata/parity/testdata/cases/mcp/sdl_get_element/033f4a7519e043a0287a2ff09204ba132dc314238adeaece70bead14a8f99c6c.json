@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:64efaf035e339b32949b39bc28914415bac95a61f23ca22af9ee83da4003e9d9"
+  },
+  "name": "examples/library/templates/workflow/parallel-objective-workflow.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

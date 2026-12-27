@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/patterns/run-window-with-evidence.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/patterns/run-window-with-evidence.yaml": "sha256:66a90f0cf6c225f08427d440d8f797b5cdd2331dd23d055a366fc1c377b88bab",
+    "setup.json": "sha256:a9f49f408b42520472efb85518e356f14fe2c8bd8bfb46c74c44c3895490adc1"
+  },
+  "name": "examples/library/patterns/run-window-with-evidence.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

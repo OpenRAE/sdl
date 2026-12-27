@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:9d4c868a773702cb1bb385569cc32cf289b44e21b83a87ec9be834e07416aa75"
+  },
+  "name": "contracts/fixtures/sdl/sdl-semantic-migration-context-v1/invalid/implicit-adoption",
+  "result": {
+    "jcs": "sha256:71358f496f914055ca53821358660099049cdd8569ef262d6330bc9b496f15f6",
+    "sorted_ascii": "sha256:71358f496f914055ca53821358660099049cdd8569ef262d6330bc9b496f15f6",
+    "sorted_unicode": "sha256:71358f496f914055ca53821358660099049cdd8569ef262d6330bc9b496f15f6"
+  },
+  "surface": "canonical"
+}

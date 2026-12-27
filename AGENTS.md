@@ -1,13 +1,19 @@
-# RAES SDL agent rules
+# SDL agent rules
 
 Use the repo policy tooling before and after implementation work.
 
 Run only targeted tests locally. Full test, integration, fuzz and completion
 suites run in CI/CD only, including after synchronization or reviewer fixes.
-Use explicit relevant pytest modules/cases or `verify-fast-feedback`. Missing
+Use exact relevant Go packages and tests or `verify-fast-feedback`. Missing
 change classification is never permission to run the full suite locally.
-The default nox, `verify-changed`, pre-push and `verify-completion` paths provide
-targeted feedback. `verify` and full-suite lane commands are CI/CD entry points.
+
+Use `make go-verify-changed GO_LOCAL_TRUST=-trusted-checkout` for native targeted feedback.
+Select exact relevant Go packages and test names for source-only changes.
+Full-suite lane commands remain CI/CD entry points.
+
+The verification commands are the `go-*` Make targets.
+The reference is [native verification](docs/develop/native-verification.md).
+The commit hook is `implementations/tooling/hooks/pre-commit`.
 
 ## Ground control context
 

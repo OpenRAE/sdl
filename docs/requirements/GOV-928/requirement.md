@@ -13,7 +13,9 @@ updated_at: 2026-12-19T00:00:00Z
 
 ## Statement
 
-The ecosystem shall use short-lived, identity-bound publishing mechanisms for package and registry publication and shall avoid long-lived release tokens where supported by the target registry.
+Package and registry uploads shall use short-lived, identity-bound credentials.
+The release workflow shall use the registry's trusted publishing flow where supported.
+It shall avoid long-lived release tokens where the registry supports that flow.
 
 ## Rationale
 
@@ -24,13 +26,16 @@ This requirement came from the old governance backlog. It was moved here before 
 - IMPLEMENTS → CODE_FILE `implementations/tooling/release-please/run.cjs` (Reads the full commit range for the version and notes of a release PR, #1841.)
 - TESTS → TEST `implementations/tooling/release-please/run.test.cjs` (Tests old breaking commits, normal releases, and the refusal of a history with gaps.)
 
-- IMPLEMENTS → CODE_FILE `.github/workflows/release-please.yml` (Checks the exact SHA, then publishes the GitHub Release.)
-- IMPLEMENTS → CODE_FILE `tools/release_evidence_publication.py` (Checks each file name against the tag. Hands the checked names to the publisher.)
-- IMPLEMENTS → CODE_FILE `tools/release_evidence.py` (Gives the wheel and sdist names and hashes only after the release is admitted.)
+- IMPLEMENTS → CODE_FILE `.github/workflows/release-please.yml` (Binds the draft release to its exact commit.)
+- IMPLEMENTS → CODE_FILE `.github/workflows/go-release.yml` (Checks, builds and admits the exact SHA.)
+- IMPLEMENTS → CODE_FILE `.github/workflows/go-publish.yml` (Publishes the admitted files and creates the module tag.)
+- TESTS → TEST `implementations/tooling/go/internal/release/intake_test.go`
+- TESTS → TEST `implementations/tooling/go/internal/release/publisher_test.go`
+- IMPLEMENTS → CODE_FILE `implementations/tooling/go/internal/release/admission.go`
+- IMPLEMENTS → CODE_FILE `implementations/tooling/go/internal/release/command.go`
 - IMPLEMENTS → CODE_FILE `.github/workflows/canonical-verification.yml` (Checks one commit. It is read-only, and other workflows can call it.)
-- TESTS → TEST `implementations/python/tests/test_release_workflows.py` (Tests the release type, job order, exact SHA, action pins, artifact smokes, and OIDC limits.)
-- TESTS → TEST `implementations/python/tests/test_issue_1227_release_publication.py` (Tests the file names, the order of the handoff, and the admitted names and hashes.)
-- TESTS → TEST `implementations/python/tests/test_corpus_packaging.py` (Tests the corpus, the CLI checks, and SDL semantic checks in an installed wheel.)
+- TESTS → TEST `implementations/tooling/go/internal/release/command_failures_test.go`
+- TESTS → TEST `implementations/tooling/go/internal/release/admission_test.go`
 - DOCUMENTS → DOCUMENTATION `docs/decisions/issue-1125-gov-928-exact-sha-release-verification-preflight.md` (Design and trust limits of the exact SHA check.)
 - DOCUMENTS → DOCUMENTATION `docs/explain/releasing.md` (Guide for the release operator. It gives the limits of a manual recovery.)
 - DOCUMENTS → DOCUMENTATION `docs/decisions/issue-684-public-release-acceptance-preflight.md` (Proof of the public publisher, release controls, and the plan to accept a release.)

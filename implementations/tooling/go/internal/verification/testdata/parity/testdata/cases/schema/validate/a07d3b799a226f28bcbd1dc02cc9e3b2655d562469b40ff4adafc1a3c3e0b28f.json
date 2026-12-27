@@ -1,0 +1,14 @@
+{
+  "args": [
+    "admitted-trial-plan-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:f1534713adb6b8f1b597e2dd52b0cd6fe563539675c56ce098c9bff87211d6b0"
+  },
+  "name": "contracts/fixtures/plans/admitted-trial-plan-v1/invalid/missing-plan-digest",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

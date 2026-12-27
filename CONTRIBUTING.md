@@ -5,9 +5,8 @@ Start with [setup](#set-up-the-repository), then run a
 [targeted check](#run-the-checks).
 Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
-The checkout uses Python. Go build migration belongs to issue #1803.
-Issue #1804 owns publication at cutover.
-These instructions do not qualify a Go release or a live backend.
+This repository contains the Go SDL, its tools, and the published contracts.
+These instructions do not qualify a release or a live backend.
 
 ## Choose the right route
 
@@ -19,8 +18,8 @@ These instructions do not qualify a Go release or a live backend.
   Use `Closes #N` otherwise. Those changes can affect authored scenario
   meaning and generated artifacts.
 - Keep unrelated work in separate pull requests.
-- Base pull requests on `dev`, not `main`. `main` is the stable release line;
-  `dev` is the integration branch.
+- Use `go-cutover` for Go port issues. Other changes target `dev`;
+  `main` is the stable release line.
 
 Requirement-backed issues stay open at merge. The delivery workflow verifies
 the merged requirement status and traceability, records its final report, and
@@ -45,57 +44,43 @@ content. The guard also enforces the following rules:
   this repository. GitHub reads that as a closing route, so reword the mention,
   for example as "the issue 1219 migration". Other issue mentions are accepted.
 
-The executable body rules are in `tools/check_pr_body.py` and the
+The executable body rules are the `pr-body` check of `policycheck` and the
 [PR template](.github/PULL_REQUEST_TEMPLATE.md).
 The base revision supplies the validator.
-A reviewed migration can admit a pinned replacement bundle.
-Do not change validator pins to bypass a failed check.
 
 ## Set up the repository
 
-An optional [development container](docs/explain/development-container.md)
-provides automated setup for the reviewed x86_64 image. The guide labels each
-start route verified or unverified, and records the evidence behind those
-labels. The container cannot run the Isabelle proof lane; CI runs that gate.
+Use Go 1.27.5, Git, Make, Bash, jq, trusted CA roots, and SHA-256 tooling.
+The product and tooling module files record the admitted Go version.
+Use your approved host image or the repository's [tooling profile](implementations/tooling/README.md).
+GitHub operations also require the GitHub CLI.
+Do not pipe a remote installer into a shell or weaken artifact admission.
 
-To set up natively instead:
-
-Prerequisites:
-
-- a standard CPython 3.14 payload admitted by the
-  [development profile](implementations/tooling/README.md); 3.14t is preview-only
-- the exact uv payload selected by the development artifact lock
-
-The host profile also requires Git, trusted CA roots, and SHA-256 tooling.
-GitHub operations require GH CLI.
-Generic acquisition requires curl 8.4.0 or newer with verified unknown-length size enforcement.
-
-An older client is a hard failure for generic
-artifact acquisition. Provision native prerequisites from the reviewed host
-image or signed package repositories. Connected setup acquires exact Python,
-uv and generic-tool inputs against their reviewed identities. Do not pipe
-a remote installer into a shell.
-
-Install the separate locked project and verification-tool environments:
+Prepare a checkout and verify locked module resolution:
 
 ```shell
-git clone https://github.com/OpenRAE/sdl.git
-cd rae
-git switch dev
-uv sync --project implementations/python --group dev --group docs --extra distributed --frozen
-uv sync --project implementations/tooling/python --frozen --no-default-groups
+git clone --branch go-cutover https://github.com/OpenRAE/sdl.git
+cd sdl
+export GOENV=off GOWORK=off GOTOOLCHAIN=local
+go version
+go -C implementations/go mod download
+go -C implementations/go mod verify
+go -C implementations/tooling/go mod download
+go -C implementations/tooling/go mod verify
+go -C implementations/go build -mod=readonly ./...
+go -C implementations/tooling/go build -mod=readonly ./...
 ```
 
-Specialized TLS acquisition fixtures use the tooling `acquisition-tests`
-dependency group; ordinary tooling sync does not need it. The existing Intel
-Mac restriction is not lifted by that separation: patched runtime dependencies
-and actual target smoke evidence are still required. No vulnerable dependency
-downgrade or untested support is implied.
+Each command must exit `0` before you use that checkout for verification.
+The module locks select dependencies; do not run `go get` to bypass a missing input.
+Source compilation is separate from tests and native backend qualification.
+The current Linux checkout is the documented preparation path.
+[Issue #2155](https://github.com/OpenRAE/sdl/issues/2155) tracks the outstanding macOS and Windows module build failure.
 
-Both sync commands must exit `0` before you run the checks.
-If acquisition fails, read the named prerequisite or digest failure.
-Keep the lock and host checks enabled.
-Use the [tooling guide](implementations/tooling/README.md) to inspect supported profiles.
+Issue #1894 imports the completed runtime into its repository at a recorded commit.
+`OpenRAE/sdl` owns SDL, processor, contracts, public libraries, and `raes-mcp`.
+`OpenRAE/runtime` owns execution, HTTP, stores, workers, and the composed `raes` command.
+Follow the [consumer import map](docs/decisions/issue-1825-public-go-api.md).
 
 The [developer documentation index](docs/README.md) links to architecture,
 research, migration, release, and workflow records that are not part of the
@@ -103,7 +88,7 @@ hosted reader guide.
 
 ## Make a change
 
-1. Fork the repository and create a branch from `dev`.
+1. Fork the repository and create a branch from the issue's base (`go-cutover` for this port).
 2. Make the smallest coherent change that solves the issue.
 3. Add or update tests when behavior changes.
 4. Update examples, schemas, contracts, or documentation when the public
@@ -114,7 +99,7 @@ hosted reader guide.
    such as `feat:` or `fix:`. Release Please reads that title.
 7. Run the relevant checks locally.
 8. [Sign off](#sign-off-your-commits) each commit.
-9. Open a pull request against `dev` with a concrete description of what
+9. Open a pull request against the issue's base with a concrete description of what
    changed and why.
 
 ## Sign off your commits
@@ -159,27 +144,26 @@ CI acquires proof inputs through the
 [canonical verification workflow](.github/workflows/canonical-verification.yml).
 Do not disable isolation to make a proof check pass.
 
-Run the change-aware local gate while iterating:
+Use the change selector while iterating:
 
 ```shell
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -s verify-changed
+make go-verify-changed GO_LOCAL_TRUST=-trusted-checkout
 ```
 
-It runs changed-file checks and directly changed test modules against the
-branch's upstream ref. Uncertain classification never triggers a full local
-suite. Select relevant test modules or cases explicitly for source-only changes.
-Full test, integration, fuzz and completion suites run in CI/CD only. The
-unconditional `verify` graph remains a CI/CD entry point.
-
-For a runtime-model change, run the selected test module below.
-For prose, replace `CONTRIBUTING.md` with your changed paths.
-Use `-l` to list sessions; it does not run them.
+It checks selected changed paths and runs directly changed tests from this trusted checkout.
+Unknown changes never authorize a full local suite.
+For source-only edits, select the exact relevant Go package and test names.
+For prose, give the existing writing stage explicit changed files:
 
 ```shell
-uv run --project implementations/python --frozen pytest implementations/python/tests/test_runtime_models.py -q
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -s docs-prose -- CONTRIBUTING.md
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -f noxfile.py -l
+go -C implementations/go test ./sdl -run '^TestPublicScenarioRefusesLimitsAndForeignPhase$' -count=1
+go -C implementations/tooling/go run ./cmd/goverify docs-prose -repo-root "$PWD" CONTRIBUTING.md
 ```
+
+The first command illustrates exact test selection; use a test that exists for your change.
+The [native command reference](docs/develop/native-verification.md) gives selectors and required evidence inputs.
+Full test, integration, fuzz, mutation, proof, and completion lanes run in CI/CD.
+To install the commit hook, follow the [hook setup](docs/develop/native-verification.md#hook-setup).
 
 Run targeted checks for the changes you make. CI/CD runs the full gate before
 merge, including language, contract, generated-artifact, and shared-runtime checks.
@@ -210,5 +194,5 @@ Read the [release procedure](docs/explain/releasing.md) before proposing a relea
 These records do not replace the private security-reporting route.
 
 Consumer artifacts use the [reviewed license policy](docs/public/licensing.md).
-Keep repository tools in the `dev` and `docs` dependency groups.
+Keep repository tools in the tooling module `implementations/tooling/go`.
 Run the artifact policy check after changes to software inputs or packaged files.

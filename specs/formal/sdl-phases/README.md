@@ -142,8 +142,14 @@ runtime scalar and is unique across capability constraints and derivations.
 
 `resolve_json_pointer(I, d.field_pointer) =json render(d, B(P))` MUST hold.
 `render` preserves the input type for a single whole-field parameter segment;
-otherwise it concatenates literal segments and the canonical substitution's
-string conversion of each selected input. Namespace rewriting prefixes every
+otherwise it concatenates literal segments and the substitution text of each selected input.
+Under `raes-progressive-semantics/v2`, numeric substitution text is its RFC 8785 JSON encoding.
+Thus `1`, `1.0` and `1e0` render as `1`; signed zero renders as `0`.
+String and boolean conversion is unchanged.
+
+A numeric binding MUST remain inside the existing canonical numeric domain after canonical decoding.
+If it does not, binding MUST fail before emitting an instance.
+The same rule applies to module parameters and finite derivation images. Namespace rewriting prefixes every
 parameter identity and the addressed declaration, never literal content.
 
 This evidence preserves constrained specificity and processor provenance.
@@ -216,25 +222,25 @@ inventory in the producer's operation domain. The original execution authority
 gate remains independent and precedes attestation acceptance. Its canonical
 identity is `SHA256(JCS({profile: "raes-sdl-materialized/v1", scenario: M}))`.
 See [the materialization contract](../../sdl/materialization-attestation.md)
-and `test_issue_1241_materialization_*.py` for source-binding, origin, archival
-and restart evidence. A producer assertion does not prove physical-world truth.
+and the `Materialization` tests of `implementations/go/contract/admission` for source-binding
+and origin evidence. The runtime repository tests archival and restart. A producer assertion does not prove physical-world truth.
 
 - typed phase and provenance records:
-  `implementations/python/packages/raes/scenario.py` and
-  `phase_contracts.py`
+  `implementations/go/internal/sdl/authoring` and
+  `implementations/go/contract/admission/source_provenance.go`
 - transition and admission functions:
-  `implementations/python/packages/raes/instantiate.py`
+  `implementations/go/internal/sdl/authoring/instantiate.go`
 - typed processor lowering:
-  `implementations/python/packages/raes_processor/models/` and
-  `implementations/python/packages/raes_processor/planner/`
+  `implementations/go/processor` and
+  `implementations/go/processor/planning`
 - canonical snapshot:
-  `implementations/python/packages/raes/canonical.py`
+  `implementations/go/sdl/snapshot.go`
 - external contracts:
   `contracts/schemas/sdl/instantiated-scenario-v1.json` and
   `instantiated-scenario-snapshot-v1.json`
 - model/schema/cross-phase tests:
-  `implementations/python/tests/test_sdl_phase_contracts.py` and
-  `test_instantiated_scenario_schema.py`
+  `implementations/go/contract/admission/source_provenance_test.go` and
+  `implementations/go/internal/sdl/authoring`
 
 The serialized round-trip tests are differential evidence: compilation of an
 in-process artifact and its JSON-deserialized counterpart must agree, including

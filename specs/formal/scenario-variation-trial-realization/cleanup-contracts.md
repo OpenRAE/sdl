@@ -117,7 +117,7 @@ timed-out -> timeout      aborted -> abort
 retry-only obligation.
 
 A valid receipt reports cleanup truthfully. It does not assert that cleanup
-succeeded. `validate_trial_cleanup_receipt()` applies these rules:
+succeeded. `admission.CleanupContext` applies these rules:
 
 | Condition | Rule |
 | --- | --- |
@@ -149,10 +149,11 @@ that cannot disclose residual state cannot claim reusable-state support.
 Backend-private cleanup mechanics remain implementation details and cannot
 satisfy admission without the portable declaration and receipt.
 
-`require_cleanup_plan_capability()` is the fail-closed admission helper. It
-rejects a plan when the backend omits cleanup capability, lacks a required
-action or verification method, cannot support declared reusable state, or
-cannot disclose residual state for required cleanup.
+`admission.CleanupContext` binds the plan to the backend capability during contract
+admission. Admission fails closed. It rejects a plan
+when the backend omits cleanup capability, or lacks a required action or
+verification method. It also rejects a plan when the backend cannot support
+declared reusable state, or cannot disclose residual state for required cleanup.
 
 ## Trial control admission
 
@@ -160,6 +161,7 @@ Trial compilation shall check every entry before it returns any executable plan.
 The check shall use each entry's selected, digest-bound backend manifests.
 Mixed compositions shall include every selected backend in reachable stages.
 Replacement compilation shall apply the same checks to the replacement entry.
+
 An empty backend selection shall fail admission.
 Unused manifests shall supply no support.
 Each selected backend shall satisfy the requirements on its own.
@@ -180,6 +182,7 @@ All other cases add no operation guarantee.
 `abort` and `cleanup-and-fail` shall not imply rollback or cessation.
 The authored cancellation response shall remain unchanged.
 Cleanup admission shall still check required actions, required probes, and initial-state probes.
+
 It shall check reusable-state support and residual-state disclosure for required cleanup.
 Best-effort cleanup shall keep its weaker support rules.
 Reset and compensation joins shall retain the retry-safety rules above.
@@ -189,6 +192,7 @@ The block shall contain a non-empty `name` of at most 256 characters.
 Its optional `guarantees` array shall default to empty.
 The array shall contain at most five unique `OperationGuarantee` terms:
 `cancellation`, `effect-observation`, `cessation-evidence`, `partial-effects`, and `external-fencing`.
+
 A non-null block shall require all four backend operation contracts:
 `backend-operation-request-v1`, `backend-operation-capabilities-v1`,
 `backend-operation-control-v1`, and `backend-operation-response-v1`.
@@ -213,7 +217,7 @@ is the backend's responsibility.
 
 ## Security and disclosure
 
-Both roots are closed `ContractModel` shapes. They carry ids, safe
+Both roots are closed contract shapes. They carry ids, safe
 resource references, bounded profile terms, and evidence references only. Raw
 credentials, secret values, environment dumps, process arguments, backend
 handles, daemon output, and tracebacks are not contract fields and are rejected
@@ -222,7 +226,7 @@ as additional properties.
 ## Verification
 
 Executable coverage is in
-`implementations/python/tests/test_sce_006_cleanup_contracts.py` and the fixture
+`implementations/go/contract/admission/cleanup_test.go` and the fixture
 corpora under `contracts/fixtures/plans/` and `contracts/fixtures/control-plane/`.
 Published schemas carry
 `x-raes-invariants` for cross-reference, retry, required-obligation, and receipt

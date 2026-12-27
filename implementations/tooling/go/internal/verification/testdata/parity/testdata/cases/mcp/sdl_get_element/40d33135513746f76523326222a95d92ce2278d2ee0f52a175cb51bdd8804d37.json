@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:ef27a164906c9975f82f92ac1445e951ac7e3dac8d761a8c138a3e86769658c4"
+  },
+  "name": "examples/library/templates/study/observational-study-protocol.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

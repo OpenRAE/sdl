@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:d33c93b3aaa39bdf172430a0155300d15cb583411f04fb18598ff2c68934441e"
+  },
+  "name": "examples/library/patterns/observable-study-conditions.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

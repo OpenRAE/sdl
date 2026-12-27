@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:abae3e86c65191f0bbda9c8dc20064251be3551bf68a28a17c175990c5cede34"
+  },
+  "name": "contracts/fixtures/control-plane/batch-execution-receipt-v1/valid/bounded-parallel",
+  "result": {
+    "jcs": "sha256:2aaea729aaeb47804f133a0b6e04bb497936357a42aa51367b77777b72258c73",
+    "sorted_ascii": "sha256:2aaea729aaeb47804f133a0b6e04bb497936357a42aa51367b77777b72258c73",
+    "sorted_unicode": "sha256:2aaea729aaeb47804f133a0b6e04bb497936357a42aa51367b77777b72258c73"
+  },
+  "surface": "canonical"
+}

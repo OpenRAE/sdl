@@ -29,9 +29,9 @@ How a scenario reaches a run:
 
 ## Validate your first scenario
 
-Complete the [quickstart](https://openrae.github.io/sdl/quickstart.html) first. You install OpenRAE, validate a
-small SDL file, and print its name. You need standard CPython 3.14. You do not
-need a backend or a repository checkout. The exercise creates no infrastructure.
+Complete the [quickstart](https://openrae.github.io/sdl/quickstart.html) first. You build the `raes` command of the reference runtime and validate a
+small SDL file. You need Go 1.27.5, Git, Bash, and access to GitHub.
+The exercise creates no infrastructure.
 
 To explore research questions, read the [research context](https://openrae.github.io/sdl/research.html). To
 cite OpenRAE in your work, use the [citation guide](https://openrae.github.io/sdl/citation.html).
@@ -39,10 +39,10 @@ cite OpenRAE in your work, use the [citation guide](https://openrae.github.io/sd
 ## Choose what you need
 
 - **Tutorials (learn):** Complete the [quickstart](https://openrae.github.io/sdl/quickstart.html). Then
-  [inspect and format a scenario](https://openrae.github.io/sdl/tutorials/first-scenario.html). This second
-  tutorial needs a repository checkout.
+  [inspect and format a scenario](https://openrae.github.io/sdl/tutorials/first-scenario.html). Use the same
+  checkout and exercise directory.
 - **How-to guides (do a task):** Use the
-  [Python guide](https://openrae.github.io/sdl/guides/python.html) or the
+  [Go guide](https://openrae.github.io/sdl/guides/go.html) or the
   [command-line guide](https://openrae.github.io/sdl/guides/cli.html). To write and check a larger scenario,
   [validate, compile, and inspect a scenario plan](https://openrae.github.io/sdl/sdl/validate-compile-plan.html).
 - **Reference (look up facts):** Use the [API reference](https://openrae.github.io/sdl/api/), the
@@ -57,10 +57,12 @@ cite OpenRAE in your work, use the [citation guide](https://openrae.github.io/sd
   [worked examples](https://github.com/OpenRAE/sdl/tree/main/examples/scenarios).
 - **Pack authors:** Follow the env-packs
   [quickstart](https://github.com/OpenRAE/env-packs/blob/main/docs/public/quickstart.md).
-- **Python and CLI users:** Use the [Python guide](https://openrae.github.io/sdl/guides/python.html), the
-  [command-line guide](https://openrae.github.io/sdl/guides/cli.html), and the
-  [API reference](https://openrae.github.io/sdl/api/). To serve the runtime over HTTP, read
-  [serve the runtime control plane](https://openrae.github.io/sdl/guides/control-plane.html).
+- **Go and CLI users:** Use the [Go guide](https://openrae.github.io/sdl/guides/go.html), the
+  [command-line guide](https://openrae.github.io/sdl/guides/cli.html), the
+  [public Go SDL source](implementations/go/sdl).
+  To serve the runtime over HTTP, read
+  [serve the runtime control plane](https://openrae.github.io/sdl/guides/control-plane.html). Connect an approved client through the [MCP guide](https://openrae.github.io/sdl/guides/mcp.html).
+
 - **Participant control:** Use the
   [participant-control guide](https://openrae.github.io/sdl/participant-control.html)
   to govern participant input and output.
@@ -74,9 +76,9 @@ cite OpenRAE in your work, use the [citation guide](https://openrae.github.io/sd
   [LilRAE](https://openrae.github.io/lilrae/).
 - **Researchers:** Review the [research context](https://openrae.github.io/sdl/research.html),
   [current limits](https://openrae.github.io/sdl/limitations.html), and [citation guide](https://openrae.github.io/sdl/citation.html).
-- **Contributors:** Follow
-  [CONTRIBUTING.md](https://github.com/OpenRAE/sdl/blob/main/CONTRIBUTING.md),
-  the [governance model](https://github.com/OpenRAE/sdl/blob/main/GOVERNANCE.md),
+- **Contributors:** Read the
+  [contribution guide](https://openrae.github.io/sdl/contributing.html), the
+  [governance model](https://github.com/OpenRAE/sdl/blob/main/GOVERNANCE.md),
   and the
   [developer documentation index](https://github.com/OpenRAE/sdl/blob/main/docs/README.md).
 - **Help:** See [get help](https://openrae.github.io/sdl/support.html) for issues and private security
@@ -90,7 +92,7 @@ OpenRAE owns the meaning of an authored scenario and the formats around it:
 - published contracts for the data that tools and backends exchange;
 - validation and processing that check a scenario and compile plans;
 - conformance tests that check whether a backend honors a stated boundary;
-- reference tools: the Python package, the `raes` command, examples, and
+- reference tools: public Go libraries, the `raes` and `raes-mcp` commands, examples, and
   test doubles for backend authors; and
 - evidence structures that record what was requested, realized, and observed.
 

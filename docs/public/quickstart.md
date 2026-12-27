@@ -1,56 +1,50 @@
 # Validate your first scenario
 
-Install OpenRAE 11.0.2 and validate a small Scenario Definition Language (SDL) file.
-The result will be `Validated first-scenario with 2 nodes.`
-The exercise uses public example data and local files.
-It needs no account, paid service, deployment backend, or contributor tools.
+Build the Go `raes` command and validate a small Scenario Description Language (SDL) file.
+The result is `validate: success`.
+This exercise uses public example data and local files.
+It needs no account, deployment backend, or runtime credentials.
+
+The [reference runtime](https://github.com/OpenRAE/runtime) supplies the `raes` command.
+Read [installation and ownership](guides/go.md#installation-and-ownership) before selecting release artifacts.
 
 ## Install OpenRAE
 
-Use Bash on Linux or macOS.
-The commands use shell heredocs; they do not run unchanged in PowerShell.
-You need standard CPython 3.14 with `venv` and `pip`.
-The installation needs internet access to PyPI.
-The remaining exercise runs locally.
+Use Go 1.27.5, Git, and Bash on Linux x86_64.
+The [runtime module](https://github.com/OpenRAE/runtime/blob/dev/implementations/go/go.mod) records the required toolchain.
+The build needs access to the repository's locked Go dependencies.
+The validation exercise then runs locally.
 
-Check your interpreter:
-
-```console
-python3.14 --version
-```
-
-The command exits with code `0` and prints `Python 3.14.x`.
-Here, `x` is your installed patch version.
-The walkthrough used Python 3.14.7 on Linux x86_64 with Bash.
-It used the released PyPI package, without a repository checkout.
-Other platforms were not tested in this walkthrough.
-
-Create a new working directory:
+From a new working directory, build the command:
 
 ```console
+git clone --branch dev https://github.com/OpenRAE/runtime.git
+cd runtime
+export GOENV=off GOWORK=off GOTOOLCHAIN=local
+go version
+git rev-parse HEAD
+mkdir -p .cache
+go -C implementations/go build -mod=readonly -o ../../.cache/raes ./cmd/raes
+export PATH="$PWD/.cache:$PATH"
 mkdir first-raes
 cd first-raes
-python3.14 -m venv .venv
-source .venv/bin/activate
-python -m pip --isolated --no-cache-dir install --index-url https://pypi.org/simple raes==11.0.2
 ```
 
-Each command must exit with code `0`.
-The install output ends with a package list that includes `raes-11.0.2`.
-Package download messages depend on the installed dependencies.
+Continue only if each command exits with code `0`.
+If the toolchain differs, install the repository's admitted Go version before building.
+Do not change the module version or disable dependency checks to bypass a failure.
+The runtime module pins the SDL version that validates your scenario.
+`OpenRAE/sdl` supplies the [`raes-mcp` server](guides/mcp.md) and the [Go libraries](guides/go.md).
 
-If environment creation fails, install your operating system's Python 3.14 venv support before continuing.
-If installation fails, check the Python version and access to PyPI.
-Continue only after installation succeeds.
 Keep this shell and directory open for both lessons.
+An unversioned checkout build reports `raes 0.0.0+unknown` with `raes --version`.
+That output is not a released artifact identity.
 
 ## Save the scenario
 
 Copy this complete example into `first-scenario.sdl.yaml` in your working directory:
 
-```{literalinclude} _static/examples/first-scenario.sdl.yaml
-:language: yaml
-```
+{{< first-scenario >}}
 
 Keep the indentation as shown.
 The `nodes` section declares one network and one host.
@@ -61,26 +55,23 @@ The `infrastructure` section requests one instance of each and links the host to
 Run this command from the same directory:
 
 ```console
-python - <<'PY'
-from pathlib import Path
-from raes import parse_sdl_file
-
-scenario = parse_sdl_file(Path("first-scenario.sdl.yaml"))
-print(f"Validated {scenario.name} with {len(scenario.nodes)} nodes.")
-PY
+raes semantic validate first-scenario.sdl.yaml
 ```
 
 The command exits with code `0` and prints:
 
 ```text
-Validated first-scenario with 2 nodes.
+validate: success
 ```
 
-This output was observed with OpenRAE 11.0.2.
 If the command cannot find the file, check its name and your working directory.
 If validation fails, compare your copy with the complete example, including indentation.
+Add `--output json` when another program needs the result.
 
 OpenRAE checked the structure and current semantic rules.
 It created no infrastructure and ran no participant.
 Validation alone establishes no deployment result or scientific conclusion.
 Continue with the [first-scenario tutorial](tutorials/first-scenario.md) in this same environment.
+
+Delete the disposable scenario copies and exercise directory when finished.
+No backend cleanup is needed.

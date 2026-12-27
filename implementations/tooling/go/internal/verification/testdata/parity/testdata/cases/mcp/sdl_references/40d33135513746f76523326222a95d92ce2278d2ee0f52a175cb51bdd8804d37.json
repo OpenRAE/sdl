@@ -1,0 +1,24 @@
+{
+  "args": [],
+  "command": "sdl_references",
+  "files": {
+    "arguments.json": "sha256:93fdfd3e112aaa262f8b7bba38ba1baeb192f8470f01e460b88fadc2b04e0da7"
+  },
+  "name": "examples/library/templates/study/observational-study-protocol.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "definitions": [],
+          "occurrences": [],
+          "status": "ok",
+          "symbol": "web"
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

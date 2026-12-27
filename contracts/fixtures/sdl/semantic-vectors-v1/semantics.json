@@ -1,0 +1,61 @@
+{
+  "schema": "raes-sdl-semantic-vectors/v1",
+  "case_count": 825,
+  "shards": [
+    {
+      "name": "semantics-000.json",
+      "case_count": 126,
+      "sha256": "8d41bc81d77322100fefbfe2d43b2448d2840d40c657e1edacb11bea8ba70421"
+    },
+    {
+      "name": "semantics-001.json",
+      "case_count": 106,
+      "sha256": "78daab20d24e26641ab03d2eb339b6c8767632367cbeba7c10469bee2ae485d3"
+    },
+    {
+      "name": "semantics-002.json",
+      "case_count": 83,
+      "sha256": "ba65175274ccf3248149a303aa3f2d66b30d9dd54bc1a234d2905d09d3062f1d"
+    },
+    {
+      "name": "semantics-003.json",
+      "case_count": 80,
+      "sha256": "533da099b559de7ec5418568b8719e7a6002b57cf0248428e52193aa623bffe4"
+    },
+    {
+      "name": "semantics-004.json",
+      "case_count": 99,
+      "sha256": "7c995261c88534ecd9777b1109421d22c21c01826da9cbc9b219c01e198b5e0a"
+    },
+    {
+      "name": "semantics-005.json",
+      "case_count": 154,
+      "sha256": "3d6ae4dd3ec046eda060521b100e4f239ff1ab8642e62c85d96a83b87b983b3d"
+    },
+    {
+      "name": "semantics-006.json",
+      "case_count": 109,
+      "sha256": "3083940170b2ee30e7cecf54a06a537d42fb39aa58ce3ba64937a06d6843bf41"
+    },
+    {
+      "name": "semantics-007.json",
+      "case_count": 5,
+      "sha256": "a1f588d1c9b3c93b2c4908c6efb8492af336716cbfa011d68e6a01bfb5590432"
+    },
+    {
+      "name": "semantics-008.json",
+      "case_count": 61,
+      "sha256": "aea4d1fffe9f77c0316ab54b2e104de10b79a21fa8cafd84029a3a36c2ba63ec"
+    },
+    {
+      "name": "semantics-009.json",
+      "case_count": 1,
+      "sha256": "d08b6c282570d0485771680f757c312e1cd3af1fdf2551420876343143b53939"
+    },
+    {
+      "name": "semantics-010.json",
+      "case_count": 1,
+      "sha256": "bae5e47fbc4552140c3a9e8aa8c3c3d293c5e1276440c530a0d6aca9ba328550"
+    }
+  ]
+}

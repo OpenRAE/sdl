@@ -1,0 +1,20 @@
+{
+  "args": [
+    "processor",
+    "reconcile",
+    "repo/examples/library/patterns/scenario-reference-integrity.yaml",
+    "repo/examples/library/patterns/scenario-reference-integrity.yaml",
+    "--format",
+    "json"
+  ],
+  "command": "processor reconcile",
+  "files": {
+    "repo/examples/library/patterns/scenario-reference-integrity.yaml": "sha256:735dfabbc0ca2498eb3fcddd47c729317dda223449cfaa7dfe31ba5711960fc0"
+  },
+  "name": "examples/library/patterns/scenario-reference-integrity.yaml",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:2e03f96fc32502fdd201d583831338b8622d58f04c1f7b39accc74177b8010bb"
+  },
+  "name": "examples/scenarios/cloud-resources/cloud-secret-cross-project.sdl.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

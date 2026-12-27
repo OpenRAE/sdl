@@ -1,0 +1,706 @@
+[
+  {
+    "options": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "error": true
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "sha256": "5c00254850dfd10d1388d7d3c6e52bdb415684b1749f1734b0b4186f678325b5"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ],
+    "sha256": "3bafeeca1f0a2fe6b1f32ce8171db57510d017e964ae157024873fb3fb60239a"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      false,
+      true,
+      false
+    ],
+    "sha256": "58695df79d50ffafa6a65747d91c5d9b6ae2b6d533d166b56e921865f043135a"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      false,
+      true,
+      true
+    ],
+    "sha256": "d7827fcb9e2f5ae1d4b68c2fdba3b483378850a59cc9b6583d0e69bac5193c33"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "sha256": "97a92a810abb81ac7ee9b5fcf2dcbe49d3fcd7a1dbddaac62be58b64d5c62b05"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "sha256": "d7e97be5e9beb211e080c442a9a500384a40d802e846ee0cc9d54fd3221352b4"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "sha256": "04ebca52de4990d63057dc5bbd7e68a6f0e570602237abe51b6602644d615ecd"
+  },
+  {
+    "options": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+    ],
+    "sha256": "3f8da98fb1dccff26d63535d9e2ef787f67d9b4f74cc900ef547bb5d7d5c5dac"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "sha256": "637f1fa4a0bf980ae359a4fd114431d8d42a5e1dcc9473b256b1c61c7d6a381d"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "sha256": "a2dc36fa9dcf61b77f0f5c67c249f2198a283624225d5639b4edff14154e683b"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      false
+    ],
+    "sha256": "2f3194b1a4c1ae2db70490b3add5ff7fcc7f84953625f3be3feb4dc6c9dac207"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "sha256": "6819ce6f4ac2c104dc6c51bf128c2b90c291652a398fa926956f9c5910db56a4"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "sha256": "c34ad4a5ea93f47a86ba35668f085139fbecee36483ffc903caa65d7e2331e92"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "sha256": "ec5d7e772aacbb1793e310d194a1dfaae32061ff3fe757319d7d712ea5c922cb"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "sha256": "13d0e9fbbef68db1070c4bf7b286c1e1e741f4ebb784a139c79606f10787b6fc"
+  },
+  {
+    "options": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "sha256": "dda92122f35ba73096a871023c913f7ecabd79bb983c068f4978e910edc8e006"
+  }
+]

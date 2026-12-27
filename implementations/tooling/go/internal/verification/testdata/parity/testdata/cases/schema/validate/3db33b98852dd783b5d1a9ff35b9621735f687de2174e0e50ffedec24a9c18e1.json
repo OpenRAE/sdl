@@ -1,0 +1,14 @@
+{
+  "args": [
+    "semantic-comparison-request-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:0549f9c1a13592912ece2e9fd3e1a55d1a9b2579ef4ac410df6e7ea3f007e0f2"
+  },
+  "name": "contracts/fixtures/semantic-comparison/semantic-comparison-request-v1/valid/evidence-specification",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

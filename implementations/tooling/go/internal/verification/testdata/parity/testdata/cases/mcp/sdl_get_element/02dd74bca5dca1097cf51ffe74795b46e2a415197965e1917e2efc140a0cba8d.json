@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:a398c079a0b7f6b4e32851090ae362b29ed8056b6b9a4db5defea3e9ec32bb91"
+  },
+  "name": "examples/library/templates/participant_behavior/action-contract-observation-boundary.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

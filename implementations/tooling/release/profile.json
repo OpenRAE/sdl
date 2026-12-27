@@ -1,0 +1,16 @@
+{
+  "schema_version": "raes-go-release-profile/v1",
+  "repository": "OpenRAE/sdl",
+  "module_path": "github.com/OpenRAE/rae/implementations/go",
+  "module_dir": "implementations/go",
+  "tag_prefix": "implementations/go/",
+  "binary": "raes-mcp",
+  "targets": [{"goos": "linux", "goarch": "amd64"}],
+  "producers": [
+    {
+      "issuer": "https://token.actions.githubusercontent.com",
+      "repository": "OpenRAE/sdl",
+      "workflow_ref": "OpenRAE/sdl/.github/workflows/go-release.yml@refs/heads/main"
+    }
+  ]
+}

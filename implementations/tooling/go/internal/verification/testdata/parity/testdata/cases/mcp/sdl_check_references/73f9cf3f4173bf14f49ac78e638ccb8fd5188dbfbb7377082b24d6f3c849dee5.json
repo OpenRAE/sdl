@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_check_references",
+  "files": {
+    "arguments.json": "sha256:602872454218a4fa5fbd82d1e720663d5db6f518294b158122d3f732bfb43bda"
+  },
+  "name": "examples/library/templates/task/single-objective-task.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

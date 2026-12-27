@@ -111,15 +111,14 @@ assertion.
 
 The parser rejects the earlier `conditions` field in these locations:
 
-| Rejected field | Diagnostic |
-| --- | --- |
-| `success.conditions` in an objective | `objective success.conditions cannot state backend-neutral truth; declare propositions and assertions, then reference success.assertions` |
-| `conditions` in a workflow predicate | `workflow predicate conditions cannot state backend-neutral truth; reference precondition assertions` |
+| Rejected field | Replacement | Example location | Code |
+| --- | --- | --- | --- |
+| `success.conditions` in an objective | `success.assertions` with `invariant` or `postcondition` assertions | `/objectives/initial/success` | `sdl.model.invalid` |
+| `conditions` in a workflow predicate | `assertions` with `precondition` assertions | `/workflows/flow/steps/branch/when` | `sdl.model.invalid` |
 
-The Python parser and the `sdl_diagnostics` MCP tool show this text. The
-`raes semantic` commands show the code `sdl.model.invalid` without this text.
-With `--output json`, the `address` field gives the location of the object that
-contains the rejected field.
+The location is that of the object that contains the rejected field. The
+`sdl_diagnostics` MCP tool gives it in the `path` field. The `raes semantic`
+commands give it in the `address` field with `--output json`.
 
 Declare a proposition for the claim. Then declare an assertion with the correct
 role, and refer to that assertion. To keep the probe, name the proposition in
@@ -147,8 +146,8 @@ outputs. They are never in authored SDL. They are in these places:
 
 The runtime contracts for evaluator results and execution stay the portable,
 fail-closed observation boundary for evaluated success. These contracts are
-`EvaluationResultContract`, `EvaluationExecutionContract`, and
-`validate_evaluation_result()`. Score fields stay in evaluator resources that
+the evaluation result and execution rules in
+`implementations/go/internal/contract/runtimestate`. Score fields stay in evaluator resources that
 support scores, and in measures derived from experiments. They are not in SDL
 objectives or participant outcomes.
 

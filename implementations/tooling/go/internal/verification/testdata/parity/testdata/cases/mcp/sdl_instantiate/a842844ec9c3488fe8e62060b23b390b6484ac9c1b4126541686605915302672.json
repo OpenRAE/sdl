@@ -1,0 +1,27 @@
+{
+  "args": [],
+  "command": "sdl_instantiate",
+  "files": {
+    "arguments.json": "sha256:b88797a698267b6bdbbe32b70c2b2fec2748c52185b348384dd7b55176fa851c"
+  },
+  "name": "examples/scenarios/techvault.sdl.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "INSTANTIATION ERRORS (5)": [
+            "Variable 'app_py_sha256' is required and has no provided value or default.",
+            "Variable 'requirements_sha256' is required and has no provided value or default.",
+            "Variable 'style_css_sha256' is required and has no provided value or default.",
+            "Variable 'webapp_conf_sha256' is required and has no provided value or default.",
+            "Variable 'wazuh_conf_sha256' is required and has no provided value or default."
+          ]
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

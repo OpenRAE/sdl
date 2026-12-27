@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "experiment_validate",
+  "files": {
+    "arguments.json": "sha256:7bbb45fcb90f02f01d535287af5e603e1097a72ea7528d0aa60b59889ef45af8"
+  },
+  "name": "examples/experiments/techvault-red-tactic-sweep.exp.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

@@ -29,7 +29,40 @@ Current state: implemented. Stable identifiers and parameterized values are requ
 - DOCUMENTS → DOCUMENTATION `docs/explain/sdl/limitations.md` (SDL limitations and placeholder constraints)
 - CONSTRAINS → SPEC `contracts/schemas/sdl/sdl-authoring-input-v1.json` (SDL authoring input schema)
 - CONSTRAINS → SPEC `contracts/schemas/sdl/scenario-instantiation-request-v1.json` (Scenario instantiation request schema)
-- TESTS → TEST `implementations/python/tests/test_sdl_parser.py` (Parser tests for stable keys and placeholder acceptance)
-- TESTS → TEST `implementations/python/tests/test_sdl_models.py` (Model tests for variable-capable leaf fields and variable definitions)
-- TESTS → TEST `implementations/python/tests/test_scenarios.py` (Scenario loading tests preserving placeholders in examples)
-- TESTS → TEST `implementations/python/tests/test_runtime_planner.py` (Runtime planner tests for variable-backed OS and count values)
+- TESTS → TEST `implementations/go/internal/sdl/authoring/semantic_corpus_test.go`
+- TESTS → TEST `implementations/go/processor/planning/capability_refusals_test.go`
+
+- IMPLEMENTS → CODE_FILE `implementations/go/internal/sdl/authoring/substitution_scalar.go` (Render numbers and check their bounds.)
+
+- IMPLEMENTS → CODE_FILE `implementations/go/internal/sdl/authoring/instantiation_provenance.go` (Check derived fields.)
+
+- IMPLEMENTS → CODE_FILE `implementations/go/internal/sdl/authoring/instantiate.go`
+
+
+- TESTS → TEST `implementations/go/sdl/numeric_derivations_test.go` (Check saved numbers. Refuse an old revision.)
+
+
+- DOCUMENTS → DOCUMENTATION `docs/decisions/issue-2116-numeric-parameter-derivations-design.md` (Define number identity and revisions.)
+
+- IMPLEMENTS → GITHUB_ISSUE `2116` (Keep derived number fields.)
+
+
+
+
+- IMPLEMENTS → CODE_FILE `tools/policy/requirement_order.yaml` (Select the current revision and owner.)
+
+- TESTS → TEST `implementations/go/contract/admission/observation_normalization_test.go`
+
+- TESTS → TEST `implementations/tooling/go/governance/requirement_http_test.go`
+
+- IMPLEMENTS → GITHUB_ISSUE `2121` (Variable tokens from the SDL reader)
+- IMPLEMENTS → CODE `implementations/go/processor/analysis/satisfiability_translation.go` (Keep variable names in clauses and diagnostic records)
+- TESTS → TEST `implementations/go/processor/analysis/satisfiability_tokens_regression_test.go` (Check names, count clauses, imports, and target errors)
+- IMPLEMENTS → CODE `implementations/go/internal/sdl/authoring/references.go` (Use the shared SDL token grammar)
+- IMPLEMENTS → CODE `implementations/go/sdl/scenario.go` (Expose the native SDL variable recognizer)
+- TESTS → TEST `implementations/go/sdl/variable_names_test.go` (Check grammar bounds, name order, and copied results)
+- IMPLEMENTS → CODE `implementations/go/processor/analysis/satisfiability.go`
+- TESTS → TEST `implementations/go/processor/analysis/satisfiability_test.go`
+- CONSTRAINS → SPEC `contracts/schemas/satisfiability/scenario-satisfiability-evidence-v1.json` (Admit compatible evidence variable names)
+- CONSTRAINS → SPEC `contracts/schemas/satisfiability/scenario-satisfiability-evidence-v2.json` (Admit compatible evidence variable names)
+- TESTS → TEST `implementations/go/contract/binding/satisfiability_variable_test.go` (Keep evidence name fields as strings)

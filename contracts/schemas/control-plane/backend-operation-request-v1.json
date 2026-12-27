@@ -148,8 +148,7 @@
               "instance_path": "#/operations"
             }
           ],
-          "level": "error",
-          "validator": "raes_contracts.execution_policy.EffectiveExecutionPolicy.model_validate"
+          "level": "error"
         }
       ]
     },
@@ -617,8 +616,7 @@
               "instance_path": "#/execution_policy"
             }
           ],
-          "level": "error",
-          "validator": "raes_contracts.execution_policy.ExecutionPolicy.model_validate"
+          "level": "error"
         }
       ]
     },
@@ -1705,8 +1703,7 @@
           "instance_path": "#"
         }
       ],
-      "level": "error",
-      "validator": "raes_contracts.contracts.BackendOperationRequestModel.model_validate"
+      "level": "error"
     }
   ],
   "x-raes-semantic-profile": {

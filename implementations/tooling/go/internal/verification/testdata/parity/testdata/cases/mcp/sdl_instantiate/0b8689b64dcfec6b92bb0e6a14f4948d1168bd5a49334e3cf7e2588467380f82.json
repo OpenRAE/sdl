@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_instantiate",
+  "files": {
+    "arguments.json": "sha256:89a8221f86e04e5b7b00e0df9c343ad526b2ab85c155e9b30762e8a94a5238bc"
+  },
+  "name": "examples/library/templates/scenario/minimal-validated-scenario.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

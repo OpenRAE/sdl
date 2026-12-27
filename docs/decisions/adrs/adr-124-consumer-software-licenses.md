@@ -84,3 +84,10 @@ The checks compare recorded supplier digests; they do not independently hash ups
 `tools.consumer_verification` owns offline probes and their result records.
 Release generation and admission share these helpers.
 Runtime packages do not import repository tools.
+
+## Amendments
+
+| Date | Ref | Summary |
+| --- | --- | --- |
+| 2026-12-23 | #1804 | On go-cutover, ADR-124 named the Go architecture model, now ADR-126. The dev sync brought this accepted ADR; its decision is unchanged. |
+| 2026-12-25 | #1804 | The Go cutover removed the Python distribution with its temporalio dependency. Its two authorized exceptions left the license policy. The grant rules now apply to the Go module and the raes-mcp archive. |

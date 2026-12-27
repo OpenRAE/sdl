@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_diagram",
+  "files": {
+    "arguments.json": "sha256:4ad39b5d2f9a6fe3422c55e3f2609fab060c73b7ba3b9caa9c8077c61a874026"
+  },
+  "name": "examples/library/catalog.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

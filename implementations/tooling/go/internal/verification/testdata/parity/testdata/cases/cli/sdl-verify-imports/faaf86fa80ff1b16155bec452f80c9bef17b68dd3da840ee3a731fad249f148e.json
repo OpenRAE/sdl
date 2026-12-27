@@ -1,0 +1,24 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/scenarios/techvault.sdl.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/scenarios/techvault.sdl.yaml": "sha256:c20d7a4508879be88e04ec560bd454105ae57d2b03d4f050e7484428f2ef3ec4",
+    "setup.json": "sha256:a3dbcde4c748fba8679ad9050e4eddb039efa3cbeacc983b4764fc6bb285111d"
+  },
+  "name": "examples/scenarios/techvault.sdl.yaml/resolved",
+  "result": {
+    "exit_code": 0,
+    "generated_files": {
+      "repo/examples/scenarios/raes.lock.json": {
+        "imports": [],
+        "schema_version": "raes-lock/v1"
+      }
+    },
+    "stdout": null
+  },
+  "surface": "cli"
+}

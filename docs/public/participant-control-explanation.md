@@ -1,6 +1,7 @@
 # Understand participant-control boundaries
 
-This explanation describes the Python implementation in OpenRAE 11.0.2.
+This explanation gives the boundaries retained by the Go port.
+Historical Python test evidence remains identified below; it does not qualify Go execution.
 For a task, use [control participant input and output](participant-control.md).
 The cited specifications and decisions retain normative authority.
 
@@ -19,7 +20,7 @@ it. An effect acts for the principal whose operation admitted it.
 The caller that later requests dispatch does not replace that principal.
 
 API-424 now also publishes v2 selection/evaluation contracts and
-`ParticipantControlProviderV2` for per-crossing applicability and typed
+`backend.ParticipantControlProviderV2` for per-crossing applicability and typed
 dependency inputs. The admitted apparatus stays complete.
 Applicable slots form a separate set at one state cut.
 They require profile-owned coverage and explicit input support.
@@ -212,7 +213,7 @@ this bounded behavior. A manifest entry alone is not runtime support. It is
 not conformance.
 
 All seven finite cases are exercised and bounded in
-[the ASR-535 assurance tests](https://github.com/OpenRAE/sdl/blob/dev/implementations/python/tests/test_asr_535_participant_flow_assurance.py).
+[the historical ASR-535 assurance tests](https://github.com/OpenRAE/sdl/blob/e71ddbc29e9e06658ddbe2b2c12edf8ed424f044/implementations/python/tests/test_asr_535_participant_flow_assurance.py).
 
 ## Select a behavioral claim
 
@@ -343,7 +344,7 @@ They also follow proposals, action arguments, handoffs, crossings, outputs, and 
 Authentication, approval, action admission, authorization, declassification,
 integrity endorsement, editing, and execution remain distinct.
 
-The reference enforcement point is immediately before `RuntimeTarget` performs
+The reference enforcement point is immediately before `control.Target` performs
 an external effect or before participant-facing or external data is
 serialized or delivered. A monitor score is evidence or advice, never
 authorization. Missing labels, provenance, profile support, or a stable state

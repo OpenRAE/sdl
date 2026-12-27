@@ -33,27 +33,23 @@ read-only guidance surface.
 
 ## Supported routes
 
-The guidance tools work from an installed distribution and from a source checkout.
-Both routes start the `raes-mcp` server. The guidance tools read files and do not write them.
+The guidance tools work from a released `raes-mcp` executable and from a source build.
+The build puts copies of the documents in the executable. The guidance tools do not write files.
 
 | Route | Command | Source of the documents |
 | --- | --- | --- |
-| Installed | `raes-mcp` | Copies in the installed `openrae-sdl` distribution |
-| Source checkout | `uv run --project implementations/python --frozen raes-mcp` | Files in the checkout that contains the running code |
+| Release | `raes-mcp` | Copies from the tagged source |
+| Source build | [Build the server](../../public/guides/mcp.md#build-and-connect), then run it | Copies from the checkout at build time |
 
-To install a release, use the wheel URL in the
-[release guide](../releasing.md#pinning-from-a-downstream-backend).
-You can start the installed server from any directory.
-It does not read documents from the current directory or from a repository above the installation.
+You can start the server from any directory.
+It does not read documents from the current directory or from a repository above the executable.
 
-The distribution includes the guidance profile, and the documents and examples that the reference tools return.
+The executable includes the guidance profile, and the documents and examples that the reference tools return.
 It does not include all the files that `source_refs` names.
 Read those files at the tag of your release:
 
-1. Get the installed version with `raes --version`.
-2. Open `https://github.com/OpenRAE/sdl/blob/v<version>/<path>`. Replace `<path>` with the source reference.
-
-If a tool cannot find one of its documents, it returns an error with this versioned URL.
+1. Call `raes_reference_manifests`. The `processor.identity.version` field gives the version of the release.
+2. Open `https://github.com/OpenRAE/sdl/blob/implementations/go/v<version>/<path>`. Replace `<path>` with the source reference.
 
 ## MCP tool
 
@@ -117,7 +113,7 @@ formatting, dry-run planning, and claim assessment.
 
 ## Validation
 
-`tools/check_agent_guidance.py` validates the profile shape. The policy gate runs it through the nox policy graph. CI fails if the profile drops a required category or uses an unknown audience. CI also fails if the profile duplicates an id or omits source references.
+`implementations/tooling/go/governance/guidance.go` validates the profile shape. The native policy lane runs it. CI fails if the profile drops a required category or uses an unknown audience. CI also fails if the profile duplicates an id or omits source references.
 
 This checker is structural. It does not prove every rule is complete. It keeps
 the profile consumable and prevents prompt-only guidance drift.

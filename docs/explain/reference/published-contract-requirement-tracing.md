@@ -1,14 +1,14 @@
 # Published-contract requirement tracing
 
 Every schema under `contracts/schemas/` is a normative published contract
-(`ADR-009` §7). `tools/check_schema_publication.py` proves the inventory and
-`tools/check_schema_coverage.py` proves that something exercises each contract.
+(`ADR-009` §7). `implementations/tooling/go/governance/publication_catalog.go` proves the inventory and
+`implementations/tooling/go/governance/schema_coverage.go` proves that something exercises each contract.
 Neither names the requirement that governs a contract, so a schema could be
 published with no owner. `experiment-authoring-input-v1` was linked to `EXP-736`
 only after review (issue #675, PR #711).
 
-`tools/check_contract_requirement_tracing.py` closes that gap. It runs as the
-`policy / published contract requirement tracing` stage of `nox -s policy` and
+`implementations/tooling/go/governance/contract_tracing.go` closes that gap. It runs as the
+`policy / published contract requirement tracing` stage of the verification graph and
 reads the whole published inventory on every run, not the changed-file set.
 
 ## The rule
@@ -26,10 +26,10 @@ carries this link to the contract's exact schema path:
   to a schema path typed as `CONFIG`, `SCHEMA`, or `DOCUMENTATION` does not
   count as ownership either. Retype it to `SPEC` only where it records that the
   requirement owns the contract. Some such links record a narrower relation,
-  such as the vocabulary or temporal rules one requirement adds to a shared SDL
-  schema; leave those as they are.
+  such as the vocabulary or temporal rules that one requirement adds to a shared
+  SDL schema. Leave those as they are.
 - **`CODE_FILE` links never count.** A module link cannot say which contract a
-  requirement governs. `raes_contracts/schema_contributions.py` registers every
+  requirement governs. `implementations/go/conformance/contract.go` registers every
   neutral published contract and several requirements link it as a `CODE_FILE`,
   so accepting module links would mark every contract traced.
 - **The path must match exactly.** A link to a document beside the schema,
@@ -41,26 +41,26 @@ carries this link to the contract's exact schema path:
   still `DRAFT`. Requiring an `ACTIVE` owner would force a link to a less
   precise requirement.
 - **`DEPRECATED` and `ARCHIVED` owners never count.** These are the statuses
-  `tools/policy/requirement_governance.py` rejects for implementation work. A
+  `implementations/tooling/go/governance/requirement_evaluation.go` rejects for implementation work. A
   contract whose only owner is retired is untraced until a live requirement
   owns it.
 - **One live owner is enough.** A contract may have several.
 
 The gate reads requirement records offline through
-`RepositoryRequirementClient`, the parser behind the repository requirement
+`implementations/tooling/go/governance/requirement_record.go`, the parser behind the repository requirement
 source that `tools/policy/requirement_order.yaml` selects. It makes no Ground
-Control request, so it runs on every CI policy run. A record that the parser
-rejects, including a malformed traceability line, a symlinked record, or a
-directory that is not a canonical requirement UID, fails closed as
+Control request, so it runs on every CI policy run. The parser can reject a
+record, such as a malformed traceability line, a symlinked record, or a
+directory that is not a canonical requirement UID. Such a record fails closed as
 `[contract-requirement-record-unreadable]` and owns nothing.
 
 ## The inventory
 
 The denominator is every `contracts/schemas/**/*.json` file. The contracts lane
-already fails when that tree disagrees with `schema_bundle()`
-(`tools/check_generated_schemas.py`) or with the publication manifest
-(`tools/check_schema_publication.py`), so the gate reads the tree rather than
-regenerating the bundle. `test_issue_712_contract_requirement_tracing.py` pins
+already fails when that tree disagrees with the generated bindings
+(`contractgen -check`) or with the publication manifest
+(`implementations/tooling/go/governance/publication_catalog.go`). So the gate reads the tree and does not
+regenerate the bindings. `implementations/tooling/go/governance/contract_tracing_test.go` pins
 the three inventories to one set. A removed schema leaves the tree, so its
 tombstone needs no owner.
 
@@ -72,7 +72,8 @@ requirement that governs the contract, in the same pull request that publishes
 a new schema. Choose the owner by evidence, strongest first:
 
 1. A live requirement already records the exact schema path under another link
-   or artifact type, or links the contract's own catalog or publication record.
+   or artifact type. Or it links the contract's own catalog or publication
+   record.
 2. The pull request or commit that published the schema, or its issue,
    declared the requirement.
 3. The requirement's statement names the contract's subject. Prefer a
@@ -99,8 +100,8 @@ waiver mechanism exists for a finding that is factually wrong.
 ## Reporting
 
 ```console
-$ uv run --project implementations/python --frozen \
-    python tools/check_contract_requirement_tracing.py --report
+$ go -C implementations/tooling/go run ./cmd/policycheck \
+    -tool contract-requirement-tracing -repo-root "$PWD" -report
 ```
 
 The report lists every published contract with its live owners, marks a

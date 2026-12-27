@@ -1,0 +1,18 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/library/templates/scenario/segmented-network-scenario.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/library/templates/scenario/segmented-network-scenario.yaml": "sha256:28baec58e93780d4434096a8cd0b3f1c4d5c6375845837469297800bc5da34f3",
+    "setup.json": "sha256:be18bb456a2b1221706030788e6ae7674e089c6729e58dd7e5a642029dce050f"
+  },
+  "name": "examples/library/templates/scenario/segmented-network-scenario.yaml/resolved",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

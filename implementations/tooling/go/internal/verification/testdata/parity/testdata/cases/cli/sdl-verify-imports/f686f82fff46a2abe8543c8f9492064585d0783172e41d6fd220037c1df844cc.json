@@ -1,0 +1,24 @@
+{
+  "args": [
+    "sdl",
+    "verify-imports",
+    "repo/examples/scenarios/enterprise-participant-evidence-loop.sdl.yaml"
+  ],
+  "command": "sdl verify-imports",
+  "files": {
+    "repo/examples/scenarios/enterprise-participant-evidence-loop.sdl.yaml": "sha256:ec8bcf4307db13ffce98334f0f542a04f35759fcafc0756874e5f98412a91d85",
+    "setup.json": "sha256:f7358ea782796bb46aa1cd37dade5f47c739b9d5a0243c8ca91cc08c37a61729"
+  },
+  "name": "examples/scenarios/enterprise-participant-evidence-loop.sdl.yaml/resolved",
+  "result": {
+    "exit_code": 0,
+    "generated_files": {
+      "repo/examples/scenarios/raes.lock.json": {
+        "imports": [],
+        "schema_version": "raes-lock/v1"
+      }
+    },
+    "stdout": null
+  },
+  "surface": "cli"
+}

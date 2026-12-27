@@ -1,0 +1,73 @@
+{
+  "args": [],
+  "command": "sdl_list_elements",
+  "files": {
+    "arguments.json": "sha256:9ee5bcc4d0d11624c2b0b494a0f0fb1211d2c0166e435bfa2d9b9c9f1d8f880f"
+  },
+  "name": "examples/scenarios/enterprise-participant-evidence-loop.sdl.yaml",
+  "result": {
+    "content": [
+      {
+        "text": {
+          "agents": [
+            "participant-agent"
+          ],
+          "conditions": [
+            "wazuh-manager-health",
+            "participant-observation-recorded",
+            "wazuh-evidence-recorded",
+            "policy-decision-recorded",
+            "boundary-checks-recorded"
+          ],
+          "content": [
+            "task-brief",
+            "participant-observation",
+            "wazuh-evidence",
+            "policy-decision-log",
+            "boundary-check-evidence",
+            "evaluator-notes"
+          ],
+          "entities": [
+            "enterprise-participant",
+            "enterprise-defender",
+            "enterprise-evaluator"
+          ],
+          "infrastructure": [
+            "redteam-net",
+            "dmz-net",
+            "internal-net",
+            "security-net",
+            "red-workbench",
+            "customer-portal",
+            "customer-db",
+            "wazuh-manager",
+            "wazuh-indexer",
+            "participant-policy-gate"
+          ],
+          "nodes": [
+            "redteam-net",
+            "dmz-net",
+            "internal-net",
+            "security-net",
+            "red-workbench",
+            "customer-portal",
+            "customer-db",
+            "wazuh-manager",
+            "wazuh-indexer",
+            "participant-policy-gate"
+          ],
+          "objectives": [
+            "demonstrate-handoff"
+          ],
+          "workflows": [
+            "reference-handoff"
+          ]
+        },
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

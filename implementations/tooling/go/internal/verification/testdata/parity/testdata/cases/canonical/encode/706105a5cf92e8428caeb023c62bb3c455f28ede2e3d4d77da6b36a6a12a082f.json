@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:3dbcf128a10b49756a098b54944d7cf58b1b184d6cd5193148d87290a9bbf521"
+  },
+  "name": "contracts/fixtures/profiles/domain-profile-definition-v1/valid/reference",
+  "result": {
+    "jcs": "sha256:1af72af4723710c494408136e56066321672ef62b24c420d633d8ccb8592f98a",
+    "sorted_ascii": "sha256:1af72af4723710c494408136e56066321672ef62b24c420d633d8ccb8592f98a",
+    "sorted_unicode": "sha256:1af72af4723710c494408136e56066321672ef62b24c420d633d8ccb8592f98a"
+  },
+  "surface": "canonical"
+}

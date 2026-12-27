@@ -1,0 +1,14 @@
+{
+  "args": [
+    "admitted-trial-plan-v1"
+  ],
+  "command": "validate",
+  "files": {
+    "payload.json": "sha256:59940d32058c02689426fabc7bcec324c9bdcbf978327cb372bb7498831453cb"
+  },
+  "name": "admitted-trial-plan-v1/routed/contracts/fixtures/plans/admitted-trial-plan-v1/context-invalid/typed-treatment-wrong-family-pin.json",
+  "result": {
+    "valid": false
+  },
+  "surface": "schema"
+}

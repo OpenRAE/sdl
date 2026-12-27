@@ -38,8 +38,8 @@ gives approval to OpenRAE.
 | --- | --- |
 | Task-oriented title | Give the action and its result: "Validate your first scenario." |
 | Short outcome-led opening | Give the result first. Then explain the system. |
-| Early route choice | Give separate routes for authors, Python users, CLI users, backend implementers, and researchers. |
-| Working request or command | Use a current SDL file, Python call, or CLI command that a test executes. |
+| Early route choice | Give separate routes for authors, Go users, CLI users, backend implementers, and researchers. |
+| Working request or command | Use a current SDL file, Go call, or CLI command that a test executes. |
 | Placeholder near first use | Explain each path, name, or value beside the step that introduces it. |
 | Visible response or result | Show the output, created file, exit meaning, or next screen immediately after the action. |
 | Contextual caution | Put each limit beside its claim or command. |
@@ -68,8 +68,8 @@ Do not start with an abstract description:
 
 Start with the task and result:
 
-> Validate an SDL file from Python. If the file is valid, OpenRAE returns a
-> `Scenario` that your code can inspect.
+> Validate an SDL file with Go. If the file is valid, OpenRAE returns an
+> admitted scenario that your code can inspect.
 
 Do not put a command and its meaning in separate sections:
 
@@ -86,15 +86,13 @@ Keep the outcome with the command:
 Vale uses the shared `DocTools` rules and local `styles/RAES/` through `.vale.ini`.
 The shared rules check plain words, dismissive words, promotional claims, and heading punctuation.
 Local rules keep RAE vocabulary, heading case, repeated words, and a reading score.
-Shared ste-cli checks Markdown sentence length, paragraph length, and contractions.
-Vale retains the local sentence-length check for reStructuredText.
 
+Shared ste-cli checks Markdown sentence length, paragraph length, and contractions.
 Vale is a style linter. It does not check code accuracy, page purpose, or full
 ASD-STE100 conformance. A reading score does not replace technical review.
 
-The existing `docs` and `docs-local` lanes check root community pages and public
-Markdown. Both also call the shared `docs-prose` stage for selected `.md` and
-`.rst` files across the repository. This includes `docs/explain/` and
+The native documentation build checks root community pages and public Markdown.
+The `goverify docs-prose` stage checks selected `.md` files across the repository. This includes `docs/explain/` and
 `examples/README.md`. Canonical CI gives this stage its verified base revision.
 The full verification graph forwards the same base to the documentation lane.
 
@@ -111,32 +109,26 @@ The earlier issues stay open. This change does not claim a corpus cleanup.
 
 #### Set up the existing tools
 
-Run these commands from the repository root. Use the supported Python 3.14
-and the locked uv version from the contributor setup. No personal skill is
-needed. The frozen environments use the repository's existing package sources.
+Use the Go toolchain from contributor setup and the existing native acquisition owner.
+No personal skill installation is needed.
+From the repository root, run an explicit-path check:
 
 ```shell
-uv sync --project implementations/tooling/python --frozen --no-default-groups
-uv sync --project implementations/python --frozen --extra docs
-vale_bin="$(uv run --project implementations/tooling/python --frozen --no-default-groups python -c 'from tools.vale_tool import ensure_vale; print(ensure_vale())')"
-export PATH="$PWD/implementations/python/.venv/bin:$PATH"
-"$vale_bin" --version
-rst2html --version
-uv run --project implementations/tooling/python --frozen --no-default-groups python -c 'from pathlib import Path; from tools.documentation_tools import ensure_doc_tools, ensure_ste, sync_doc_tools_styles; from tools.vale_tool import ensure_vale; sync_doc_tools_styles(Path.cwd(), ensure_vale(), ensure_doc_tools()); print(ensure_ste())'
+go -C implementations/tooling/go run ./cmd/goverify docs-prose -repo-root "$PWD" CONTRIBUTING.md
 ```
 
-`ensure_vale()` uses the reviewed artifact lock and checks the downloaded bytes.
-It installs a local binary. It does not send documentation to a service.
-Do not replace it with an unpinned download or a personal installation.
+The stage acquires locked Vale, doc-tools, and STE artifacts and verifies their digests.
+It installs local binaries and sends no documentation to a service.
+Do not replace it with an unpinned download or personal installation.
+Write each document in Markdown. The stage refuses a selected `.rst` file.
 
 | Component | Source and version | License and installation route |
 | --- | --- | --- |
-| Vale | [vale-cli/vale v3.15.2](https://github.com/vale-cli/vale/tree/v3.15.2) | MIT. Use `tools/vale_tool.py` and `implementations/tooling/artifacts.lock.json`. |
+| Vale | [vale-cli/vale v3.15.2](https://github.com/vale-cli/vale/tree/v3.15.2) | MIT. The artifact lock `implementations/tooling/artifacts.lock.json` pins each supported platform. |
 | Shared package | [doc-tools v0.1.0](https://github.com/OpenRAE/doc-tools/tree/v0.1.0) | MIT. The artifact lock pins the archive and installed assets. |
 | STE checker | [ste-cli v0.10.1](https://github.com/TudorAndrei/ste-cli/tree/v0.10.1) | MIT. The artifact lock pins each supported platform. |
 | OpenRAE styles | `styles/RAES/` and `.vale.ini` at the checked-out revision | Repository MIT license. The checkout includes local rules and vocabulary. |
-| docutils | 0.22.4 in `implementations/python/uv.lock` | Public domain with file-specific exceptions in `COPYING.rst`. Use the frozen docs environment. |
-| Sphinx and MyST | 9.1.0 and 5.0.0 in the same lock | BSD-2-Clause and MIT. Use the frozen docs environment. |
+| Hugo | 0.171.2 in `implementations/tooling/artifacts.lock.json` | Apache-2.0. The native build installs the checked binary. |
 
 The package source commit is `97866fad14d7fbb0d6752788ebdc5ae4f235573a`.
 The release archive SHA-256 is
@@ -166,7 +158,7 @@ Agents start with [AGENTS.md](../../../AGENTS.md) and this guide for local rules
 
 Update `doc-tools` and `ste-cli` records in `implementations/tooling/artifacts.lock.json` through a reviewed PR.
 Compare the release source, notices, archive digests, installed-file digests, and supported platforms.
-Update affected host profiles, selector bindings, and `tools/tool_versions.py` together.
+Update affected host profiles, selector bindings, and `implementations/tooling/go/cmd/prooftool/install.go` together.
 Use the upstream release notes and the existing artifact admission checks.
 Keep one active owner for each style check.
 Run explicit-path checks and negative samples before merge.
@@ -179,20 +171,15 @@ Do not change product locks, publication settings, or historical evidence for a 
 
 #### Check explicit changed paths
 
-Use the setup above. Give the shared nox stage the maintained files you changed.
-These commands cover Markdown, reStructuredText, and repository-only prose:
+Use the setup above. Give the native writing stage the maintained files you changed:
 
 ```shell
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -s docs-prose -- docs/public/index.md
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -s docs-prose -- docs/public/api/index.rst
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -s docs-prose -- docs/explain/reference/documentation-style-guide.md AGENTS.md
+go -C implementations/tooling/go run ./cmd/goverify docs-prose -repo-root "$PWD" docs/public/index.md
+go -C implementations/tooling/go run ./cmd/goverify docs-prose -repo-root "$PWD" docs/public/api/index.md
+go -C implementations/tooling/go run ./cmd/goverify docs-prose -repo-root "$PWD" docs/explain/reference/documentation-style-guide.md AGENTS.md
 ```
 
-For a comparison with the integration branch, use:
-
-```shell
-uv run --project implementations/tooling/python --frozen --no-default-groups nox -s docs-prose -- --base-rev origin/dev
-```
+For the integration branch comparison, pass `-base-rev origin/go-cutover`.
 
 With no arguments, the stage selects working-tree and untracked files.
 Use `--staged` for staged files. It keeps spaces and newlines in filenames.
@@ -202,31 +189,31 @@ Exit code `0` means Vale and the applicable shared STE checks found no enabled e
 If the result is nonzero, find the cause. Correct real prose errors.
 Then run the same command again. If a proposed change changes the meaning, keep the accurate technical term. Record a narrow exception and its reason in the PR.
 
-Shared ste-cli does not parse reStructuredText markup.
-The stage sends `.rst` files only to Vale and Docutils.
-Review their STE meaning manually.
-
-Vale 3.15.2 needs `rst2html` on `PATH` for `.rst` files.
-The [Vale reStructuredText reference](https://docs.vale.sh/formats/restructuredtext)
-gives this dependency. The pinned version cannot check every Sphinx
-extension's generated text. Examine that text at its source and in rendered HTML.
-Do not claim support for features documented only for newer Vale versions.
+Vale checks public Markdown with its native parser.
+Examine the generated API text at its Go source and in rendered HTML.
 
 For `.adoc`, `.txt`, source comments, or another format, examine meaning and
 style directly. Give the format and checks in the PR. Ask the documentation
 maintainer to examine unsupported markup. Do not omit maintained prose.
 Do not add another analyzer to bypass this review.
 
-Full documentation checks run in CI. The existing build remains Sphinx/MyST.
-The `docs-local` lane checks the source boundary, examples, HTML, and output
-inventory. The `docs-links` lane checks external links. Keep local tests targeted
-and pre-commit limited to hygiene and secrets.
+#### Build the Go documentation
 
-Issue [#1799](https://github.com/OpenRAE/sdl/issues/1799) owns the Go documentation guards.
-Issue [#1803](https://github.com/OpenRAE/sdl/issues/1803) owns the Go documentation build
-and instruction migration. Keep equivalent changed-path checks at cutover.
-Issue [#1804](https://github.com/OpenRAE/sdl/issues/1804) owns publication.
-Until cutover, published usage gives the behavior of the supported Python release.
+Use a Linux Git checkout, the Go toolchain from the tooling module, Make, Bash, and jq.
+Run these commands from the repository root.
+
+```sh
+make -C docs docs-local
+make -C docs docs-links
+```
+
+The first command checks the public sources and writes the site to `docs/_build/html`.
+It checks routes and local links. The second command also checks external links.
+Both commands acquire the reviewed tools before use.
+
+Full repository checks run in CI.
+Keep local tests targeted and pre-commit limited to hygiene and secrets.
+
 Before you give an SDL, runtime, or backend artifact name, find its source owner.
 
 ## Select one reader purpose
@@ -313,7 +300,7 @@ Do a separate Vale check of each new maintained introduction or amendment.
 Use the existing stdin interface, with the source path and format:
 
 ```shell
-"$vale_bin" --no-global --config=.vale.ini --ext=.md --path=docs/decisions/adrs/adr-014-nox-as-canonical-verification-graph.md <<'PROSE'
+"$vale_bin" --no-global --config=.vale.ini --ext=.md --path=docs/decisions/adrs/adr-127-go-native-verification-graph.md <<'PROSE'
 ## Amendment
 
 The command checks the file.
@@ -321,7 +308,7 @@ PROSE
 ```
 
 Replace the sample with the actual maintained passage. Keep its markup,
-conditions, terms, and obligations. Use `--ext=.rst` for reStructuredText.
+conditions, terms, and obligations.
 Record the exact source path, passage, command, result, and manual review in the
 PR. Do not rewrite or annotate pinned historical text to clear a style finding.
 
@@ -380,7 +367,7 @@ Use "not implemented" or "outside the current scope".
 
 The aim of documentation is to help a reader use the current repository.
 Give the supported task, the applicable entrypoint, and the known boundary.
-Include commands only when they match the current CLI or Python API.
+Include commands only when they match the current CLI or Go API.
 Do not hide prerequisites, partial implementations, or validation limits.
 
 ## Citations

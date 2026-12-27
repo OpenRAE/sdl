@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:ed0c47e308239df93e754d8c7a82f6e63624f2556abfda1e44ef828e0305f95a"
+  },
+  "name": "contracts/fixtures/candidate-synthesis/sdl-candidate-synthesis-input-v1/valid/nist-csf",
+  "result": {
+    "jcs": "sha256:623098eaed8c4a6f4342d7ce8c7004882742aaf799e82b39829aad51fc1e0bac",
+    "sorted_ascii": "sha256:623098eaed8c4a6f4342d7ce8c7004882742aaf799e82b39829aad51fc1e0bac",
+    "sorted_unicode": "sha256:623098eaed8c4a6f4342d7ce8c7004882742aaf799e82b39829aad51fc1e0bac"
+  },
+  "surface": "canonical"
+}

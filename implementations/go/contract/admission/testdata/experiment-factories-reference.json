@@ -1,0 +1,321 @@
+{
+  "factories": {
+    "AdmittedApparatusBindingModel": {
+      "capability_refs": [],
+      "participant_manifest_refs": []
+    },
+    "AdmittedMixedCompositionBindingModel": {
+      "participant_manifest_refs": []
+    },
+    "AdmittedTrialEntryModel": {
+      "bindings": [],
+      "participant_configurations": [],
+      "selections": [],
+      "stochastic_draws": []
+    },
+    "AdmittedTrialPlanAdmissionModel": {
+      "diagnostics": [],
+      "limitations": []
+    },
+    "AdmittedTrialPlanInputRefsModel": {
+      "capture_spec_refs": [],
+      "mixed_composition_profile_refs": []
+    },
+    "AdmittedTrialPlanModel": {
+      "stochastic_controls": {}
+    },
+    "BehavioralClaimBindingModel": {
+      "evidence_refs": []
+    },
+    "CleanStateRequirementModel": {
+      "verification_probe_refs": []
+    },
+    "CleanupObligationModel": {
+      "compensation_refs": [],
+      "depends_on": [],
+      "verification_probe_refs": []
+    },
+    "CleanupObligationResultModel": {
+      "evidence_refs": [],
+      "residual_state_refs": []
+    },
+    "DifficultyDecisionRecordModel": {
+      "affected_refs": [],
+      "observation_refs": []
+    },
+    "DifficultyInterventionRecordModel": {
+      "evidence_refs": [],
+      "occurrence_refs": []
+    },
+    "DifficultyPolicyModel": {
+      "actions": {},
+      "observation_sources": {},
+      "threshold_rules": {}
+    },
+    "DifficultyRunProvenanceModel": {
+      "decisions": [],
+      "interventions": []
+    },
+    "DifficultyVariantModel": {
+      "action_refs": [],
+      "scaffold_refs": [],
+      "selection_policy_refs": []
+    },
+    "EffectiveExecutionPolicy": {
+      "evidence_requirements": {}
+    },
+    "EvidenceRequirement": {
+      "channel_refs": [],
+      "field_selectors": [],
+      "media_types": [],
+      "notes": [],
+      "scope_refs": [],
+      "source_refs": []
+    },
+    "ExecutionPolicy": {
+      "retry": {
+        "after_effect_policy": "disallow",
+        "compensation_refs": [],
+        "max_attempts": 1,
+        "reset_obligation_refs": []
+      }
+    },
+    "ExecutionRetryPolicyModel": {
+      "compensation_refs": [],
+      "reset_obligation_refs": []
+    },
+    "ExperimentApparatusComponentModel": {
+      "compatibility_refs": [],
+      "limitations": []
+    },
+    "ExperimentApparatusConstraintModel": {
+      "allowed_backend_refs": [],
+      "allowed_processor_refs": [],
+      "notes": [],
+      "required_capabilities": [],
+      "required_manifest_refs": []
+    },
+    "ExperimentArtifactRefModel": {
+      "satisfies_refs": []
+    },
+    "ExperimentAttemptAccountingModel": {
+      "evidence_record_refs": [],
+      "evidence_records": [],
+      "operation_refs": []
+    },
+    "ExperimentAugmentationDisclosureModel": {
+      "affected_refs": [],
+      "evidence_refs": [],
+      "markings": [],
+      "notes": []
+    },
+    "ExperimentCaptureRequirementModel": {
+      "notes": [],
+      "required_artifact_roles": []
+    },
+    "ExperimentCaptureSpecModel": {
+      "artifact_refs": [],
+      "validity_notes": []
+    },
+    "ExperimentConditionAssignmentModel": {
+      "required_bindings": [],
+      "required_parameters": [],
+      "required_refs": [],
+      "required_selections": []
+    },
+    "ExperimentDerivedMeasureMethodModel": {
+      "parameters": []
+    },
+    "ExperimentDerivedMeasureModel": {
+      "limitations": [],
+      "provenance_refs": []
+    },
+    "ExperimentEnumerateSelectionPolicyModel": {
+      "binding_descriptor_refs": []
+    },
+    "ExperimentEpisodeControlModel": {
+      "termination_condition_refs": []
+    },
+    "ExperimentEvidenceRecordModel": {
+      "provenance_refs": []
+    },
+    "ExperimentEvidenceRequirementRelationModel": {
+      "provenance_refs": [],
+      "refinement_dimensions": []
+    },
+    "ExperimentExecutionAccountingModel": {
+      "participant_configurations": []
+    },
+    "ExperimentFactorLevelEffectsModel": {
+      "bindings": [],
+      "selections": []
+    },
+    "ExperimentFactorialDesignModel": {
+      "excluded_combinations": []
+    },
+    "ExperimentFactorialTreatmentDesignModel": {
+      "excluded_combinations": []
+    },
+    "ExperimentFixedSelectionPolicyModel": {
+      "binding_descriptor_refs": []
+    },
+    "ExperimentRealizedFormDisclosureModel": {
+      "evidence_refs": []
+    },
+    "ExperimentRedVariantSelectionModel": {
+      "parameters": []
+    },
+    "ExperimentResultSummaryModel": {
+      "evidence_refs": []
+    },
+    "ExperimentRunAllocationPlanModel": {
+      "blocking_factors": []
+    },
+    "ExperimentRunModel": {
+      "augmentation_disclosures": [],
+      "derived_from_refs": [],
+      "deviations": [],
+      "evidence_artifacts": [],
+      "evidence_requirement_relations": [],
+      "generated_refs": [],
+      "materialization_attestations": [],
+      "parameter_set": [],
+      "realized_bindings": [],
+      "realized_form_disclosures": [],
+      "realized_selections": [],
+      "result_summaries": {},
+      "stochastic_controls": [],
+      "stochastic_draws": [],
+      "used_refs": [],
+      "validation_basis_disclosures": []
+    },
+    "ExperimentRunPlanModel": {
+      "evidence_requirement_relations": [],
+      "red_variant_selections": {},
+      "selection_policies": {},
+      "stochastic_controls": []
+    },
+    "ExperimentRunTraceabilityModel": {
+      "claim_refs": [],
+      "derived_measure_refs": [],
+      "notes": []
+    },
+    "ExperimentSampleSelectionPolicyModel": {
+      "binding_descriptor_refs": []
+    },
+    "ExperimentSpecModel": {
+      "artifact_refs": [],
+      "capture_spec_refs": [],
+      "factors": {},
+      "validity_notes": []
+    },
+    "ExperimentSplitAndLeakageControlsModel": {
+      "grouping_constraints": [],
+      "leakage_checks": [],
+      "unresolved_risks": []
+    },
+    "ExperimentStudyFactorModel": {
+      "levels": []
+    },
+    "ExperimentStudyModel": {
+      "behavioral_claims": [],
+      "evidence_requirement_relations": [],
+      "export_artifacts": [],
+      "factors": {},
+      "report_artifacts": [],
+      "research_questions": [],
+      "validation_basis_disclosures": [],
+      "validity_notes": []
+    },
+    "ExperimentTaskModel": {
+      "evidence_requirement_relations": [],
+      "non_use": [],
+      "validation_basis_disclosures": []
+    },
+    "ParticipantExposurePolicyModel": {
+      "constraints": {},
+      "disclosed_refs": [],
+      "tool_affordance_refs": [],
+      "visibility_scope_refs": [],
+      "withheld_refs": []
+    },
+    "ParticipantImplementationProvenanceModel": {
+      "metadata": {}
+    },
+    "RealizedTimeModelProvenanceModel": {
+      "deviations": [],
+      "timing_limits": []
+    },
+    "TimeApparatusBindingModel": {
+      "limitations": []
+    },
+    "TimeDomainMappingDeclarationModel": {
+      "scale": {
+        "denominator": 1,
+        "numerator": 1
+      }
+    },
+    "TimeModelDeclarationModel": {
+      "mappings": {},
+      "progression_policies": {},
+      "temporal_constraints": {}
+    },
+    "TimeProgressionPolicyDeclarationModel": {
+      "pacing_ratio": {
+        "denominator": 1,
+        "numerator": 1
+      }
+    },
+    "TrialCleanupReceiptModel": {
+      "obligation_results": {}
+    },
+    "TrialExecutionAttemptReferenceModel": {
+      "operation_refs": []
+    },
+    "ValidationBasisDisclosureModel": {
+      "diagnostic_refs": [],
+      "evidence_refs": [],
+      "limitations": [],
+      "producer_refs": []
+    },
+    "ValidationGateResultModel": {
+      "diagnostic_refs": [],
+      "evidence_refs": []
+    },
+    "WorkflowStepDispatch": {
+      "observation_digests": {}
+    }
+  },
+  "sources": {
+    "implementations/python/packages/raes_contracts/behavioral_claims.py": "ba453942eecdc5962f8a3667ea74652d477ec76b772aa45395f5202fc05febb3",
+    "implementations/python/packages/raes_contracts/contracts/admitted_trial_plan.py": "419bffc9f1b0471308d522ba1295c255fc99032f8b7404f18e47cc742adf7fb0",
+    "implementations/python/packages/raes_contracts/contracts/admitted_trial_plan_components.py": "dd36a0899131deb05217b3237a9672e669b03d07cdf7b299fd3281c3cbf7e783",
+    "implementations/python/packages/raes_contracts/contracts/difficulty_adaptation.py": "c250e8140d8d5091c1c87a540bebfe449f118c04f96a7f699b8aef50f5d120ac",
+    "implementations/python/packages/raes_contracts/contracts/difficulty_provenance.py": "764880a30473f8fe2b6bf9ef1cd1b66f7a190f9bbd896d4ca01a2efdae823490",
+    "implementations/python/packages/raes_contracts/contracts/experiment_apparatus.py": "eb3896675f8b303c88211ac15e14e37fb6f14ab95ea75180aba3a5d6b012d5ad",
+    "implementations/python/packages/raes_contracts/contracts/experiment_artifacts.py": "efd151af8308a68afd727a085546afe12ff6f22a2709b27cd0c86dcd2e935468",
+    "implementations/python/packages/raes_contracts/contracts/experiment_capture.py": "c1a60151a16eb5bbb48ac8405cd60f0fc589abe3970e59ad668b217856026359",
+    "implementations/python/packages/raes_contracts/contracts/experiment_disclosure.py": "d482db9e1258c0be41e81ecacdcb4f9419315cbba54a811e19162cce24059fed",
+    "implementations/python/packages/raes_contracts/contracts/experiment_evidence.py": "74ff439da8c3e535e2d068623676e64a9f002f3f69ce847b9269b32c74431571",
+    "implementations/python/packages/raes_contracts/contracts/experiment_evidence_refinement.py": "44fa6a597b1a7229e8b6d7377791a52f974bc9e105e2f037d771c5937be88fb6",
+    "implementations/python/packages/raes_contracts/contracts/experiment_execution_accounting.py": "72de4d31f2af655fa2fd6d07d1a03445a9fd05e8b246548e1b7ef3997f4d1561",
+    "implementations/python/packages/raes_contracts/contracts/experiment_factorial.py": "411b09598012a93e7951888feb20eaf103ba54e8e6041869b6895d0b5ca7afb1",
+    "implementations/python/packages/raes_contracts/contracts/experiment_plan_controls.py": "ff0632be7595403c1ec7d9b7f8f11f5512cb82579f4830ca4198707d42e69048",
+    "implementations/python/packages/raes_contracts/contracts/experiment_run.py": "7c007cc138fd6fe4f842286172bd57ec4c063a59f9e5c2ae2b589a82b07793aa",
+    "implementations/python/packages/raes_contracts/contracts/experiment_selection.py": "018da3585f8a9a0c593e166c48ae03312adec5e6e804fdd96d6fbeaac668a0c6",
+    "implementations/python/packages/raes_contracts/contracts/experiment_spec.py": "935a78dcc7d511af6076dcbdbf312e1bc32015b19bfdf9a65b06291ac52c3d4e",
+    "implementations/python/packages/raes_contracts/contracts/experiment_study.py": "4b706dcc3a7ac93fcae9cbb76d2b4555f6c04e58e61474542777e67dc3fcf098",
+    "implementations/python/packages/raes_contracts/contracts/experiment_study_contract.py": "1d3239c5d5cd291420fa48e6aa2ed7a9c0342c6d9040e179e7f94df18c835b89",
+    "implementations/python/packages/raes_contracts/contracts/experiment_task.py": "89bbd22b92e128fb73fe2bccee86421ce7cc946f4ef1aee3ca345db670221b06",
+    "implementations/python/packages/raes_contracts/contracts/participant_manifests.py": "52d28a11f7d0504635495643f370fac24d24f759ae971e22bc303d4c1ab81907",
+    "implementations/python/packages/raes_contracts/contracts/time_model.py": "53ca65708664c6b77154fe385ca3e2139ce7de82b9715a41ef7c9655a663f677",
+    "implementations/python/packages/raes_contracts/contracts/trial_cleanup.py": "08079e1f13f73385a4d21dc02e0026930b52fd24013c68f1310b2fc25c816804",
+    "implementations/python/packages/raes_contracts/contracts/trial_provenance.py": "2966d10954ebacfe223dbe4a57e07f5f6fe06b618f5f73a1942e176db54ced57",
+    "implementations/python/packages/raes_contracts/contracts/validation_disclosure.py": "0a60a08dd1ef95ebfb8aade86b7f4ac78a817a575d8c2217e404a90db50e769f",
+    "implementations/python/packages/raes_contracts/contracts/validation_disclosure_gates.py": "bdfa386dea31cec2847ea96d165977f296fc3f248e3b876d83e6c6c9666b4cc4",
+    "implementations/python/packages/raes_contracts/contracts/workflow_dispatch.py": "7e8916f0cc69035acdbf8e03493a69ef91efc4cb80548e812a8db342b97a95fb",
+    "implementations/python/packages/raes_contracts/evidence_requirements.py": "74e1899f7c4c274d4bb788f7185ca5845453168f71e61d43243fb31eeef6b07c",
+    "implementations/python/packages/raes_contracts/execution_policy.py": "e7b7be4faf3fd0139d6aa4ad979bce62bdad2d7e027741d497683edaa3da3003",
+    "implementations/python/packages/raes_contracts/execution_retry.py": "9602894fcdd8da2d5ffa46006385fcbbbf0d1c7b98b48f860490efdcd6235698"
+  }
+}

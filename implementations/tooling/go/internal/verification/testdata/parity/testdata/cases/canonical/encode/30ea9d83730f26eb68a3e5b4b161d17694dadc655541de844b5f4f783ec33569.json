@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:8a92b77db6949c4275169177e2295a62d83914827dffefec734894ff882baec5"
+  },
+  "name": "contracts/fixtures/authoring-adapters/authoring-adapter-vector-v1/valid/reference",
+  "result": {
+    "jcs": "sha256:0138bda25cbe437cb182ca9fe2847610c35431ed74892b1446e2435921c31a3f",
+    "sorted_ascii": "sha256:0138bda25cbe437cb182ca9fe2847610c35431ed74892b1446e2435921c31a3f",
+    "sorted_unicode": "sha256:0138bda25cbe437cb182ca9fe2847610c35431ed74892b1446e2435921c31a3f"
+  },
+  "surface": "canonical"
+}

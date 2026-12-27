@@ -1,0 +1,17 @@
+{
+  "args": [
+    "processor",
+    "satisfiability",
+    "repo/examples/library/templates/scenario/segmented-network-scenario.yaml"
+  ],
+  "command": "processor satisfiability",
+  "files": {
+    "repo/examples/library/templates/scenario/segmented-network-scenario.yaml": "sha256:28baec58e93780d4434096a8cd0b3f1c4d5c6375845837469297800bc5da34f3"
+  },
+  "name": "examples/library/templates/scenario/segmented-network-scenario.yaml",
+  "result": {
+    "exit_code": 1,
+    "stdout": null
+  },
+  "surface": "cli"
+}

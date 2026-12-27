@@ -1,0 +1,17 @@
+{
+  "args": [
+    "sdl",
+    "format",
+    "repo/examples/library/patterns/task-as-objective-contract.yaml"
+  ],
+  "command": "sdl format",
+  "files": {
+    "repo/examples/library/patterns/task-as-objective-contract.yaml": "sha256:9ff9d7a9d8cfa44d676e8f1286a3dc9fa9c991fd5473421a099a8566c83a278f"
+  },
+  "name": "examples/library/patterns/task-as-objective-contract.yaml",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

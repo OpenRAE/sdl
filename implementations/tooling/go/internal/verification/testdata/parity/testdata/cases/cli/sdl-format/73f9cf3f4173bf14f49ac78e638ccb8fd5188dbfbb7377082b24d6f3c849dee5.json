@@ -1,0 +1,17 @@
+{
+  "args": [
+    "sdl",
+    "format",
+    "repo/examples/library/templates/task/single-objective-task.yaml"
+  ],
+  "command": "sdl format",
+  "files": {
+    "repo/examples/library/templates/task/single-objective-task.yaml": "sha256:d36e0f5c0369416f6782064140c615689e45b4b770aa8e52aa4070bba049f580"
+  },
+  "name": "examples/library/templates/task/single-objective-task.yaml",
+  "result": {
+    "exit_code": 2,
+    "stdout": null
+  },
+  "surface": "cli"
+}

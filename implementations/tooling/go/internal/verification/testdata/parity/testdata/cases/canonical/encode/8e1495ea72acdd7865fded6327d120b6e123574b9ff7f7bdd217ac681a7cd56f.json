@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "command": "encode",
+  "files": {
+    "value.json": "sha256:91e285a9531b4a9e312d4e32200cd4158e3c1d34b89c5070aa738a45e4c44926"
+  },
+  "name": "contracts/fixtures/time/realized-time-model-v1/valid/reference",
+  "result": {
+    "jcs": "sha256:e436ed7121bdf6517d0402a7bf8881a1eee42225f7562fef5151a55b7e5ca7e6",
+    "sorted_ascii": "sha256:e436ed7121bdf6517d0402a7bf8881a1eee42225f7562fef5151a55b7e5ca7e6",
+    "sorted_unicode": "sha256:e436ed7121bdf6517d0402a7bf8881a1eee42225f7562fef5151a55b7e5ca7e6"
+  },
+  "surface": "canonical"
+}

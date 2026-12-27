@@ -6,22 +6,12 @@ The guide stops at that backend boundary. Nothing is provisioned or started.
 
 ## Install the command-line tool
 
-This tutorial uses Python 3.14 and OpenRAE 11.0.2.
-You need write access to a new working directory and read access to your package source.
-Use that directory for the scenario and `plan.json`. The plan command replaces an existing `plan.json`.
+Use the Go `raes` command from the [quickstart](../quickstart.md).
+You need write access to a new working directory and read access to your source file.
+Use that directory for the scenario and `plan.json`.
+The plan command replaces an existing `plan.json`.
 No backend credential or resource permission is required.
-
-Install OpenRAE in a virtual environment:
-
-```console
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install raes==11.0.2
-```
-
-The package installs the `raes` command. After installation, the commands in
-this guide work on local files and contact no backend. They use a POSIX shell
-such as Bash or Zsh.
+The commands use Bash and `jq` for JSON inspection.
 
 ## Describe the topology
 
@@ -313,27 +303,17 @@ Add `--output json` for one JSON document with a `status` and a `diagnostics`
 list. Each diagnostic has a `code`, `domain`, `address`, `message`, and
 `severity`. The command-line message names the failed stage.
 
-For the specific reason, ask the OpenRAE language service:
+For structured diagnostics, use JSON output:
 
 <!-- scenario-plan:diagnostics-script:start -->
 ```console
-python - <<'PY'
-from pathlib import Path
-
-from raes.language_service import language_diagnostics
-
-report = language_diagnostics(Path("guided-web-probe.sdl.yaml").read_text(encoding="utf-8"))
-for diagnostic in report["diagnostics"]:
-    print(diagnostic["code"], diagnostic["message"])
-PY
+raes semantic validate guided-web-probe.sdl.yaml --output json
 ```
 <!-- scenario-plan:diagnostics-script:end -->
 
-<!-- scenario-plan:diagnostics-output:start -->
-```text
-sdl.mapping_key_conflict Duplicate mapping key 'nodes'.
-```
-<!-- scenario-plan:diagnostics-output:end -->
+Read `status` and each `diagnostics` entry.
+The public Go language service and the MCP `sdl_diagnostics` tool give source diagnostics.
+Use the [Go reference](../api/sdl-semantics.md) for their exact signatures.
 
 Parse diagnostics also carry a `path` and a source `range` with line and
 column numbers.
@@ -436,17 +416,8 @@ Print each planned operation and diagnostic:
 
 <!-- scenario-plan:plan-script:start -->
 ```console
-python - <<'PY'
-import json
-
-with open("plan.json", encoding="utf-8") as handle:
-    plan = json.load(handle)
-for domain in ("provisioning", "orchestration", "evaluation"):
-    for operation in plan[domain]["operations"]:
-        print(domain, operation["action"], operation["address"])
-for diagnostic in plan["diagnostics"]:
-    print(diagnostic["severity"], diagnostic["code"], diagnostic["address"])
-PY
+jq -r '. as $plan | ("provisioning", "orchestration", "evaluation") as $domain | $plan[$domain].operations[] | [$domain, .action, .address] | join(" ")' plan.json
+jq -r '.diagnostics[] | [.severity, .code, .address] | join(" ")' plan.json
 ```
 <!-- scenario-plan:plan-script:end -->
 
@@ -475,6 +446,10 @@ manifest declares no capture offers, so no backend capability covers
 `web-health-evidence`. The scenario is still valid. The error marks a gap
 between what the scenario requires and what the selected backend declares.
 
+A node with a `guest_wall_clock` binding also needs backend support.
+The manifest must declare `supports_guest_wall_clock: true` in its provisioner capabilities.
+Without it, the plan has a `provisioner.guest-wall-clock-unsupported` error at the node address.
+
 ## Task cards
 
 Replace `scenario.sdl.yaml` with your file.
@@ -488,8 +463,7 @@ Add `--output json` to any `raes semantic` command. Read `status` and
 `diagnostics`.
 
 **Explain a rejection.**
-Run the language service script from [read diagnostics](#read-diagnostics) on
-the file.
+Use JSON output from [read diagnostics](#read-diagnostics) on the file.
 
 **Summarize what the compiler built.**
 Run `raes semantic compile scenario.sdl.yaml --output json` and read
@@ -504,9 +478,9 @@ Run `raes processor plan scenario.sdl.yaml --manifest backend.json --format json
 Keep the final SDL and plan if you need them for review.
 Correct the named declaration after a validation failure, then repeat validation before compilation.
 Do not treat the intentional `capture.offer-missing` plan failure as permission to execute.
-Delete your local scenario, `plan.json`, and virtual environment when the exercise is finished.
+Delete your local scenario, `plan.json` when the exercise is finished.
 No native cleanup is needed because no backend ran.
-Read the [CLI reference](../api/cli.rst) and [artifact concepts](../concepts.md) after completing the exercise.
+Read the [Go command source](https://github.com/OpenRAE/sdl/tree/main/implementations/go/command/authoring) and [artifact concepts](../concepts.md) after completing the exercise.
 
 ## Know where OpenRAE stops
 

@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "command": "sdl_get_element",
+  "files": {
+    "arguments.json": "sha256:9dd88c2a4c443657d3b2830c88485846ece313d45016b92e41603c4dbafa06aa"
+  },
+  "name": "examples/library/templates/study/two-condition-study-design.yaml",
+  "result": {
+    "content": [
+      {
+        "text": null,
+        "type": "text"
+      }
+    ],
+    "is_error": false,
+    "structured_content": null
+  },
+  "surface": "mcp"
+}

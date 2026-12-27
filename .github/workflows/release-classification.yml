@@ -3,11 +3,11 @@ name: Release Classification
 on:
   workflow_call:
   pull_request:
-    branches: [dev]
+    branches: [dev, go-cutover]
     paths-ignore:
       - CHANGELOG.md
       - .release-please-manifest.json
-      - implementations/python/packages/raes/_version.py
+      - implementations/go/internal/base/release/release.go
 
 permissions:
   contents: read
