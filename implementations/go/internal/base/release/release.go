@@ -2,7 +2,7 @@
 package release
 
 // version is the OpenRAE release. Release Please updates it.
-const version = "0.15.0" // x-release-please-version
+const version = "0.16.0" // x-release-please-version
 
 // buildVersion is set only by the native release build's linker arguments.
 var buildVersion string //nolint:gochecknoglobals // Standard Go linker version seam; the Python release default stays unchanged until cutover.
