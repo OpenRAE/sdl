@@ -705,6 +705,9 @@ adrs:
       - date: 2026-12-23
         ref: "#1804"
         summary: "Renumbered from ADR-123 to ADR-125 because dev accepted another ADR-123; the decision is unchanged."
+      - date: 2026-12-26
+        ref: "#1898"
+        summary: "Mutation testing runs only when a person starts the manual workflow. No pull request, merge or schedule starts it. Issue #1898 owns the strategy."
   - id: ADR-126
     path: docs/decisions/adrs/adr-126-go-architecture-model.md
     amendments:
@@ -747,3 +750,6 @@ adrs:
       - date: 2026-12-25
         ref: "#1804"
         summary: "Accepted at the Go cutover. The Go CodeQL job now fails when its output contains a finding."
+      - date: 2026-12-26
+        ref: "#1898"
+        summary: "CI no longer runs mutation diagnostics. A person starts mutation tests by hand."
