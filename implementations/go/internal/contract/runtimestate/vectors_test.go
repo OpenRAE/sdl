@@ -126,6 +126,29 @@ func loadSharedStateRecordFixture(t *testing.T, mutate func(record, access map[s
 	return record
 }
 
+func sharedStateAccessSnapshot(t *testing.T, recordAddr, key string, inHistory bool, mutate func(record, access map[string]any)) []byte {
+	t.Helper()
+	if key == "" {
+		key = recordAddr
+	}
+	var doc map[string]any
+	if inHistory {
+		doc = map[string]any{
+			"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
+			"shared_state_history": map[string]any{key: []any{loadSharedStateRecordFixture(t, mutate)}},
+		}
+	} else {
+		doc = map[string]any{
+			"shared_state_records": map[string]any{key: loadSharedStateRecordFixture(t, mutate)},
+		}
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
 func TestSharedStateAccessFindings(t *testing.T) {
 	const (
 		recordAddr      = "hosts.web01.service.http"
@@ -254,25 +277,7 @@ func TestSharedStateAccessFindings(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			key := tc.key
-			if key == "" {
-				key = recordAddr
-			}
-			var doc map[string]any
-			if tc.inHistory {
-				doc = map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
-					"shared_state_history": map[string]any{key: []any{loadSharedStateRecordFixture(t, tc.mutate)}},
-				}
-			} else {
-				doc = map[string]any{
-					"shared_state_records": map[string]any{key: loadSharedStateRecordFixture(t, tc.mutate)},
-				}
-			}
-			raw, err := json.Marshal(doc)
-			if err != nil {
-				t.Fatal(err)
-			}
+			raw := sharedStateAccessSnapshot(t, recordAddr, tc.key, tc.inHistory, tc.mutate)
 			s, err := ParseSnapshot(raw)
 			if err != nil {
 				t.Fatal(err)
