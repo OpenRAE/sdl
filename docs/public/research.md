@@ -106,7 +106,7 @@ The [design criteria][opacity-research] explain the observer choices and primary
 [ADR-099][adr-opacity] records the selected kernel.
 
 **Primary reference.** Schoepe and Sabelfeld's
-[Understanding and Enforcing Opacity](https://schoepe.org/~daniel/csf15-opacity.pdf)
+[Understanding and Enforcing Opacity](https://doi.org/10.1109/CSF.2015.41)
 (CSF 2015, DOI `10.1109/CSF.2015.41`) defines observer-relative secrecy and
 distinguishes progress and timing assumptions.
 That result motivates explicit observation assumptions; it does not certify OpenRAE.

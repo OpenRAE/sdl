@@ -18,8 +18,7 @@ These instructions do not qualify a release or a live backend.
   Use `Closes #N` otherwise. Those changes can affect authored scenario
   meaning and generated artifacts.
 - Keep unrelated work in separate pull requests.
-- Use `go-cutover` for Go port issues. Other changes target `dev`;
-  `main` is the stable release line.
+- Target `dev` with your pull request. `main` is the stable release line.
 
 Requirement-backed issues stay open at merge. The delivery workflow verifies
 the merged requirement status and traceability, records its final report, and
@@ -59,7 +58,7 @@ Do not pipe a remote installer into a shell or weaken artifact admission.
 Prepare a checkout and verify locked module resolution:
 
 ```shell
-git clone --branch go-cutover https://github.com/OpenRAE/sdl.git
+git clone --branch dev https://github.com/OpenRAE/sdl.git
 cd sdl
 export GOENV=off GOWORK=off GOTOOLCHAIN=local
 go version
@@ -88,7 +87,7 @@ hosted reader guide.
 
 ## Make a change
 
-1. Fork the repository and create a branch from the issue's base (`go-cutover` for this port).
+1. Fork the repository and create a branch from `dev`.
 2. Make the smallest coherent change that solves the issue.
 3. Add or update tests when behavior changes.
 4. Update examples, schemas, contracts, or documentation when the public
@@ -99,7 +98,7 @@ hosted reader guide.
    such as `feat:` or `fix:`. Release Please reads that title.
 7. Run the relevant checks locally.
 8. [Sign off](#sign-off-your-commits) each commit.
-9. Open a pull request against the issue's base with a concrete description of what
+9. Open a pull request against `dev` with a concrete description of what
    changed and why.
 
 ## Sign off your commits
