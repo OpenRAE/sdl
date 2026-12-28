@@ -2,7 +2,7 @@ schema_version: 1
 project: aces-sdl
 github_repo: OpenRAE/sdl
 workflow:
-  base_branch: go-cutover
+  base_branch: dev
   # CI provisions the research observer and solver for the complete lanes.
   # An operator passes their identities through GO_VERIFY_ARGS.
   test_command: make go-verify-changed GO_LOCAL_TRUST=-trusted-checkout
