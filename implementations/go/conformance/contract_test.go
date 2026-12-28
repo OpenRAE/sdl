@@ -180,3 +180,33 @@ func TestContextualResultClassifiesFaults(t *testing.T) {
 		}
 	}
 }
+
+func TestContextViewConformanceContract(t *testing.T) {
+	const id = "participant-context-view-v1"
+	if !slices.Contains(SupportedContracts(), id) {
+		t.Fatalf("SupportedContracts() does not contain %q", id)
+	}
+	if root, ok := ContractRoot(id); !ok || root != rootObject {
+		t.Errorf("ContractRoot(%q) = %q, %v; want %q, true", id, root, ok, rootObject)
+	}
+	if got := ValidationStrength(id); got != StrengthSemantic {
+		t.Errorf("ValidationStrength(%q) = %q, want %q", id, got, StrengthSemantic)
+	}
+	checker, err := testChecker()
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, raw := corpusDocument(t, "fixtures/control-plane/participant-context-view-v1/valid/network-posture-context.json")
+	if got := codes(t, checker, id, raw, nil); len(got) != 0 {
+		t.Errorf("valid context view diagnostics = %v, want none", got)
+	}
+	layers := doc["source_layers"].([]any)
+	layers[0].(map[string]any)["observation_point"] = "episode-step:tick41"
+	mismatched, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := codes(t, checker, id, mismatched, nil); !slices.Equal(got, []string{CodeSchemaInvalid}) {
+		t.Errorf("mismatched same_observation_point diagnostics = %v, want %s", got, CodeSchemaInvalid)
+	}
+}

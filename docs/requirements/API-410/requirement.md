@@ -51,11 +51,16 @@ Requirement inventory expansion. Shared state and derived context must be portab
 - Retrieval: the runtime context view names the snapshot revision it came from.
   An unknown or mismatched participant or episode gets no view. A governed view
   needs exactly one audience binding. Unsupported projection options fail.
-- Limits: no validator resolves the references of a view against recorded
-  shared-state revisions. The information-state join admits a superseded or
-  unpinned shared-state revision. Contract presence does not show that a
-  backend can compute a given view. The composition reference note lists each
-  limit.
+- Limits: standalone validation of `participant-context-view-v1` (via
+  `admission.Validator` and `conformance.Checker.CheckContract`) checks the
+  view's published schema, SEM-216 local invariants, source-layer bindings, and
+  `same_observation_point` observation-point agreement, but does not verify
+  references against external `runtime-snapshot-v1` or
+  `participant-shared-state-record-v1` records. None of the published backend
+  conformance profiles require `participant-context-view-v1`. The
+  information-state join admits a superseded or unpinned shared-state revision.
+  Contract presence does not show that a backend can compute a given view. The
+  composition reference note lists each limit.
 
 ## Traceability
 
@@ -71,6 +76,8 @@ Requirement inventory expansion. Shared state and derived context must be portab
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/participant_local.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/control_context_record.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/participant_model_bindings.go`
+- IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/portable_registry.json`
+- IMPLEMENTS → CODE_FILE `implementations/go/conformance/contract.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/processor/participant_history_resources.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/information_sources.go`
 - DOCUMENTS → SPEC `specs/formal/runtime-contracts/participant-backend-contracts.md` (API-406 carrier and API-408 retrieval design)
@@ -84,3 +91,4 @@ Requirement inventory expansion. Shared state and derived context must be portab
 - TESTS → TEST `implementations/go/backend/stub/manifest_test.go`
 - TESTS → TEST `implementations/go/contract/admission/participant_local_test.go`
 - TESTS → TEST `implementations/go/contract/admission/information_context_test.go`
+- TESTS → TEST `implementations/go/conformance/contract_test.go`

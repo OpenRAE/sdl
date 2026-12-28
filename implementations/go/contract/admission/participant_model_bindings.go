@@ -7,9 +7,15 @@ func contextSourceBindings(v any) error {
 	}
 	refs := set(at(v, "derived_from_refs"))
 	refs[stringAt(v, "source_snapshot_ref")] = true
+	viewPoint := at(v, "observation_point")
 	for _, source := range sources {
 		if !refs[stringAt(source, "ref")] {
 			return invalid()
+		}
+		if stringAt(source, "temporal_relation") == "same_observation_point" {
+			if layerPoint := at(source, "observation_point"); layerPoint != nil && !equal(layerPoint, viewPoint) {
+				return invalid()
+			}
 		}
 	}
 	return nil

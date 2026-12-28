@@ -51,6 +51,7 @@ func contractRegistry() map[string]contractKind {
 		"participant-control-occurrence-v1", "participant-crossing-occurrence-v1", contractMixedComposition,
 		contractFlowControlRelation, "experiment-capture-spec-v1", "experiment-evidence-record-v1",
 		"experiment-derived-measure-v1", contractExperimentRun, "experiment-binding-descriptors-v1", "participant-configuration-result-v1",
+		"participant-context-view-v1",
 	} {
 		registry[id] = kindModel
 	}
