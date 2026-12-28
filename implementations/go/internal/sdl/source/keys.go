@@ -129,7 +129,7 @@ func analyze(d *Document, options Options) error {
 }
 func (a *keyAnalysis) add(code string, n *node, path *sourcePath, related *node, keys []string) {
 	severity := "error"
-	if a.options.MigrationPolicy == "accept" && (code == "sdl.noncanonical_field" || code == "sdl.noncanonical_merge") {
+	if a.options.MigrationPolicy == migrationAccept && (code == "sdl.noncanonical_field" || code == "sdl.noncanonical_merge") {
 		severity = "warning"
 	}
 	row := pendingDiagnostic{diagnostic: Diagnostic{Code: code, Range: n.span, AuthoredKeys: keys, Severity: severity, Source: a.options.Name}, path: path}

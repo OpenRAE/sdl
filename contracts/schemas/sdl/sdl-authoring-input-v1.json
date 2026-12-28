@@ -88,7 +88,7 @@
     },
     "Account": {
       "additionalProperties": false,
-      "description": "A user account on a scenario node.\n\nDistinct from OCR's ``Role`` model: roles map exercise participants\nto compute-node logins for exercise access. Accounts describe the environment\nstate \u2014 what accounts attackers will encounter or exploit.",
+      "description": "A user account on a scenario node.\n\nDistinct from OCR's ``Role`` model: roles map exercise participants\nto compute-node logins for exercise access. Accounts describe the environment\nstate — what accounts attackers will encounter or exploit.",
       "properties": {
         "auth_method": {
           "anyOf": [
@@ -2162,7 +2162,7 @@
     },
     "DatabaseGrant": {
       "additionalProperties": false,
-      "description": "An observed privilege grant to a database role.\n\nThe grant is structured by grantee, target object, and privileges; raw\n``GRANT`` statements are not the portable model (ADR-029 \u00a74). ``object_ref``\nis the stable ``*_id`` of a database/schema/table in the same service.",
+      "description": "An observed privilege grant to a database role.\n\nThe grant is structured by grantee, target object, and privileges; raw\n``GRANT`` statements are not the portable model (ADR-029 §4). ``object_ref``\nis the stable ``*_id`` of a database/schema/table in the same service.",
       "properties": {
         "description": {
           "default": "",
@@ -2219,7 +2219,7 @@
     },
     "DatabaseListener": {
       "additionalProperties": false,
-      "description": "An observed listener of a database service.\n\nThis records what the database process itself listens on. It is not host\npublication \u2014 ``runtime.network.published_ports`` remains the host-exposure\nfact (ADR-029 \u00a73).",
+      "description": "An observed listener of a database service.\n\nThis records what the database process itself listens on. It is not host\npublication — ``runtime.network.published_ports`` remains the host-exposure\nfact (ADR-029 §3).",
       "properties": {
         "address": {
           "title": "Address",
@@ -2275,7 +2275,7 @@
       "type": "string"
     },
     "DatabaseProtocol": {
-      "description": "The wire protocol an observed database service speaks.\n\nKept distinct from :class:`DatabaseEngine`: a MariaDB engine speaks the\n``mysql`` protocol, and PostgreSQL must never be ``other`` (ADR-029 \u00a73).",
+      "description": "The wire protocol an observed database service speaks.\n\nKept distinct from :class:`DatabaseEngine`: a MariaDB engine speaks the\n``mysql`` protocol, and PostgreSQL must never be ``other`` (ADR-029 §3).",
       "enum": [
         "postgresql",
         "mysql",
@@ -2290,7 +2290,7 @@
     },
     "DatabaseRole": {
       "additionalProperties": false,
-      "description": "An observed database-local role \u2014 an authorization principal.\n\nDatabase roles are not OS accounts, ``runtime.local_identity`` users, or\ntop-level scenario ``accounts`` (ADR-029 \u00a74).",
+      "description": "An observed database-local role — an authorization principal.\n\nDatabase roles are not OS accounts, ``runtime.local_identity`` users, or\ntop-level scenario ``accounts`` (ADR-029 §4).",
       "properties": {
         "can_login": {
           "anyOf": [
@@ -5693,7 +5693,7 @@
     },
     "ImageAttestation": {
       "additionalProperties": false,
-      "description": "Observed build-attestation availability and verification result.\n\nAttestation *availability* (``status``) and *verification result*\n(``verification``) are deliberately separate facts: a mutable local image\ntag with no registry-visible OCI/in-toto/SLSA attestation is not the same\nstate as a failed verification (ADR-023 \u00a75).",
+      "description": "Observed build-attestation availability and verification result.\n\nAttestation *availability* (``status``) and *verification result*\n(``verification``) are deliberately separate facts: a mutable local image\ntag with no registry-visible OCI/in-toto/SLSA attestation is not the same\nstate as a failed verification (ADR-023 §5).",
       "properties": {
         "attestation_type": {
           "anyOf": [
@@ -7463,7 +7463,7 @@
           }
         }
       ],
-      "description": "A scenario node \u2014 either a compute endpoint or a strict switch.\n\nThe ``type`` field determines which structural variant is active. Compute\nfields are only valid for compute nodes; switches carry no extra data.",
+      "description": "A scenario node — either a compute endpoint or a strict switch.\n\nThe ``type`` field determines which structural variant is active. Compute\nfields are only valid for compute nodes; switches carry no extra data.",
       "properties": {
         "architecture": {
           "anyOf": [
@@ -13536,7 +13536,7 @@
           }
         }
       ],
-      "description": "A typed directed edge between two named scenario elements.\n\n``source`` and ``target`` must each resolve to exactly one declaration\neligible as a relationship endpoint (SDL references \u00a77). Typed relationship\ntypes and typed details narrow the eligible declaration kinds (\u00a75 and \u00a77);\nwhere several apply, an endpoint must satisfy all of them.\n\nThe ``properties`` dict carries type-specific metadata (e.g.,\n``trust_type: parent-child`` for AD trusts, ``protocol: SAML``\nfor federation). It's a flat dict rather than typed sub-models\nbecause relationship properties vary widely and we don't want\nto gate expressiveness on pre-modeling every variant.\n\n``database_access`` and ``mail_access`` are typed exceptions where\nprotocol/auth details need structural validation rather than prose.\n``forwarding_edge``, ``service_integration``, and ``proxy_upstream`` are\nthe same kind of typed exception for, respectively, a forwarding /\nintel-sync agent's inter-node trust edge (SCN-010 \u00a75.7), a platform\nconsumer-to-engine service integration, and a reverse-proxy/gateway\nroute-to-origin upstream hop. Each keeps protocol/auth/topology facts\nstructurally validated and cross-referable rather than buried in prose.",
+      "description": "A typed directed edge between two named scenario elements.\n\n``source`` and ``target`` must each resolve to exactly one declaration\neligible as a relationship endpoint (SDL references §7). Typed relationship\ntypes and typed details narrow the eligible declaration kinds (§5 and §7);\nwhere several apply, an endpoint must satisfy all of them.\n\nThe ``properties`` dict carries type-specific metadata (e.g.,\n``trust_type: parent-child`` for AD trusts, ``protocol: SAML``\nfor federation). It's a flat dict rather than typed sub-models\nbecause relationship properties vary widely and we don't want\nto gate expressiveness on pre-modeling every variant.\n\n``database_access`` and ``mail_access`` are typed exceptions where\nprotocol/auth details need structural validation rather than prose.\n``forwarding_edge``, ``service_integration``, and ``proxy_upstream`` are\nthe same kind of typed exception for, respectively, a forwarding /\nintel-sync agent's inter-node trust edge (SCN-010 §5.7), a platform\nconsumer-to-engine service integration, and a reverse-proxy/gateway\nroute-to-origin upstream hop. Each keeps protocol/auth/topology facts\nstructurally validated and cross-referable rather than buried in prose.",
       "properties": {
         "carrier_placement": {
           "anyOf": [
@@ -13731,7 +13731,7 @@
     },
     "RelationshipDatabaseAccess": {
       "additionalProperties": false,
-      "description": "Typed database-access detail carried by a top-level relationship edge.\n\nWhen an application connects to a database, the relationship's ``target``\nresolves to the database (service or logical database) and this block keeps\nthe ``role_ref`` (a ``role_id`` in that service) and ``auth_method``\nstructurally validated rather than recorded as prose (ADR-029 \u00a74).",
+      "description": "Typed database-access detail carried by a top-level relationship edge.\n\nWhen an application connects to a database, the relationship's ``target``\nresolves to the database (service or logical database) and this block keeps\nthe ``role_ref`` (a ``role_id`` in that service) and ``auth_method``\nstructurally validated rather than recorded as prose (ADR-029 §4).",
       "properties": {
         "auth_method": {
           "anyOf": [
@@ -13835,7 +13835,7 @@
     },
     "RelationshipForwardingEdge": {
       "additionalProperties": false,
-      "description": "Typed forwarding-trust detail carried by a top-level relationship edge.\n\nThe inter-node trust edge between a forwarding / intel-sync agent\n(``forwarder_ref``, a ``forwarding_agent_id``) and the downstream consumer\nit ships to. The consumer's transport listener is named by\n``target_listener_role`` \u2014 REUSING the manager-side\n``RuntimeSecurityMonitoringListenerRole`` lattice rather than forking a\nparallel enum (SCN-010 \u00a75.7).\n\nThe agent enrollment identity itself is never recorded: only the closed\n``RuntimeForwardingEnrollmentClassification`` lattice (``none`` /\n``redacted`` / ``operator_secret``). A present enrollment-identity ref must\nclassify ``redacted`` / ``operator_secret`` \u2014 a raw identity is never the\nportable model.",
+      "description": "Typed forwarding-trust detail carried by a top-level relationship edge.\n\nThe inter-node trust edge between a forwarding / intel-sync agent\n(``forwarder_ref``, a ``forwarding_agent_id``) and the downstream consumer\nit ships to. The consumer's transport listener is named by\n``target_listener_role`` — REUSING the manager-side\n``RuntimeSecurityMonitoringListenerRole`` lattice rather than forking a\nparallel enum (SCN-010 §5.7).\n\nThe agent enrollment identity itself is never recorded: only the closed\n``RuntimeForwardingEnrollmentClassification`` lattice (``none`` /\n``redacted`` / ``operator_secret``). A present enrollment-identity ref must\nclassify ``redacted`` / ``operator_secret`` — a raw identity is never the\nportable model.",
       "properties": {
         "crypto_method": {
           "default": "",
@@ -15137,7 +15137,7 @@
     },
     "RuntimeApplicationRoute": {
       "additionalProperties": false,
-      "description": "An observed application route \u2014 a participant-visible endpoint.\n\n``route_id`` is the stable identity; ``path`` is data and may carry path\nvariables, may be shared across HTTP methods, and is never a mapping key.",
+      "description": "An observed application route — a participant-visible endpoint.\n\n``route_id`` is the stable identity; ``path`` is data and may carry path\nvariables, may be shared across HTTP methods, and is never a mapping key.",
       "properties": {
         "auth_required": {
           "anyOf": [
@@ -15282,7 +15282,7 @@
       "type": "object"
     },
     "RuntimeApplicationRouteUpstreamScheme": {
-      "description": "Wire scheme a reverse proxy uses to reach a route's upstream origin.\n\nThis is a CLOSED taxonomy: an upstream is reached over either cleartext\nHTTP or TLS-wrapped HTTPS. Unlike the open ``RuntimeApplicationProtocol``,\nit carries neither ``other`` nor ``unknown`` \u2014 a proxy-to-origin hop that is\nneither HTTP nor HTTPS is not an application route upstream.",
+      "description": "Wire scheme a reverse proxy uses to reach a route's upstream origin.\n\nThis is a CLOSED taxonomy: an upstream is reached over either cleartext\nHTTP or TLS-wrapped HTTPS. Unlike the open ``RuntimeApplicationProtocol``,\nit carries neither ``other`` nor ``unknown`` — a proxy-to-origin hop that is\nneither HTTP nor HTTPS is not an application route upstream.",
       "enum": [
         "http",
         "https"
@@ -16454,7 +16454,7 @@
       "type": "object"
     },
     "RuntimeDatastoreDataModel": {
-      "description": "The logical data model of a datastore \u2014 the spine discriminator.\n\nOPEN taxonomy (per the SCN-010 adversarial verdict): carries both\n``unknown`` and ``other`` so an unrecognized model is permissive rather than\nforcing a shallow relational encoding. ``document`` is intentionally absent \u2014\nno observed container realizes it (forbidden-completion discipline).",
+      "description": "The logical data model of a datastore — the spine discriminator.\n\nOPEN taxonomy (per the SCN-010 adversarial verdict): carries both\n``unknown`` and ``other`` so an unrecognized model is permissive rather than\nforcing a shallow relational encoding. ``document`` is intentionally absent —\nno observed container realizes it (forbidden-completion discipline).",
       "enum": [
         "search_index",
         "wide_column",
@@ -16484,7 +16484,7 @@
     },
     "RuntimeDatastoreEnginePlugin": {
       "additionalProperties": false,
-      "description": "An engine extension/plugin/module installed on a datastore node.\n\nPer-node installed-capability inventory (OpenSearch plugins, Redis modules,\n\u2026). Carries the per-plugin ``version`` the name-only service-level list could\nnot. ``plugin_id`` is a stable symbol; ``name`` is the observed engine name.",
+      "description": "An engine extension/plugin/module installed on a datastore node.\n\nPer-node installed-capability inventory (OpenSearch plugins, Redis modules,\n…). Carries the per-plugin ``version`` the name-only service-level list could\nnot. ``plugin_id`` is a stable symbol; ``name`` is the observed engine name.",
       "properties": {
         "description": {
           "default": "",
@@ -16662,7 +16662,7 @@
     },
     "RuntimeDatastoreNode": {
       "additionalProperties": false,
-      "description": "An observed node participating in a datastore cluster.\n\nBeyond cluster membership and roles, a node carries product-neutral engine\nprovenance (version, build hash/type), JVM/process memory posture (initial\nand maximum heap byte bounds, memory-lock state), a typed per-node engine\nplugin inventory, and typed published endpoints (client vs peer listeners).\nAll are observed runtime facts \u2014 never host policy or software-component\nidentity (ADR-058 amending ADR-048).",
+      "description": "An observed node participating in a datastore cluster.\n\nBeyond cluster membership and roles, a node carries product-neutral engine\nprovenance (version, build hash/type), JVM/process memory posture (initial\nand maximum heap byte bounds, memory-lock state), a typed per-node engine\nplugin inventory, and typed published endpoints (client vs peer listeners).\nAll are observed runtime facts — never host policy or software-component\nidentity (ADR-058 amending ADR-048).",
       "properties": {
         "build_hash": {
           "default": "",
@@ -16858,7 +16858,7 @@
       "type": "object"
     },
     "RuntimeDatastoreNodeEndpointRole": {
-      "description": "The role a datastore node's published listener fulfils.\n\nOPEN taxonomy: carries both ``unknown`` and ``other``. ``client`` is the\nparticipant/application-facing listener (OpenSearch ``http``, Cassandra\nnative/CQL, Redis client); ``peer`` is the inter-node/cluster listener\n(OpenSearch ``transport``, Cassandra internode, Redis cluster-bus).\nEngine-native listener names are intentionally not modelled \u2014 the datastore\nspine stays product-neutral (ADR-048, ADR-058).",
+      "description": "The role a datastore node's published listener fulfils.\n\nOPEN taxonomy: carries both ``unknown`` and ``other``. ``client`` is the\nparticipant/application-facing listener (OpenSearch ``http``, Cassandra\nnative/CQL, Redis client); ``peer`` is the inter-node/cluster listener\n(OpenSearch ``transport``, Cassandra internode, Redis cluster-bus).\nEngine-native listener names are intentionally not modelled — the datastore\nspine stays product-neutral (ADR-048, ADR-058).",
       "enum": [
         "client",
         "peer",
@@ -17167,7 +17167,7 @@
       "type": "object"
     },
     "RuntimeDatastoreReplicationStrategy": {
-      "description": "A wide-column replication strategy \u2014 the spine discriminator's geometry.\n\nOPEN taxonomy (per the SCN-010 verdict): carries both ``unknown`` and\n``other``. Covers Cassandra ``SimpleStrategy``/``NetworkTopologyStrategy``.",
+      "description": "A wide-column replication strategy — the spine discriminator's geometry.\n\nOPEN taxonomy (per the SCN-010 verdict): carries both ``unknown`` and\n``other``. Covers Cassandra ``SimpleStrategy``/``NetworkTopologyStrategy``.",
       "enum": [
         "simple_strategy",
         "network_topology_strategy",
@@ -17567,7 +17567,7 @@
     },
     "RuntimeDatastoreTransportSecurity": {
       "additionalProperties": false,
-      "description": "The single observed transport-security posture of a datastore service.\n\nRecords the intra-cluster transport TLS mode and whether client/node\ncertificate verification is enforced \u2014 the observable ``xpack.security`` /\n``SKIPSSL_VERIFY`` posture, never the certificate material itself.",
+      "description": "The single observed transport-security posture of a datastore service.\n\nRecords the intra-cluster transport TLS mode and whether client/node\ncertificate verification is enforced — the observable ``xpack.security`` /\n``SKIPSSL_VERIFY`` posture, never the certificate material itself.",
       "properties": {
         "client_verification": {
           "anyOf": [
@@ -18355,7 +18355,7 @@
       "type": "object"
     },
     "RuntimeFileServiceCredentialClassification": {
-      "description": "Semantic classification of a service-local credential.\n\nThe raw credential value MUST NOT be recorded; the principal model\nhas no field that can hold one. This vocabulary is the only credential\nrepresentation in the file-service surface \u2014 it describes the\nstrength/posture of the credential as observed (or its absence) so\ndownstream consumers can reason about exposure without leaking secret\nmaterial into fixtures, schemas, diagnostics, or logs.",
+      "description": "Semantic classification of a service-local credential.\n\nThe raw credential value MUST NOT be recorded; the principal model\nhas no field that can hold one. This vocabulary is the only credential\nrepresentation in the file-service surface — it describes the\nstrength/posture of the credential as observed (or its absence) so\ndownstream consumers can reason about exposure without leaking secret\nmaterial into fixtures, schemas, diagnostics, or logs.",
       "enum": [
         "no_credential",
         "weak",
@@ -18370,7 +18370,7 @@
     },
     "RuntimeFileServicePrincipal": {
       "additionalProperties": false,
-      "description": "A service-local principal (Samba passdb-style account or group).\n\nService-local principals are NOT promoted to top-level ``accounts``,\n``runtime.local_identity``, or ``runtime.identity_authorities``.\nOptional ``local_user_ref`` and ``directory_subject_ref`` carry refs to\nthose surfaces when a mapping is observed.\n\nRaw credential material (passwords, NT/LM hashes, Kerberos keys, private\nkeys, bearer tokens, captured credentials) is unrepresentable on this\nrecord per ADR-037 \u00a74 and the secret-handling gate; only\n``credential_classification`` is carried, so the field surface itself\ncannot smuggle a secret into models, schemas, fixtures, diagnostics, or\nsnapshots.",
+      "description": "A service-local principal (Samba passdb-style account or group).\n\nService-local principals are NOT promoted to top-level ``accounts``,\n``runtime.local_identity``, or ``runtime.identity_authorities``.\nOptional ``local_user_ref`` and ``directory_subject_ref`` carry refs to\nthose surfaces when a mapping is observed.\n\nRaw credential material (passwords, NT/LM hashes, Kerberos keys, private\nkeys, bearer tokens, captured credentials) is unrepresentable on this\nrecord per ADR-037 §4 and the secret-handling gate; only\n``credential_classification`` is carried, so the field surface itself\ncannot smuggle a secret into models, schemas, fixtures, diagnostics, or\nsnapshots.",
       "properties": {
         "credential_classification": {
           "anyOf": [
@@ -18893,7 +18893,7 @@
       "type": "string"
     },
     "RuntimeFilesystemPresence": {
-      "description": "Observed presence state for a runtime filesystem inventory entry.\n\n``present`` is the default and preserves prior behavior. ``expected_absent``\nrecords an authored or expected path that was not observed at capture time \u2014\nfor example a deploy-key path attempted by setup code but missing in the\ncaptured steady state. Absent entries retain their expected ``entry_type``\ninstead of collapsing to ``other``; present-only facts (size, content\ndigest, owner ids, mode) must be omitted, per ADR-037.",
+      "description": "Observed presence state for a runtime filesystem inventory entry.\n\n``present`` is the default and preserves prior behavior. ``expected_absent``\nrecords an authored or expected path that was not observed at capture time —\nfor example a deploy-key path attempted by setup code but missing in the\ncaptured steady state. Absent entries retain their expected ``entry_type``\ninstead of collapsing to ``other``; present-only facts (size, content\ndigest, owner ids, mode) must be omitted, per ADR-037.",
       "enum": [
         "present",
         "expected_absent",
@@ -18921,7 +18921,7 @@
     },
     "RuntimeForwardingAgent": {
       "additionalProperties": false,
-      "description": "Node-scoped runtime inventory for a forwarding / intel-sync agent.\n\nThe single forwarder spine permits partial descriptions and composed pipelines.\nCadence composes a ``runtime.scheduled_jobs`` entry; the inter-node trust\nedge composes a ``RelationshipForwardingEdge`` \u2014 neither is re-typed here.",
+      "description": "Node-scoped runtime inventory for a forwarding / intel-sync agent.\n\nThe single forwarder spine permits partial descriptions and composed pipelines.\nCadence composes a ``runtime.scheduled_jobs`` entry; the inter-node trust\nedge composes a ``RelationshipForwardingEdge`` — neither is re-typed here.",
       "properties": {
         "agent_kind": {
           "anyOf": [
@@ -19164,7 +19164,7 @@
       "type": "object"
     },
     "RuntimeForwardingEnrollmentClassification": {
-      "description": "Redaction class for a ship-target enrollment identity (CLOSED).\n\nA fixed structural lattice \u2014 an enrollment credential is either absent\n(``none``) or present-but-not-recorded (``redacted`` / ``operator_secret``).\nRaw enrollment-key material is never carried; per the enum-sentinel\ndiscipline this closed set carries no ``unknown`` / ``other`` tail.",
+      "description": "Redaction class for a ship-target enrollment identity (CLOSED).\n\nA fixed structural lattice — an enrollment credential is either absent\n(``none``) or present-but-not-recorded (``redacted`` / ``operator_secret``).\nRaw enrollment-key material is never carried; per the enum-sentinel\ndiscipline this closed set carries no ``unknown`` / ``other`` tail.",
       "enum": [
         "none",
         "redacted",
@@ -19384,7 +19384,7 @@
     },
     "RuntimeForwardingShipTarget": {
       "additionalProperties": false,
-      "description": "An observed downstream ship target (event ingest and/or enrollment).\n\n``ingestion_port`` is the event-ingest endpoint (e.g. ``wazuh.manager:1514``);\n``enrollment_port`` is the enrollment endpoint (e.g. ``:1515``). The\nenrollment identity itself is never recorded \u2014 only the closed\n``enrollment_identity_classification`` lattice (``none`` / ``redacted`` /\n``operator_secret``).",
+      "description": "An observed downstream ship target (event ingest and/or enrollment).\n\n``ingestion_port`` is the event-ingest endpoint (e.g. ``wazuh.manager:1514``);\n``enrollment_port`` is the enrollment endpoint (e.g. ``:1515``). The\nenrollment identity itself is never recorded — only the closed\n``enrollment_identity_classification`` lattice (``none`` / ``redacted`` /\n``operator_secret``).",
       "properties": {
         "description": {
           "default": "",
@@ -20715,7 +20715,7 @@
     },
     "RuntimeInitProcess": {
       "additionalProperties": false,
-      "description": "Required backend-injected container init / PID-1 reaper configuration.\n\nModels authored container runtime intent \u2014 for example Docker Compose\n``init: true`` causing PID 1 to be ``/sbin/docker-init`` (tini). This is\ndistinct from the observed PID-1 process recorded in\n``runtime.processes``; see ADR-027.",
+      "description": "Required backend-injected container init / PID-1 reaper configuration.\n\nModels authored container runtime intent — for example Docker Compose\n``init: true`` causing PID 1 to be ``/sbin/docker-init`` (tini). This is\ndistinct from the observed PID-1 process recorded in\n``runtime.processes``; see ADR-027.",
       "if": {
         "properties": {
           "argv_redacted": {
@@ -23460,7 +23460,7 @@
     },
     "RuntimeOrchestrationAuthority": {
       "additionalProperties": false,
-      "description": "Node-scoped runtime inventory for a container-spawn control authority.\n\n``control_interface_ref`` is the ``control_interface_id`` of a same-node\n``RuntimeControlInterface`` (the docker.sock shell), resolved by semantic\nvalidation \u2014 referenced, never duplicated. The privilege classification\nis descriptive and does not select or authorize a privileged operation.",
+      "description": "Node-scoped runtime inventory for a container-spawn control authority.\n\n``control_interface_ref`` is the ``control_interface_id`` of a same-node\n``RuntimeControlInterface`` (the docker.sock shell), resolved by semantic\nvalidation — referenced, never duplicated. The privilege classification\nis descriptive and does not select or authorize a privileged operation.",
       "properties": {
         "control_interface_ref": {
           "default": "",
@@ -24187,7 +24187,7 @@
     },
     "RuntimePlatformApplicationContentObject": {
       "additionalProperties": false,
-      "description": "A legacy typed platform content object as a bounded manifest entry.\n\nThe object carries a typed ``kind``, bounded typed ``attributes``, typed\n``references`` (to other ``content_object_id`` values), ``marking_refs``,\nand ``evidence_refs`` \u2014 structurally **never** a raw object body. Its\npresence does not imply an application capability.",
+      "description": "A legacy typed platform content object as a bounded manifest entry.\n\nThe object carries a typed ``kind``, bounded typed ``attributes``, typed\n``references`` (to other ``content_object_id`` values), ``marking_refs``,\nand ``evidence_refs`` — structurally **never** a raw object body. Its\npresence does not imply an application capability.",
       "properties": {
         "attributes": {
           "additionalProperties": true,
@@ -24255,7 +24255,7 @@
       "type": "object"
     },
     "RuntimePlatformApplicationContentObjectKind": {
-      "description": "Legacy open taxonomy of typed platform content objects.\n\nA content object is a bounded parsed manifest entry (typed kind + bounded\nattributes + typed references) \u2014 never a raw object body. The collection is\nretained for compatibility and does not define an application's\ncapabilities. Open taxonomy: carries both ``unknown`` and ``other``.",
+      "description": "Legacy open taxonomy of typed platform content objects.\n\nA content object is a bounded parsed manifest entry (typed kind + bounded\nattributes + typed references) — never a raw object body. The collection is\nretained for compatibility and does not define an application's\ncapabilities. Open taxonomy: carries both ``unknown`` and ``other``.",
       "enum": [
         "index_pattern",
         "visualization",
@@ -24645,7 +24645,7 @@
     },
     "RuntimeProcessCapabilityOverride": {
       "additionalProperties": false,
-      "description": "A capability delta scoped to a single process or its descendant subtree.\n\nPer ADR-030, scoped Linux-capability facts stay under\n``RuntimeCapabilityPolicy`` rather than migrating onto\n``RuntimeProcessIdentity``. ``subject`` reuses the existing process\nidentity model as a selector / evidence anchor \u2014 it identifies *which*\nprocess or subtree the delta applies to but does not own capability\nsemantics. ``effective`` / ``add`` / ``drop`` record the scoped delta\nrelative to the container-wide baseline on the enclosing\n``RuntimeCapabilityPolicy``; ``required`` is intentionally omitted from\nthis surface because overrides describe deltas, not new container-wide\nrequirements.",
+      "description": "A capability delta scoped to a single process or its descendant subtree.\n\nPer ADR-030, scoped Linux-capability facts stay under\n``RuntimeCapabilityPolicy`` rather than migrating onto\n``RuntimeProcessIdentity``. ``subject`` reuses the existing process\nidentity model as a selector / evidence anchor — it identifies *which*\nprocess or subtree the delta applies to but does not own capability\nsemantics. ``effective`` / ``add`` / ``drop`` record the scoped delta\nrelative to the container-wide baseline on the enclosing\n``RuntimeCapabilityPolicy``; ``required`` is intentionally omitted from\nthis surface because overrides describe deltas, not new container-wide\nrequirements.",
       "properties": {
         "add": {
           "items": {
@@ -28242,7 +28242,7 @@
       "type": "object"
     },
     "ServiceManagerKind": {
-      "description": "Kind of service manager whose unit inventory is being recorded.\n\nInitially scoped to ``systemd``; ``other`` is the escape hatch for managers\nthat have not yet been promoted to their own typed enum value (per\nADR-035 \u00a7 5).",
+      "description": "Kind of service manager whose unit inventory is being recorded.\n\nInitially scoped to ``systemd``; ``other`` is the escape hatch for managers\nthat have not yet been promoted to their own typed enum value (per\nADR-035 § 5).",
       "enum": [
         "systemd",
         "other",
@@ -29366,7 +29366,7 @@
     },
     "Story": {
       "additionalProperties": false,
-      "description": "Top-level exercise orchestration \u2014 a group of scripts.",
+      "description": "Top-level exercise orchestration — a group of scripts.",
       "properties": {
         "description": {
           "default": "",
@@ -30707,6 +30707,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Normalized SDL authoring object.\n\nThis model applies after ``sdl-yaml/v1`` source-profile checks, structural\nkey canonicalization, shorthand expansion, enum normalization, and typed\nconstruction, but before module expansion and instantiation. Its JSON\nSchema does not validate YAML presentation details.",
+  "not": {
+    "allOf": [
+      {
+        "properties": {
+          "edition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "edition"
+        ]
+      },
+      {
+        "properties": {
+          "semantic_revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "semantic_revision"
+        ]
+      }
+    ]
+  },
   "properties": {
     "accounts": {
       "additionalProperties": {
@@ -30901,6 +30925,20 @@
       "default": "",
       "title": "Description",
       "type": "string"
+    },
+    "edition": {
+      "anyOf": [
+        {
+          "const": "raes-progressive-semantics/v2",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Edition",
+      "x-raes-realization-dimension": false
     },
     "entities": {
       "additionalProperties": {

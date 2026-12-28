@@ -109,6 +109,9 @@ func (p *Parser) AdmitInstantiatedSource(data []byte, policy string) (*Document,
 	if err != nil {
 		return nil, err
 	}
+	if _, err = selectMigratedEdition(object(parsed.Value()), object(parsed.NormalizedValue())); err != nil {
+		return nil, err
+	}
 	encoded, err := encode(sourceOrdered(parsed.NormalizedValue(), parsed.View()), compositionJSONWork(p.limits), false)
 	if err != nil {
 		return nil, err

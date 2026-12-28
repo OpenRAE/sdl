@@ -85,6 +85,55 @@ func TestSourceOptionsAndImmutability(t *testing.T) {
 	if _, err := Decode([]byte("semantic_revision: rev/v1\n"), options); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestEditionRequiredRevisionMatch(t *testing.T) {
+	options := DefaultOptions()
+	options.RequiredRevision = "rev/v1"
+	if _, err := Decode([]byte("edition: rev/v1\n"), options); err != nil {
+		t.Fatalf("Decode(matching edition) failed: %v", err)
+	}
+	accept := options
+	accept.MigrationPolicy = "accept"
+	if _, err := Decode([]byte("Edition: rev/v1\n"), accept); err != nil {
+		t.Fatalf("Decode(matching migrated Edition) failed: %v", err)
+	}
+}
+
+func TestEditionRequiredRevisionMismatch(t *testing.T) {
+	options := DefaultOptions()
+	options.RequiredRevision = "rev/v1"
+	for _, tc := range []struct {
+		name   string
+		src    string
+		policy string
+	}{
+		{"other edition", "edition: other\n", "reject"},
+		{"null edition", "edition: null\n", "reject"},
+		{"both selectors", "edition: rev/v1\nsemantic_revision: rev/v1\n", "reject"},
+		{"migrated edition under reject", "Edition: rev/v1\n", "reject"},
+		{"migrated edition mismatch under accept", "Edition: other\n", "accept"},
+		{"migrated simultaneous selectors under accept", "Edition: rev/v1\nSemantic-Revision: rev/v1\n", "accept"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			opts := options
+			opts.MigrationPolicy = tc.policy
+			_, err := Decode([]byte(tc.src), opts)
+			if tc.name == "migrated edition under reject" {
+				if err == nil {
+					t.Fatalf("Decode(%s) succeeded, want refusal", tc.name)
+				}
+				return
+			}
+			if len(Diagnostics(err)) != 1 || Diagnostics(err)[0].Code != "sdl.import.revision-mismatch" {
+				t.Errorf("Decode(%s) error = %v, want sdl.import.revision-mismatch", tc.name, err)
+			}
+		})
+	}
+}
+
+func TestSourceDecodeAdditionalBoundaries(t *testing.T) {
+	options := DefaultOptions()
 	options.BasePointer = "bad"
 	if _, err := Decode([]byte("a: b\n"), options); err == nil {
 		t.Fatal("Decode() accepted an invalid base pointer")

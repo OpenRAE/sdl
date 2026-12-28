@@ -13863,6 +13863,7 @@
         "description",
         "trial_parallelism",
         "semantic_revision",
+        "edition",
         "nodes",
         "infrastructure",
         "features",
@@ -13916,6 +13917,9 @@
           "empty-sequence",
           "blank",
           "false"
+        ],
+        "edition": [
+          "null"
         ],
         "execution_policy": [
           "null"
@@ -14277,6 +14281,7 @@
         "description",
         "trial_parallelism",
         "semantic_revision",
+        "edition",
         "nodes",
         "infrastructure",
         "features",
@@ -14330,6 +14335,9 @@
           "empty-sequence",
           "blank",
           "false"
+        ],
+        "edition": [
+          "null"
         ],
         "execution_policy": [
           "null"
@@ -14589,6 +14597,7 @@
         "description",
         "trial_parallelism",
         "semantic_revision",
+        "edition",
         "nodes",
         "infrastructure",
         "features",
@@ -14646,6 +14655,9 @@
           "empty-sequence",
           "blank",
           "false"
+        ],
+        "edition": [
+          "null"
         ],
         "execution_policy": [
           "null"
@@ -15278,6 +15290,7 @@
         "description",
         "trial_parallelism",
         "semantic_revision",
+        "edition",
         "nodes",
         "infrastructure",
         "features",
@@ -15333,6 +15346,9 @@
           "empty-sequence",
           "blank",
           "false"
+        ],
+        "edition": [
+          "null"
         ],
         "execution_policy": [
           "null"

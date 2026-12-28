@@ -89,10 +89,10 @@ func (p *Parser) normalizedSource(raw []byte, name string) (*source.Document, ma
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	if revision, present := object(parsed.Value())["semantic_revision"]; present && revision != progressiveRevision {
-		return nil, nil, nil, invalid()
-	}
 	value := object(parsed.NormalizedValue())
+	if _, err = selectEdition(value); err != nil {
+		return nil, nil, nil, err
+	}
 	hints := map[string][]string{}
 	if err = shorthands(value, hints); err != nil {
 		return nil, nil, nil, err

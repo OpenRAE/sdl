@@ -21,7 +21,7 @@ const (
 const parseRefusalMessage = "SDL input was rejected at the parse stage."
 
 // The metadata fields that are not authoring planes.
-var metadataFields = []string{"name", "version", "description", "semantic_revision", "module", "imports", "realization", "evidence_requirements"} //nolint:gochecknoglobals // A fixed set.
+var metadataFields = []string{"name", "version", "description", "semantic_revision", "edition", "module", "imports", "realization", "evidence_requirements"} //nolint:gochecknoglobals // A fixed set.
 
 // runSDL dispatches one SDL source to its owning phase through the pipeline.
 func (s *Service) runSDL(ctx context.Context, command Command, raw []byte) (Result, error) {

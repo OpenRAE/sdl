@@ -19,6 +19,7 @@ type MaterializedScenarioV1 struct {
 	DeploymentCells            Field[map[string]d68d31732e2f53404433db1] "json:\"deployment_cells,omitzero\""
 	DeploymentTenants          Field[map[string]d68d31732e2594318fac279] "json:\"deployment_tenants,omitzero\""
 	Description                Field[d68d31732e2810811354b90]            "json:\"description,omitzero\""
+	Edition                    Field[json.RawMessage]                    "json:\"edition,omitzero\""
 	Entities                   Field[map[string]d68d31732e27c58ce3f172e] "json:\"entities,omitzero\""
 	Events                     Field[map[string]d68d31732e265250ec304db] "json:\"events,omitzero\""
 	EvidenceRequirements       Field[map[string]d68d31732e2c7e0fae4e8e0] "json:\"evidence_requirements,omitzero\""

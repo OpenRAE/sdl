@@ -50,13 +50,20 @@ func (e *Editor) referenceCompletions(target string, reference, pointer []string
 	return e.relationshipCandidates(e.referenceItems(target, reference), pointer)
 }
 
-// topLevelItems offers each scenario field that the document does not hold.
+// topLevelItems offers each scenario field that the document does not hold,
+// suppressing mutually exclusive language-edition selectors.
 func (e *Editor) topLevelItems() []CompletionItem {
+	_, hasEdition := e.data[editionField]
+	_, hasRev := e.data[semanticRevisionField]
 	var items []CompletionItem
 	for _, key := range e.parser.editor.TopLevelKeys {
-		if _, present := e.data[key]; !present {
-			items = append(items, CompletionItem{Label: key, Kind: "field", Detail: "top-level SDL key", InsertText: key + ": "})
+		if _, present := e.data[key]; present {
+			continue
 		}
+		if (key == editionField && hasRev) || (key == semanticRevisionField && hasEdition) {
+			continue
+		}
+		items = append(items, CompletionItem{Label: key, Kind: "field", Detail: "top-level SDL key", InsertText: key + ": "})
 	}
 	return items
 }

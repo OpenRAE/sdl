@@ -166,6 +166,7 @@ type Document struct {
 	modelData        []byte
 	defaulted        []byte
 	contract         string
+	edition          semanticEdition
 	data             []byte
 	source           *source.Document
 	sourceName       string
@@ -302,10 +303,11 @@ func (p *Parser) decodeDocument(raw []byte, name, policy string, imported bool) 
 	if err != nil {
 		return nil, err
 	}
-	if revision, present := object(parsed.Value())["semantic_revision"]; present && revision != progressiveRevision {
-		return nil, invalid()
-	}
 	value := object(parsed.NormalizedValue())
+	selection, err := selectMigratedEdition(object(parsed.Value()), value)
+	if err != nil {
+		return nil, err
+	}
 	if variableKey(value, false) {
 		return nil, invalid()
 	}
@@ -342,7 +344,7 @@ func (p *Parser) decodeDocument(raw []byte, name, policy string, imported bool) 
 		return nil, locateModelFindings(err, parsed)
 	}
 	warnings := append(parsed.Diagnostics(), migrated...)
-	return &Document{compositionValue: value, contract: id, data: encoded, modelData: modelData, source: parsed, sourceName: name, warnings: warnings}, nil
+	return &Document{compositionValue: value, contract: id, edition: selection.edition, data: encoded, modelData: modelData, source: parsed, sourceName: name, warnings: warnings}, nil
 }
 func (p *Parser) precheckComposition(value map[string]any, imported bool) error {
 	if !imported && len(array(value[importsField])) == 0 {

@@ -740,7 +740,7 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/011a7ab290b851420ae38ef5cf6bfb542605b910ffd4af0c9128f32d023a12da.json",
-          "implementations/architecture-api/shared/02b7d22bdcb1b68f2046cdd847464aa9f2523a34b5dae0dc158bdcbea2476b61.json",
+          "implementations/architecture-api/shared/512ac03655171b650d9496a6566aada7240d688dcb9c178f235493ecc7609e1b.json",
           "implementations/architecture-api/shared/0cb6ec7d953fad6ac1d684436b3ef3bf85ac0256744ba46a3aaad438d33f6b9f.json",
           "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
@@ -3015,7 +3015,7 @@
     "docs/decisions/adrs/adr-036-sdl-processor-runtime-module-boundaries.md": "066014cc9b62157972876c9f46b9d1d201009076f8e2b36311f647f49e74253f",
     "docs/decisions/issue-1825-public-go-api.md": "4fa81a7e7b4643e0cba83e7750df3432e79885c1060698c8f5c09c1e94db12ff",
     "docs/decisions/issue-1892-public-go-packages-design.md": "70636d1c81b6987ffe806354a7de1127e159af76de683fdf706f96088ecc1236",
-    "specs/sdl/document-model.md": "b1dfa25a31930d77c77f1011d5a734d40220515122e9455fb068fc92401eb5a7",
+    "specs/sdl/document-model.md": "a694e22844886d132ec369bc00beb77cf39e35171b6daaf5dd53c1f2b2cc2d31",
     "specs/sdl/diagnostics.md": "899a8b8328e73928cbd4fb927a67145a4b6e231a0b07048e87904ad87aa2ddef",
     "docs/decisions/adrs/adr-119-consumer-parse-of-supplied-sdl-sources.md": "b29df4c1c6dcb690d540532011f498a0a1afbe794877ec38e5b80d8cb66b5442",
     "docs/decisions/issue-1799-go-governance-design.md": "8364e15ccd20629ddf0911e0d1bef435e0b3a1b4e6c09187572c8651f95bafb5",
@@ -3030,11 +3030,12 @@
     "docs/decisions/issue-1788-experiments-trials-preflight.md": "51f544453cc003b8ed438dfbce65c2970741c61e1e1cbded32db0f44fe2b4be6",
     "docs/decisions/issue-1788-validator-key-decision.md": "c781e3ca480df4429459b7ef51fc932ddbf14ee500b8ed8e5cae5b4c15f271af",
     "docs/decisions/issue-1790-backend-design.md": "153df4aef19b9d42e3ca07ecc7b9a227acd975468b79f86c7c7d90c549f9dfdb",
-    "docs/decisions/issue-1789-processor-analysis-design.md": "60c7ed3e749bc2e15511572ed7b628e2201bdf79aedadbe3e7529e58d3de120a",
+    "docs/decisions/issue-1789-processor-analysis-design.md": "fa169f10366dc797483c3df862f38ebff4959b123875b8214587037c4416c7cc",
     "docs/decisions/issue-1800-research-instruments-design.md": "bed48ad3dd20ed30911f3a5d37d2662fc6edd4399354f29cbadb2daca5791736",
     "docs/decisions/issue-1794-participant-semantics-design.md": "121f14ef8bf007b47b034059d8b4fd460cddb95ebd9231c3818f09c47717a0ee",
     "docs/decisions/issue-1795-participant-runtime-design.md": "69ffde08c88b2532c60f2e2973c74073c8dd3256cac9f1eae25e9968e169f0c3",
     "docs/decisions/issue-1796-public-api-proposal.md": "00932ee702514ae1c6a56ecc2fa4a3736f6f473c260ae71abd3f2156984fb0cf",
+    "docs/decisions/issue-2015-language-edition-design.md": "0222f0d7c4b8730ace942cb7058208c3d04d91c9e80267d756a83e6e9d8f059f",
     "docs/decisions/issue-2116-numeric-parameter-derivations-design.md": "548f2221e251d43a53c80d67504ea8ddbbc62a63a46ed8d72aae5e6f31ab2e86",
     "docs/decisions/issue-1797-runtime-transport-api-proposal.md": "cd0f9284a1633b84ab0ccbd3b00e4111af28dbfeac6d304538a6e54065cbd633",
     "docs/decisions/issue-1797-cli-completion-decision.md": "888a4f7cd7b2f77646fc2990408235bdd055a8ae823470bb127e09ba9dd331ea",
@@ -3209,7 +3210,7 @@
           "runtime"
         ],
         "existing": "implementations/go/contract/binding",
-        "existing_api_sha256": "98c8494306ff8dec9212b6ae07e34db75b94905c5e68a9757a66bcd2840da467"
+        "existing_api_sha256": "cf4ed90d8e38b68d485b2163a9455fdcb6e17ccef42d0839692b3825bc8c1b31"
       },
       {
         "owner": "rae",

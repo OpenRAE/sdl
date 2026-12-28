@@ -169,6 +169,32 @@ func (p *Parser) semanticMigrationContext(raw []byte) (*semanticMigrationContext
 	}
 	return author, nil
 }
+func migrationSourceSelector(raw map[string]any) (bool, string) {
+	_, hasEdition := raw[editionField]
+	_, hasRev := raw[semanticRevisionField]
+	if hasEdition && hasRev {
+		return false, termSourceOrTargetInvalid
+	}
+	if raw[editionField] == progressiveRevision || raw[semanticRevisionField] == progressiveRevision {
+		return true, ""
+	}
+	if hasEdition {
+		return false, termSourceOrTargetInvalid
+	}
+	return false, ""
+}
+
+func (p *Parser) adoptCurrentProgressive(raw map[string]any, author *semanticMigrationContext) (*Document, *Document, string) {
+	if author != nil {
+		return nil, nil, termSourceMismatch
+	}
+	output, admissionErr := p.admitMigrationTarget(raw)
+	if admissionErr != nil {
+		return nil, nil, termSourceOrTargetInvalid
+	}
+	return output, output, ""
+}
+
 func (p *Parser) adoptProgressive(data []byte, author *semanticMigrationContext) (*Document, *Document, string) {
 	options := source.DefaultOptions()
 	options.Limits = p.limits
@@ -177,15 +203,12 @@ func (p *Parser) adoptProgressive(data []byte, author *semanticMigrationContext)
 		return nil, nil, termSourceOrTargetInvalid
 	}
 	raw := object(document.Value())
-	if raw["semantic_revision"] == progressiveRevision {
-		if author != nil {
-			return nil, nil, termSourceMismatch
-		}
-		output, admissionErr := p.admitMigrationTarget(raw)
-		if admissionErr != nil {
-			return nil, nil, termSourceOrTargetInvalid
-		}
-		return output, output, ""
+	current, selectorErr := migrationSourceSelector(raw)
+	if selectorErr != "" {
+		return nil, nil, selectorErr
+	}
+	if current {
+		return p.adoptCurrentProgressive(raw, author)
 	}
 	if author == nil {
 		return nil, nil, "context-required"

@@ -19,6 +19,7 @@ type SdlAuthoringInputV1 struct {
 	DeploymentCells            Field[map[string]d39e9b0a511f53404433db1] "json:\"deployment_cells,omitzero\""
 	DeploymentTenants          Field[map[string]d39e9b0a511594318fac279] "json:\"deployment_tenants,omitzero\""
 	Description                Field[string]                             "json:\"description,omitzero\""
+	Edition                    Field[json.RawMessage]                    "json:\"edition,omitzero\""
 	Entities                   Field[map[string]d39e9b0a5117c58ce3f172e] "json:\"entities,omitzero\""
 	Events                     Field[map[string]d39e9b0a51165250ec304db] "json:\"events,omitzero\""
 	EvidenceRequirements       Field[map[string]d39e9b0a511c7e0fae4e8e0] "json:\"evidence_requirements,omitzero\""

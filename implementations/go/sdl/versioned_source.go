@@ -16,9 +16,11 @@ const (
 	// VersionedSourceProfile names the canonical identity of a versioned source.
 	VersionedSourceProfile = "raes-versioned-sdl/v1"
 
-	versionedContract     = "sdl-authoring-input-v1"
-	versionedSourceFault  = "sdl-versioned-source"
-	semanticRevisionField = "semantic_revision"
+	versionedContract                = "sdl-authoring-input-v1"
+	versionedSourceFault             = "sdl-versioned-source"
+	semanticRevisionUnsupportedFault = "sdl-semantic-revision-unsupported"
+	editionField                     = "edition"
+	semanticRevisionField            = "semantic_revision"
 )
 
 // RevisionSelection is the provenance that a caller holds for a source. An
@@ -61,11 +63,14 @@ func ReadVersionedSource(content []byte, selection RevisionSelection, limits Lim
 	}
 	fields, _ := decoded.Value().(map[string]any)
 	identity := digest.SHA256(content)
-	carried := fields[semanticRevisionField]
-	if err = checkRevisionSelection(carried, selection, identity); err != nil {
+	carried, carriedPresent, err := carriedVersionSelector(fields)
+	if err != nil {
 		return VersionedSource{}, err
 	}
-	if carried == nil {
+	if err = checkRevisionSelection(carried, carriedPresent, selection, identity); err != nil {
+		return VersionedSource{}, err
+	}
+	if !carriedPresent {
 		if content, err = carryRevision(content, options); err != nil {
 			return VersionedSource{}, err
 		}
@@ -77,18 +82,36 @@ func ReadVersionedSource(content []byte, selection RevisionSelection, limits Lim
 	return VersionedSource{SemanticRevision: CurrentSemanticRevision, SourceDigest: identity, ContractID: versionedContract, Scenario: scenario}, nil
 }
 
-func checkRevisionSelection(carried any, selection RevisionSelection, identity string) error {
+func carriedVersionSelector(fields map[string]any) (any, bool, error) {
+	editionVal, hasEdition := fields[editionField]
+	revVal, hasRev := fields[semanticRevisionField]
+	if hasEdition && hasRev {
+		return nil, true, fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
+	}
+	if hasEdition {
+		return editionVal, true, nil
+	}
+	if hasRev {
+		return revVal, true, nil
+	}
+	return nil, false, nil
+}
+
+func checkRevisionSelection(carried any, carriedPresent bool, selection RevisionSelection, identity string) error {
 	selected := carried
-	if carried == nil {
+	switch {
+	case !carriedPresent:
 		selected = selection.SemanticRevision
-	} else if selection.SemanticRevision != "" && carried != selection.SemanticRevision {
+	case carried != CurrentSemanticRevision:
+		return fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
+	case selection.SemanticRevision != "" && carried != selection.SemanticRevision:
 		return fault.New(fault.InvalidInput, "sdl-semantic-revision-disagreement", nil)
 	}
 	if selected != CurrentSemanticRevision {
-		return fault.New(fault.InvalidInput, "sdl-semantic-revision-unsupported", nil)
+		return fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
 	}
 	if selection.SourceDigest == "" {
-		if carried == nil {
+		if !carriedPresent {
 			return fault.New(fault.InvalidInput, "sdl-source-digest-missing", nil)
 		}
 		return nil

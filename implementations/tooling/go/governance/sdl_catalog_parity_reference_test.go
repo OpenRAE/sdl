@@ -150,7 +150,7 @@ func catalogParityFinding(path, rule, message string) Finding {
 }
 
 func catalogSummaryFinding(maps, lists int) Finding {
-	message := fmt.Sprintf("checked summary is absent or stale; expected {'top': 49, 'meta': 7, 'sections': 42, 'maps': %d, 'lists': %d}", maps, lists)
+	message := fmt.Sprintf("checked summary is absent or stale; expected {'top': 50, 'meta': 8, 'sections': 42, 'maps': %d, 'lists': %d}", maps, lists)
 	return catalogParityFinding(catalogTestSections, "summary", message)
 }
 

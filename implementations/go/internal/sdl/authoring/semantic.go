@@ -35,6 +35,9 @@ func (p *Parser) Validate(document *Document) (*Document, []diagnostic.Diagnosti
 	if document.expanded != nil {
 		input = document.expanded
 	}
+	if input.edition != editionProgressiveV2 {
+		return nil, nil, invalid()
+	}
 	model, err := p.newSemanticModel(input)
 	if err != nil {
 		return nil, nil, err

@@ -31,8 +31,8 @@ func (p *Parser) legacyClassificationSource(data []byte) (*legacyClassifications
 		return nil, err
 	}
 	original := object(document.Value())
-	if revision, present := original["semantic_revision"]; present && revision != progressiveRevision {
-		return nil, invalid()
+	if _, err = selectEdition(original); err != nil {
+		return nil, err
 	}
 	if err = shorthands(original, map[string][]string{}); err != nil {
 		return nil, err

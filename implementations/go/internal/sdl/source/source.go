@@ -261,7 +261,7 @@ func Decode(data []byte, options Options) (*Document, error) {
 	if err := construct(root, options); err != nil {
 		return nil, err
 	}
-	if options.RequiredRevision != "" && !revisionMatches(root, options.RequiredRevision) {
+	if options.RequiredRevision != "" && !revisionMatches(root, options.RequiredRevision, options) {
 		return nil, failure("sdl.import.revision-mismatch", startRange(), options)
 	}
 	if options.RequireMapping && root.kind != 'm' {
@@ -304,16 +304,30 @@ func composeChecked(data []byte, options Options) (*Document, error) {
 	return document, nil
 }
 
-func revisionMatches(root *node, revision string) bool {
+const migrationAccept = "accept"
+
+func revisionMatches(root *node, revision string, options Options) bool {
 	if root.kind != 'm' {
 		return false
 	}
+	selectors := 0
+	matched := false
 	for _, e := range root.entries {
-		if e.key.value == "semantic_revision" {
-			return e.value.value == revision
+		key, ok := e.key.value.(string)
+		if !ok {
+			continue
+		}
+		if options.MigrationPolicy == migrationAccept {
+			key = canonical(key, options.KeyScope)
+		}
+		if key == "semantic_revision" || key == "edition" {
+			selectors++
+			if e.value.kind == 'v' && e.value.value == revision {
+				matched = true
+			}
 		}
 	}
-	return false
+	return selectors == 1 && matched
 }
 
 // Keep JSON numbers exact, including arbitrary-precision integers.
@@ -332,7 +346,7 @@ func prepare(data []byte, options Options) error {
 	if strings.TrimSpace(string(data)) == "" {
 		return &parseError{}
 	}
-	if options.MigrationPolicy != "reject" && options.MigrationPolicy != "accept" {
+	if options.MigrationPolicy != "reject" && options.MigrationPolicy != migrationAccept {
 		return failure("sdl.migration_policy", startRange(), options)
 	}
 	if options.SourceFormat != "sdl-yaml/v1" {
