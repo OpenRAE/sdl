@@ -41,6 +41,10 @@ const (
 	nodesSection         = "nodes"
 	numberType           = "number"
 	stringType           = "string"
+	stringsOperation     = "strings"
+	enumOperation        = "enum"
+	vocabularyOperation  = "vocabulary"
+	ramOperation         = "ram"
 	architectureX86      = "x86_64"
 	arbitraryEquality    = "==="
 )

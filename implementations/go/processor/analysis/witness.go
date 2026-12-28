@@ -11,15 +11,22 @@ import (
 
 // witnessPhaseOwner supplies only the native closed-phase facts required by
 // satisfiability admission. It cannot admit materialization or project nodes.
-//
-//nolint:containedctx // The synchronous admission callback has no context argument; this request-local adapter carries caller cancellation.
-type witnessPhaseOwner struct{ ctx context.Context }
+// The admission callback has no context argument, so parse carries the caller's cancellation.
+type witnessPhaseOwner struct {
+	parse func(source []byte) (sdl.Scenario, error)
+}
+
+func newWitnessPhaseOwner(ctx context.Context) witnessPhaseOwner {
+	return witnessPhaseOwner{parse: func(source []byte) (sdl.Scenario, error) {
+		return sdl.ParseWithContext(ctx, source, sdl.DefaultParseOptions())
+	}}
+}
 
 func (o witnessPhaseOwner) CompileMaterialization(request admission.MaterializationCompileRequest) (admission.MaterializationCompilation, error) {
 	if request.ContractID != "instantiated-scenario-v1" || request.Plan.ContractID() != "" || len(request.Predecessor) != 0 {
 		return admission.MaterializationCompilation{}, invalidAnalysis()
 	}
-	scenario, err := sdl.ParseWithContext(o.ctx, request.Source, sdl.DefaultParseOptions())
+	scenario, err := o.parse(request.Source)
 	if err != nil {
 		return admission.MaterializationCompilation{}, err
 	}

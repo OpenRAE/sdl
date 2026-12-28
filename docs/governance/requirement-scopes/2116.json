@@ -211,9 +211,6 @@
     "implementations/go/processor/comparison/testdata/reference.json": [
       "DSL-101"
     ],
-    "implementations/go/processor/comparison/testdata/source-case-map.json": [
-      "DSL-101"
-    ],
     "implementations/go/sdl/numeric_derivations_test.go": [
       "DSL-101"
     ],

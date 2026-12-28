@@ -86,7 +86,7 @@ func checkReplayTampering(t *testing.T, row analysisReference) {
 	var authority any
 	if row.Kind == "satisfiability" {
 		contract = "scenario-satisfiability-evidence-v2"
-		authority = witnessPhaseOwner{ctx: t.Context()}
+		authority = newWitnessPhaseOwner(t.Context())
 	}
 	encoded := testJSON(t, result.Document)
 	valid := testAdmission(t, contract, encoded, authority)

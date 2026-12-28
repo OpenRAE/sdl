@@ -121,10 +121,8 @@ The Go code uses these idiomatic forms of contract-based development:
   allowed.
 - CI runs the tests with the race detector.
 - The statement coverage of each module is at least 90%, the ADR-103 floor.
-- Exhaustive mutation testing runs separately from normal PR admission. The
-  scheduled workflow and automatic failure issues are delivered by issue #1898.
-  The canonical graph keeps an explicit, default-off mutation diagnostic input;
-  normal PR and protected-push CI do not enable it. Normal Go jobs have a
+- Mutation testing runs only when a person starts the `mutation.yml` workflow.
+  Issue #1898 owns the strategy. Normal Go jobs have a
   25-minute limit and retain tests, race detection, coverage, lint, analyzers,
   contract checks and regression checks. A timeout is a failure.
 - Each tested mutant must be killed or time out, so test efficacy and mutant
@@ -319,3 +317,4 @@ judgment about meaning or context.
 | 2026-11-04 | #1882 | Separate exhaustive mutation testing from normal PR admission; keep the other Go gates and bound normal Go jobs to 25 minutes. |
 | 2026-11-24 | #2020 | Renumbered from ADR-121 to ADR-123 when the dev sync brought the released ADR-121; the decision is unchanged. |
 | 2026-12-23 | #1804 | Renumbered from ADR-123 to ADR-125 because `dev` accepted another ADR-123; the decision is unchanged. |
+| 2026-12-26 | #1898 | Mutation testing runs only when a person starts the manual workflow. No pull request, merge or schedule starts it. Issue #1898 owns the strategy. |

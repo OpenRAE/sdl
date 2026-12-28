@@ -64,6 +64,7 @@ func TestRequirementPatternsStandardLibrary(t *testing.T) {
 func TestRequirementPatternConfigurationFailure(t *testing.T) {
 	for _, pattern := range []string{`(`, `GOV)|SEM(?:`, `(?=GOV)GOV-`, `(?<=GOV)-`, `(GOV)\1`, `\N{LATIN CAPITAL LETTER G}OV-`} {
 		t.Run(pattern, func(t *testing.T) {
+			clearRequirementEnvironment(t)
 			dir := t.TempDir()
 			testWrite(t, dir, requirementPolicyPath, requirementPatternDocument(t, pattern))
 			branch := ""

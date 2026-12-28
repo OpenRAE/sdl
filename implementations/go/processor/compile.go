@@ -399,7 +399,7 @@ func materializedSuppliedPaths(raw []byte) map[string]bool {
 
 func (state *compilerState) compileDefinitions() {
 	model := state.input.model
-	add := func(_ string, kind string, entries []string, payload func(string) json.RawMessage) {
+	add := func(_, kind string, entries []string, payload func(string) json.RawMessage) {
 		for _, name := range entries {
 			state.model.Definitions = append(state.model.Definitions, Definition{Address: state.address("template", kind, name), Name: name, Kind: kind, Payload: ResourcePayload{data: payload(name)}})
 		}

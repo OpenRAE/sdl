@@ -6,6 +6,7 @@ Issue #684 checks the current public release path. It grants no right to replace
 On 2026-09-19, the maintainer confirmed that this issue needs no new public release.
 This replaces the issue-body checks for a published build, public byte comparison, or release-run record.
 No release is created for this issue.
+
 Release Please remains the sole version and changelog owner.
 `.github/workflows/release-please.yml` remains the sole release workflow.
 PyPI Trusted Publishing and the separate GitHub Release job remain the upload boundaries.
@@ -58,6 +59,7 @@ Do not claim that a later public release ran it.
 Keep this issue's control record separate from the runbook in `docs/explain/releasing.md`.
 The record names the publisher shown by public PyPI provenance.
 It also records GitHub controls, version rules, the job graph, and focused test results.
+
 Historical `v5.0.0` evidence and source tests do not prove that the current #1227 workflow published a release.
 Public metadata cannot reveal private PyPI publisher settings or account tokens.
 Record that limit. Do not claim to have inspected them.
@@ -68,7 +70,7 @@ retain first-release setup prose now that releases exist. Replace the pending
 publisher instructions with verification of the existing publisher tuple,
 record the actual one-maintainer authorization point, and remove the historical
 enterprise retention prerequisite. Keep the focused #1227 same-run recovery:
-re-run failed jobs while the original Actions artifacts remain available; never
+re-run failed jobs while the original Actions artifacts remain available. Never
 rebuild, overwrite, or move a tag for an existing version.
 
 ## Control observations (2026-09-19)
@@ -148,15 +150,15 @@ The acceptance path crosses the following existing gates:
 
 The release evidence index and public destination state are not error envelopes
 or logging schemas. Preserve `AdmissionError` codes for local admission and
-short, non-secret workflow messages for external failures; do not introduce a
+short, non-secret workflow messages for external failures. Do not introduce a
 parallel structured logger or expose response bodies merely to make the
 acceptance record verbose.
 
 ## Extensibility seam
 
 Keep Release Please's configured changelog-section mapping as the seam for
-commit-type policy. The workflow's existing release coordinate—tag/version,
-full SHA, run id/attempt, Release id, and admitted subject records—remains the
+commit-type policy. The workflow's existing release coordinate is the tag/version,
+full SHA, run id/attempt, Release id, and admitted subject records. It remains the
 seam for a future, separately authorized end-to-end acceptance exercise. Do
 not add another release classifier, manifest, or multi-registry framework.
 
@@ -190,6 +192,7 @@ The release tooling module `implementations/tooling/release-please/run.cjs`
 owns the adapter. Its `useReleaseRange` interface supplies the existing
 Release Please SCM iterator with the exact Git ancestry difference.
 The range runs from the manifest version's tag to the checked-out main head.
+
 The release boundary follows that range. GitHub still supplies the commit objects and PR metadata,
 including commit overrides. An incomplete API scan, a missing tag, a tag
 outside main's ancestry, or a moved remote head fails before a release PR write.
@@ -204,7 +207,7 @@ the actual library on PRs before the write-capable job can run on main.
 No new ADR or runtime package interface is required.
 
 The #1841 local behavior check also replayed the actual `v10.3.0..v10.4.0`
-Git range through the adapter and Release Please 17.6.0: the candidate was
+Git range through the adapter and Release Please 17.6.0. The candidate was
 `11.0.0` and its breaking-change notes included #1811. The synthetic regression
 first reproduces the empty candidate from the chronological scan, then checks
 the corrected major candidate. Replacing the adapter with the chronological

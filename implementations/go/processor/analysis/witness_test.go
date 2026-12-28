@@ -23,7 +23,7 @@ func TestWitnessNativePhaseReadmission(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	phase, err := (witnessPhaseOwner{ctx: context.Background()}).CompileMaterialization(admission.MaterializationCompileRequest{ContractID: "instantiated-scenario-v1", Source: raw})
+	phase, err := newWitnessPhaseOwner(context.Background()).CompileMaterialization(admission.MaterializationCompileRequest{ContractID: "instantiated-scenario-v1", Source: raw})
 	if err != nil {
 		t.Fatal(err)
 	}

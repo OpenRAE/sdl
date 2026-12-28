@@ -14,6 +14,7 @@ The existing `internal/sdl/authoring` tests own the fixture reader and semantic 
 A private test helper accepts `fs.FS` rooted at this family.
 It returns checked vectors or an error before semantic evaluation.
 The tests read both the published directory and the existing packaged corpus.
+
 `Parser.Decode`, `Parser.Validate`, and document identity methods retain their current interfaces.
 No product API, package, layer, or dependency edge changes.
 The existing architecture model already declares these owners and imports.
@@ -28,13 +29,16 @@ Manifest bytes and total shard work have finite bounds that permit family growth
 Its archive is a generated copy of the published contracts.
 The retained Python readers use the published directory for their separate parity checks.
 The Python semantic writer and its CI invocation are removed.
+
 The selection, formatter, import, and temporary corpus checks keep their existing owners.
 The legacy canonical recorder excludes this mixed semantic corpus from its payload discovery.
 Both backend-conformance copy paths also exclude this family from fixture trees.
+
 The legacy readers use one shared family selector.
 Discovery and copy paths use the existing directory scanner.
 It checks all discovered paths for symbolic links before selection.
 This keeps future semantic fixture changes independent of Python parity regeneration.
+
 Existing canonical payload coverage remains unchanged.
 The full admission reference inventory also excludes this exact family directory.
 Native semantic tests check its contents and inventory instead.

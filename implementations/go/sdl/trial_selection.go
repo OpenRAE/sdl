@@ -21,7 +21,7 @@ func ResolveBindingTarget(family Scenario, scenarioFamilyID, pointID, suppliedTa
 // Trial provenance is optional; this operation never generates a random draw.
 //
 //nolint:ireturn // The declared public operation returns the native sealed phase handle.
-func Select(family Scenario, outcomes admission.Fragment, trialProvenance admission.Fragment) (InstantiatedScenario, error) {
+func Select(family Scenario, outcomes, trialProvenance admission.Fragment) (InstantiatedScenario, error) {
 	s, err := nativeScenario(family)
 	if err != nil {
 		return nil, err

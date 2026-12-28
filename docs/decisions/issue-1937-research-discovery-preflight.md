@@ -45,6 +45,7 @@ Keep Sphinx/MyST, the frozen docs dependencies, and the existing publishers.
 Bind each behavior claim to the source actually examined. A branch URL is a
 discovery link, not immutable evidence. Use a full commit or verified release tag
 for evidence links. Record the mapping between a release and its source commit.
+
 At this checkout, the manifest and Python version file both say `10.2.0`.
 Local `git describe --tags --abbrev=0` returns `v3.2.0`.
 Neither observation establishes the latest supported public release.
@@ -53,6 +54,7 @@ Confirm release identity before delivery. Do not edit release-owned version file
 `OpenRAE/rae` owns the current language, processor, contracts, portable backend
 interfaces, and stubs. Concrete backend implementation and credentials belong
 to each external backend project. A published envelope does not ship a backend.
+
 The [runtime boundary](issue-1891-runtime-repository-boundary.md) records a split
 at cutover. Its working destination name is explicitly unapproved.
 Name the actual repository and artifact owner when giving runtime or backend
@@ -116,6 +118,7 @@ The index has the same citation. Avoid contradictory copies.
 Explain exact software version/commit, scenario identity, backend artifact and
 configuration, contract/profile revisions, and evidence identity using existing
 carriers. Include digests where the carrier defines them.
+
 Do not invent a DOI, release receipt, backend certificate, or validation result.
 Explain unavailable or restricted evidence without publishing it.
 
@@ -140,6 +143,7 @@ Check external primary links through the existing link-check lane.
 Use changed-path `docs-prose` and file-local repository policy for local feedback.
 Reuse focused cases in `tests/test_public_docs_policy.py` for executable snippets
 and redirect behavior. Add tests only for changed executable behavior.
+
 Full documentation, policy, proof, integration, and test suites remain in CI.
 This prose-only preflight needs no mutation test or Go architecture-model change.
 Use `tools/requirement_context.py` and the existing requirement-free gate path.
@@ -149,6 +153,7 @@ The delivery PR records each section's purpose, sources, exact revision, command
 results, corrections, unverified claims, and protected-text exclusions.
 Follow both newcomer and experienced-researcher routes through their endpoints.
 Distinguish an author walkthrough from actual user testing.
+
 Review rendered heading order, descriptive links, diagram alternatives, and
 keyboard access for changed navigation. Check redirects and useful fragments.
 A source review or clean Vale result cannot establish accessibility or full
@@ -167,6 +172,7 @@ schema, proof, research campaign, or hosted audit archive.
 It does not migrate the build, publish Go instructions early, create a service,
 or transfer data to a new destination. Keep one implementation PR.
 Keep dependency management in the existing GitHub blocking API.
+
 Do not rewrite pinned captures, accepted ADRs, legal text, or generated output.
 New deliberate source-bound research uses `tools.research_capture record` under
 the existing [capture rules](../develop/research-captures.md).

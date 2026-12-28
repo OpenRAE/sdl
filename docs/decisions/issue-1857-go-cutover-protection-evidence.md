@@ -14,6 +14,7 @@ No settings were changed during this capture. No merge was attempted.
 
 The REST value `mergeable_state: blocked` matches the earlier GraphQL `BLOCKED` state.
 Required checks were pending on the same head. The PR was mergeable and not a draft.
+
 No reviews were required. No bypass actor existed.
 The check links identify each workflow run and job.
 These selected native response fields provide settings and behavior evidence.

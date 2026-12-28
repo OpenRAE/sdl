@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -18,10 +17,6 @@ import (
 const (
 	queueRef          = "refs/heads/gh-readonly-queue/dev/pr-2026-0123456789012345678901234567890123456789"
 	resolveQueuedStep = "Resolve the queued pull request"
-	mutationGate      = "${{ needs.trust-ref.outputs.mutation-tests == 'true' }}"
-	mutationPromotion = "${{ github.event_name == 'pull_request' && github.event.pull_request.state == 'open'" +
-		" && github.head_ref == 'dev' && github.base_ref == 'main'" +
-		" && github.event.pull_request.head.repo.full_name == github.repository }}"
 )
 
 type gatedStep struct {
@@ -31,10 +26,7 @@ type gatedStep struct {
 }
 
 type gatedJob struct {
-	If      string            `yaml:"if"`
-	Needs   any               `yaml:"needs"`
-	Outputs map[string]string `yaml:"outputs"`
-	Steps   []gatedStep       `yaml:"steps"`
+	Steps []gatedStep `yaml:"steps"`
 }
 
 type gatedWorkflow struct {
@@ -202,46 +194,20 @@ func TestSonarStatusRequiresASuccessfulGate(t *testing.T) {
 
 var mutationCommand = regexp.MustCompile(`\b(?:gremlins\s+unleash|goverify\s+mutation)\b`)
 
-// mutationPolicy allows hosted mutation tests only for an open pull request
-// from dev to main in this repository. It returns the first violation.
+// mutationPolicy allows mutation tests only in a workflow that a person starts.
 func mutationPolicy(workflow gatedWorkflow) error {
-	for _, event := range []string{"workflow_dispatch", "workflow_call"} {
-		trigger, _ := workflow.On[event].(map[string]any)
-		inputs, _ := trigger["inputs"].(map[string]any)
-		for name := range inputs {
-			if strings.Contains(strings.ToLower(name), "mutat") {
-				return fmt.Errorf("%s has the input %s", event, name)
-			}
-		}
-	}
 	for name, job := range workflow.Jobs {
 		if !slices.ContainsFunc(job.Steps, func(step gatedStep) bool { return mutationCommand.MatchString(step.Run) }) {
 			continue
 		}
-		if err := mutationJobPolicy(job, workflow.Jobs["trust-ref"].Outputs["mutation-tests"]); err != nil {
-			return fmt.Errorf("job %s: %w", name, err)
+		if _, manual := workflow.On["workflow_dispatch"]; !manual || len(workflow.On) != 1 {
+			return fmt.Errorf("job %s can start without a person: %v", name, workflow.On)
 		}
 	}
 	return nil
 }
 
-func mutationJobPolicy(job gatedJob, gate string) error {
-	needs, _ := job.Needs.([]any)
-	if !slices.Contains(needs, any("trust-ref")) {
-		return fmt.Errorf("needs %v", job.Needs)
-	}
-	if strings.Join(strings.Fields(gate), " ") != mutationPromotion {
-		return fmt.Errorf("the gate is %q", gate)
-	}
-	for _, step := range job.Steps {
-		if mutationCommand.MatchString(step.Run) && step.If != mutationGate {
-			return fmt.Errorf("step %q runs on %q", step.Name, step.If)
-		}
-	}
-	return nil
-}
-
-func TestHostedMutationsFollowThePromotionPolicy(t *testing.T) {
+func TestMutationTestsStartOnlyByHand(t *testing.T) {
 	paths, err := filepath.Glob("../../../../../.github/workflows/*.y*ml")
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("workflows = %v, %v", paths, err)
@@ -261,35 +227,17 @@ func TestHostedMutationsFollowThePromotionPolicy(t *testing.T) {
 	}
 }
 
-func TestMutationPolicyRejectsBypasses(t *testing.T) {
-	candidate := func() gatedWorkflow {
-		return gatedWorkflow{On: map[string]any{}, Jobs: map[string]gatedJob{
-			"trust-ref": {Outputs: map[string]string{"mutation-tests": mutationPromotion}},
-			"go":        {Needs: []any{"trust-ref"}, Steps: []gatedStep{{If: mutationGate, Run: "goverify mutation"}}},
-		}}
-	}
-	if err := mutationPolicy(candidate()); err != nil {
+func TestMutationPolicyRejectsEachAutomaticTrigger(t *testing.T) {
+	jobs := map[string]gatedJob{"mutation": {Steps: []gatedStep{{Run: "goverify mutation"}}}}
+	if err := mutationPolicy(gatedWorkflow{On: map[string]any{"workflow_dispatch": nil}, Jobs: jobs}); err != nil {
 		t.Fatal(err)
 	}
-	for name, change := range map[string]func(gatedWorkflow){
-		"manual input": func(w gatedWorkflow) {
-			w.On["workflow_dispatch"] = map[string]any{"inputs": map[string]any{"mutation-base": nil}}
-		},
-		"reusable input": func(w gatedWorkflow) {
-			w.On["workflow_call"] = map[string]any{"inputs": map[string]any{"exhaustive-mutations": nil}}
-		},
-		"unguarded": func(w gatedWorkflow) { w.Jobs["go"].Steps[0].If = "" },
-		"manual event": func(w gatedWorkflow) {
-			w.Jobs["trust-ref"].Outputs["mutation-tests"] = strings.Replace(mutationPromotion, "pull_request", "workflow_dispatch", 1)
-		},
-		"no dependency": func(w gatedWorkflow) { w.Jobs["go"] = gatedJob{Steps: w.Jobs["go"].Steps} },
-	} {
-		t.Run(name, func(t *testing.T) {
-			workflow := candidate()
-			change(workflow)
-			if mutationPolicy(workflow) == nil {
-				t.Error("the policy admits the bypass")
-			}
-		})
+	for _, event := range []string{"push", "pull_request", "merge_group", "schedule", "workflow_call", "workflow_run", "repository_dispatch"} {
+		if mutationPolicy(gatedWorkflow{On: map[string]any{event: nil}, Jobs: jobs}) == nil {
+			t.Errorf("the policy admits %s", event)
+		}
+		if mutationPolicy(gatedWorkflow{On: map[string]any{"workflow_dispatch": nil, event: nil}, Jobs: jobs}) == nil {
+			t.Errorf("the policy admits %s with a manual start", event)
+		}
 	}
 }

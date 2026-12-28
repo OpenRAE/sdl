@@ -63,6 +63,7 @@ The protected assets are source, credentials, interface meaning and the public s
 Autodoc imports Python code locally.
 The existing source guard prevents documentation directives from publishing internal records or files outside the public source tree.
 No new extension, documentation tool, remote processor, service or hosting destination is introduced.
+
 Inventory and rendering use local files and existing dependencies.
 HTTP inspection creates only a local reference application with a stub target.
 It sends no request to an external backend.
@@ -72,6 +73,7 @@ Missing entries are a coverage failure even when the build succeeds.
 The source-derived inventory is compared with HTML anchors and Sphinx objects.
 The PR records each corrected gap and each supported exclusion.
 Existing parser, command and HTTP tests check the documented behavior.
+
 The rendered review checks headings, signatures, links, search entries and keyboard navigation.
 Style lint supplements manual checks of meaning and page purpose.
 It does not prove technical accuracy or full STE conformance.

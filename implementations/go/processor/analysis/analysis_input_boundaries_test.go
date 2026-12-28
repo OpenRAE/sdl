@@ -38,7 +38,7 @@ func satisfiabilityEvidenceValue(t *testing.T) validation.Value {
 	if err != nil {
 		t.Fatal(err)
 	}
-	value, err := owner.Validate("scenario-satisfiability-evidence-v2", raw, ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}, witnessPhaseOwner{ctx: t.Context()})
+	value, err := owner.Validate("scenario-satisfiability-evidence-v2", raw, ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}, newWitnessPhaseOwner(t.Context()))
 	if err != nil {
 		t.Fatal(err)
 	}

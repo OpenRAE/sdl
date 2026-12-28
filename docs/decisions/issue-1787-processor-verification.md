@@ -89,10 +89,10 @@ The feedback lane did not select a full test suite.
 
 The durable maps name source tests, native tests and fixture hashes:
 
-- [Participant map](../../implementations/go/processor/testdata/participant-api-case-map.json): 144 source-test entries.
-- [Comparison map](../../implementations/go/processor/comparison/testdata/source-case-map.json): 21 source-test functions and their reference fixtures.
-- [Planning map](../../implementations/go/processor/planning/testdata/reference-case-map.json): 31 source modules and 56 named cases.
-- [Realization map](../../implementations/go/processor/realization/testdata/reference-case-map.json): 186 source rows, including capture and portable plan consumers.
+- [Participant map](https://github.com/OpenRAE/sdl/blob/ecf81f7edf2d2170a4af147c49b3661c3c7c1512/implementations/go/processor/testdata/participant-api-case-map.json): 144 source-test entries.
+- [Comparison map](https://github.com/OpenRAE/sdl/blob/ecf81f7edf2d2170a4af147c49b3661c3c7c1512/implementations/go/processor/comparison/testdata/source-case-map.json): 21 source-test functions and their reference fixtures.
+- [Planning map](https://github.com/OpenRAE/sdl/blob/ecf81f7edf2d2170a4af147c49b3661c3c7c1512/implementations/go/processor/planning/testdata/reference-case-map.json): 31 source modules and 56 named cases.
+- [Realization map](https://github.com/OpenRAE/sdl/blob/ecf81f7edf2d2170a4af147c49b3661c3c7c1512/implementations/go/processor/realization/testdata/reference-case-map.json): 186 source rows, including capture and portable plan consumers.
 
 Each map states its scope and mixed-owner exclusions.
 Runtime execution assertions do not prove a pure compiler relation.

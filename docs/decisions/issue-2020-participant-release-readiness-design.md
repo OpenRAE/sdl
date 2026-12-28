@@ -73,15 +73,18 @@ One helper therefore decides release on each path.
 No release occurs before the run reaches its participant start phase.
 The setup phase starts only participants without starting assertions.
 The runtime keeps the release map empty until the start phase runs.
+
 Durable restoration fills the map only when the start phase has succeeded.
 `evaluate()` refuses a new evaluation until the run applied its evaluation phase.
 An early refresh would create the evaluation entries before that phase and break it.
 `evaluate()` runs one scheduler pass after it commits, when a waiting participant can be released.
+
 The wall-paced clock driver runs a pass when a committed result makes a waiting participant releasable.
 This covers an evaluation result that a worker commits later.
 Every native start uses one admission decision.
 The service must accept work, and the gate must release the participant.
 Direct episode initialization of a waiting autonomous participant uses the same decision.
+
 Clock pause and resume also update the execution service of a policy whose participants wait.
 Clock pause, clock resume, and shared-clock reset keep a draining, quiescent, tearing-down, terminated, or failed service.
 A shared-clock reset still advances the service generation.

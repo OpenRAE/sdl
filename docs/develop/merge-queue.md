@@ -24,7 +24,7 @@ The queue needs the `merge_group` triggers on `dev`.
 
 Code scanning default setup does not run on merge groups.
 Do steps 2 and 3 of the [CodeQL rollout](codeql.md#rollout).
-After the switch, `codeql.yml` produces the `Analyze (actions)` and `Analyze (python)` contexts.
+After the switch, `codeql.yml` produces the `Analyze (actions)` and `Analyze (go)` contexts.
 
 Code scanning posts the `CodeQL` check on pull request commits only, so the queue never gets it on a merge group.
 Replace that status check on `dev` with a code scanning rule:

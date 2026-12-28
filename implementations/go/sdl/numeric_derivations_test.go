@@ -2,12 +2,14 @@ package sdl_test
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"testing/fstest"
 
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
+	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
 
@@ -207,12 +209,10 @@ func TestNumericFiniteImageAndWholeField(t *testing.T) {
 			t.Fatalf("numeric image=%v", values)
 		}
 	}
-	whole, err := sdl.Parse([]byte(strings.ReplaceAll(numericSource("1.5"), "model-${v}-${v}", "${v}")), sdl.DefaultParseOptions())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err = sdl.Instantiate(whole, nil); err == nil {
-		t.Fatal("whole-field number became a string")
+	_, err = sdl.Parse([]byte(strings.ReplaceAll(numericSource("1.5"), "model-${v}-${v}", "${v}")), sdl.DefaultParseOptions())
+	var refusal diagnostic.Error
+	if !errors.As(err, &refusal) || len(refusal.Diagnostics()) == 0 || !strings.Contains(refusal.Diagnostics()[0].Message, "Variable 'v' of type 'number' is incompatible with field 'nodes.box.runtime.software_components[0].model' of type 'string'") {
+		t.Fatalf("whole-field number parse error = %v; want semantic variable type mismatch", err)
 	}
 }
 

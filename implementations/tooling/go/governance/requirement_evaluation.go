@@ -18,7 +18,7 @@ type requirementAuthority interface {
 
 type repositoryAuthority struct{ reader requirementReader }
 
-func (a *repositoryAuthority) get(ctx context.Context, _ string, uid string) (requirementFact, error) {
+func (a *repositoryAuthority) get(ctx context.Context, _, uid string) (requirementFact, error) {
 	if err := ctx.Err(); err != nil {
 		return requirementFact{}, err
 	}
