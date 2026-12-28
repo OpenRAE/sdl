@@ -126,7 +126,7 @@ func ReplayContext(ctx context.Context, request Request, evidence validation.Val
 	}
 	var admissionContext any
 	if request.Kind == satisfiabilityKind {
-		admissionContext = witnessPhaseOwner{ctx: ctx}
+		admissionContext = newWitnessPhaseOwner(ctx)
 	}
 	if _, err = owner.Validate(evidence.ContractID(), evidence.JSON(), ingress.Limits{MaxBytes: 16 << 20, MaxDepth: 128}, admissionContext); err != nil {
 		return Result{}, fault.New(fault.EvidenceIntegrity, termAnalysisReplay, nil)
@@ -219,7 +219,7 @@ func ReplayBytesContext(ctx context.Context, request Request, evidence []byte) (
 	}
 	var authority any
 	if request.Kind == satisfiabilityKind {
-		authority = witnessPhaseOwner{ctx: ctx}
+		authority = newWitnessPhaseOwner(ctx)
 	}
 	admitted, err := owner.Validate(id, evidence, ingress.Limits{MaxBytes: 16 << 20, MaxDepth: 128}, authority)
 	if err != nil {

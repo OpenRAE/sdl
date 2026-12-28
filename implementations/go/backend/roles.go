@@ -68,10 +68,10 @@ type ParticipantRuntime interface {
 // TimeRuntime exposes the portable time control protocol.
 type TimeRuntime interface {
 	Initialize(ctx context.Context, model binding.TimeModelV1, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
-	Advance(ctx context.Context, target string, coordinate int64, coordinate2 int64, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
+	Advance(ctx context.Context, target string, coordinate, coordinate2 int64, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
 	Pause(ctx context.Context, target string, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
 	Resume(ctx context.Context, target string, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
-	Jump(ctx context.Context, target string, coordinate int64, coordinate2 int64, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
+	Jump(ctx context.Context, target string, coordinate, coordinate2 int64, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
 	Reset(ctx context.Context, target string, reinitialize bool, snapshot binding.RuntimeSnapshotV1) (runtimecontract.ApplyResult, error)
 	State(ctx context.Context, snapshot binding.RuntimeSnapshotV1) (binding.TimeRuntimeStateV1, error)
 }

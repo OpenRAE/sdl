@@ -18,7 +18,7 @@ Only one owner edits each part during the move.
 | --- | --- |
 | `OpenRAE/rae` | SDL syntax, models, bounded loading, validation, authoring, inventory descriptions, instantiation, compiler, planner, trial compilation, analysis and language services |
 | `OpenRAE/rae` | Normative specifications, published schemas and IDs, profiles, fixtures, bindings, contract validation, concept authority, portable backend interfaces, portable stubs and pure conformance checks. |
-| Runtime repository | Execution engine, control plane, HTTP API, stores, Temporal workers, backend registry and invocation, participant execution/control, injects, experiment/run lifecycle, operational archives and execution-dependent conformance runners. |
+| Runtime repository | Execution engine, control plane, HTTP API, stores, Temporal workers, backend registry and invocation, participant execution/control and injects. Experiment/run lifecycle, operational archives and execution-dependent conformance runners. |
 | Existing external backends | Concrete realization, native resources and credentials; this split moves none of those implementations. |
 
 Runtime imports released public SDL, processor, contract and backend APIs from `rae`.
@@ -111,6 +111,7 @@ A package needed by the other repository must be made public.
 #1825 and #1892 own those moves.
 Keep `github.com/OpenRAE/rae/implementations/go`.
 Change a module path only when a named import requires it.
+
 Do not move unrelated internals or expose every helper.
 Approve the new repository before fixing its module path.
 At the move, update imports and module files together.
@@ -130,6 +131,7 @@ The HTTP adapter keeps the same behavior under runtime.
 `rae` retains authoring services and is the sole publisher of `raes-mcp`.
 Preserve all existing MCP tool names, inputs, outputs and diagnostics.
 Neither its binary nor its released library imports runtime.
+
 No `rae` release artifact installs another `raes` binary after cutover.
 Install both release candidates as a pair.
 Check that each binary has one owner.
@@ -142,6 +144,7 @@ The [inventory](issue-1891-runtime-extraction-inventory.json) pins source commit
 It covers all 53,364 tracked paths.
 This includes tests, fixtures, examples, CI and release inputs.
 It also covers docs, requirements and research/proof producers.
+
 The source tree ID pins every path, mode and blob.
 SHA-256 binds the full path manifest.
 Each rule has a path count and digest for its records.
@@ -153,6 +156,7 @@ Use the longest matching `old_prefix`.
 It must equal the full path or one of its parent directories.
 Rules are not globs.
 A partial file name does not match.
+
 The most specific rule wins exactly once.
 The owner takes the named role after cutover.
 This does not grant a right to copy the Python reference.
@@ -170,6 +174,7 @@ The inventory's `planned_go_areas` records their eventual split without pretendi
 Keep this baseline immutable.
 Freeze the completed Go source SHA before the move.
 Create a new manifest for that SHA.
+
 Check each new, changed or removed path against this map.
 Review each mixed file with its tests and fixtures.
 Do this before selecting it for the move.
@@ -206,7 +211,8 @@ Full, integration, fuzz and mutation suites stay in CI; local verification stays
 
 The baseline inventory records Git object IDs for `LICENSE`, `THIRD_PARTY_NOTICES.md`, `implementations/go/go.mod` and `go.sum`.
 Preserve file license headers and the applicable dependency notices in the destination.
-The final transfer receipt records both repository identities, approved access, source commit/tree, selected old/new paths, modes, blob IDs, required transformations and destination import commit.
+The final transfer receipt records both repository identities, approved access, source commit/tree, and selected old/new paths.
+It also records modes, blob IDs, required transformations and destination import commit.
 Keep any import-path edits separate from the byte-preserving import so review can distinguish copied bytes from necessary wiring changes.
 
 Rehearse entirely locally before an authorized transfer:
@@ -248,6 +254,7 @@ Targeted checks cover complete inventory ownership, source/provenance identities
 The existing Go architecture-tool test lane owns these structural checks.
 It already fetches full history without persisting checkout credentials.
 The product Python test tree and frozen parity corpus stay unchanged.
+
 Native `archcheck -design` and `archcheck` validate model, typed APIs and source-bound views.
 ADR-059 checks amendment records and canonical pins.
 Changed-document Vale checks apply the repository's writing rules.

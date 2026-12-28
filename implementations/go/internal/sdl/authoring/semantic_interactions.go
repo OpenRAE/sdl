@@ -41,6 +41,9 @@ func (p *Parser) checkModuleReferenceTargets(document *Document) error {
 	collector := newSemanticCollector(document)
 	model.checkEffectTargets(&collector)
 	model.checkModuleEpisodeResetAuthorities(&collector)
+	if err = model.checkDeclaredVariableTypes(&collector); err != nil {
+		return err
+	}
 	if len(collector.errors) != 0 {
 		return &semanticError{findings: collector.errors}
 	}

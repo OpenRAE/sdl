@@ -27,7 +27,7 @@ The Go tooling module owns the native graph.
 It declares one set of named lanes and stages.
 Each run returns ordered stage results and preserves findings from the native policy checks.
 Local lanes use Git changes and select exact tests.
-CI runs complete verification, fuzzing, and mutation diagnostics.
+CI runs complete verification and fuzzing. A person starts mutation tests by hand.
 
 The canonical gate requires Go regression replay in a separate job.
 That job uses the verifier from the comparison base and isolates the test processes in a container.
@@ -55,3 +55,4 @@ The [verification graph design](../issue-2081-go-verification-graph-design.md) d
 | Date | Ref | Summary |
 | --- | --- | --- |
 | 2026-12-25 | #1804 | Accepted at the Go cutover. The Go CodeQL job now fails when its output contains a finding. |
+| 2026-12-26 | #1898 | CI no longer runs mutation diagnostics. A person starts mutation tests by hand. |

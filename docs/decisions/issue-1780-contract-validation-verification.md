@@ -46,6 +46,7 @@ The test verifies those original results and input hashes through their recorded
 Every row also has a separate Python Draft 2020-12 schema result.
 Go compares that result independently, including rows from the admission CLI.
 The original CLI result includes local admission rules.
+
 Sixty-nine of those surface results differ from the schema-only result.
 Those differences remain explicit and do not replace the original records.
 A structural positive can have a negative full result when its independent parent or execution differs.
@@ -95,6 +96,7 @@ The refreshed corpus retains all 25,178 original case files without edits.
 It adds 6,890 cases from the CI artifact and their exact input bytes.
 The combined set has 32,068 cases and 25,024 distinct regression inputs.
 The current capture supplies the test inventory and source identity.
+
 The retained input descriptors keep their original test origins.
 Only the derived inventory and frozen-input index change; their unreferenced storage blobs are removed.
 CI replays the combined frozen input set against the unchanged Python implementation.
@@ -107,6 +109,7 @@ Its archive SHA-256 is `e0d653486a029931f956746a1aac8c830f1550e69af91dacd6efe295
 The first product CI run reached Go's ten-minute timeout during schema compilation.
 Its 60.6% admission coverage was a partial result from the interrupted run.
 Family tests now reuse one complete immutable validator through `sync.OnceValues`.
+
 Each request and trusted context still belongs to its own test.
 Catalog-corruption tests construct a private validator before changing its catalog.
 Constructor and complete-registry tests still exercise fresh production construction.
@@ -121,6 +124,6 @@ Go checks the local invariant and model stages against that verdict.
 These checks do not claim external-context admission.
 The existing full-admission tests still verify the separate owner boundary.
 
-The additional local comparisons retain 581 original inputs, 1,049 additional inputs, 1,760 inputs selected for structural diversity, and two sets of schema-admitted boundary changes (1,357 and 1,346 cases). Each input remains linked to its original corpus hash. A separate published-type result admits the integral JSON number `4.0` in an integer binding. The Python model refusal remains recorded. One run records an additional installed-profile stochastic check separately from its base model result.
+The additional local comparisons retain 581 original inputs, 1,049 additional inputs, and 1,760 inputs selected for structural diversity. They also retain two sets of schema-admitted boundary changes (1,357 and 1,346 cases). Each input remains linked to its original corpus hash. A separate published-type result admits the integral JSON number `4.0` in an integer binding. The Python model refusal remains recorded. One run records an additional installed-profile stochastic check separately from its base model result.
 
 Independent function/model records cover 1,800 offer projections and subset relations and 1,584 realization support and process-limit domains. They also cover 108 resource-pool ledger cases, 77 temporal histories/assessments and 47 run accounting/difficulty cases. The native SDL owner records bind 303 exact source inputs to schema and native phase-model verdicts. Source commitments and shard hashes prevent fixture replacement from silently changing an owner response. Full phase admission separately tests absent and faulty owners, source mutation, changed commitments, wrong phase IDs, invalid projections and recovery after refusal.

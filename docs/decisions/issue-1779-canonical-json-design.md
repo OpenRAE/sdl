@@ -32,7 +32,9 @@ The ASCII compatibility form preserves lone UTF-16 surrogate escapes, as Python
 surrogate. This is an encoder compatibility boundary, not untrusted JSON ingress.
 The standard-library decoder validates JSON syntax and nesting before a token
 walk. The walk keeps surrogate code points in a private three-byte string
-representation; that representation never leaves this package. Key order and
+representation; that representation never leaves this package.
+
+Key order and
 duplicate-member identity therefore remain Python-compatible, including keys
 containing a surrogate. The ASCII writer emits the original code point as an
 escape, without replacing it with U+FFFD. A valid surrogate pair is one Unicode

@@ -72,7 +72,7 @@ func analyzeSatisfiability(ctx context.Context, request Request) (Result, error)
 	} else if err = completeSatisfiability(ctx, request.Solver, scenario, translated, document); err != nil {
 		return Result{}, err
 	}
-	result, err := admitOutput("scenario-satisfiability-evidence-v2", document, witnessPhaseOwner{ctx: ctx})
+	result, err := admitOutput("scenario-satisfiability-evidence-v2", document, newWitnessPhaseOwner(ctx))
 	result.Diagnostics = findings
 	return result, err
 }

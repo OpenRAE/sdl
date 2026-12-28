@@ -36,6 +36,7 @@ func NewParticipantRuntimeWithConfiguration(Configuration) (ParticipantRuntime, 
 `clock` is the existing public `base/clock` owner.
 `binding` is the existing generated contract owner.
 Only the provisioner consumes `Envelope`; the other doubles consume `Clock`.
+
 Each constructor checks and copies its envelope before use.
 Each existing constructor uses an empty configuration.
 A nil clock selects the existing system-clock default.
@@ -70,6 +71,7 @@ The host owns native resources and credentials.
 This code makes no network calls.
 It writes no files and starts no processes.
 A method's presence grants no right to run it.
+
 An envelope ID does not replace the full checked envelope.
 A refusal keeps the prior state and hides rejected values.
 Runtime checks who can act.

@@ -105,7 +105,7 @@ func (w *normalizer) fieldInput(pointer, name string, value any) (any, error) {
 			return speed(value, model)
 		}
 	case "Resources":
-		if name == "ram" {
+		if name == ramOperation {
 			return ram(value)
 		}
 	case "Node":

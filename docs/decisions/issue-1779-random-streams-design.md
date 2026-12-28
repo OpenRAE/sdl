@@ -49,7 +49,9 @@ as decimal text. The published vector schema imposes no int64 bounds.
 Coordinates and output offsets have a different domain from draw values.
 Canonical address integers must be at most 2^53-1 (RFC 8785 and the Python
 canonicalizer). Consequently the largest valid coordinate starts its block at
-2^58-32, safely within the BLAKE3 library's signed int64 Seek API. The Python
+2^58-32, safely within the BLAKE3 library's signed int64 Seek API.
+
+The Python
 BLAKE3 binding accepts an unsigned 64-bit seek; this is a library limit, not a
 new contract restriction. The low-level `Block` helper accepts signed positions
 and rejects overflowing coordinate/offset arithmetic; it is not an address

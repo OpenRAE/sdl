@@ -94,7 +94,7 @@ The native CI job provisions both inputs and passes their identities explicitly.
 | `verify`, `verify-static-lane` | Complete modeled-module static checks, hygiene, contracts, governance, and research checks. |
 | `tests`, `verify-tests`, `verify-tests-lane`, `verify-shard` | Complete modeled-module test, contract, consumer, race, and coverage checks. Canonical CI continues to own group partitioning. |
 | `parity-corpus` | Comparison of the Go SDL with the recorded results of the removed Python implementation. |
-| `fuzz`, `mutation` | Existing bounded native lanes. Mutation remains restricted to admitted promotion events. |
+| `fuzz`, `mutation` | Existing bounded native lanes. Only the manual `mutation.yml` workflow runs mutation tests in CI. |
 | `contracts` | Generated contracts, publication, JSON, vocabulary, and research checks. |
 | `policy` | Governance, branch merge policy, Conftest self-verification, semantic coverage, claims, and example-library checks. |
 | `lint` | Complete modeled-module golangci-lint and repository analyzer checks. |
@@ -185,7 +185,7 @@ Each modeled module reaches build, dependency, lint, test, coverage, and vulnera
 
 `make go-verify-sdl` runs static verification, tests, fuzzing, vulnerability scanning, and documentation checks.
 Supply `GO_VERIFY_ARGS` with an explicit `-output-dir` for scanner evidence.
-Canonical CI also has separate proof, qualification, regression, and admitted mutation producers.
+Canonical CI also has separate proof, qualification, and regression producers.
 
 No normal invocation needs a sibling checkout, `go.work`, or local `replace` directive.
 The migration comparison stays in this repository until #1872 removes it.

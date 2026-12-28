@@ -14,7 +14,7 @@ A routing entry does not claim that a runtime wrapper test ran in Go.
 | Manifest, capability, and envelope golden results | Existing portable and full-admission corpus checks for the four scoped contract families; existing capability, domain, and membership reference vectors |
 | Runtime-free stub behavior | `backend/stub`; 64 manifest option cases, lifecycle and action-history fixtures, evaluator reference cases, envelope identity refusal, retained observations, and stop order |
 | Input limits and security checks | Materialization byte/UTF-8 boundaries; transport and aggregate fragment bounds; foreign callback refusal; owned copies; exposure and temporal joins; recovery classification; explicit role opt-in; corrupt-state privacy |
-| Envelope relations | Shared admission owner for subsumption and projections; native SDL witness and probe admission; independent fixture comparisons, Unicode and numeric digest regressions, widening diagnostics, and constructive/refusal probes |
+| Envelope relations | Shared admission owner for subsumption and projections; native SDL witness and probe admission. Independent fixture comparisons, Unicode and numeric digest regressions, widening diagnostics, and constructive/refusal probes |
 | Existing defects and helper lessons | Source-case map plus existing admission and processor tests for feature evidence, resource budgets, capture offers, private services, topology, account placement, operation truth, and contextual joins |
 | Findings that do not require a second Go hierarchy | Published bindings replace Python capability classes and structural attribute protocols; immutable packaged profiles expose no arbitrary path loader |
 | Runtime split | Live target factories, trial/inject adapters, native dispatch, execution grants, stores, and runtime-dependent assertions remain with #1894 |
@@ -56,6 +56,7 @@ Three pre-push attempts reached the twenty-minute deadline without a verdict.
 The station reported 21 bounded review slices and no oversized slice.
 The [review record](https://github.com/OpenRAE/rae/issues/1790#issuecomment-6943708799) records the failed attempts.
 The repository's supported one-hour timeout setting passed configuration validation, but the third attempt still ended after twenty minutes.
+
 That ineffective setting was removed.
 The completed-cycle cap remains one.
 A timed-out attempt consumes no completed cycle and supplies no findings or approval.

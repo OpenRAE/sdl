@@ -21,8 +21,8 @@ func TestPackagedCorpus(t *testing.T) {
 			t.Errorf("ReadFile(%s) length = %d, error = %v", name, len(data), err)
 		}
 	}
-	if _, err := source.Open("../contracts/README.md"); err == nil {
-		t.Error("Open(traversal) = nil, want refusal")
+	if _, err := fs.ReadFile(source, "../contracts/README.md"); err == nil {
+		t.Error("ReadFile(traversal) = nil, want refusal")
 	}
 }
 

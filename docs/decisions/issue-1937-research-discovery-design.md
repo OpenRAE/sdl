@@ -75,6 +75,7 @@ Future routes use the same question sections and ordinary links to fixed revisio
 The repository style guide owns the writing and meaning review.
 Use short sentences, define specialist terms, and keep each page's reader purpose.
 Retain literal identifiers, citation facts, normative obligations, and evidence.
+
 Review prose manually as well as with Vale.
 The official ASD-STE100 site identifies Issue 9, dated 15 January 2025.
 Its complete dictionary requires an official-copy request.
@@ -84,6 +85,7 @@ Diataxis explanation guidance supports connections, context, and bounded discuss
 Stripe's testing documentation supplies the established editorial pattern:
 put a result's limits beside the result.
 FMI 3.0.2 sections 1.2.2 and 4 separate simulation components and coordination.
+
 W3C PROV-DM sections 2 and 5 describe provenance relationships.
 Schoepe and Sabelfeld's 2015 opacity paper defines observer-relative secrecy.
 These references explain questions. They do not certify RAES implementations.

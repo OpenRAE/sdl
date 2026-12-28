@@ -52,7 +52,7 @@ type InvocationToolActionPort interface {
 	Dispatch(ctx context.Context, target string) (runtimecontract.ToolActionReceipt, error)
 	Complete(ctx context.Context, target string, input admission.Fragment) (runtimecontract.ToolActionReceipt, error)
 	Cancel(ctx context.Context, target string) (runtimecontract.ToolActionReceipt, error)
-	ReportUnknown(ctx context.Context, target string, target2 string) (runtimecontract.ToolActionReceipt, error)
+	ReportUnknown(ctx context.Context, target, target2 string) (runtimecontract.ToolActionReceipt, error)
 }
 
 // InvocationToolParticipantRuntime receives only its matching invocation's port.

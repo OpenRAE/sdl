@@ -76,12 +76,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       go-modules: ${{ steps.go-modules.outputs.paths }}
-      # Derive mutation admission from the original event, never a caller input.
-      mutation-tests: >-
-        ${{ github.event_name == 'pull_request'
-        && github.event.pull_request.state == 'open'
-        && github.head_ref == 'dev' && github.base_ref == 'main'
-        && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -591,7 +585,6 @@ jobs:
   # The Go lanes of each Go module (ADR-125): tidy and verified dependencies,
   # strict lint, the repository analyzers, tests with the coverage floor and
   # the regression-test check. Race tests run when the caller sets race-tests.
-  # Mutation tests run only on open dev-to-main pull requests.
   # The Go toolchain and tools come from their locks.
   go-test:
     name: Go tests (${{ matrix.module }}, ${{ matrix.group }}, ${{ matrix.mode }}, ${{ matrix.partition }})
@@ -744,7 +737,7 @@ jobs:
     runs-on: ubuntu-24.04
     cache-mode: read
     # Tests run in bounded groups; this job retains every module-level gate.
-    timeout-minutes: ${{ needs.trust-ref.outputs.mutation-tests == 'true' && 360 || 25 }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -777,14 +770,6 @@ jobs:
             github.com/golangci/golangci-lint/v2/cmd/golangci-lint \
             ./cmd/raesvet
           echo "${RUNNER_TEMP}/go-tools" >> "${GITHUB_PATH}"
-      - name: Prepare the pinned test sandbox for mutation coverage
-        if: ${{ needs.trust-ref.outputs.mutation-tests == 'true' }}
-        run: docker pull --platform linux/amd64 "${RAES_GO_TEST_SANDBOX_IMAGE}"
-      - name: Build the locked mutation tool
-        if: ${{ needs.trust-ref.outputs.mutation-tests == 'true' }}
-        run: |
-          go -C implementations/tooling/go build -o "${RUNNER_TEMP}/go-tools/" \
-            github.com/go-gremlins/gremlins/cmd/gremlins
       - name: Check dependencies, lint, and analyzers
         working-directory: ${{ matrix.path }}
         run: |
@@ -919,50 +904,6 @@ jobs:
             while read -r package target; do
               go test -run '^$' -fuzz "^${target}\$" -fuzztime 20s "${package}" || exit 1
             done
-      - name: Resolve the comparison base
-        id: base
-        env:
-          REQUESTED_BASE_SHA: ${{ needs.trust-ref.outputs.mutation-tests == 'true' && github.event.pull_request.base.sha || inputs.base-rev }}
-          EXHAUSTIVE_MUTATIONS: ${{ needs.trust-ref.outputs.mutation-tests == 'true' }}
-        run: |
-          base="${REQUESTED_BASE_SHA}"
-          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-            if [[ "${EXHAUSTIVE_MUTATIONS}" == 'true' ]]; then
-              echo "The pull request comparison base is unavailable." >&2
-              exit 1
-            fi
-            base="$(git rev-parse HEAD^)"
-          fi
-          merge_base="$(git merge-base "${base}" HEAD)"
-          if [[ "${EXHAUSTIVE_MUTATIONS}" == 'true' && "${merge_base}" == "$(git rev-parse HEAD)" ]]; then
-            echo "The promotion mutation range contains no changes." >&2
-            exit 1
-          fi
-          echo "merge_base=${merge_base}" >> "${GITHUB_OUTPUT}"
-      - name: Test the mutations of the changed lines
-        if: ${{ needs.trust-ref.outputs.mutation-tests == 'true' }}
-        working-directory: ${{ matrix.path }}
-        env:
-          # Bound baseline coverage without replacing explicit mutant timeouts.
-          GOFLAGS: -mod=readonly -p=1 -timeout=30m
-          GOGC: "10"
-          RAES_TEST_SOURCE_ROOT: ${{ github.workspace }}
-          MERGE_BASE: ${{ steps.base.outputs.merge_base }}
-          # gremlins matches the paths of git diff against mutant paths, which
-          # are relative to the module. git diff must use the same base.
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: diff.relative
-          GIT_CONFIG_VALUE_0: "true"
-        run: |
-          changed="$(git diff --name-only "${MERGE_BASE}" -- '*.go' ':!*_test.go')"
-          if [ -z "${changed}" ]; then
-            echo "No production Go source changed in this module."
-            exit 0
-          fi
-          # Gremlins v0.6.0 leaves copied files open until Go finalizes them.
-          # Use the runner's available descriptor capacity with bounded workers.
-          ulimit -Sn "$(ulimit -Hn)"
-          gremlins unleash --workers 2 --config "${GITHUB_WORKSPACE}/implementations/.gremlins.yaml" --diff "${MERGE_BASE}"
       - name: Carry the Go coverage profile to SonarCloud
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -1012,12 +953,15 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Build the base verifier and replay the candidate tests
+      - name: Select the regression base
+        id: regression-base
+        # A merge base from before the Go cutover has no verifier and no package
+        # to replay. The reviewed cutover revision is then the base.
         working-directory: candidate
         env:
           EXPECTED_SHA: ${{ inputs.ref }}
           REQUESTED_BASE: ${{ inputs.base-rev }}
-          MODULE_PATH: ${{ matrix.path }}
+          CUTOVER_REVISION: 456687cb4aee353587a8d81eb16dcd6d6c416e8f
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
@@ -1027,6 +971,21 @@ jobs:
           fi
           [[ "${base}" =~ ^[0-9a-f]{40}$ ]]
           merge_base="$(git merge-base "${base}" HEAD)"
+          verifier="$(git ls-tree --name-only "${merge_base}" implementations/tooling/go/cmd/regressiontest/main.go)"
+          if [[ -z "${verifier}" ]]; then
+            merge_base="$(git merge-base "${CUTOVER_REVISION}" HEAD)"
+            test "${merge_base}" = "${CUTOVER_REVISION}"
+          fi
+          echo "revision=${merge_base}" >> "${GITHUB_OUTPUT}"
+      - name: Build the base verifier and replay the candidate tests
+        working-directory: candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+          MERGE_BASE: ${{ steps.regression-base.outputs.revision }}
+          MODULE_PATH: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          merge_base="${MERGE_BASE}"
           verifier_root="${RUNNER_TEMP}/regression-verifier"
           git worktree add --detach "${verifier_root}" "${merge_base}"
           go -C "${verifier_root}/implementations/tooling/go" build \
