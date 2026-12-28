@@ -55,9 +55,11 @@ type semanticIntentFrame struct {
 	data               any
 	schema             map[string]any
 	pointer, path      string
+	parentModel, field string
 	tokens             []string
 	policy             scalarPolicy
 	variableDefinition bool
+	atomic             bool
 }
 type semanticIntentVisitor struct {
 	model      *semanticModel
@@ -84,19 +86,28 @@ func (m *semanticModel) loadIntent() error {
 
 //nolint:nilnil // The root has no classification record; absence is a successful walk.
 func (v *semanticIntentVisitor) visit(frame semanticIntentFrame) (*ExplicitnessRecord, error) {
+	rawSchema := frame.schema
 	frame.schema, frame.pointer = v.model.scopes.schema(frame.schema, frame.pointer, frame.data)
 	switch data := frame.data.(type) {
 	case map[string]any:
 		return v.mapping(frame, data)
 	case []any:
-		if !frame.policy.ExplicitnessAtomic {
+		if !frame.policy.ExplicitnessAtomic && !frame.atomic {
 			return v.sequence(frame, data)
+		}
+		atomicFrame := frame
+		atomicFrame.atomic = true
+		if _, err := v.sequence(atomicFrame, data); err != nil {
+			return nil, err
+		}
+		if frame.atomic {
+			return nil, nil
 		}
 	}
 	if frame.path == "" {
 		return nil, nil
 	} // Root models have no classification record.
-	return v.scalar(frame), nil
+	return v.scalar(frame, rawSchema)
 }
 func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[string]any) (*ExplicitnessRecord, error) {
 	presentation, model := v.model.parser.lookupLayout(v.model.document.contract, frame.pointer)
@@ -104,9 +115,13 @@ func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[stri
 	if model {
 		keys = intentSuppliedFields(presentation, data)
 	}
-	exactExtension, err := intentExactExtension(frame)
-	if err != nil {
-		return nil, err
+	var exactExtension bool
+	if !frame.atomic {
+		var err error
+		exactExtension, err = intentExactExtension(frame)
+		if err != nil {
+			return nil, err
+		}
 	}
 	var children []ExplicitnessRecord
 	for _, field := range keys {
@@ -114,7 +129,7 @@ func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[stri
 		if err != nil {
 			return nil, err
 		}
-		if intentOmitted(presentation, field, data[field]) {
+		if !frame.atomic && intentOmitted(presentation, field, data[field]) {
 			v.omitted[child.path] = true
 		}
 		record, err := v.visit(child)
@@ -129,6 +144,9 @@ func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[stri
 			}
 			children = append(children, *record)
 		}
+	}
+	if frame.atomic {
+		return nil, nil
 	}
 	return v.container(frame.path, children), nil
 }
@@ -164,19 +182,33 @@ func (v *semanticIntentVisitor) childFrame(frame semanticIntentFrame, presentati
 	policy, known := presentation.Scalar[field]
 	if !known {
 		policy = childPolicy(frame.policy.Values)
+		policy.Convert = inheritContainerConvert(frame.policy.Convert, policy.Convert)
 	}
 	childPointer := frame.pointer + "/additionalProperties"
 	if _, declared := object(frame.schema["properties"])[field]; declared {
 		childPointer = frame.pointer + "/properties/" + jsonpointer.EscapeToken(field)
 	}
-	child := semanticIntentFrame{data: data, schema: schema, pointer: childPointer, path: path, tokens: appendPath(frame.tokens, field), policy: policy, variableDefinition: frame.variableDefinition || len(frame.tokens) == 0 && field == variablesSection}
+	child := semanticIntentFrame{
+		data:               data,
+		schema:             schema,
+		pointer:            childPointer,
+		path:               path,
+		parentModel:        strings.TrimPrefix(frame.pointer, "#/$defs/"),
+		field:              field,
+		tokens:             appendPath(frame.tokens, field),
+		policy:             policy,
+		variableDefinition: frame.variableDefinition || len(frame.tokens) == 0 && field == variablesSection,
+		atomic:             frame.atomic,
+	}
 	return child, nil
 }
 
 func (v *semanticIntentVisitor) sequence(frame semanticIntentFrame, data []any) (*ExplicitnessRecord, error) {
 	children := make([]ExplicitnessRecord, 0, len(data))
+	itemPolicy := childPolicy(frame.policy.Items)
+	itemPolicy.Convert = inheritContainerConvert(frame.policy.Convert, itemPolicy.Convert)
 	for i, item := range data {
-		child := semanticIntentFrame{data: item, schema: object(frame.schema["items"]), pointer: frame.pointer + "/items", path: frame.path + "[" + strconv.Itoa(i) + "]", tokens: appendPath(frame.tokens, strconv.Itoa(i)), policy: childPolicy(frame.policy.Items), variableDefinition: frame.variableDefinition}
+		child := semanticIntentFrame{data: item, schema: object(frame.schema["items"]), pointer: frame.pointer + "/items", path: frame.path + "[" + strconv.Itoa(i) + "]", tokens: appendPath(frame.tokens, strconv.Itoa(i)), policy: itemPolicy, variableDefinition: frame.variableDefinition, atomic: frame.atomic}
 		record, err := v.visit(child)
 		if err != nil {
 			return nil, err
@@ -184,6 +216,9 @@ func (v *semanticIntentVisitor) sequence(frame semanticIntentFrame, data []any) 
 		if record != nil {
 			children = append(children, *record)
 		}
+	}
+	if frame.atomic {
+		return nil, nil
 	}
 	return v.container(frame.path, children), nil
 }
@@ -221,11 +256,35 @@ func intentRank(classification string) int {
 		return 2
 	}
 }
-func (v *semanticIntentVisitor) scalar(frame semanticIntentFrame) *ExplicitnessRecord {
+func (v *semanticIntentVisitor) scalar(frame semanticIntentFrame, rawSchema map[string]any) (*ExplicitnessRecord, error) {
+	if frame.atomic {
+		if text, ok := frame.data.(string); ok && len(semanticVariableNames(text)) > 0 {
+			ref := semanticString{path: frame.path, value: text, variableDefinition: frame.variableDefinition, atomic: true}
+			if !frame.variableDefinition {
+				accepted, err := v.destinationTypes(frame, rawSchema)
+				if err != nil {
+					return nil, err
+				}
+				ref.acceptedTypes = accepted
+				ref.typed = true
+			}
+			v.references = append(v.references, ref)
+		}
+		return nil, nil
+	}
 	record := ExplicitnessRecord{Path: frame.path, Classification: exactTerm, Provenance: authorDeclared, Reason: "authored concrete value", Variables: []string{}}
 	if text, ok := frame.data.(string); ok {
 		record.Variables = append(record.Variables, semanticVariableNames(text)...)
-		v.references = append(v.references, semanticString{frame.path, text, frame.variableDefinition})
+		ref := semanticString{path: frame.path, value: text, variableDefinition: frame.variableDefinition}
+		if len(record.Variables) > 0 && !frame.variableDefinition {
+			accepted, err := v.destinationTypes(frame, rawSchema)
+			if err != nil {
+				return nil, err
+			}
+			ref.acceptedTypes = accepted
+			ref.typed = true
+		}
+		v.references = append(v.references, ref)
 		if len(record.Variables) > 0 {
 			record.Classification = "constrained"
 			record.Reason = v.variableReason(frame.path, record.Variables)
@@ -238,7 +297,7 @@ func (v *semanticIntentVisitor) scalar(frame semanticIntentFrame) *ExplicitnessR
 		}
 	}
 	v.record(record)
-	return &record
+	return &record, nil
 }
 
 func (v *semanticIntentVisitor) record(record ExplicitnessRecord) {
