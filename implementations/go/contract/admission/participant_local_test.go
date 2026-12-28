@@ -43,14 +43,21 @@ func TestContextViewSameObservationPointValidation(t *testing.T) {
 
 	staleDifferentPoint := fixtureObject(t, "fixtures/control-plane/participant-context-view-v1/valid/network-posture-context.json")
 	staleLayers := array(staleDifferentPoint["source_layers"])
-	staleLayer := staleLayers[1].(map[string]any)
+	staleLayer, ok := staleLayers[1].(map[string]any)
+	if !ok {
+		t.Fatalf("source_layers[1] has type %T, want map[string]any", staleLayers[1])
+	}
 	staleLayer["temporal_relation"] = "bounded_staleness"
 	staleLayer["observation_point"] = "episode-step:tick41"
 	staleLayer["freshness_basis_ref"] = "freshness.one-tick.v1"
 
 	mismatched := fixtureObject(t, "fixtures/control-plane/participant-context-view-v1/valid/network-posture-context.json")
 	mismatchedLayers := array(mismatched["source_layers"])
-	mismatchedLayers[0].(map[string]any)["observation_point"] = "episode-step:tick41"
+	mismatchedLayer, ok := mismatchedLayers[0].(map[string]any)
+	if !ok {
+		t.Fatalf("source_layers[0] has type %T, want map[string]any", mismatchedLayers[0])
+	}
+	mismatchedLayer["observation_point"] = "episode-step:tick41"
 
 	for _, tc := range []struct {
 		name  string

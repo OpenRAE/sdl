@@ -200,8 +200,15 @@ func TestContextViewConformanceContract(t *testing.T) {
 	if got := codes(t, checker, id, raw, nil); len(got) != 0 {
 		t.Errorf("valid context view diagnostics = %v, want none", got)
 	}
-	layers := doc["source_layers"].([]any)
-	layers[0].(map[string]any)["observation_point"] = "episode-step:tick41"
+	layers, ok := doc["source_layers"].([]any)
+	if !ok || len(layers) == 0 {
+		t.Fatalf("source_layers has type %T, want non-empty []any", doc["source_layers"])
+	}
+	layer, ok := layers[0].(map[string]any)
+	if !ok {
+		t.Fatalf("source_layers[0] has type %T, want map[string]any", layers[0])
+	}
+	layer["observation_point"] = "episode-step:tick41"
 	mismatched, err := json.Marshal(doc)
 	if err != nil {
 		t.Fatal(err)
