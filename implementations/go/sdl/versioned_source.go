@@ -16,10 +16,11 @@ const (
 	// VersionedSourceProfile names the canonical identity of a versioned source.
 	VersionedSourceProfile = "raes-versioned-sdl/v1"
 
-	versionedContract     = "sdl-authoring-input-v1"
-	versionedSourceFault  = "sdl-versioned-source"
-	editionField          = "edition"
-	semanticRevisionField = "semantic_revision"
+	versionedContract                = "sdl-authoring-input-v1"
+	versionedSourceFault             = "sdl-versioned-source"
+	semanticRevisionUnsupportedFault = "sdl-semantic-revision-unsupported"
+	editionField                     = "edition"
+	semanticRevisionField            = "semantic_revision"
 )
 
 // RevisionSelection is the provenance that a caller holds for a source. An
@@ -85,7 +86,7 @@ func carriedVersionSelector(fields map[string]any) (any, bool, error) {
 	editionVal, hasEdition := fields[editionField]
 	revVal, hasRev := fields[semanticRevisionField]
 	if hasEdition && hasRev {
-		return nil, true, fault.New(fault.InvalidInput, "sdl-semantic-revision-unsupported", nil)
+		return nil, true, fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
 	}
 	if hasEdition {
 		return editionVal, true, nil
@@ -102,12 +103,12 @@ func checkRevisionSelection(carried any, carriedPresent bool, selection Revision
 	case !carriedPresent:
 		selected = selection.SemanticRevision
 	case carried != CurrentSemanticRevision:
-		return fault.New(fault.InvalidInput, "sdl-semantic-revision-unsupported", nil)
+		return fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
 	case selection.SemanticRevision != "" && carried != selection.SemanticRevision:
 		return fault.New(fault.InvalidInput, "sdl-semantic-revision-disagreement", nil)
 	}
 	if selected != CurrentSemanticRevision {
-		return fault.New(fault.InvalidInput, "sdl-semantic-revision-unsupported", nil)
+		return fault.New(fault.InvalidInput, semanticRevisionUnsupportedFault, nil)
 	}
 	if selection.SourceDigest == "" {
 		if !carriedPresent {
