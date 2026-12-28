@@ -124,7 +124,8 @@ from the next section.
 | Binding | Checked by |
 | --- | --- |
 | A record has a revision or digest. Each access carries the revision markers its kind needs. | `ParticipantSharedStateRecordModel`, `ParticipantSharedStateAccessModel`, and the published schema |
-| A record matches its snapshot key, and each access names the record's address. Behavior and joint-action state references resolve. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate`, at backend apply and in snapshot conformance |
+| Each access names the record's state address. For `write` and `read_write` accesses, supplied `write_revision` and record `revision` values match. | Go contract admission (`ParticipantSharedStateRecordModel`, via `admission.SharedStateAccessMatches`) and snapshot shared-state validation in `implementations/go/internal/contract/runtimestate`; the published schema does not express these comparisons |
+| A record matches its snapshot key. Behavior and joint-action state references resolve. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate`, in snapshot validation and conformance |
 | Shared-state history is append-only. | The shared-state history rule in the same package, at backend apply |
 | A joint-action conflict class matches the overlapping reads and writes. | `ParticipantJointActionRecordModel` and the snapshot concurrency validator |
 | View source ids are unique, transformation inputs name declared layers, layer refs appear in `derived_from_refs` or `source_snapshot_ref`, and a `same_observation_point` layer with an `observation_point` matches the view's `observation_point`. | `ParticipantContextViewModel` through `admission.Validator` (`CheckPortable`, `Validate`) and standalone `conformance.Checker.CheckContract`; the published schema does not express these rules |
@@ -148,13 +149,13 @@ from the next section.
   or `evidence_refs` with the `logical_order_ref`, `marking_definition_refs`, or
   `evidence_refs` of the shared-state record it derives from. Only the test
   checks that the example agrees.
-- Standalone validation of a shared-state record does not compare its accesses
-  with the record. Contract admission and the published schema accept an access to another address, or a
-  `write_revision` that differs from `revision`. Only the snapshot validator
-  compares addresses, and no validator compares an access revision with the
-  record's `revision`.
-- No validator resolves `predecessor_revision_refs` against
-  `shared_state_history`.
+- The published schema alone does not compare an access's `state_address` or
+  `write_revision` with the containing record. Go contract admission and
+  snapshot validation enforce both comparisons through
+  `admission.SharedStateAccessMatches`, while retaining valid digest-only
+  alternatives and predecessor reads.
+- No validator compares access digests with the record's `digest` or resolves
+  `predecessor_revision_refs` against `shared_state_history`.
 - The ACT-604 join admits any shared-state revision at or before the cut,
   including a superseded one, and a bare state-address ref that pins no
   revision. The host supplies `information_state_context_resolver`, which

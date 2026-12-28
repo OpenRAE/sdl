@@ -152,6 +152,7 @@ const (
 
 const (
 	termParticipantJointActionRecordV1 = "participant-joint-action-record-v1"
+	termReadWrite                      = "read_write"
 	termRetry                          = "retry"
 	termWorkflow                       = "workflow"
 )

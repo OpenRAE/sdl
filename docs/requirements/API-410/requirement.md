@@ -1,12 +1,12 @@
 ---
 id: API-410
 title: "Shared Operational State And Derived Context Contracts"
-status: DRAFT
+status: ACTIVE
 type: INTERFACE
 priority: SHOULD
 wave: 3
 created_at: 2026-04-03T06:16:04.699562Z
-updated_at: 2026-11-27T00:00:00Z
+updated_at: 2026-12-28T00:00:00Z
 ---
 
 # `API-410` shared operational state and derived context contracts
@@ -29,6 +29,13 @@ Requirement inventory expansion. Shared state and derived context must be portab
   - read and write accesses with revision markers
 
   The model and the published schema both enforce the revision markers.
+  Go contract admission (`ParticipantSharedStateRecordModel`) and snapshot
+  validation use `admission.SharedStateAccessMatches` to check each access against its record.
+  Each access must name the record's `state_address`.
+  For `write` and `read_write` accesses, supplied `write_revision` values must
+  match a supplied record `revision`.
+  Digest-only alternatives and predecessor reads remain valid.
+
   `runtime-snapshot-v1` holds current records and append-only history.
   Snapshot conformance and backend apply reject unresolved or mismatched shared
   state. Backend apply also rejects rewritten history. Joint-action records
@@ -65,6 +72,7 @@ Requirement inventory expansion. Shared state and derived context must be portab
 ## Traceability
 
 - IMPLEMENTS → GITHUB_ISSUE `253` (Reconcile shared-state and derived-context contracts)
+- IMPLEMENTS → GITHUB_ISSUE `2228` (Check shared-state access addresses and write revisions outside snapshots)
 - IMPLEMENTS → SPEC `contracts/schemas/participant-runtime/participant-shared-state-record-v1.json` (Shared-state record with revision, predecessor, conflict, visibility, and access fields)
 - IMPLEMENTS → SPEC `contracts/schemas/snapshots/runtime-snapshot-v1.json` (Current shared-state records and append-only shared-state history)
 - IMPLEMENTS → SPEC `contracts/schemas/control-plane/participant-context-view-v1.json` (Derived context view with source, freshness, comparability, evidence, and limitation fields)
@@ -75,6 +83,7 @@ Requirement inventory expansion. Shared state and derived context must be portab
 - IMPLEMENTS → CODE_FILE `implementations/go/internal/contract/runtimestate/concurrency.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/participant_local.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/control_context_record.go`
+- IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/additional_models.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/participant_model_bindings.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/portable_registry.json`
 - IMPLEMENTS → CODE_FILE `implementations/go/conformance/contract.go`

@@ -1061,6 +1061,7 @@
           "implementations/architecture-api/shared/70a6d2f97159ae3415685b688dde6c4ecc8fc908a65d56d985a881a4458378cf.json",
           "implementations/architecture-api/shared/8054e1781d35ce395868ab9aec2741945ee91c726cb69ca34f1d82d4512afd1a.json",
           "implementations/architecture-api/shared/81c072c7ddc51a28b2af4e3267a8e29fdcd9f96590dfe6cc06af1d6c861b5b58.json",
+          "implementations/architecture-api/shared/83822868051e93524a172f3e79dc93200e65ac6f25f17721ca302906c6e05b80.json",
           "implementations/architecture-api/shared/859eec53de711cf23e67ae868a69b338cdae22e9b338ee701ab83f6a0902d098.json",
           "implementations/architecture-api/shared/8681b3ad61192e78cf842b7ec97401182a621b6fe7048c8acbe87b4b5cb764d8.json",
           "implementations/architecture-api/shared/8ff916b21332357c6a8e65c18cfccf8bb05620b00d21919dc2afa379b03e6392.json",
@@ -3393,7 +3394,7 @@
           "runtime"
         ],
         "existing": "implementations/go/contract/admission",
-        "existing_api_sha256": "1e894d9edceb0824c3d7ce0caa55aa51c48e2d33fe7549e9eab9ab79e8108912",
+        "existing_api_sha256": "40ea0c8c4686dc92f54721ab43af961d026adb85797ee04470fdea643a6d7ea4",
         "declarations": "implementations/architecture-api/planned/rae/contract/admission.go.txt",
         "declarations_sha256": "c9309d029bc60eb7bd7bff9fb8b70027f1f89483c177fb3df467b5be36c2ca6a"
       },
