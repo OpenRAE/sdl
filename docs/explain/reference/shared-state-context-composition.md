@@ -124,10 +124,11 @@ from the next section.
 | Binding | Checked by |
 | --- | --- |
 | A record has a revision or digest. Each access carries the revision markers its kind needs. | `ParticipantSharedStateRecordModel`, `ParticipantSharedStateAccessModel`, and the published schema |
-| A record matches its snapshot key, and each access names the record's address. Behavior and joint-action state references resolve. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate`, at backend apply and in snapshot conformance |
+| Each access names the record's state address. For `write` and `read_write` accesses, supplied `write_revision` and record `revision` values match. | Go contract admission (`ParticipantSharedStateRecordModel`, via `admission.SharedStateAccessMatches`) and snapshot shared-state validation in `implementations/go/internal/contract/runtimestate`; the published schema does not express these comparisons |
+| A record matches its snapshot key. Behavior and joint-action state references resolve. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate`, in snapshot validation and conformance |
 | Shared-state history is append-only. | The shared-state history rule in the same package, at backend apply |
 | A joint-action conflict class matches the overlapping reads and writes. | `ParticipantJointActionRecordModel` and the snapshot concurrency validator |
-| View source ids are unique, transformation inputs name declared layers, and layer refs appear in `derived_from_refs` or `source_snapshot_ref`. | `ParticipantContextViewModel` only; the published schema does not express these rules |
+| View source ids are unique, transformation inputs name declared layers, layer refs appear in `derived_from_refs` or `source_snapshot_ref`, and a `same_observation_point` layer with an `observation_point` matches the view's `observation_point`. | `ParticipantContextViewModel` through `admission.Validator` (`CheckPortable`, `Validate`) and standalone `conformance.Checker.CheckContract`; the published schema does not express these rules |
 | A stale layer names its freshness basis. Weakened comparability names a backend disclosure. A participant-visible archival source needs a view rule and a redaction policy. | `ParticipantContextViewModel` and the published schema |
 | Shared-state and view sources agree with one information state. | `admission.InformationStateContext` |
 | A runtime view names the snapshot revision it came from. An unknown participant or episode gets no view. A governed view needs exactly one audience binding. | `control.ParticipantService.ReadContext` and `GET /participants/{participant_address}/context` |
@@ -148,13 +149,13 @@ from the next section.
   or `evidence_refs` with the `logical_order_ref`, `marking_definition_refs`, or
   `evidence_refs` of the shared-state record it derives from. Only the test
   checks that the example agrees.
-- Standalone validation of a shared-state record does not compare its accesses
-  with the record. Contract admission and the published schema accept an access to another address, or a
-  `write_revision` that differs from `revision`. Only the snapshot validator
-  compares addresses, and no validator compares an access revision with the
-  record's `revision`.
-- No validator resolves `predecessor_revision_refs` against
-  `shared_state_history`.
+- The published schema alone does not compare an access's `state_address` or
+  `write_revision` with the containing record. Go contract admission and
+  snapshot validation enforce both comparisons through
+  `admission.SharedStateAccessMatches`, while retaining valid digest-only
+  alternatives and predecessor reads.
+- No validator compares access digests with the record's `digest` or resolves
+  `predecessor_revision_refs` against `shared_state_history`.
 - The ACT-604 join admits any shared-state revision at or before the cut,
   including a superseded one, and a bare state-address ref that pins no
   revision. The host supplies `information_state_context_resolver`, which
@@ -163,11 +164,25 @@ from the next section.
   joint-action records. The concurrency validator checks only the other
   direction: each state reference in a joint-action access set must name
   recorded shared state.
-- The view model does not compare the `observation_point` of a
-  `same_observation_point` layer with the view's observation point.
 - The runtime retrieval path builds one `source_snapshot` layer. Over HTTP,
   that layer is the current snapshot revision, so the runtime does not build
   views like the example.
 - A published contract does not show that a backend can compute a given view.
-  No backend conformance profile requires `participant-context-view-v1`, and
-  the conformance validator registry has no entry for it.
+  `participant-context-view-v1` is registered for standalone validation in the
+  Go contract conformance registry (`conformance.Checker.CheckContract`) and
+  the portable contract registry (`admission.PortableContract`). None of the
+  published backend conformance profiles (`full-remote-control-plane`,
+  `observability-evidence`, `operation-supervision`, `orchestration-capable`,
+  `orchestration-evaluation`, `provisioning-only`) require
+  `participant-context-view-v1`, because it is a control-plane contract and is
+  not in `backend-profile-v1`.
+- Standalone validation (`admission.Validator.CheckPortable`,
+  `admission.Validator.Validate`, and `conformance.Checker.CheckContract`)
+  checks only the view document itself: the published schema, SEM-216 local
+  invariants, source-layer bindings, and `same_observation_point`
+  observation-point agreement. Verification against external records is
+  separate: it does not resolve `source_snapshot_ref` or `derived_from_refs`
+  against external `runtime-snapshot-v1` or `participant-shared-state-record-v1`
+  records, and cross-record checks run only when another contract's trusted
+  context resolves the view (for example, `admission.InformationStateContext`
+  for `participant-information-state-record-v1`).

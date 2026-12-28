@@ -40,6 +40,7 @@
     "orchestration-plan-v1": "semantic",
     "participant-boundary-flow-policy-v1": "semantic",
     "participant-configuration-result-v1": "semantic",
+    "participant-context-view-v1": "semantic",
     "participant-control-context-asset-v1": "structural-context-required",
     "participant-control-context-change-v1": "structural-context-required",
     "participant-control-context-record-v1": "structural-context-required",

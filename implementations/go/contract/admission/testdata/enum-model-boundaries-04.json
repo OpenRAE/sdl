@@ -10752,6 +10752,8 @@
     "case_file": "cases/schema/validate/e902fa3eb59e11748c44377e6674537666be5a564ba6739e89efeea869aca5c3.json",
     "input_sha256": "467ba484a6352e0e2a81aab4ff5ce5a4c000d97f7bab373d4535136885e0342c",
     "admitted": true,
+    "local_semantics_admitted": false,
+    "local_semantics_check": "admission.SharedStateAccessMatches",
     "name": "accesses/0/state_address",
     "changes": [
       {

@@ -2,6 +2,8 @@ package runtimestate
 
 import (
 	"encoding/json"
+	"io/fs"
+	"maps"
 	"os"
 	"strings"
 	"testing"
@@ -98,4 +100,192 @@ func snapshotPairs(t *testing.T, data []byte) [][2]string {
 		pairs = append(pairs, wrap(findings)...)
 	}
 	return pairs
+}
+
+func loadSharedStateRecordFixture(t *testing.T, mutate func(record, access map[string]any)) map[string]any {
+	t.Helper()
+	raw, err := fs.ReadFile(os.DirFS("../../../../../contracts/fixtures"), "participant-runtime/participant-shared-state-record-v1/valid/serialized-service-state-commit.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var record map[string]any
+	if err := json.Unmarshal(raw, &record); err != nil {
+		t.Fatal(err)
+	}
+	if mutate != nil {
+		accesses, ok := record["accesses"].([]any)
+		if !ok || len(accesses) == 0 {
+			t.Fatal("shared-state fixture missing accesses list")
+		}
+		access, ok := accesses[0].(map[string]any)
+		if !ok {
+			t.Fatal("shared-state fixture access is not an object")
+		}
+		mutate(record, access)
+	}
+	return record
+}
+
+func sharedStateAccessSnapshot(t *testing.T, recordAddr, key string, inHistory bool, mutate func(record, access map[string]any)) []byte {
+	t.Helper()
+	if key == "" {
+		key = recordAddr
+	}
+	var doc map[string]any
+	if inHistory {
+		doc = map[string]any{
+			"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
+			"shared_state_history": map[string]any{key: []any{loadSharedStateRecordFixture(t, mutate)}},
+		}
+	} else {
+		doc = map[string]any{
+			"shared_state_records": map[string]any{key: loadSharedStateRecordFixture(t, mutate)},
+		}
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
+func TestSharedStateAccessFindings(t *testing.T) {
+	const (
+		recordAddr      = "hosts.web01.service.http"
+		recordLocator   = "runtime.snapshot.shared-state-records." + recordAddr
+		access0Locator  = recordLocator + ".accesses[0]"
+		access1Locator  = recordLocator + ".accesses[1]"
+		history0Locator = "runtime.snapshot.shared-state-history." + recordAddr + "[0].accesses[0]"
+
+		msgAddressMismatch  = "The shared state access address does not match the record state address."
+		msgRevisionMismatch = "The shared state write access revision does not match the record revision."
+		msgWriteMarkers     = "A shared state write access needs a write revision or write digest."
+		msgKeyMismatch      = "The shared state record key does not match its state address."
+	)
+
+	cases := []struct {
+		name      string
+		key       string
+		inHistory bool
+		mutate    func(record, access map[string]any)
+		expected  []Finding
+	}{
+		{
+			name:     "matching_read_write",
+			expected: []Finding{},
+		},
+		{
+			name: "matching_write",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev8"
+			},
+			expected: []Finding{},
+		},
+		{
+			name: "foreign_access_address",
+			mutate: func(_, access map[string]any) {
+				access["state_address"] = "hosts.web02.service.http"
+			},
+			expected: []Finding{{Address: access0Locator, Message: msgAddressMismatch}},
+		},
+		{
+			name: "conflicting_write_revision",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = "rev9"
+			},
+			expected: []Finding{{Address: access0Locator, Message: msgRevisionMismatch}},
+		},
+		{
+			name: "conflicting_write_only",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev9"
+			},
+			expected: []Finding{{Address: access0Locator, Message: msgRevisionMismatch}},
+		},
+		{
+			name: "foreign_address_and_conflicting_write_revision",
+			mutate: func(_, access map[string]any) {
+				access["state_address"] = "hosts.web02.service.http"
+				access["write_revision"] = "rev9"
+			},
+			expected: []Finding{
+				{Address: access0Locator, Message: msgAddressMismatch},
+				{Address: access0Locator, Message: msgRevisionMismatch},
+			},
+		},
+		{
+			name: "second_access_conflicts",
+			mutate: func(record, access map[string]any) {
+				second := maps.Clone(access)
+				second["write_revision"] = "rev9"
+				record["accesses"] = []any{access, second}
+			},
+			expected: []Finding{{Address: access1Locator, Message: msgRevisionMismatch}},
+		},
+		{
+			name: "predecessor_read",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "read"
+				access["read_revision"] = "rev7"
+				access["write_revision"] = nil
+				access["write_digest"] = nil
+			},
+			expected: []Finding{},
+		},
+		{
+			name: "digest_only_record",
+			mutate: func(record, _ map[string]any) {
+				record["revision"] = nil
+			},
+			expected: []Finding{},
+		},
+		{
+			name: "digest_only_write",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
+			},
+			expected: []Finding{},
+		},
+		{
+			name: "missing_write_markers",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
+				access["write_digest"] = nil
+			},
+			expected: []Finding{{Address: access0Locator, Message: msgWriteMarkers}},
+		},
+		{
+			name:      "history_conflicting_write_revision",
+			inHistory: true,
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = "rev9"
+			},
+			expected: []Finding{{Address: history0Locator, Message: msgRevisionMismatch}},
+		},
+		{
+			name:     "snapshot_key_mismatch",
+			key:      "hosts.web02.service.http",
+			expected: []Finding{{Address: "runtime.snapshot.shared-state-records.hosts.web02.service.http", Message: msgKeyMismatch}},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := sharedStateAccessSnapshot(t, recordAddr, tc.key, tc.inHistory, tc.mutate)
+			s, err := ParseSnapshot(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := s.SharedStateFindings()
+			if diff := cmp.Diff(tc.expected, got); diff != "" {
+				t.Errorf("SharedStateFindings mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
 }

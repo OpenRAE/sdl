@@ -1,5 +1,35 @@
 package admission
 
+func sharedStateRecordModel(v any) error {
+	record := object(v)
+	for _, item := range array(at(record, "accesses")) {
+		addressOK, revisionOK := SharedStateAccessMatches(record, object(item))
+		if !addressOK || !revisionOK {
+			return invalid()
+		}
+	}
+	return nil
+}
+
+// SharedStateAccessMatches reports whether one shared-state access names the
+// containing record's state address and, for writing accesses, matches any
+// supplied record and write revisions.
+func SharedStateAccessMatches(record, access map[string]any) (addressOK, revisionOK bool) {
+	recordAddr := stringAt(record, "state_address")
+	accessAddr := stringAt(access, "state_address")
+	addressOK = recordAddr != "" && accessAddr != "" && accessAddr == recordAddr
+	revisionOK = true
+	kind := stringAt(access, "access_kind")
+	if kind == "write" || kind == termReadWrite {
+		recordRev := stringAt(record, termRevision)
+		writeRev := stringAt(access, "write_revision")
+		if recordRev != "" && writeRev != "" {
+			revisionOK = writeRev == recordRev
+		}
+	}
+	return addressOK, revisionOK
+}
+
 func contextSourceBindings(v any) error {
 	sources := array(at(v, "source_layers"))
 	if len(rowSet(sources, termSourceID)) != len(sources) || !subset(stringsOf(at(v, "transformation", "input_source_ids")), rowSet(sources, termSourceID)) {
@@ -7,9 +37,15 @@ func contextSourceBindings(v any) error {
 	}
 	refs := set(at(v, "derived_from_refs"))
 	refs[stringAt(v, "source_snapshot_ref")] = true
+	viewPoint := at(v, "observation_point")
 	for _, source := range sources {
 		if !refs[stringAt(source, "ref")] {
 			return invalid()
+		}
+		if stringAt(source, "temporal_relation") == "same_observation_point" {
+			if layerPoint := at(source, "observation_point"); layerPoint != nil && !equal(layerPoint, viewPoint) {
+				return invalid()
+			}
 		}
 	}
 	return nil
@@ -57,7 +93,7 @@ func JointActionConflict(accesses []JointAccess) string {
 				return "write_write"
 			}
 			if overlaps(left.Writes, right.Reads) || overlaps(left.Reads, right.Writes) {
-				conflict = "read_write"
+				conflict = termReadWrite
 			}
 		}
 	}
