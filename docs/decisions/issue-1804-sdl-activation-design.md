@@ -518,7 +518,7 @@ These records bind the reviewed interface of each changed package.
 
 <!-- go-api implementations/go/internal/base/value 6bd0b44effb8e454d34053b85412eb0a8eed58085754da3a8937f815670d43c9 -->
 
-<!-- go-api implementations/go/contract/admission 1e894d9edceb0824c3d7ce0caa55aa51c48e2d33fe7549e9eab9ab79e8108912 -->
+<!-- go-api implementations/go/contract/admission 40ea0c8c4686dc92f54721ab43af961d026adb85797ee04470fdea643a6d7ea4 -->
 
 <!-- go-api implementations/go/internal/sdl/authoring 4a5e14335641c2f1da34d274f2a5a04eac85cedb0789d2ef1c7588dc6f0071cd -->
 

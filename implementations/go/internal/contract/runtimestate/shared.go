@@ -3,6 +3,8 @@ package runtimestate
 import (
 	"slices"
 	"strconv"
+
+	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 )
 
 const (
@@ -116,16 +118,17 @@ func sharedRecordFindings(locator, expected string, record map[string]any) []Fin
 			findings = append(findings, Finding{accessLocator, "A shared state access must be a mapping."})
 			continue
 		}
-		findings = append(findings, sharedAccessFindings(accessLocator, address, access)...)
+		findings = append(findings, sharedAccessFindings(accessLocator, record, access)...)
 	}
 	return findings
 }
 
-func sharedAccessFindings(locator string, address any, access map[string]any) []Finding {
+func sharedAccessFindings(locator string, record, access map[string]any) []Finding {
 	findings := []Finding{}
+	addressOK, revisionOK := admission.SharedStateAccessMatches(record, access)
 	if !nonEmpty(access["state_address"]) {
 		findings = append(findings, Finding{locator, "The shared state access needs a nonempty state address."})
-	} else if access["state_address"] != address {
+	} else if !addressOK {
 		findings = append(findings, Finding{locator, "The shared state access address does not match the record state address."})
 	}
 	kind, _ := access["access_kind"].(string)
@@ -137,6 +140,9 @@ func sharedAccessFindings(locator string, address any, access map[string]any) []
 	}
 	if kind != "read" && !nonEmpty(access["write_revision"]) && !nonEmpty(access["write_digest"]) {
 		findings = append(findings, Finding{locator, "A shared state write access needs a write revision or write digest."})
+	}
+	if !revisionOK {
+		findings = append(findings, Finding{locator, "The shared state write access revision does not match the record revision."})
 	}
 	return findings
 }

@@ -57,6 +57,8 @@ func (e *Validator) additionalModel(name string, v any) (bool, error) {
 		return true, require(at(v, "episode_state") == nil || at(v, "episode_id") != nil)
 	case termParticipantJointActionRecordV1, "ParticipantJointActionRecordModel":
 		return true, jointActionModel(v)
+	case termParticipantSharedStateRecordV1, "ParticipantSharedStateRecordModel":
+		return true, sharedStateRecordModel(v)
 	case "participant-outcome-report-v2", "ParticipantOutcomeReportV2Model":
 		return true, localOutcomeReport(v)
 	case "OutcomeInterpretationRule":
