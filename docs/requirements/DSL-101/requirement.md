@@ -66,3 +66,8 @@ Current state: implemented. Stable identifiers and parameterized values are requ
 - CONSTRAINS → SPEC `contracts/schemas/satisfiability/scenario-satisfiability-evidence-v1.json` (Admit compatible evidence variable names)
 - CONSTRAINS → SPEC `contracts/schemas/satisfiability/scenario-satisfiability-evidence-v2.json` (Admit compatible evidence variable names)
 - TESTS → TEST `implementations/go/contract/binding/satisfiability_variable_test.go` (Keep evidence name fields as strings)
+- IMPLEMENTS → GITHUB_ISSUE `2117` (Define empty variable domains across validation, binding, and old records.)
+- CONSTRAINS → SPEC `specs/sdl/variables-and-instantiation.md` (Define allowed values and saved records.)
+- CONSTRAINS → SPEC `specs/sdl/variation-points.md` (Limit point values to a variable's finite domain.)
+- TESTS → TEST `implementations/go/sdl/scenario_test.go` (Check declarations and bind root and module values.)
+- TESTS → TEST `implementations/go/sdl/emitted_snapshot_test.go` (Read old records with empty variable domains.)

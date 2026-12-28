@@ -302,3 +302,71 @@ func requireErrorCode(t *testing.T, check string, err error, want string) {
 		t.Fatalf("%s check: got %v, want code %q", check, err, want)
 	}
 }
+
+func TestHistoricalEmptyVariableDomainReadback(t *testing.T) {
+	// Fixed pre-change snapshot recorded at e109874282 (phase-fixture-valid-selected-runtime-parameter),
+	// where omitted source allowed_values normalized to an internal empty list in parameter_derivations.
+	const (
+		historicalDigest   = "sha256:748c2271fc3f1e64829b857d8b7e5926c4a65294c124b24034ad389df1438737"
+		historicalSnapshot = `{"profile":"raes-sdl-instantiated-snapshot/v2","scenario":{` +
+			`"accounts":{},"action_contracts":{},"agents":{},"assertions":{},"behavior_specifications":{},` +
+			`"clocks":{},"conditions":{},"content":{},"deployment_cells":{},"deployment_tenants":{},` +
+			`"description":"","entities":{},"events":{},"evidence_requirements":{},"features":{},` +
+			`"forwarding_agents":[],"generated_artifacts":{},"identity_domains":{},"identity_facades":{},` +
+			`"identity_forests":{},"infrastructure":{},"injects":{},` +
+			`"instantiation_provenance":{` +
+			`"authored_digest":{"algorithm":"sha256","profile":"raes-sdl-semantic/v2","value":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},` +
+			`"bindings":[{"origin":"provided","parameter":["database_name"],"value":"customer_data"}],` +
+			`"capability_constraints":[],"explicitness":[],"imports":[],` +
+			`"parameter_derivations":[{"field_pointer":"/nodes/host/runtime/database_services/0/databases/0/name",` +
+			`"segments":[{"allowed_values":[],"kind":"parameter","parameter":["database_name"],"variable_type":"string"}]}],` +
+			`"realization_constraints":[],"realization_designations":[],"selected_profile":null},` +
+			`"name":"selected-runtime-parameter",` +
+			`"nodes":{"host":{"architecture":null,"asset_value":null,"conditions":{},"description":"","endpoint_persona":null,` +
+			`"features":{},"injects":{},"os":null,"os_distribution":null,"os_version":"","resources":null,"roles":{},` +
+			`"runtime":{"app_authorizations":[],"applications":[],"container":null,` +
+			`"database_services":[{"database_service_id":"db","databases":[{"database_id":"data","description":"","name":"customer_data","origin":"unknown","schemas":[]}],` +
+			`"description":"","engine":"sqlite","grants":[],"listeners":[],"name":"","protocol":"unknown","roles":[],"service":"","settings":[],"version":""}],` +
+			`"datastore_services":[],"dependency_manifests":[],"dns_services":[],"environment":[],"environment_files":[],"file_services":[],` +
+			`"filesystem_inventory":[],"forwarding_agents":[],"identity_authorities":[],"linux_capabilities":null,"local_control_interfaces":[],` +
+			`"local_identity":null,"mail_services":[],"mounts":[],"network":null,"network_detection_engines":[],"network_sensors":[],` +
+			`"operational_policy":null,"orchestration_authorities":[],"packages":[],"platform_applications":[],"processes":[],` +
+			`"repository_state":null,"scheduled_jobs":[],"security_monitoring_managers":[],"service_listeners":[],"service_manager_units":[],` +
+			`"software_components":[],"ssh_servers":[]},"services":[],"source":null,"type":"compute"}},` +
+			`"objectives":{},"observation_boundaries":{},"outcome_interpretation_rules":{},"persistent_volumes":{},` +
+			`"propositions":{},"relationships":{},"scripts":{},"stories":{},"temporal_constraints":{},` +
+			`"time_domain_mappings":{},"time_domains":{},"time_progression_policies":{},"version":"*","workflows":{}}}`
+	)
+
+	raw := []byte(historicalSnapshot)
+	if got := digest.SHA256(raw); got != historicalDigest {
+		t.Fatalf("historical fixture digest = %s, want %s", got, historicalDigest)
+	}
+
+	restored, err := sdl.AdmitSnapshotWithContext(t.Context(), raw, historicalDigest)
+	if err != nil {
+		t.Fatalf("historical empty-domain snapshot refused: %v", err)
+	}
+	const targetPointer = "/nodes/host/runtime/database_services/0/databases/0/name"
+	if got := string(snapshotTestJSON(t, documentValue(t, restored.Document(), targetPointer))); got != `"customer_data"` {
+		t.Errorf("%s = %s, want %q", targetPointer, got, "customer_data")
+	}
+	if got := string(snapshotTestJSON(t, documentValue(t, restored.Document(), "/instantiation_provenance/bindings/0/value"))); got != `"customer_data"` {
+		t.Errorf("binding value = %s, want %q", got, "customer_data")
+	}
+	again, err := sdl.CanonicalBytes(restored)
+	if err != nil || !bytes.Equal(again, raw) {
+		t.Errorf("restored historical snapshot changed canonical bytes: %v", err)
+	}
+	if _, staleErr := sdl.AdmitSnapshotWithContext(t.Context(), raw, "sha256:"+strings.Repeat("0", 64)); staleErr == nil {
+		t.Fatal("stale digest accepted for historical snapshot")
+	}
+
+	// Negative control: a contradictory nonempty retained domain with a valid recomputed digest must fail admission.
+	contradictory, err := canonjson.JCS(bytes.Replace(raw, []byte(`"allowed_values":[]`), []byte(`"allowed_values":["other_data"]`), 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sdl.AdmitSnapshotWithContext(t.Context(), contradictory, digest.SHA256(contradictory))
+	requireErrorCode(t, "contradictory historical domain", err, "sdl-model-invalid")
+}

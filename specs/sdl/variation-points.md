@@ -71,9 +71,10 @@ Numeric intervals MUST have ordered bounds. An integer interval MUST have
 integral endpoints and contain at least one integer after endpoint closure is
 applied. A zero-width interval MUST be closed at both ends.
 
-A parameter domain MUST match its variable type. When the variable has
-`allowed_values`, the point domain MUST be a subset of those values. A
-logical-timing domain MUST match the owning field's scalar type and unit.
+A parameter domain MUST match its variable type. When the variable has a
+nonempty `allowed_values` list, the point domain MUST be a subset of those
+values. A variation point's own domain cannot be empty. A logical-timing domain
+MUST match the owning field's scalar type and unit.
 
 ## 4. Typed target slots
 

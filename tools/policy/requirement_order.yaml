@@ -531,6 +531,7 @@ ownership:
     - implementations/go/sdl
     - implementations/go/contract/binding
     - implementations/go/internal/contract/corpus
+    - implementations/go/internal/app/resources/data/0000
     - implementations/go/contract/admission/testdata/expanded-model-inputs.json
     - implementations/go/contract/admission/testdata/enum-model-boundaries-06.json
     - implementations/go/contract/admission/testdata/full-admission-cases-01.json
@@ -544,6 +545,7 @@ ownership:
     - docs/develop/go-architecture.md
     - docs/decisions/issue-2116-numeric-parameter-derivations-design.md
     - docs/governance/requirement-scopes/2116.json
+    - docs/governance/requirement-scopes/2117.json
     - docs/migration/README.md
     - docs/migration/progressive-semantics.md
     - specs/evolution/progressive-semantics.md

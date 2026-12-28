@@ -2826,7 +2826,9 @@ variables:
     required: false
 ```
 
-Variables are referenced as `${var_name}` in other sections. They are **not resolved at parse time** — resolution happens at instantiation.
+Variables are referenced as `${var_name}` in other sections. Standalone parsing
+does not resolve them: root variables resolve at instantiation, and module
+parameters bind during module composition.
 
 Full-value placeholders are currently supported in these fields:
 
@@ -2853,7 +2855,13 @@ parse time.
 
 Think of variables as parameterizing **properties of declared objects**, not the object graph itself. For example, a node's hostname, a content file's text, or a subnet CIDR may be variable-backed, while top-level identifiers like `nodes.web`, `features.nginx`, or `accounts.domain-admin` must remain literal.
 
-`default` and every entry in `allowed_values` must match the declared `type`. If `allowed_values` is provided, `default` must be one of those values.
+`default` and every entry in `allowed_values` must match the declared `type`.
+Omitting `allowed_values` or setting `allowed_values: []` imposes no membership
+restriction within `type`. When `allowed_values` is nonempty, `default` and
+every supplied value (including module parameters authorized by
+`module.parameters`) must be a member of that list. For an integer variable `v`
+with `default: 2`, omitting `allowed_values` or writing `allowed_values: []`
+accepts `2` and `3`, whereas `allowed_values: [2]` accepts `2` and rejects `3`.
 
 ---
 
