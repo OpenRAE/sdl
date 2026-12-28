@@ -211,7 +211,7 @@ func persistentVolume(v any) error {
 	}
 	writers := map[string]bool{}
 	for _, consumer := range consumers {
-		if stringAt(consumer, "access_mode") == "read_write" {
+		if stringAt(consumer, "access_mode") == termReadWrite {
 			writers[stringAt(consumer, termNode)] = true
 		}
 	}

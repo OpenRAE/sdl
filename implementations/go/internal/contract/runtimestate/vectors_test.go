@@ -2,9 +2,9 @@ package runtimestate
 
 import (
 	"encoding/json"
+	"io/fs"
 	"maps"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -104,8 +104,7 @@ func snapshotPairs(t *testing.T, data []byte) [][2]string {
 
 func loadSharedStateRecordFixture(t *testing.T, mutate func(record, access map[string]any)) map[string]any {
 	t.Helper()
-	path := filepath.Join("..", "..", "..", "..", "..", "contracts", "fixtures", "participant-runtime", "participant-shared-state-record-v1", "valid", "serialized-service-state-commit.json")
-	raw, err := os.ReadFile(path)
+	raw, err := fs.ReadFile(os.DirFS("../../../../../contracts/fixtures"), "participant-runtime/participant-shared-state-record-v1/valid/serialized-service-state-commit.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,8 +113,14 @@ func loadSharedStateRecordFixture(t *testing.T, mutate func(record, access map[s
 		t.Fatal(err)
 	}
 	if mutate != nil {
-		accesses := record["accesses"].([]any)
-		access := accesses[0].(map[string]any)
+		accesses, ok := record["accesses"].([]any)
+		if !ok || len(accesses) == 0 {
+			t.Fatal("shared-state fixture missing accesses list")
+		}
+		access, ok := accesses[0].(map[string]any)
+		if !ok {
+			t.Fatal("shared-state fixture access is not an object")
+		}
 		mutate(record, access)
 	}
 	return record
@@ -136,78 +141,55 @@ func TestSharedStateAccessFindings(t *testing.T) {
 	)
 
 	cases := []struct {
-		name     string
-		build    func(t *testing.T) map[string]any
-		expected []Finding
+		name      string
+		key       string
+		inHistory bool
+		mutate    func(record, access map[string]any)
+		expected  []Finding
 	}{
 		{
-			name: "matching_read_write",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
-				}
-			},
+			name:     "matching_read_write",
 			expected: []Finding{},
 		},
 		{
 			name: "matching_write",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["access_kind"] = "write"
-						access["read_revision"] = nil
-						access["read_digest"] = nil
-						access["write_revision"] = "rev8"
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev8"
 			},
 			expected: []Finding{},
 		},
 		{
 			name: "foreign_access_address",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["state_address"] = "hosts.web02.service.http"
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["state_address"] = "hosts.web02.service.http"
 			},
 			expected: []Finding{{Address: access0Locator, Message: msgAddressMismatch}},
 		},
 		{
 			name: "conflicting_write_revision",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["write_revision"] = "rev9"
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = "rev9"
 			},
 			expected: []Finding{{Address: access0Locator, Message: msgRevisionMismatch}},
 		},
 		{
 			name: "conflicting_write_only",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["access_kind"] = "write"
-						access["read_revision"] = nil
-						access["read_digest"] = nil
-						access["write_revision"] = "rev9"
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev9"
 			},
 			expected: []Finding{{Address: access0Locator, Message: msgRevisionMismatch}},
 		},
 		{
 			name: "foreign_address_and_conflicting_write_revision",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["state_address"] = "hosts.web02.service.http"
-						access["write_revision"] = "rev9"
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["state_address"] = "hosts.web02.service.http"
+				access["write_revision"] = "rev9"
 			},
 			expected: []Finding{
 				{Address: access0Locator, Message: msgAddressMismatch},
@@ -216,91 +198,78 @@ func TestSharedStateAccessFindings(t *testing.T) {
 		},
 		{
 			name: "second_access_conflicts",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(record, access map[string]any) {
-						second := maps.Clone(access)
-						second["write_revision"] = "rev9"
-						record["accesses"] = []any{access, second}
-					})},
-				}
+			mutate: func(record, access map[string]any) {
+				second := maps.Clone(access)
+				second["write_revision"] = "rev9"
+				record["accesses"] = []any{access, second}
 			},
 			expected: []Finding{{Address: access1Locator, Message: msgRevisionMismatch}},
 		},
 		{
 			name: "predecessor_read",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["access_kind"] = "read"
-						access["read_revision"] = "rev7"
-						access["write_revision"] = nil
-						access["write_digest"] = nil
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "read"
+				access["read_revision"] = "rev7"
+				access["write_revision"] = nil
+				access["write_digest"] = nil
 			},
 			expected: []Finding{},
 		},
 		{
 			name: "digest_only_record",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(record, _ map[string]any) {
-						record["revision"] = nil
-					})},
-				}
+			mutate: func(record, _ map[string]any) {
+				record["revision"] = nil
 			},
 			expected: []Finding{},
 		},
 		{
 			name: "digest_only_write",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["write_revision"] = nil
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
 			},
 			expected: []Finding{},
 		},
 		{
 			name: "missing_write_markers",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["write_revision"] = nil
-						access["write_digest"] = nil
-					})},
-				}
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
+				access["write_digest"] = nil
 			},
 			expected: []Finding{{Address: access0Locator, Message: msgWriteMarkers}},
 		},
 		{
-			name: "history_conflicting_write_revision",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
-					"shared_state_history": map[string]any{recordAddr: []any{loadSharedStateRecordFixture(t, func(_, access map[string]any) {
-						access["write_revision"] = "rev9"
-					})}},
-				}
+			name:      "history_conflicting_write_revision",
+			inHistory: true,
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = "rev9"
 			},
 			expected: []Finding{{Address: history0Locator, Message: msgRevisionMismatch}},
 		},
 		{
-			name: "snapshot_key_mismatch",
-			build: func(t *testing.T) map[string]any {
-				return map[string]any{
-					"shared_state_records": map[string]any{"hosts.web02.service.http": loadSharedStateRecordFixture(t, nil)},
-				}
-			},
+			name:     "snapshot_key_mismatch",
+			key:      "hosts.web02.service.http",
 			expected: []Finding{{Address: "runtime.snapshot.shared-state-records.hosts.web02.service.http", Message: msgKeyMismatch}},
 		},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			raw, err := json.Marshal(tc.build(t))
+			key := tc.key
+			if key == "" {
+				key = recordAddr
+			}
+			var doc map[string]any
+			if tc.inHistory {
+				doc = map[string]any{
+					"shared_state_records": map[string]any{recordAddr: loadSharedStateRecordFixture(t, nil)},
+					"shared_state_history": map[string]any{key: []any{loadSharedStateRecordFixture(t, tc.mutate)}},
+				}
+			} else {
+				doc = map[string]any{
+					"shared_state_records": map[string]any{key: loadSharedStateRecordFixture(t, tc.mutate)},
+				}
+			}
+			raw, err := json.Marshal(doc)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -20,7 +20,7 @@ func SharedStateAccessMatches(record, access map[string]any) (addressOK, revisio
 	addressOK = recordAddr != "" && accessAddr != "" && accessAddr == recordAddr
 	revisionOK = true
 	kind := stringAt(access, "access_kind")
-	if kind == "write" || kind == "read_write" {
+	if kind == "write" || kind == termReadWrite {
 		recordRev := stringAt(record, termRevision)
 		writeRev := stringAt(access, "write_revision")
 		if recordRev != "" && writeRev != "" {
@@ -87,7 +87,7 @@ func JointActionConflict(accesses []JointAccess) string {
 				return "write_write"
 			}
 			if overlaps(left.Writes, right.Reads) || overlaps(left.Reads, right.Writes) {
-				conflict = "read_write"
+				conflict = termReadWrite
 			}
 		}
 	}

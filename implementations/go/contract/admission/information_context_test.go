@@ -53,8 +53,14 @@ func sharedStateFixtureRecord(t *testing.T, mutate func(record, access map[strin
 	t.Helper()
 	record := fixtureObject(t, "fixtures/participant-runtime/participant-shared-state-record-v1/valid/serialized-service-state-commit.json")
 	if mutate != nil {
-		accesses := record["accesses"].([]any)
-		access := accesses[0].(map[string]any)
+		accesses, ok := record["accesses"].([]any)
+		if !ok || len(accesses) == 0 {
+			t.Fatal("shared-state fixture missing accesses list")
+		}
+		access, ok := accesses[0].(map[string]any)
+		if !ok {
+			t.Fatal("shared-state fixture access is not an object")
+		}
 		mutate(record, access)
 	}
 	return record
