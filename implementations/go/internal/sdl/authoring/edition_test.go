@@ -93,7 +93,7 @@ func TestEditionValidateDispatchesOnSelection(t *testing.T) {
 	// before running progressive v2 semantic checks.
 	broken := *doc
 	broken.edition = "unsupported/v99"
-	if _, _, err := parser.Validate(&broken); err == nil {
+	if _, _, err = parser.Validate(&broken); err == nil {
 		t.Fatal("Validate succeeded with unsupported edition dispatch value")
 	}
 

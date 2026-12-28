@@ -162,9 +162,7 @@ func (c *composition) edge(ctx context.Context, parent, decl map[string]any, imp
 	if err != nil {
 		return err
 	}
-	parentSelection, parentErr := selectConcreteEdition(parent)
-	childSelection, childErr := selectConcreteEdition(value)
-	if parentErr != nil || childErr != nil || parentSelection != childSelection {
+	if !sameConcreteEdition(parent, value) {
 		return importError("revision-mismatch")
 	}
 	expanded, err := c.expand(ctx, child, value, name, depth+1)

@@ -76,3 +76,9 @@ func selectConcreteEdition(payload map[string]any) (editionSelection, error) {
 	revVal, hasRev := payload[semanticRevisionField]
 	return admitSelectedEdition(hasEdition && editionVal != nil, editionVal, hasRev && revVal != nil, revVal)
 }
+
+func sameConcreteEdition(parent, child map[string]any) bool {
+	parentSel, parentErr := selectConcreteEdition(parent)
+	childSel, childErr := selectConcreteEdition(child)
+	return parentErr == nil && childErr == nil && parentSel == childSel
+}

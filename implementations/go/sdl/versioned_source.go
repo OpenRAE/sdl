@@ -98,11 +98,12 @@ func carriedVersionSelector(fields map[string]any) (any, bool, error) {
 
 func checkRevisionSelection(carried any, carriedPresent bool, selection RevisionSelection, identity string) error {
 	selected := carried
-	if !carriedPresent {
+	switch {
+	case !carriedPresent:
 		selected = selection.SemanticRevision
-	} else if carried != CurrentSemanticRevision {
+	case carried != CurrentSemanticRevision:
 		return fault.New(fault.InvalidInput, "sdl-semantic-revision-unsupported", nil)
-	} else if selection.SemanticRevision != "" && carried != selection.SemanticRevision {
+	case selection.SemanticRevision != "" && carried != selection.SemanticRevision:
 		return fault.New(fault.InvalidInput, "sdl-semantic-revision-disagreement", nil)
 	}
 	if selected != CurrentSemanticRevision {

@@ -304,6 +304,8 @@ func composeChecked(data []byte, options Options) (*Document, error) {
 	return document, nil
 }
 
+const migrationAccept = "accept"
+
 func revisionMatches(root *node, revision string, options Options) bool {
 	if root.kind != 'm' {
 		return false
@@ -315,7 +317,7 @@ func revisionMatches(root *node, revision string, options Options) bool {
 		if !ok {
 			continue
 		}
-		if options.MigrationPolicy == "accept" {
+		if options.MigrationPolicy == migrationAccept {
 			key = canonical(key, options.KeyScope)
 		}
 		if key == "semantic_revision" || key == "edition" {
@@ -344,7 +346,7 @@ func prepare(data []byte, options Options) error {
 	if strings.TrimSpace(string(data)) == "" {
 		return &parseError{}
 	}
-	if options.MigrationPolicy != "reject" && options.MigrationPolicy != "accept" {
+	if options.MigrationPolicy != "reject" && options.MigrationPolicy != migrationAccept {
 		return failure("sdl.migration_policy", startRange(), options)
 	}
 	if options.SourceFormat != "sdl-yaml/v1" {
