@@ -109,39 +109,25 @@ func (v *semanticIntentVisitor) visit(frame semanticIntentFrame) (*ExplicitnessR
 	} // Root models have no classification record.
 	return v.scalar(frame, rawSchema)
 }
+
+//nolint:nilnil // Atomic descendants emit no explicitness record; absence is a successful walk.
 func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[string]any) (*ExplicitnessRecord, error) {
 	presentation, model := v.model.parser.lookupLayout(v.model.document.contract, frame.pointer)
 	keys := v.model.keys(frame.tokens...)
 	if model {
 		keys = intentSuppliedFields(presentation, data)
 	}
-	var exactExtension bool
-	if !frame.atomic {
-		var err error
-		exactExtension, err = intentExactExtension(frame)
-		if err != nil {
-			return nil, err
-		}
+	exactExtension, err := mappingExactExtension(frame)
+	if err != nil {
+		return nil, err
 	}
 	var children []ExplicitnessRecord
 	for _, field := range keys {
-		child, err := v.childFrame(frame, presentation, field, data[field])
-		if err != nil {
-			return nil, err
-		}
-		if !frame.atomic && intentOmitted(presentation, field, data[field]) {
-			v.omitted[child.path] = true
-		}
-		record, err := v.visit(child)
+		record, err := v.mappingChild(frame, presentation, field, data[field], exactExtension)
 		if err != nil {
 			return nil, err
 		}
 		if record != nil {
-			if exactExtension && field == "record_type" && len(record.Variables) == 0 {
-				record.Classification = exactTerm
-				record.Reason = "owning model supplies exact extension identity"
-				v.record(*record)
-			}
 			children = append(children, *record)
 		}
 	}
@@ -149,6 +135,33 @@ func (v *semanticIntentVisitor) mapping(frame semanticIntentFrame, data map[stri
 		return nil, nil
 	}
 	return v.container(frame.path, children), nil
+}
+
+func mappingExactExtension(frame semanticIntentFrame) (bool, error) {
+	if frame.atomic {
+		return false, nil
+	}
+	return intentExactExtension(frame)
+}
+
+func (v *semanticIntentVisitor) mappingChild(frame semanticIntentFrame, presentation layout, field string, value any, exactExtension bool) (*ExplicitnessRecord, error) {
+	child, err := v.childFrame(frame, presentation, field, value)
+	if err != nil {
+		return nil, err
+	}
+	if !frame.atomic && intentOmitted(presentation, field, value) {
+		v.omitted[child.path] = true
+	}
+	record, err := v.visit(child)
+	if err != nil {
+		return nil, err
+	}
+	if record != nil && exactExtension && field == "record_type" && len(record.Variables) == 0 {
+		record.Classification = exactTerm
+		record.Reason = "owning model supplies exact extension identity"
+		v.record(*record)
+	}
+	return record, nil
 }
 func intentSuppliedFields(presentation layout, data map[string]any) []string {
 	var keys []string
@@ -203,6 +216,7 @@ func (v *semanticIntentVisitor) childFrame(frame semanticIntentFrame, presentati
 	return child, nil
 }
 
+//nolint:nilnil // Atomic descendants emit no explicitness record; absence is a successful walk.
 func (v *semanticIntentVisitor) sequence(frame semanticIntentFrame, data []any) (*ExplicitnessRecord, error) {
 	children := make([]ExplicitnessRecord, 0, len(data))
 	itemPolicy := childPolicy(frame.policy.Items)
@@ -258,46 +272,58 @@ func intentRank(classification string) int {
 }
 func (v *semanticIntentVisitor) scalar(frame semanticIntentFrame, rawSchema map[string]any) (*ExplicitnessRecord, error) {
 	if frame.atomic {
-		if text, ok := frame.data.(string); ok && len(semanticVariableNames(text)) > 0 {
-			ref := semanticString{path: frame.path, value: text, variableDefinition: frame.variableDefinition, atomic: true}
-			if !frame.variableDefinition {
-				accepted, err := v.destinationTypes(frame, rawSchema)
-				if err != nil {
-					return nil, err
-				}
-				ref.acceptedTypes = accepted
-				ref.typed = true
-			}
-			v.references = append(v.references, ref)
-		}
-		return nil, nil
+		return nil, v.atomicScalar(frame, rawSchema)
 	}
 	record := ExplicitnessRecord{Path: frame.path, Classification: exactTerm, Provenance: authorDeclared, Reason: "authored concrete value", Variables: []string{}}
 	if text, ok := frame.data.(string); ok {
-		record.Variables = append(record.Variables, semanticVariableNames(text)...)
-		ref := semanticString{path: frame.path, value: text, variableDefinition: frame.variableDefinition}
-		if len(record.Variables) > 0 && !frame.variableDefinition {
-			accepted, err := v.destinationTypes(frame, rawSchema)
-			if err != nil {
-				return nil, err
-			}
-			ref.acceptedTypes = accepted
-			ref.typed = true
-		}
-		v.references = append(v.references, ref)
-		if len(record.Variables) > 0 {
-			record.Classification = "constrained"
-			record.Reason = v.variableReason(frame.path, record.Variables)
-		} else if slices.Contains(frame.policy.ExplicitnessEnums, text) {
-			if text == "unknown" || text == "other" {
-				v.sentinels[jsonpointer.FromTokens(frame.tokens)] = true
-			}
-			record.Classification = openTerm
-			record.Reason = "open taxonomy sentinel"
+		if err := v.scalarText(frame, rawSchema, text, &record); err != nil {
+			return nil, err
 		}
 	}
 	v.record(record)
 	return &record, nil
+}
+
+func (v *semanticIntentVisitor) atomicScalar(frame semanticIntentFrame, rawSchema map[string]any) error {
+	text, ok := frame.data.(string)
+	if !ok || len(semanticVariableNames(text)) == 0 {
+		return nil
+	}
+	return v.appendPlaceholderReference(frame, rawSchema, text, true)
+}
+
+func (v *semanticIntentVisitor) scalarText(frame semanticIntentFrame, rawSchema map[string]any, text string, record *ExplicitnessRecord) error {
+	record.Variables = append(record.Variables, semanticVariableNames(text)...)
+	if err := v.appendPlaceholderReference(frame, rawSchema, text, len(record.Variables) > 0); err != nil {
+		return err
+	}
+	if len(record.Variables) > 0 {
+		record.Classification = "constrained"
+		record.Reason = v.variableReason(frame.path, record.Variables)
+		return nil
+	}
+	if slices.Contains(frame.policy.ExplicitnessEnums, text) {
+		if text == "unknown" || text == "other" {
+			v.sentinels[jsonpointer.FromTokens(frame.tokens)] = true
+		}
+		record.Classification = openTerm
+		record.Reason = "open taxonomy sentinel"
+	}
+	return nil
+}
+
+func (v *semanticIntentVisitor) appendPlaceholderReference(frame semanticIntentFrame, rawSchema map[string]any, text string, hasVariables bool) error {
+	ref := semanticString{path: frame.path, value: text, variableDefinition: frame.variableDefinition, atomic: frame.atomic}
+	if hasVariables && !frame.variableDefinition {
+		accepted, err := v.destinationTypes(frame, rawSchema)
+		if err != nil {
+			return err
+		}
+		ref.acceptedTypes = accepted
+		ref.typed = true
+	}
+	v.references = append(v.references, ref)
+	return nil
 }
 
 func (v *semanticIntentVisitor) record(record ExplicitnessRecord) {

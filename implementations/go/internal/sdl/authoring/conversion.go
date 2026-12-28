@@ -47,7 +47,7 @@ func (w *normalizer) convert(schema map[string]any, value any, policy scalarPoli
 	return value, nil
 }
 func (w *normalizer) operation(schema map[string]any, value any, operation string, policy scalarPolicy) (any, error) {
-	if operation == "strings" {
+	if operation == stringsOperation {
 		if value == nil {
 			return []any{}, nil
 		}
@@ -105,15 +105,15 @@ func (w *normalizer) scalarOperation(schema map[string]any, value any, operation
 		return w.capability(value)
 	case "http-method":
 		return httpMethod(value, policy.Members), nil
-	case "enum", "vocabulary":
-		return w.enum(schema, value, operation == "vocabulary", policy)
+	case enumOperation, vocabularyOperation:
+		return w.enum(schema, value, operation == vocabularyOperation, policy)
 	case integerType:
 		return normalizeInteger(value, true)
 	case numberType:
 		return normalizeFloat(value)
 	case booleanType:
 		return normalizeBoolean(value, true)
-	case "ram":
+	case ramOperation:
 		return ram(value)
 	case "duration":
 		return duration(value)

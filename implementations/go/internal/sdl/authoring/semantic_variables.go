@@ -147,28 +147,29 @@ func (m *semanticModel) checkVariables(c *semanticCollector) error {
 		return err
 	}
 	for _, leaf := range m.intent.references {
-		if leaf.variableDefinition {
-			continue
-		}
-		whole := variable(leaf.value)
-		for _, name := range semanticVariableNames(leaf.value) {
-			if !m.definitions[variablesSection][name] {
-				if !leaf.atomic {
-					c.report(semanticOwner{}, fmt.Sprintf("Undefined variable '%s' referenced at '%s'", name, leaf.path))
-				}
-				continue
-			}
-			if !leaf.typed {
-				continue
-			}
-			decl, known := m.variationVariables[name]
-			if !known {
-				continue
-			}
-			m.checkVariableType(c, leaf, name, decl.Type, whole)
+		if !leaf.variableDefinition {
+			m.checkVariableLeaf(c, leaf)
 		}
 	}
 	return nil
+}
+
+func (m *semanticModel) checkVariableLeaf(c *semanticCollector, leaf semanticString) {
+	whole := variable(leaf.value)
+	for _, name := range semanticVariableNames(leaf.value) {
+		if !m.definitions[variablesSection][name] {
+			if !leaf.atomic {
+				c.report(semanticOwner{}, fmt.Sprintf("Undefined variable '%s' referenced at '%s'", name, leaf.path))
+			}
+			continue
+		}
+		if !leaf.typed {
+			continue
+		}
+		if decl, known := m.variationVariables[name]; known {
+			m.checkVariableType(c, leaf, name, decl.Type, whole)
+		}
+	}
 }
 
 func (m *semanticModel) checkDeclaredVariableTypes(c *semanticCollector) error {
@@ -235,7 +236,7 @@ func inheritContainerConvert(parent, child []string) []string {
 	}
 	var inherited []string
 	for _, op := range parent {
-		if op == "strings" {
+		if op == stringsOperation {
 			continue
 		}
 		inherited = append(inherited, op)
@@ -264,14 +265,14 @@ func convertVariableTypes(ops []string) (variableTypeMask, bool) {
 		case booleanType:
 			mask |= varTypeBoolean
 			constrained = true
-		case "ram", "limit":
+		case ramOperation, "limit":
 			mask |= varTypeInteger | varTypeString
 			constrained = true
 		case "duration":
 			mask |= varTypeInteger | varTypeNumber | varTypeString
 			constrained = true
-		case "normalize", "account-vocabulary", "capability", "http-method", "enum", "vocabulary",
-			architectureField, "distribution", "os-version", "strings":
+		case "normalize", "account-vocabulary", "capability", "http-method", enumOperation, vocabularyOperation,
+			architectureField, "distribution", "os-version", stringsOperation:
 			mask |= varTypeString
 			constrained = true
 		}
@@ -314,55 +315,80 @@ func schemaVariableTypes(w *normalizer, schema map[string]any, depth int) (varia
 		return schemaVariableTypes(w, resolved, depth+1)
 	}
 	if branches := alternatives(schema); len(branches) > 0 {
-		var mask variableTypeMask
-		constrained := false
-		for _, item := range branches {
-			branchMask, branchConstrained, err := schemaVariableTypes(w, object(item), depth+1)
-			if err != nil {
-				return 0, false, err
-			}
-			if branchConstrained {
-				mask |= branchMask
-				constrained = true
-			}
-		}
-		return mask, constrained, nil
+		return schemaAlternativesTypes(w, branches, depth)
 	}
 	if allOf := array(schema["allOf"]); len(allOf) > 0 {
-		mask := varTypeAll
-		constrained := false
-		for _, item := range allOf {
-			branchMask, branchConstrained, err := schemaVariableTypes(w, object(item), depth+1)
-			if err != nil {
-				return 0, false, err
-			}
-			if branchConstrained {
-				mask &= branchMask
-				constrained = true
-			}
-		}
-		if !constrained {
-			return varTypeAll, false, nil
-		}
-		return mask, true, nil
+		return schemaAllOfTypes(w, allOf, depth)
 	}
+	return schemaLeafVariableTypes(schema), schemaHasLeafConstraint(schema), nil
+}
+
+func schemaAlternativesTypes(w *normalizer, branches []any, depth int) (variableTypeMask, bool, error) {
+	var mask variableTypeMask
+	constrained := false
+	for _, item := range branches {
+		branchMask, branchConstrained, err := schemaVariableTypes(w, object(item), depth+1)
+		if err != nil {
+			return 0, false, err
+		}
+		if branchConstrained {
+			mask |= branchMask
+			constrained = true
+		}
+	}
+	return mask, constrained, nil
+}
+
+func schemaAllOfTypes(w *normalizer, allOf []any, depth int) (variableTypeMask, bool, error) {
+	mask := varTypeAll
+	constrained := false
+	for _, item := range allOf {
+		branchMask, branchConstrained, err := schemaVariableTypes(w, object(item), depth+1)
+		if err != nil {
+			return 0, false, err
+		}
+		if branchConstrained {
+			mask &= branchMask
+			constrained = true
+		}
+	}
+	if !constrained {
+		return varTypeAll, false, nil
+	}
+	return mask, true, nil
+}
+
+func schemaHasLeafConstraint(schema map[string]any) bool {
+	if _, hasConst := schema["const"]; hasConst {
+		return true
+	}
+	if len(array(schema["enum"])) > 0 {
+		return true
+	}
+	if _, hasType := schema[termType]; hasType {
+		return true
+	}
+	return schema["properties"] != nil || schema["items"] != nil
+}
+
+func schemaLeafVariableTypes(schema map[string]any) variableTypeMask {
 	if value, hasConst := schema["const"]; hasConst {
-		return literalVariableType(value), true, nil
+		return literalVariableType(value)
 	}
 	if values := array(schema["enum"]); len(values) > 0 {
 		var mask variableTypeMask
 		for _, value := range values {
 			mask |= literalVariableType(value)
 		}
-		return mask, true, nil
+		return mask
 	}
 	if rawType, hasType := schema[termType]; hasType {
-		return schemaTypeKeyword(rawType), true, nil
+		return schemaTypeKeyword(rawType)
 	}
 	if schema["properties"] != nil || schema["items"] != nil {
-		return 0, true, nil
+		return 0
 	}
-	return varTypeAll, false, nil
+	return varTypeAll
 }
 
 func schemaTypeKeyword(raw any) variableTypeMask {

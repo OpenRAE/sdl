@@ -94,7 +94,7 @@ func (d semanticVariationDomain) finite() ([]any, bool) {
 	switch d.Kind {
 	case exactTerm:
 		return []any{variationScalar(d.Value)}, true
-	case "enum":
+	case enumOperation:
 		values := make([]any, len(d.Values))
 		for i, raw := range d.Values {
 			values[i] = variationScalar(raw)

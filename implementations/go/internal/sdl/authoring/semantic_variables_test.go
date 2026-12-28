@@ -317,8 +317,12 @@ conditions:
 }
 
 func TestSemanticVariableInterpolation(t *testing.T) {
-	t.Run("embedded scalar variables allowed in string field", func(t *testing.T) {
-		yamlSource := `
+	t.Run("embedded scalar variables allowed in string field", testEmbeddedScalarsInString)
+	t.Run("embedded interpolation rejected for integer-only destination", testEmbeddedInterpolationInInteger)
+}
+
+func testEmbeddedScalarsInString(t *testing.T) {
+	yamlSource := `
 name: variable-types-embed-ok
 description: 'host-${label}-${idx}-${ratio}-${flag}-${label}'
 variables:
@@ -337,47 +341,46 @@ nodes:
       cpu: 1
       ram: 512 MiB
 `
-		admitted, _, err := decodeAndValidate(t, yamlSource)
-		if err != nil || admitted == nil {
-			t.Fatalf("expected embedded scalar interpolation in string field to pass, got %v", err)
-		}
-	})
+	admitted, _, err := decodeAndValidate(t, yamlSource)
+	if err != nil || admitted == nil {
+		t.Fatalf("expected embedded scalar interpolation in string field to pass, got %v", err)
+	}
+}
 
-	t.Run("embedded interpolation rejected for integer-only destination", func(t *testing.T) {
-		for _, tc := range []struct {
-			name  string
-			value string
-		}{
-			{name: "prefix interpolation", value: "prefix-${n}"},
-			{name: "adjacent repeated tokens", value: "${n}${n}"},
-			{name: "trailing whitespace", value: "${n} "},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				c := &semanticCollector{}
-				m := &semanticModel{}
-				leaf := semanticString{
-					path:          "infrastructure.web.count",
-					value:         tc.value,
-					acceptedTypes: varTypeInteger,
-					typed:         true,
-				}
-				whole := variable(leaf.value)
-				if whole {
-					t.Fatalf("expected %q to be classified as embedded interpolation, not whole placeholder", tc.value)
-				}
-				for _, name := range semanticVariableNames(leaf.value) {
-					m.checkVariableType(c, leaf, name, integerType, whole)
-				}
-				if len(c.errors) != 1 {
-					t.Fatalf("expected 1 finding, got %d: %+v", len(c.errors), c.errors)
-				}
-				want := "Variable 'n' of type 'integer' is incompatible with field 'infrastructure.web.count' of type 'integer'"
-				if c.errors[0].Message != want {
-					t.Fatalf("finding = %q; want %q", c.errors[0].Message, want)
-				}
-			})
-		}
-	})
+func testEmbeddedInterpolationInInteger(t *testing.T) {
+	cases := []struct {
+		name  string
+		value string
+	}{
+		{name: "prefix interpolation", value: "prefix-${n}"},
+		{name: "adjacent repeated tokens", value: "${n}${n}"},
+		{name: "trailing whitespace", value: "${n} "},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) { assertEmbeddedIntegerRejected(t, tc.value) })
+	}
+}
+
+func assertEmbeddedIntegerRejected(t *testing.T, value string) {
+	t.Helper()
+	c := &semanticCollector{}
+	m := &semanticModel{}
+	leaf := semanticString{
+		path:          "infrastructure.web.count",
+		value:         value,
+		acceptedTypes: varTypeInteger,
+		typed:         true,
+	}
+	if variable(leaf.value) {
+		t.Fatalf("expected %q to be classified as embedded interpolation, not whole placeholder", value)
+	}
+	for _, name := range semanticVariableNames(leaf.value) {
+		m.checkVariableType(c, leaf, name, integerType, false)
+	}
+	want := "Variable 'n' of type 'integer' is incompatible with field 'infrastructure.web.count' of type 'integer'"
+	if len(c.errors) != 1 || c.errors[0].Message != want {
+		t.Fatalf("findings = %+v; want single finding %q", c.errors, want)
+	}
 }
 
 func TestSemanticVariableNestedFields(t *testing.T) {
@@ -579,8 +582,13 @@ events:
 }
 
 func TestSemanticVariableDiagnostics(t *testing.T) {
-	t.Run("undefined variable reports only undefined finding and no secondary mismatch", func(t *testing.T) {
-		yamlSource := `
+	t.Run("undefined variable reports only undefined finding and no secondary mismatch", testUndefinedVariableNoSecondaryMismatch)
+	t.Run("metadata, fault category, deterministic order, and sensitive value redaction", testDiagnosticMetadataAndRedaction)
+	t.Run("safeDiagnosticPath strips control characters and bounds length", testSafeDiagnosticPath)
+}
+
+func testUndefinedVariableNoSecondaryMismatch(t *testing.T) {
+	yamlSource := `
 name: variable-types-undefined
 nodes:
   web:
@@ -592,19 +600,19 @@ infrastructure:
   web:
     count: '${missing_var}'
 `
-		admitted, _, err := decodeAndValidate(t, yamlSource)
-		diags := requireSemanticFailure(t, admitted, err, "Undefined variable 'missing_var' referenced at 'infrastructure.web.count'")
-		for _, d := range diags {
-			if strings.Contains(d.Message, "incompatible") {
-				t.Fatalf("unexpected secondary type mismatch for undefined variable: %+v", diags)
-			}
+	admitted, _, err := decodeAndValidate(t, yamlSource)
+	diags := requireSemanticFailure(t, admitted, err, "Undefined variable 'missing_var' referenced at 'infrastructure.web.count'")
+	for _, d := range diags {
+		if strings.Contains(d.Message, "incompatible") {
+			t.Fatalf("unexpected secondary type mismatch for undefined variable: %+v", diags)
 		}
-	})
+	}
+}
 
-	t.Run("metadata, fault category, deterministic order, and sensitive value redaction", func(t *testing.T) {
-		const secretDefault = "SUPER_SECRET_SENTINEL_DEFAULT_9911"
-		const secretAllowed = "SUPER_SECRET_SENTINEL_ALLOWED_8822"
-		yamlSource := `
+func testDiagnosticMetadataAndRedaction(t *testing.T) {
+	const secretDefault = "SUPER_SECRET_SENTINEL_DEFAULT_9911"
+	const secretAllowed = "SUPER_SECRET_SENTINEL_ALLOWED_8822"
+	yamlSource := `
 name: variable-types-redaction
 description: '${num_var}'
 variables:
@@ -627,41 +635,44 @@ infrastructure:
   web:
     count: '${str_var}'
 `
-		admitted, _, err := decodeAndValidate(t, yamlSource)
-		if cat, ok := fault.CategoryOf(err); !ok || cat != fault.InvalidInput {
-			t.Fatalf("expected fault.InvalidInput, got %v", err)
+	admitted, _, err := decodeAndValidate(t, yamlSource)
+	if cat, ok := fault.CategoryOf(err); !ok || cat != fault.InvalidInput {
+		t.Fatalf("expected fault.InvalidInput, got %v", err)
+	}
+	diags := requireSemanticFailure(t, admitted, err,
+		"Variable 'num_var' of type 'integer' is incompatible with field 'description' of type 'string'",
+		"Variable 'str_var' of type 'string' is incompatible with field 'infrastructure.web.count' of type 'integer'",
+	)
+	if len(diags) != 2 || !strings.Contains(diags[0].Message, "'description'") || !strings.Contains(diags[1].Message, "'infrastructure.web.count'") {
+		t.Fatalf("expected 2 findings in deterministic model order, got: %+v", diags)
+	}
+	assertDiagnosticsMetadataAndRedaction(t, diags, secretDefault, secretAllowed)
+}
+
+func assertDiagnosticsMetadataAndRedaction(t *testing.T, diags []diagnostic.Diagnostic, secrets ...string) {
+	t.Helper()
+	for _, d := range diags {
+		if d.Code != "sdl.semantic" || d.Severity != "error" || d.Stage != "semantic_validation" {
+			t.Fatalf("unexpected diagnostic metadata: %+v", d)
 		}
-		diags := requireSemanticFailure(t, admitted, err,
-			"Variable 'num_var' of type 'integer' is incompatible with field 'description' of type 'string'",
-			"Variable 'str_var' of type 'string' is incompatible with field 'infrastructure.web.count' of type 'integer'",
-		)
-		if len(diags) != 2 {
-			t.Fatalf("expected 2 findings, got %d: %+v", len(diags), diags)
-		}
-		if !strings.Contains(diags[0].Message, "'description'") || !strings.Contains(diags[1].Message, "'infrastructure.web.count'") {
-			t.Fatalf("expected deterministic model order, got: %+v", diags)
-		}
-		for _, d := range diags {
-			if d.Code != "sdl.semantic" || d.Severity != "error" || d.Stage != "semantic_validation" {
-				t.Fatalf("unexpected diagnostic metadata: %+v", d)
-			}
-			if strings.Contains(d.Message, secretDefault) || strings.Contains(d.Message, secretAllowed) {
+		for _, secret := range secrets {
+			if strings.Contains(d.Message, secret) {
 				t.Fatalf("sensitive variable value leaked into diagnostic: %q", d.Message)
 			}
 		}
-	})
+	}
+}
 
-	t.Run("safeDiagnosticPath strips control characters and bounds length", func(t *testing.T) {
-		got := safeDiagnosticPath("a\x00b\nc\x1fd\x7fe")
-		if got != "a?b?c?d?e" {
-			t.Fatalf("safeDiagnosticPath control chars = %q; want %q", got, "a?b?c?d?e")
-		}
-		long := strings.Repeat("x", 300)
-		truncated := safeDiagnosticPath(long)
-		if len(truncated) != 259 || !strings.HasSuffix(truncated, "...") {
-			t.Fatalf("safeDiagnosticPath truncation len=%d suffix=%q", len(truncated), truncated[len(truncated)-5:])
-		}
-	})
+func testSafeDiagnosticPath(t *testing.T) {
+	got := safeDiagnosticPath("a\x00b\nc\x1fd\x7fe")
+	if got != "a?b?c?d?e" {
+		t.Fatalf("safeDiagnosticPath control chars = %q; want %q", got, "a?b?c?d?e")
+	}
+	long := strings.Repeat("x", 300)
+	truncated := safeDiagnosticPath(long)
+	if len(truncated) != 259 || !strings.HasSuffix(truncated, "...") {
+		t.Fatalf("safeDiagnosticPath truncation len=%d suffix=%q", len(truncated), truncated[len(truncated)-5:])
+	}
 }
 
 func TestSemanticVariableSchemaBounds(t *testing.T) {
@@ -671,64 +682,74 @@ func TestSemanticVariableSchemaBounds(t *testing.T) {
 	}
 	w := &normalizer{parser: parser, id: authoringContract}
 
-	t.Run("unrestricted empty schema accepts all scalar types", func(t *testing.T) {
-		mask, constrained, err := schemaVariableTypes(w, map[string]any{}, 0)
-		if err != nil || constrained || mask != varTypeAll {
-			t.Fatalf("got mask=%v constrained=%v err=%v; want varTypeAll, false, nil", mask, constrained, err)
-		}
-	})
-
-	t.Run("x-raes-variable-reference branch ignored in union", func(t *testing.T) {
-		schema := map[string]any{
-			"anyOf": []any{
-				map[string]any{"type": "integer"},
-				map[string]any{"type": "string", "x-raes-variable-reference": true},
+	cases := []struct {
+		name            string
+		schema          map[string]any
+		wantMask        variableTypeMask
+		wantConstrained bool
+		wantDesc        string
+	}{
+		{name: "unrestricted empty schema accepts all scalar types", schema: map[string]any{}, wantMask: varTypeAll, wantConstrained: false},
+		{
+			name: "x-raes-variable-reference branch ignored in union",
+			schema: map[string]any{
+				"anyOf": []any{
+					map[string]any{"type": "integer"},
+					map[string]any{"type": "string", "x-raes-variable-reference": true},
+				},
 			},
-		}
-		mask, constrained, err := schemaVariableTypes(w, schema, 0)
-		if err != nil || !constrained || mask != varTypeInteger {
-			t.Fatalf("got mask=%v constrained=%v err=%v; want varTypeInteger, true, nil", mask, constrained, err)
-		}
-	})
-
-	t.Run("container-only schema accepts no scalar types", func(t *testing.T) {
-		mask, constrained, err := schemaVariableTypes(w, map[string]any{"type": "object"}, 0)
-		if err != nil || !constrained || mask != 0 || mask.describe() != "non-scalar" {
-			t.Fatalf("got mask=%v (%q) constrained=%v err=%v", mask, mask.describe(), constrained, err)
-		}
-	})
-
-	t.Run("allOf intersects constrained branches with metadata branches", func(t *testing.T) {
-		schema := map[string]any{
-			"allOf": []any{
-				map[string]any{"type": "integer"},
-				map[string]any{"description": "docs only"},
+			wantMask:        varTypeInteger,
+			wantConstrained: true,
+		},
+		{name: "container-only schema accepts no scalar types", schema: map[string]any{"type": "object"}, wantMask: 0, wantConstrained: true, wantDesc: "non-scalar"},
+		{
+			name: "allOf intersects constrained branches with metadata branches",
+			schema: map[string]any{
+				"allOf": []any{
+					map[string]any{"type": "integer"},
+					map[string]any{"description": "docs only"},
+				},
 			},
-		}
-		mask, constrained, err := schemaVariableTypes(w, schema, 0)
-		if err != nil || !constrained || mask != varTypeInteger {
-			t.Fatalf("got mask=%v constrained=%v err=%v; want varTypeInteger, true, nil", mask, constrained, err)
-		}
-	})
+			wantMask:        varTypeInteger,
+			wantConstrained: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			mask, constrained, err := schemaVariableTypes(w, tc.schema, 0)
+			if err != nil || constrained != tc.wantConstrained || mask != tc.wantMask {
+				t.Fatalf("got mask=%v constrained=%v err=%v; want %v, %v, nil", mask, constrained, err, tc.wantMask, tc.wantConstrained)
+			}
+			if tc.wantDesc != "" && mask.describe() != tc.wantDesc {
+				t.Fatalf("describe() = %q; want %q", mask.describe(), tc.wantDesc)
+			}
+		})
+	}
 
 	t.Run("unresolved ref returns operational error", func(t *testing.T) {
-		_, _, err := schemaVariableTypes(w, map[string]any{"$ref": "#/$defs/DoesNotExist"}, 0)
-		if cat, ok := fault.CategoryOf(err); !ok || cat != fault.Operational {
-			t.Fatalf("expected Operational fault for unresolved $ref, got %v", err)
-		}
+		assertSchemaVariableTypesOperationalError(t, w, map[string]any{"$ref": "#/$defs/DoesNotExist"}, 0)
 	})
-
 	t.Run("depth bound returns operational error", func(t *testing.T) {
-		_, _, err := schemaVariableTypes(w, map[string]any{"type": "integer"}, 16)
-		if cat, ok := fault.CategoryOf(err); !ok || cat != fault.Operational {
-			t.Fatalf("expected Operational fault at depth limit, got %v", err)
-		}
+		assertSchemaVariableTypesOperationalError(t, w, map[string]any{"type": "integer"}, 16)
 	})
 }
 
+func assertSchemaVariableTypesOperationalError(t *testing.T, w *normalizer, schema map[string]any, depth int) {
+	t.Helper()
+	_, _, err := schemaVariableTypes(w, schema, depth)
+	if cat, ok := fault.CategoryOf(err); !ok || cat != fault.Operational {
+		t.Fatalf("expected Operational fault, got %v", err)
+	}
+}
+
 func TestSemanticVariableAtomicSequences(t *testing.T) {
-	t.Run("incompatible placeholder inside atomic execution_policy.scopes is rejected", func(t *testing.T) {
-		yamlSource := `
+	t.Run("incompatible placeholder inside atomic execution_policy.scopes is rejected", testAtomicScopeMismatch)
+	t.Run("compatible placeholder inside atomic execution_policy.scopes succeeds without extra explicitness records", testAtomicScopeCompatible)
+	t.Run("nine-level nested domain profile binding without placeholders passes admission", testAtomicNestedBindings)
+}
+
+func testAtomicScopeMismatch(t *testing.T) {
+	yamlSource := `
 name: atomic-scopes-bad
 variables:
   n:
@@ -749,14 +770,14 @@ execution_policy:
         policy_id: '${n}'
         response: terminate
 `
-		admitted, _, err := decodeAndValidate(t, yamlSource)
-		requireSemanticFailure(t, admitted, err,
-			"Variable 'n' of type 'integer' is incompatible with field 'execution_policy.scopes[0].policy.policy_id' of type 'string'",
-		)
-	})
+	admitted, _, err := decodeAndValidate(t, yamlSource)
+	requireSemanticFailure(t, admitted, err,
+		"Variable 'n' of type 'integer' is incompatible with field 'execution_policy.scopes[0].policy.policy_id' of type 'string'",
+	)
+}
 
-	t.Run("compatible placeholder inside atomic execution_policy.scopes succeeds without extra explicitness records", func(t *testing.T) {
-		yamlSource := `
+func testAtomicScopeCompatible(t *testing.T) {
+	yamlSource := `
 name: atomic-scopes-good
 variables:
   pol:
@@ -777,94 +798,94 @@ execution_policy:
         policy_id: '${pol}'
         response: terminate
 `
-		admitted, _, err := decodeAndValidate(t, yamlSource)
-		if err != nil || admitted == nil {
-			t.Fatalf("expected compatible placeholder inside atomic scopes to pass, got %v", err)
+	admitted, _, err := decodeAndValidate(t, yamlSource)
+	if err != nil || admitted == nil {
+		t.Fatalf("expected compatible placeholder inside atomic scopes to pass, got %v", err)
+	}
+	records := admitted.Explicitness()
+	if _, hasParent := records["execution_policy.scopes"]; !hasParent {
+		t.Fatalf("expected explicitness record for execution_policy.scopes")
+	}
+	for path := range records {
+		if strings.HasPrefix(path, "execution_policy.scopes[") {
+			t.Fatalf("unexpected child explicitness record beneath atomic sequence: %q", path)
 		}
-		records := admitted.Explicitness()
-		if _, hasParent := records["execution_policy.scopes"]; !hasParent {
-			t.Fatalf("expected explicitness record for execution_policy.scopes")
-		}
-		for path := range records {
-			if strings.HasPrefix(path, "execution_policy.scopes[") {
-				t.Fatalf("unexpected child explicitness record beneath atomic sequence: %q", path)
-			}
-		}
-	})
+	}
+}
 
-	t.Run("nine-level nested domain profile binding without placeholders passes admission", func(t *testing.T) {
-		makeBinding := func(id string, child map[string]any) map[string]any {
-			children := []any{}
-			if child != nil {
-				children = []any{child}
-			}
-			return map[string]any{
-				"schema_version": "domain-profile-binding/v1",
-				"binding_id":     id,
-				"coordinate": map[string]any{
-					"namespace":         "org.openrae.standard",
-					"authority":         "https://openrae.org/profiles",
-					"profile_id":        "repository",
-					"revision":          "1.0.0",
-					"definition_digest": "sha256:aab59f13afb071f88828242ca97ed2359551ff651853369d935418d07d3be35d",
-				},
-				"owner": map[string]any{
-					"owning_contract_id": "sdl-authoring-input-v1",
-					"canonical_address":  "#/agents/a/interactive_access/terminal/channel",
-					"concept_family":     "relationships",
-					"lifecycle_phase":    "authoring",
-					"context":            "participant-interactive-access-channel",
-					"use":                "constraint",
-				},
-				"value": map[string]any{"name": "reference-repository"},
-				"provenance": map[string]any{
-					"basis":         "author-supplied",
-					"source_ref":    "urn:example:binding-source",
-					"evidence_refs": []any{},
-				},
-				"children": children,
-			}
-		}
-		var chain map[string]any
-		for i := 9; i >= 1; i-- {
-			chain = makeBinding(fmt.Sprintf("binding-%d", i), chain)
-		}
-		doc := map[string]any{
-			"name": "nested-atomic-bindings",
-			"nodes": map[string]any{
-				"n": map[string]any{
-					"type":      "compute",
-					"resources": map[string]any{"cpu": 1, "ram": "512 MiB"},
-					"services":  []any{map[string]any{"name": "web", "port": 80}},
-				},
+func makeTestProfileBinding(id string, child map[string]any) map[string]any {
+	children := []any{}
+	if child != nil {
+		children = []any{child}
+	}
+	return map[string]any{
+		"schema_version": "domain-profile-binding/v1",
+		"binding_id":     id,
+		"coordinate": map[string]any{
+			"namespace":         "org.openrae.standard",
+			"authority":         "https://openrae.org/profiles",
+			"profile_id":        "repository",
+			"revision":          "1.0.0",
+			"definition_digest": "sha256:aab59f13afb071f88828242ca97ed2359551ff651853369d935418d07d3be35d",
+		},
+		"owner": map[string]any{
+			"owning_contract_id": "sdl-authoring-input-v1",
+			"canonical_address":  "#/agents/a/interactive_access/terminal/channel",
+			"concept_family":     "relationships",
+			"lifecycle_phase":    "authoring",
+			"context":            "participant-interactive-access-channel",
+			"use":                "constraint",
+		},
+		"value": map[string]any{"name": "reference-repository"},
+		"provenance": map[string]any{
+			"basis":         "author-supplied",
+			"source_ref":    "urn:example:binding-source",
+			"evidence_refs": []any{},
+		},
+		"children": children,
+	}
+}
+
+func testAtomicNestedBindings(t *testing.T) {
+	var chain map[string]any
+	for i := 9; i >= 1; i-- {
+		chain = makeTestProfileBinding(fmt.Sprintf("binding-%d", i), chain)
+	}
+	doc := map[string]any{
+		"name": "nested-atomic-bindings",
+		"nodes": map[string]any{
+			"n": map[string]any{
+				"type":      "compute",
+				"resources": map[string]any{"cpu": 1, "ram": "512 MiB"},
+				"services":  []any{map[string]any{"name": "web", "port": 80}},
 			},
-			"entities": map[string]any{"e": map[string]any{}},
-			"accounts": map[string]any{"u": map[string]any{"username": "u", "node": "n"}},
-			"agents": map[string]any{
-				"a": map[string]any{
-					"affiliations":      []any{"e"},
-					"starting_accounts": []any{"u"},
-					"authority_anchors": []any{"n"},
-					"operating_scope":   []any{"web"},
-					"interactive_access": map[string]any{
-						"terminal": map[string]any{
-							"target_ref":  "nodes.n",
-							"account_ref": "accounts.u",
-							"channel":     chain,
-						},
+		},
+		"entities": map[string]any{"e": map[string]any{}},
+		"accounts": map[string]any{"u": map[string]any{"username": "u", "node": "n"}},
+		"agents": map[string]any{
+			"a": map[string]any{
+				"affiliations":      []any{"e"},
+				"starting_accounts": []any{"u"},
+				"authority_anchors": []any{"n"},
+				"operating_scope":   []any{"web"},
+				"interactive_access": map[string]any{
+					"terminal": map[string]any{
+						"target_ref":  "nodes.n",
+						"account_ref": "accounts.u",
+						"channel":     chain,
 					},
 				},
 			},
-		}
-		raw, err := json.Marshal(doc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		admitted, _, err := decodeAndValidate(t, string(raw))
-		if err != nil || admitted == nil {
-			t.Fatalf("expected 9-level nested domain profile binding to pass admission, got admitted=%v err=%v", admitted, err)
-		}
-	})
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	admitted, _, err := decodeAndValidate(t, string(raw))
+	if err != nil || admitted == nil {
+		t.Fatalf("expected 9-level nested domain profile binding to pass admission, got admitted=%v err=%v", admitted, err)
+	}
 }
 
 func TestSemanticVariableImportedModules(t *testing.T) {
