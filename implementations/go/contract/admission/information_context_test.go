@@ -2,6 +2,7 @@ package admission
 
 import (
 	"encoding/json"
+	"maps"
 	"testing"
 
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
@@ -46,6 +47,153 @@ func TestSharedStateRecordRequiresRevisionOrDigest(t *testing.T) {
 			}
 		})
 	}
+}
+
+func sharedStateFixtureRecord(t *testing.T, mutate func(record, access map[string]any)) map[string]any {
+	t.Helper()
+	record := fixtureObject(t, "fixtures/participant-runtime/participant-shared-state-record-v1/valid/serialized-service-state-commit.json")
+	if mutate != nil {
+		accesses := record["accesses"].([]any)
+		access := accesses[0].(map[string]any)
+		mutate(record, access)
+	}
+	return record
+}
+
+func TestSharedStateAccessAdmission(t *testing.T) {
+	validator := boundTestOwner(t)
+	limits := ingress.Limits{MaxBytes: 256 << 10, MaxDepth: 32}
+
+	checkContract := func(t *testing.T, contract string, doc map[string]any, accepted bool) {
+		t.Helper()
+		raw := controlJSON(t, doc)
+		portable := validator.CheckPortable(contract, raw, limits)
+		_, full := validator.Validate(contract, raw, limits, nil)
+		if (portable == nil) != accepted || (full == nil) != accepted {
+			t.Fatalf("%s admission has the wrong verdict (want accepted=%v): portable=%v full=%v", contract, accepted, portable, full)
+		}
+	}
+
+	cases := []struct {
+		name     string
+		mutate   func(record, access map[string]any)
+		accepted bool
+	}{
+		{
+			name:     "matching_read_write",
+			accepted: true,
+		},
+		{
+			name: "matching_write",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev8"
+			},
+			accepted: true,
+		},
+		{
+			name: "foreign_access_address",
+			mutate: func(_, access map[string]any) {
+				access["state_address"] = "hosts.web02.service.http"
+			},
+		},
+		{
+			name: "conflicting_write_revision",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = "rev9"
+			},
+		},
+		{
+			name: "conflicting_write_only",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "write"
+				access["read_revision"] = nil
+				access["read_digest"] = nil
+				access["write_revision"] = "rev9"
+			},
+		},
+		{
+			name: "second_access_conflicts",
+			mutate: func(record, access map[string]any) {
+				second := maps.Clone(access)
+				second["write_revision"] = "rev9"
+				record["accesses"] = []any{access, second}
+			},
+		},
+		{
+			name: "predecessor_read",
+			mutate: func(_, access map[string]any) {
+				access["access_kind"] = "read"
+				access["read_revision"] = "rev7"
+				access["write_revision"] = nil
+				access["write_digest"] = nil
+			},
+			accepted: true,
+		},
+		{
+			name: "digest_only_record",
+			mutate: func(record, _ map[string]any) {
+				record["revision"] = nil
+			},
+			accepted: true,
+		},
+		{
+			name: "digest_only_write",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
+			},
+			accepted: true,
+		},
+		{
+			name: "missing_write_markers",
+			mutate: func(_, access map[string]any) {
+				access["write_revision"] = nil
+				access["write_digest"] = nil
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			record := sharedStateFixtureRecord(t, tc.mutate)
+			checkContract(t, termParticipantSharedStateRecordV1, record, tc.accepted)
+
+			address := stringAt(record, "state_address")
+			snapshot := fixtureObject(t, "fixtures/snapshots/runtime-snapshot-v1/valid/reference.json")
+			snapshot["shared_state_records"] = map[string]any{address: sharedStateFixtureRecord(t, tc.mutate)}
+			checkContract(t, termRuntimeSnapshotV1, snapshot, tc.accepted)
+
+			historySnapshot := fixtureObject(t, "fixtures/snapshots/runtime-snapshot-v1/valid/reference.json")
+			historySnapshot["shared_state_history"] = map[string]any{address: []any{sharedStateFixtureRecord(t, tc.mutate)}}
+			checkContract(t, termRuntimeSnapshotV1, historySnapshot, tc.accepted)
+		})
+	}
+
+	t.Run("history_conflicting_write_revision", func(t *testing.T) {
+		validRecord := sharedStateFixtureRecord(t, nil)
+		badHistoryRecord := sharedStateFixtureRecord(t, func(_, access map[string]any) {
+			access["write_revision"] = "rev9"
+		})
+		address := stringAt(validRecord, "state_address")
+		snapshot := fixtureObject(t, "fixtures/snapshots/runtime-snapshot-v1/valid/reference.json")
+		snapshot["shared_state_records"] = map[string]any{address: validRecord}
+		snapshot["shared_state_history"] = map[string]any{address: []any{badHistoryRecord}}
+		checkContract(t, termRuntimeSnapshotV1, snapshot, false)
+	})
+
+	t.Run("missing_and_malformed_helper_inputs", func(t *testing.T) {
+		if addrOK, revOK := SharedStateAccessMatches(nil, nil); addrOK || !revOK {
+			t.Fatalf("nil inputs: got (%v, %v), want (false, true)", addrOK, revOK)
+		}
+		if addrOK, revOK := SharedStateAccessMatches(map[string]any{"state_address": 42}, map[string]any{"state_address": 42}); addrOK || !revOK {
+			t.Fatalf("non-string addresses: got (%v, %v), want (false, true)", addrOK, revOK)
+		}
+		if addrOK, revOK := SharedStateAccessMatches(map[string]any{"state_address": ""}, map[string]any{"state_address": ""}); addrOK || !revOK {
+			t.Fatalf("empty addresses: got (%v, %v), want (false, true)", addrOK, revOK)
+		}
+	})
 }
 
 func TestInformationStateStrongClaimResolvesExactCut(t *testing.T) {

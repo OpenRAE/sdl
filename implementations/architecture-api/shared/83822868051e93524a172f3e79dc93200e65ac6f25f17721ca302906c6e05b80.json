@@ -1,0 +1,3 @@
+[
+  "func github.com/OpenRAE/rae/implementations/go/contract/admission.SharedStateAccessMatches(record map[string]any, access map[string]any) (addressOK bool, revisionOK bool)"
+]
