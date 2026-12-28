@@ -169,12 +169,12 @@ from the next section.
 - A published contract does not show that a backend can compute a given view.
   `participant-context-view-v1` is registered for standalone validation in the
   Go contract conformance registry (`conformance.Checker.CheckContract`) and
-  the portable contract registry (`admission.PortableContract`), but none of
-  the published backend conformance profiles (`full-remote-control-plane`,
+  the portable contract registry (`admission.PortableContract`). None of the
+  published backend conformance profiles (`full-remote-control-plane`,
   `observability-evidence`, `operation-supervision`, `orchestration-capable`,
   `orchestration-evaluation`, `provisioning-only`) require
-  `participant-context-view-v1` (it is a control-plane contract, not in
-  `backend-profile-v1`).
+  `participant-context-view-v1`, because it is a control-plane contract and is
+  not in `backend-profile-v1`.
 - Standalone validation (`admission.Validator.CheckPortable`,
   `admission.Validator.Validate`, and `conformance.Checker.CheckContract`)
   checks only the view document itself: the published schema, SEM-216 local
