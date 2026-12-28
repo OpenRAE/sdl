@@ -7,10 +7,19 @@ It applies the [evolution policy](versioning-deprecation-and-migration.md) and
 ## Breaking revision boundary
 
 `raes-progressive-semantics/v2` selects the current recursive contract. Current
-source can carry `semantic_revision: raes-progressive-semantics/v2`; this field
-survives composition, instantiation, rendering and snapshots. It is metadata,
-not a realization dimension. Every module in an import graph must carry the same
-selection; mixed tagged/untagged or unsupported graphs are refused.
+source can carry `edition: raes-progressive-semantics/v2` to name its language
+edition and select these semantics. `semantic_revision: raes-progressive-semantics/v2`
+is accepted as the previous spelling for compatibility. Carrying both `edition`
+and `semantic_revision` in the same document is refused. Explicit `null`,
+non-string, variable-referenced, or unsupported selector values are refused
+before normalization.
+
+The authored selector survives composition, instantiation, rendering, comparison
+projection v2, snapshots, and satisfiability evidence v2. It is metadata, not a
+realization dimension. Scenario `version` (default `*`) is separate artifact
+metadata and never selects semantics. Every module in an import graph must carry
+the same selector spelling and value; mixed tagged, untagged, or differently
+spelled graphs are refused.
 
 This release does not provide legacy interpretation, legacy execution or frozen
 legacy schema readers. Ordinary `sdl.Parse`, formatting and snapshot APIs use

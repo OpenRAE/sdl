@@ -116,7 +116,11 @@ func (p *Parser) findingsOf(normalized any, modelData []byte, value map[string]a
 	if err != nil {
 		return nil, false
 	}
-	document := &Document{contract: authoringContract, data: encoded, modelData: modelData, source: parsed, compositionValue: value}
+	selection, err := selectEdition(value)
+	if err != nil {
+		return nil, false
+	}
+	document := &Document{contract: authoringContract, edition: selection.edition, data: encoded, modelData: modelData, source: parsed, compositionValue: value}
 	findings := map[string]bool{}
 	_, _, err = p.Validate(document)
 	if carrier, ok := errors.AsType[*semanticError](err); ok {

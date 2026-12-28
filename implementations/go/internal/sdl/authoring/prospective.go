@@ -71,7 +71,11 @@ func (p *Parser) constructCommonContent(data []byte) (*Document, *Parser, error)
 	if err != nil {
 		return nil, nil, err
 	}
-	document := &Document{source: parsed, sourceName: "prospective-content", contract: expandedContract, data: serialized, modelData: model, compositionValue: input}
+	selection, err := selectEdition(input)
+	if err != nil {
+		return nil, nil, err
+	}
+	document := &Document{source: parsed, sourceName: "prospective-content", contract: expandedContract, edition: selection.edition, data: serialized, modelData: model, compositionValue: input}
 	return document, local, nil
 }
 

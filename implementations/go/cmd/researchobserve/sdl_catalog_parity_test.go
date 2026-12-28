@@ -32,7 +32,7 @@ func TestSDLCatalogObserverFieldAndPhaseFacts(t *testing.T) {
 		PhaseFields     map[string]map[string]string `json:"phase_fields"`
 	}
 	catalogTestObservation(t, catalogFactsOperation, &facts)
-	if len(facts.Fields) != 49 || len(facts.MappingSections) != 37 || len(facts.ModuleSections) != 37 {
+	if len(facts.Fields) != 50 || len(facts.MappingSections) != 37 || len(facts.ModuleSections) != 37 {
 		t.Errorf("unexpected SDL model size: %d fields, %d map sections, %d module map sections", len(facts.Fields), len(facts.MappingSections), len(facts.ModuleSections))
 	}
 	catalogTestCheckFields(t, facts.Fields)
@@ -68,6 +68,7 @@ func catalogTestCheckFields(t *testing.T, fields []catalogTestField) {
 		{Name: "version", HasDefault: true, Default: "*", Identity: "none", Kind: "metadata"},
 		{Name: "description", HasDefault: true, Default: "", Identity: "none", Kind: "metadata"},
 		{Name: "semantic_revision", HasDefault: true, Identity: "none", Kind: "metadata"},
+		{Name: "edition", HasDefault: true, Identity: "none", Kind: "metadata"},
 		{Name: "module", HasDefault: true, Identity: "module.id", Kind: "composition"},
 		{Name: "imports", HasDefault: true, Default: []any{}, Identity: "namespace", Kind: "composition"},
 		{Name: "nodes", HasDefault: true, Default: map[string]any{}, Identity: "map_key", Kind: "section"},

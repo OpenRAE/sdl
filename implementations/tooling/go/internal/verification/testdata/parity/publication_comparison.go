@@ -24,6 +24,9 @@ func compareCaseResults(c Case, want, got json.RawMessage) (string, error) {
 	if c.Key() == keyIntendedUse {
 		return compareIntendedUse(want, got)
 	}
+	if c.Key() == keySDLCompletions {
+		return compareSDLCompletions(want, got)
+	}
 	if c.Key() == keySatisfiability {
 		expected, err := solverIdentityComparison(want, false)
 		if err != nil {

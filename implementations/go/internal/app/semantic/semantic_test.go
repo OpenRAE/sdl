@@ -92,3 +92,20 @@ func TestSDLInputRefusals(t *testing.T) {
 		t.Errorf("runSDL(unknown operation) = %+v, %v; want one cli.internal failure", direct, err)
 	}
 }
+
+func TestEditionMetadata(t *testing.T) {
+	s := newService(t)
+	src := "edition: " + sdl.CurrentSemanticRevision + "\nname: meta-ed\n"
+	got := s.Run(t.Context(), Command{Operation: "inspect", Contract: sdl.SourceFormat, MigrationPolicy: "reject", Input: strings.NewReader(src)})
+	if got.Status != Success {
+		t.Fatalf("Run(inspect with edition) status = %v, diagnostics = %+v", got.Status, got.Diagnostics)
+	}
+	axes, _ := got.Payload["semantic_axes"].(map[string]any)
+	constraints, _ := axes["constraints"].(map[string]any)
+	authored, _ := constraints["authored_sections"].([]string)
+	for _, sec := range authored {
+		if sec == "edition" {
+			t.Fatalf("edition appeared in authored_sections instead of metadataFields: %v", authored)
+		}
+	}
+}

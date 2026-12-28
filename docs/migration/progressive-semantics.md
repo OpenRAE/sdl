@@ -15,8 +15,10 @@ The helper returns a new artifact.
 It does not rewrite files or invoke a backend.
 
 This is a breaking cutover to the current progressive contract. Legacy readers
-and execution are not provided. Untagged input to ordinary parsing, formatting
-and snapshot APIs uses current semantics. The
+and execution are not provided. Current documents can declare
+`edition: raes-progressive-semantics/v2` (or the legacy alias
+`semantic_revision: raes-progressive-semantics/v2`, never both). Untagged input
+to ordinary parsing, formatting and snapshot APIs uses current semantics. The
 [revision specification](../../specs/evolution/progressive-semantics.md) defines
 the supported migration and its limits.
 

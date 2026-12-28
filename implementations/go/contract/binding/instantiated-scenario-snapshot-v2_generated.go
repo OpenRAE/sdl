@@ -315,6 +315,55 @@ type d13a0551cd34c467811a140 struct {
 
 type d13a0551cd34c4b8b26b3c4 d13a0551cd38d657753f7e7
 
+type d13a0551cd34f580e0c923f struct {
+	Accounts                   Field[map[string]d13a0551cd3a5c3b5271565] "json:\"accounts,omitzero\""
+	ActionContracts            Field[map[string]d13a0551cd39571f5167bdf] "json:\"action_contracts,omitzero\""
+	Agents                     Field[map[string]d13a0551cd327a99448a614] "json:\"agents,omitzero\""
+	Assertions                 Field[map[string]d13a0551cd3db566ce6bdef] "json:\"assertions,omitzero\""
+	AugmentationScope          Field[json.RawMessage]                    "json:\"augmentation_scope,omitzero\""
+	BehaviorSpecifications     Field[map[string]d13a0551cd34c4b8b26b3c4] "json:\"behavior_specifications,omitzero\""
+	Clocks                     Field[map[string]d13a0551cd35c10faea6952] "json:\"clocks,omitzero\""
+	Conditions                 Field[map[string]d13a0551cd353f4d6e7afac] "json:\"conditions,omitzero\""
+	Content                    Field[map[string]d13a0551cd33f59002ee214] "json:\"content,omitzero\""
+	ControlContextAssets       Field[map[string]json.RawMessage]         "json:\"control_context_assets,omitzero\""
+	DeploymentCells            Field[map[string]d13a0551cd3f53404433db1] "json:\"deployment_cells,omitzero\""
+	DeploymentTenants          Field[map[string]d13a0551cd3594318fac279] "json:\"deployment_tenants,omitzero\""
+	Description                Field[string]                             "json:\"description,omitzero\""
+	Edition                    Field[json.RawMessage]                    "json:\"edition,omitzero\""
+	Entities                   Field[map[string]d13a0551cd37c58ce3f172e] "json:\"entities,omitzero\""
+	Events                     Field[map[string]d13a0551cd365250ec304db] "json:\"events,omitzero\""
+	EvidenceRequirements       Field[map[string]d13a0551cd3c7e0fae4e8e0] "json:\"evidence_requirements,omitzero\""
+	ExecutionPolicy            Field[json.RawMessage]                    "json:\"execution_policy,omitzero\""
+	Features                   Field[map[string]d13a0551cd3a88c7988733d] "json:\"features,omitzero\""
+	ForwardingAgents           Field[[]d13a0551cd35c94ecb820d6]          "json:\"forwarding_agents,omitzero\""
+	GeneratedArtifacts         Field[map[string]d13a0551cd35885db53c377] "json:\"generated_artifacts,omitzero\""
+	IdentityDomains            Field[map[string]d13a0551cd3c0d581d33701] "json:\"identity_domains,omitzero\""
+	IdentityFacades            Field[map[string]d13a0551cd3d7d338c33991] "json:\"identity_facades,omitzero\""
+	IdentityForests            Field[map[string]d13a0551cd39135409c1fe9] "json:\"identity_forests,omitzero\""
+	Infrastructure             Field[map[string]d13a0551cd33bae1938ad65] "json:\"infrastructure,omitzero\""
+	Injects                    Field[map[string]d13a0551cd38e7c50e0bebe] "json:\"injects,omitzero\""
+	InstantiationProvenance    Field[d13a0551cd33b325762c12c]            "json:\"instantiation_provenance,omitzero\""
+	Name                       Field[string]                             "json:\"name,omitzero\""
+	Nodes                      Field[map[string]d13a0551cd3d48f07368499] "json:\"nodes,omitzero\""
+	Objectives                 Field[map[string]json.RawMessage]         "json:\"objectives,omitzero\""
+	ObservationBoundaries      Field[map[string]d13a0551cd3022f5bbc273e] "json:\"observation_boundaries,omitzero\""
+	OutcomeInterpretationRules Field[map[string]d13a0551cd32f798cf7ab3a] "json:\"outcome_interpretation_rules,omitzero\""
+	PersistentVolumes          Field[map[string]d13a0551cd3751811fd3799] "json:\"persistent_volumes,omitzero\""
+	Propositions               Field[map[string]d13a0551cd305a5738435b8] "json:\"propositions,omitzero\""
+	Relationships              Field[map[string]d13a0551cd3f6cd76472e38] "json:\"relationships,omitzero\""
+	SafeState                  Field[json.RawMessage]                    "json:\"safe_state,omitzero\""
+	Scripts                    Field[map[string]d13a0551cd34584e85e24d2] "json:\"scripts,omitzero\""
+	SemanticRevision           Field[json.RawMessage]                    "json:\"semantic_revision,omitzero\""
+	Stories                    Field[map[string]d13a0551cd372646f29b366] "json:\"stories,omitzero\""
+	TemporalConstraints        Field[map[string]d13a0551cd356848dacebe6] "json:\"temporal_constraints,omitzero\""
+	TimeDomainMappings         Field[map[string]d13a0551cd3ac5fc1c20c61] "json:\"time_domain_mappings,omitzero\""
+	TimeDomains                Field[map[string]d13a0551cd3aaa1a2f3ccc4] "json:\"time_domains,omitzero\""
+	TimeProgressionPolicies    Field[map[string]d13a0551cd361ecb73c1fd2] "json:\"time_progression_policies,omitzero\""
+	TrialParallelism           Field[json.RawMessage]                    "json:\"trial_parallelism,omitzero\""
+	Version                    Field[string]                             "json:\"version,omitzero\""
+	Workflows                  Field[map[string]d13a0551cd33fb72dcec5be] "json:\"workflows,omitzero\""
+}
+
 type d13a0551cd353f4d6e7afac d13a0551cd3edf3f05af4ac
 
 type d13a0551cd356848dacebe6 d13a0551cd3bc7ab25d8e54
@@ -419,54 +468,6 @@ type d13a0551cd376965121257d struct {
 }
 
 type d13a0551cd377f995d5c509 string
-
-type d13a0551cd3788f9f9aaa5b struct {
-	Accounts                   Field[map[string]d13a0551cd3a5c3b5271565] "json:\"accounts,omitzero\""
-	ActionContracts            Field[map[string]d13a0551cd39571f5167bdf] "json:\"action_contracts,omitzero\""
-	Agents                     Field[map[string]d13a0551cd327a99448a614] "json:\"agents,omitzero\""
-	Assertions                 Field[map[string]d13a0551cd3db566ce6bdef] "json:\"assertions,omitzero\""
-	AugmentationScope          Field[json.RawMessage]                    "json:\"augmentation_scope,omitzero\""
-	BehaviorSpecifications     Field[map[string]d13a0551cd34c4b8b26b3c4] "json:\"behavior_specifications,omitzero\""
-	Clocks                     Field[map[string]d13a0551cd35c10faea6952] "json:\"clocks,omitzero\""
-	Conditions                 Field[map[string]d13a0551cd353f4d6e7afac] "json:\"conditions,omitzero\""
-	Content                    Field[map[string]d13a0551cd33f59002ee214] "json:\"content,omitzero\""
-	ControlContextAssets       Field[map[string]json.RawMessage]         "json:\"control_context_assets,omitzero\""
-	DeploymentCells            Field[map[string]d13a0551cd3f53404433db1] "json:\"deployment_cells,omitzero\""
-	DeploymentTenants          Field[map[string]d13a0551cd3594318fac279] "json:\"deployment_tenants,omitzero\""
-	Description                Field[string]                             "json:\"description,omitzero\""
-	Entities                   Field[map[string]d13a0551cd37c58ce3f172e] "json:\"entities,omitzero\""
-	Events                     Field[map[string]d13a0551cd365250ec304db] "json:\"events,omitzero\""
-	EvidenceRequirements       Field[map[string]d13a0551cd3c7e0fae4e8e0] "json:\"evidence_requirements,omitzero\""
-	ExecutionPolicy            Field[json.RawMessage]                    "json:\"execution_policy,omitzero\""
-	Features                   Field[map[string]d13a0551cd3a88c7988733d] "json:\"features,omitzero\""
-	ForwardingAgents           Field[[]d13a0551cd35c94ecb820d6]          "json:\"forwarding_agents,omitzero\""
-	GeneratedArtifacts         Field[map[string]d13a0551cd35885db53c377] "json:\"generated_artifacts,omitzero\""
-	IdentityDomains            Field[map[string]d13a0551cd3c0d581d33701] "json:\"identity_domains,omitzero\""
-	IdentityFacades            Field[map[string]d13a0551cd3d7d338c33991] "json:\"identity_facades,omitzero\""
-	IdentityForests            Field[map[string]d13a0551cd39135409c1fe9] "json:\"identity_forests,omitzero\""
-	Infrastructure             Field[map[string]d13a0551cd33bae1938ad65] "json:\"infrastructure,omitzero\""
-	Injects                    Field[map[string]d13a0551cd38e7c50e0bebe] "json:\"injects,omitzero\""
-	InstantiationProvenance    Field[d13a0551cd33b325762c12c]            "json:\"instantiation_provenance,omitzero\""
-	Name                       Field[string]                             "json:\"name,omitzero\""
-	Nodes                      Field[map[string]d13a0551cd3d48f07368499] "json:\"nodes,omitzero\""
-	Objectives                 Field[map[string]json.RawMessage]         "json:\"objectives,omitzero\""
-	ObservationBoundaries      Field[map[string]d13a0551cd3022f5bbc273e] "json:\"observation_boundaries,omitzero\""
-	OutcomeInterpretationRules Field[map[string]d13a0551cd32f798cf7ab3a] "json:\"outcome_interpretation_rules,omitzero\""
-	PersistentVolumes          Field[map[string]d13a0551cd3751811fd3799] "json:\"persistent_volumes,omitzero\""
-	Propositions               Field[map[string]d13a0551cd305a5738435b8] "json:\"propositions,omitzero\""
-	Relationships              Field[map[string]d13a0551cd3f6cd76472e38] "json:\"relationships,omitzero\""
-	SafeState                  Field[json.RawMessage]                    "json:\"safe_state,omitzero\""
-	Scripts                    Field[map[string]d13a0551cd34584e85e24d2] "json:\"scripts,omitzero\""
-	SemanticRevision           Field[json.RawMessage]                    "json:\"semantic_revision,omitzero\""
-	Stories                    Field[map[string]d13a0551cd372646f29b366] "json:\"stories,omitzero\""
-	TemporalConstraints        Field[map[string]d13a0551cd356848dacebe6] "json:\"temporal_constraints,omitzero\""
-	TimeDomainMappings         Field[map[string]d13a0551cd3ac5fc1c20c61] "json:\"time_domain_mappings,omitzero\""
-	TimeDomains                Field[map[string]d13a0551cd3aaa1a2f3ccc4] "json:\"time_domains,omitzero\""
-	TimeProgressionPolicies    Field[map[string]d13a0551cd361ecb73c1fd2] "json:\"time_progression_policies,omitzero\""
-	TrialParallelism           Field[json.RawMessage]                    "json:\"trial_parallelism,omitzero\""
-	Version                    Field[string]                             "json:\"version,omitzero\""
-	Workflows                  Field[map[string]d13a0551cd33fb72dcec5be] "json:\"workflows,omitzero\""
-}
 
 type d13a0551cd3798a1dfe33c0 string
 
@@ -723,7 +724,7 @@ type d13a0551cd3c7e0fae4e8e0 d13a0551cd3267e5a35a454
 
 type d13a0551cd3c8a23712e820 d13a0551cd31a7310affe46
 
-type d13a0551cd3cba3ad773fbd d13a0551cd3788f9f9aaa5b
+type d13a0551cd3cba3ad773fbd d13a0551cd34f580e0c923f
 
 type d13a0551cd3cbfe42db551c string
 

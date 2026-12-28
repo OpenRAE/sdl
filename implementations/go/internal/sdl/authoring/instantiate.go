@@ -375,6 +375,10 @@ func (p *Parser) admitInstantiated(data []byte, origin *Document) (*Document, er
 		return nil, err
 	}
 	payload := object(value)
+	selection, err := selectConcreteEdition(payload)
+	if err != nil {
+		return nil, err
+	}
 	if containsVariable(payload) {
 		return nil, instantiationRefusal("InstantiatedScenario must not contain unresolved variable references.")
 	}
@@ -394,7 +398,7 @@ func (p *Parser) admitInstantiated(data []byte, origin *Document) (*Document, er
 	if err = p.models.CheckSDLConstruction(instantiatedContract, "#", encoded, modelLimits(encoded)); err != nil {
 		return nil, fmt.Errorf("check concrete model: %w", err)
 	}
-	document := &Document{contract: instantiatedContract, data: encoded, modelData: modelData, sourceName: "instantiated.json", source: parsed}
+	document := &Document{contract: instantiatedContract, edition: selection.edition, data: encoded, modelData: modelData, sourceName: "instantiated.json", source: parsed}
 	if origin != nil {
 		document.source, document.sourceName, document.importOrigins = origin.source, origin.sourceName, origin.importOrigins
 	}

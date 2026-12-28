@@ -107,7 +107,7 @@ func comparisonStructure(full map[string]any) map[string]any {
 func comparisonRootSemantics(input map[string]any, version string) map[string]any {
 	fields := append(comparisonDeclarationFields(), nameField, "version", forwardingSection, "module", importsField, "realization")
 	if version == "2" {
-		fields = append(fields, "semantic_revision")
+		fields = append(fields, semanticRevisionField, editionField)
 	}
 	result := map[string]any{}
 	for _, field := range fields {

@@ -493,6 +493,7 @@
     "description",
     "trial_parallelism",
     "semantic_revision",
+    "edition",
     "nodes",
     "infrastructure",
     "features",

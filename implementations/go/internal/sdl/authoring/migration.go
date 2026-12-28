@@ -177,7 +177,12 @@ func (p *Parser) adoptProgressive(data []byte, author *semanticMigrationContext)
 		return nil, nil, termSourceOrTargetInvalid
 	}
 	raw := object(document.Value())
-	if raw["semantic_revision"] == progressiveRevision {
+	_, hasEdition := raw[editionField]
+	_, hasRev := raw[semanticRevisionField]
+	if hasEdition && hasRev {
+		return nil, nil, termSourceOrTargetInvalid
+	}
+	if raw[editionField] == progressiveRevision || raw[semanticRevisionField] == progressiveRevision {
 		if author != nil {
 			return nil, nil, termSourceMismatch
 		}
@@ -186,6 +191,9 @@ func (p *Parser) adoptProgressive(data []byte, author *semanticMigrationContext)
 			return nil, nil, termSourceOrTargetInvalid
 		}
 		return output, output, ""
+	}
+	if hasEdition {
+		return nil, nil, termSourceOrTargetInvalid
 	}
 	if author == nil {
 		return nil, nil, "context-required"

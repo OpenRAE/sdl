@@ -19,6 +19,7 @@ type InstantiatedScenarioV1 struct {
 	DeploymentCells            Field[map[string]dc7b82ee48ef53404433db1] "json:\"deployment_cells,omitzero\""
 	DeploymentTenants          Field[map[string]dc7b82ee48e594318fac279] "json:\"deployment_tenants,omitzero\""
 	Description                Field[string]                             "json:\"description,omitzero\""
+	Edition                    Field[json.RawMessage]                    "json:\"edition,omitzero\""
 	Entities                   Field[map[string]dc7b82ee48e7c58ce3f172e] "json:\"entities,omitzero\""
 	Events                     Field[map[string]dc7b82ee48e65250ec304db] "json:\"events,omitzero\""
 	EvidenceRequirements       Field[map[string]dc7b82ee48ec7e0fae4e8e0] "json:\"evidence_requirements,omitzero\""

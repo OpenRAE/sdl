@@ -66,7 +66,7 @@ func researchCatalogField(name string, schema map[string]any, required bool, fac
 	switch name {
 	case nameField:
 		field.Kind, field.Identity = "metadata", "scenario_name"
-	case "version", "description", "semantic_revision":
+	case "version", "description", semanticRevisionField, editionField:
 		field.Kind = "metadata"
 	case moduleField:
 		field.Kind, field.Identity = composition, "module.id"

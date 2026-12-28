@@ -180,7 +180,7 @@
       "title": "Security Policies and Security Models",
       "authors_or_maintainer": [
         "Joseph A. Goguen",
-        "Jos\u00e9 Meseguer"
+        "José Meseguer"
       ],
       "year": 1982,
       "container_title": "1982 IEEE Symposium on Security and Privacy",
@@ -233,7 +233,7 @@
       "citation_id": "abadi-lamport-1991",
       "title": "The Existence of Refinement Mappings",
       "authors_or_maintainer": [
-        "Mart\u00edn Abadi",
+        "Martín Abadi",
         "Leslie Lamport"
       ],
       "year": 1991,
@@ -306,7 +306,7 @@
       "authors_or_maintainer": [
         "Aaron Bohannon",
         "Benjamin C. Pierce",
-        "Vilhelm Sj\u00f6berg",
+        "Vilhelm Sjöberg",
         "Stephanie Weirich",
         "Steve Zdancewic"
       ],
@@ -505,7 +505,7 @@
         "Nickolai Zeldovich",
         "Silas Boyd-Wickizer",
         "Eddie Kohler",
-        "David Mazi\u00e8res"
+        "David Mazières"
       ],
       "year": 2006,
       "container_title": "7th USENIX Symposium on Operating Systems Design and Implementation",
@@ -597,7 +597,7 @@
       "authors_or_maintainer": [
         "Nickolai Zeldovich",
         "Silas Boyd-Wickizer",
-        "David Mazi\u00e8res"
+        "David Mazières"
       ],
       "year": 2008,
       "container_title": "5th USENIX Symposium on Networked Systems Design and Implementation",
@@ -3903,11 +3903,11 @@
           "raes_boundaries": [
             {
               "artifact": "specs/formal/participant-semantics/modular-participant-control.md",
-              "symbol_or_pointer": "MPC-04 \u2014 Dynamic IFC and the first non-security domain"
+              "symbol_or_pointer": "MPC-04 — Dynamic IFC and the first non-security domain"
             },
             {
               "artifact": "specs/formal/participant-semantics/modular-participant-control.md",
-              "symbol_or_pointer": "MPC-05 \u2014 Dependency and conjunction relation"
+              "symbol_or_pointer": "MPC-05 — Dependency and conjunction relation"
             }
           ],
           "source_boundaries": [
@@ -5165,6 +5165,37 @@
           ],
           "source_boundaries": [],
           "divergence": "Explicit source-bound selection separates historical interpretation from author-authorized current adoption.",
+          "compatibility": "not_applicable",
+          "citation_refs": [],
+          "internal_authority_refs": [
+            "specs/evolution/progressive-semantics.md"
+          ],
+          "compatibility_direction": "not_applicable"
+        }
+      ]
+    },
+    {
+      "subject_id": "sdl-field:edition",
+      "subject_kind": "top_level_field",
+      "disposition": "current",
+      "authority": {
+        "artifact": "contracts/schemas/sdl/sdl-authoring-input-v1.json",
+        "pointer": "#/properties/edition",
+        "contract_id": "sdl-authoring-input-v1"
+      },
+      "claims": [
+        {
+          "plane": "semantics",
+          "classification": "raes_native",
+          "source_refs": [],
+          "raes_boundaries": [
+            {
+              "artifact": "contracts/schemas/sdl/sdl-authoring-input-v1.json",
+              "symbol_or_pointer": "#/properties/edition"
+            }
+          ],
+          "source_boundaries": [],
+          "divergence": "Explicit source-bound language edition selection binds an SDL document to its semantic interpretation.",
           "compatibility": "not_applicable",
           "citation_refs": [],
           "internal_authority_refs": [
