@@ -16,6 +16,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // LockfileName is the workspace lock filename.
@@ -268,8 +269,8 @@ func invalid() error { return fault.New(fault.InvalidInput, "sdl-module-invalid"
 func operational(cause error) error {
 	return fault.New(fault.Operational, "sdl-module-operation", cause)
 }
-func object(value any) map[string]any { result, _ := value.(map[string]any); return result }
-func text(value any) string           { result, _ := value.(string); return result }
+func object(input any) map[string]any { return value.Object(input) }
+func text(input any) string           { return value.Text(input) }
 func lower(value string) string       { return strings.ToLower(value) }
 func pythonTrim(value string) string {
 	return strings.TrimFunc(value, func(r rune) bool { return unicode.IsSpace(r) || r >= 0x1c && r <= 0x1f })

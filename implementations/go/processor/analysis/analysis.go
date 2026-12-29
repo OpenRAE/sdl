@@ -14,6 +14,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"github.com/OpenRAE/rae/implementations/go/processor/comparison"
 )
 
@@ -33,9 +34,9 @@ func hash(value any) (string, error) {
 	}
 	return digest.SHA256(raw), nil
 }
-func object(value any) map[string]any { v, _ := value.(map[string]any); return v }
-func array(value any) []any           { v, _ := value.([]any); return v }
-func text(value any) string           { v, _ := value.(string); return v }
+func object(input any) map[string]any { return value.Object(input) }
+func array(input any) []any           { return value.Array(input) }
+func text(input any) string           { return value.Text(input) }
 func decodeObject(raw []byte, limit int) (map[string]any, error) {
 	v, err := ingress.Parse(raw, ingress.Limits{MaxBytes: limit, MaxDepth: 128}, ingress.Object)
 	if err != nil {

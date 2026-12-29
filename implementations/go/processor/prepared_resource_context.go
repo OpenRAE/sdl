@@ -7,6 +7,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/address"
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 type preparedContext struct {
@@ -24,11 +25,11 @@ func PreparedResourceContext(input admission.Fragment) (admission.Fragment, erro
 		return nil, err
 	}
 	frame, ok := input.Document().(map[string]any)
-	if !ok || len(frame) != 3 || preparedContextRecord(frame[termNodes]) == nil || preparedContextRecord(frame["infrastructure"]) == nil || preparedContextRecord(frame["resources"]) == nil {
+	if !ok || len(frame) != 3 || value.Object(frame[termNodes]) == nil || value.Object(frame["infrastructure"]) == nil || value.Object(frame["resources"]) == nil {
 		return nil, invalidCompiled()
 	}
 	context := preparedContext{value: map[string]any{"name": "prepared-node-context", termNodes: frame[termNodes], "infrastructure": frame["infrastructure"], termGeneratedArtifacts: map[string]any{}, termPersistentVolumes: map[string]any{}, termAccounts: map[string]any{}, termContent: map[string]any{}}, environment: map[string][]generatedNodeConsumer{}, content: map[string][]generatedContentConsumer{}}
-	for compiledAddress, entry := range preparedContextRecord(frame["resources"]) {
+	for compiledAddress, entry := range value.Object(frame["resources"]) {
 		if err := context.resource(compiledAddress, entry); err != nil {
 			return nil, err
 		}
@@ -51,28 +52,19 @@ func PreparedResourceContext(input admission.Fragment) (admission.Fragment, erro
 	return fragment, nil
 }
 
-func preparedContextRecord(input any) map[string]any {
-	record, _ := input.(map[string]any)
-	return record
-}
-func preparedContextText(input any) string {
-	text, _ := input.(string)
-	return text
-}
-
 func (c *preparedContext) resource(compiledAddress string, input any) error {
-	entry := preparedContextRecord(input)
-	if len(entry) != 2 || entry["resource_type"] == nil || preparedContextRecord(entry["payload"]) == nil {
+	entry := value.Object(input)
+	if len(entry) != 2 || entry["resource_type"] == nil || value.Object(entry["payload"]) == nil {
 		return invalidCompiled()
 	}
-	kind := preparedContextText(entry["resource_type"])
+	kind := value.Text(entry["resource_type"])
 	section := map[string]string{termGeneratedArtifact: termGeneratedArtifacts, termPersistentVolume: termPersistentVolumes, termAccountPlacement: termAccounts, termContentPlacement: termContent}[kind]
 	if section == "" {
 		return nil
 	}
-	payload := preparedContextRecord(entry["payload"])
-	name := preparedContextText(payload["name"])
-	spec := preparedContextRecord(payload["spec"])
+	payload := value.Object(entry["payload"])
+	name := value.Text(payload["name"])
+	spec := value.Object(payload["spec"])
 	canonicalKind := map[string]string{termAccountPlacement: "account", termContentPlacement: termContent}[kind]
 	if canonicalKind == "" {
 		canonicalKind = kind
@@ -96,7 +88,7 @@ func (c *preparedContext) resource(compiledAddress string, input any) error {
 		delete(native, "environment_consumers")
 		delete(native, "content_consumers")
 	}
-	preparedContextRecord(c.value[section])[name] = native
+	value.Object(c.value[section])[name] = native
 	return nil
 }
 
@@ -110,14 +102,14 @@ func preparedMountConsumers(input any) ([]any, error) {
 	}
 	result := make([]any, 0, len(rows))
 	for _, row := range rows {
-		consumer := preparedContextRecord(row)
+		consumer := value.Object(row)
 		if consumer == nil {
 			return nil, invalidCompiled()
 		}
 		if mode, present := consumer["delivery_mode"]; present && mode != termMount {
 			return nil, invalidCompiled()
 		}
-		canonical, err := address.Render(termProvision, termNode, preparedContextText(consumer[termNode]))
+		canonical, err := address.Render(termProvision, termNode, value.Text(consumer[termNode]))
 		if err != nil {
 			return nil, err
 		}
@@ -141,7 +133,7 @@ func (c *preparedContext) artifact(name string, spec map[string]any) error {
 	if err != nil {
 		return err
 	}
-	if len(environment)+len(content)+len(preparedContextRows(spec["consumers"])) == 0 {
+	if len(environment)+len(content)+len(value.Array(spec["consumers"])) == 0 {
 		return invalidCompiled()
 	}
 	for _, row := range environment {
@@ -161,11 +153,6 @@ func (c *preparedContext) artifact(name string, spec map[string]any) error {
 	return nil
 }
 
-func preparedContextRows(input any) []any {
-	rows, _ := input.([]any)
-	return rows
-}
-
 func preparedProjectionRows(input any) ([]any, error) {
 	if input == nil {
 		return []any{}, nil
@@ -179,7 +166,7 @@ func preparedProjectionRows(input any) ([]any, error) {
 
 func preparedEnvironmentGrant(row any, consumer generatedNodeConsumer) bool {
 	canonical, err := address.Render(termProvision, termNode, consumer.Node)
-	if err != nil || canonical != consumer.TargetAddress || consumer.Output == "" || len(preparedContextRecord(row)) != 5 {
+	if err != nil || canonical != consumer.TargetAddress || consumer.Output == "" || len(value.Object(row)) != 5 {
 		return false
 	}
 	switch consumer.DeliveryMode {
@@ -194,7 +181,7 @@ func preparedEnvironmentGrant(row any, consumer generatedNodeConsumer) bool {
 
 func preparedContentGrant(row any, consumer generatedContentConsumer) bool {
 	canonical, err := address.Render(termProvision, termContent, consumer.Content)
-	return err == nil && canonical == consumer.TargetAddress && consumer.Output != "" && consumer.DeliveryMode == "content_text" && len(preparedContextRecord(row)) == 4
+	return err == nil && canonical == consumer.TargetAddress && consumer.Output != "" && consumer.DeliveryMode == "content_text" && len(value.Object(row)) == 4
 }
 
 func (c *preparedContext) grantsMatch(derived map[string][]ArtifactConsumer) bool {

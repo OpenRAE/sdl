@@ -10,6 +10,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 const instantiatedSnapshotProfile = "raes-sdl-instantiated-snapshot/v2"
@@ -28,8 +29,8 @@ func AdmitSnapshotWithContext(ctx context.Context, data []byte, expectedDigest s
 	if err != nil {
 		return nil, err
 	}
-	snapshot := snapshotObject(value)
-	scenario := snapshotObject(snapshot["scenario"])
+	snapshot := basevalue.Object(value)
+	scenario := basevalue.Object(snapshot["scenario"])
 	profile := snapshot["profile"]
 	if len(snapshot) != 2 || (profile != instantiatedSnapshotProfile && profile != currentSnapshotProfile) || scenario == nil {
 		return nil, invalidScenario()
@@ -56,8 +57,6 @@ func AdmitSnapshotWithContext(ctx context.Context, data []byte, expectedDigest s
 	return admitSnapshotScenario(ctx, scenario, expectedDigest, !changed, instantiatedSnapshotProfile)
 }
 
-func snapshotObject(value any) map[string]any { result, _ := value.(map[string]any); return result }
-func snapshotArray(value any) []any           { result, _ := value.([]any); return result }
 func snapshotHash(value any) (string, error) {
 	raw, err := json.Marshal(value)
 	if err != nil {
@@ -72,9 +71,9 @@ func snapshotHash(value any) (string, error) {
 func historicalSnapshotHash(snapshot, scenario map[string]any) (string, error) {
 	projected := maps.Clone(snapshot)
 	payload := maps.Clone(scenario)
-	nodes := maps.Clone(snapshotObject(scenario["nodes"]))
+	nodes := maps.Clone(basevalue.Object(scenario["nodes"]))
 	for name, raw := range nodes {
-		node := snapshotObject(raw)
+		node := basevalue.Object(raw)
 		if node == nil {
 			continue
 		}
@@ -91,10 +90,10 @@ func historicalSnapshotHash(snapshot, scenario map[string]any) (string, error) {
 	return snapshotHash(projected)
 }
 func migrateSnapshotVM(scenario map[string]any) (bool, error) {
-	nodes := snapshotObject(scenario["nodes"])
+	nodes := basevalue.Object(scenario["nodes"])
 	names := []string{}
 	for name, raw := range nodes {
-		if snapshotObject(raw)["type"] == "vm" {
+		if basevalue.Object(raw)["type"] == "vm" {
 			names = append(names, name)
 		}
 	}
@@ -102,7 +101,7 @@ func migrateSnapshotVM(scenario map[string]any) (bool, error) {
 		return false, nil
 	}
 	slices.Sort(names)
-	provenance := snapshotObject(scenario["instantiation_provenance"])
+	provenance := basevalue.Object(scenario["instantiation_provenance"])
 	if provenance == nil {
 		return false, invalidScenario()
 	}
@@ -119,7 +118,7 @@ func migrateSnapshotVM(scenario map[string]any) (bool, error) {
 		if snapshotConstraintCollision(constraints, pointer) {
 			return false, invalidScenario()
 		}
-		snapshotObject(nodes[name])["type"] = "compute"
+		basevalue.Object(nodes[name])["type"] = "compute"
 		constraints = append(constraints, map[string]any{"namespace": []any{}, "field_pointer": pointer, "concern": "compute-substrate", "posture": "exact", "domain": map[string]any{"kind": "exact", "value": "virtual-machine"}, "provenance": "legacy-node-type-vm"})
 	}
 	provenance["realization_constraints"] = constraints
@@ -127,8 +126,8 @@ func migrateSnapshotVM(scenario map[string]any) (bool, error) {
 }
 func snapshotConstraintCollision(constraints []any, pointer string) bool {
 	for _, raw := range constraints {
-		constraint := snapshotObject(raw)
-		if len(snapshotArray(constraint["namespace"])) == 0 && constraint["field_pointer"] == pointer && constraint["concern"] == "compute-substrate" {
+		constraint := basevalue.Object(raw)
+		if len(basevalue.Array(constraint["namespace"])) == 0 && constraint["field_pointer"] == pointer && constraint["concern"] == "compute-substrate" {
 			return true
 		}
 	}
@@ -160,29 +159,29 @@ func cleanSnapshotClassifications(scenario map[string]any) bool {
 	changed := removeEmptySnapshotFields(scenario, []string{legacyVulnerabilitiesField}, true)
 	sections := map[string][]string{"nodes": {legacyVulnerabilitiesField}, "features": {legacyVulnerabilitiesField}, "action_contracts": {"external_mappings"}, "behavior_specifications": {"offensive_behavior_refs", "ai_offensive_behavior_refs", "defensive_behavior_refs"}}
 	for section, names := range sections {
-		for _, raw := range snapshotObject(scenario[section]) {
-			changed = removeEmptySnapshotFields(snapshotObject(raw), names, false) || changed
+		for _, raw := range basevalue.Object(scenario[section]) {
+			changed = removeEmptySnapshotFields(basevalue.Object(raw), names, false) || changed
 		}
 	}
-	changed = cleanSnapshotEntities(snapshotObject(scenario["entities"])) || changed
-	return cleanSnapshotRoutes(snapshotObject(scenario["nodes"])) || changed
+	changed = cleanSnapshotEntities(basevalue.Object(scenario["entities"])) || changed
+	return cleanSnapshotRoutes(basevalue.Object(scenario["nodes"])) || changed
 }
 func cleanSnapshotEntities(entities map[string]any) bool {
 	changed := false
 	for _, raw := range entities {
-		entity := snapshotObject(raw)
+		entity := basevalue.Object(raw)
 		changed = removeEmptySnapshotFields(entity, []string{legacyVulnerabilitiesField, "categories"}, false) || changed
-		changed = cleanSnapshotEntities(snapshotObject(entity["entities"])) || changed
+		changed = cleanSnapshotEntities(basevalue.Object(entity["entities"])) || changed
 	}
 	return changed
 }
 func cleanSnapshotRoutes(nodes map[string]any) bool {
 	changed := false
 	for _, raw := range nodes {
-		runtime := snapshotObject(snapshotObject(raw)["runtime"])
-		for _, app := range snapshotArray(runtime["applications"]) {
-			for _, route := range snapshotArray(snapshotObject(app)["routes"]) {
-				changed = removeEmptySnapshotFields(snapshotObject(route), []string{"vulnerability_refs"}, false) || changed
+		runtime := basevalue.Object(basevalue.Object(raw)["runtime"])
+		for _, app := range basevalue.Array(runtime["applications"]) {
+			for _, route := range basevalue.Array(basevalue.Object(app)["routes"]) {
+				changed = removeEmptySnapshotFields(basevalue.Object(route), []string{"vulnerability_refs"}, false) || changed
 			}
 		}
 	}
@@ -229,7 +228,7 @@ func snapshotInstanceHash(instance InstantiatedScenario, profile string) (string
 	if err != nil {
 		return "", err
 	}
-	snapshot := snapshotObject(value)
+	snapshot := basevalue.Object(value)
 	snapshot["profile"] = profile
 	return snapshotHash(snapshot)
 }

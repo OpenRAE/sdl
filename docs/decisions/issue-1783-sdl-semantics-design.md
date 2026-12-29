@@ -121,6 +121,77 @@ A probe grants no transformed document, host authority, or execution permission.
 The base must be otherwise valid before candidate semantic checks run.
 The solver uses a fixed search order. One finite state budget covers the family and all member witnesses.
 
+## Integer limits and JSON values
+
+The [authoring schema](../../contracts/schemas/sdl/sdl-authoring-input-v1.json) specifies the field types and required members.
+The [layout](../../implementations/go/internal/sdl/authoring/layout.json) supplies the limits for `ServicePort.port`, `Resources.cpu` and `InfraNode.count`.
+The normalizer uses the applicable layout for the model.
+It converts each supplied integer with `normalizeInteger(value, true)` before it saves the scalar.
+It uses `scalarNumberBounds` before the cache deducts the scalar size from the work allowance.
+
+The binary contains the layout. A caller cannot replace it.
+A test compares the three limits for each contract that contains these models.
+
+Nulls and variable references bypass this early check.
+The subsequent schema and conversion checks still apply.
+The four time and retry fields of `Condition` have only shape information in the layout.
+Their early model checks retain their limits.
+
+The [field rules](../../implementations/go/contract/admission/sdl-field-rules.json) check supplied ports on `RuntimeServiceListener`, `RuntimePublishedPort` and `RuntimePublishedPortRef`.
+The first invalid field in sorted order gives the member location.
+These integer rules refuse decimal points and exponents.
+
+A missing field bypasses the table.
+Only the listener port and host port permit null.
+The published port models require a container port.
+The listener uses port presence to check transport and address combinations.
+
+The separate `ServicePort` model accepts integral JSON numbers such as `1.0` and `1e0`.
+The schema check comes first. It refuses missing and null ports.
+The model check refuses out-of-range ports.
+Both admission paths accept valid variable references.
+A field rule for this model would change the refusal location and the accepted number forms.
+
+The runtime checks stay in `internal/sdl/authoring`.
+The private `semanticModel` calls the domain methods in diagnostic order.
+The methods use the same node facts and `semanticCollector`.
+A separate package cannot define methods on this model.
+A reverse import for the facts would cause a cycle.
+Export of the facts would expose private state without a second consumer.
+
+`internal/base/value` supplies three type assertions for decoded values.
+`Object` and `Array` return the original map and slice.
+`Text` returns the original string.
+A type mismatch gives the Go zero value for the result type.
+
+The caller checks the value before use.
+The authoring object reader also converts ordered fields.
+It keeps this operation private.
+
+```mermaid
+flowchart LR
+    U[Caller] -->|untrusted SDL or JSON| P
+    subgraph B[Local input boundary]
+        P[Decode with limits] -->|source fields| N[Normalize]
+        L[(Embedded layout)] -->|scalar policy| N
+        P -->|contract values| C[Check schema and model]
+        N -->|normalized fields| C
+        R[(Published schemas and field rules)] -->|types and limits| C
+        C -->|constructed document facts| S[Check semantics]
+        C -->|decoded value| V[Read JSON type]
+        V -->|value or zero value| C
+    end
+    N -->|field refusal| U
+    C -->|member or model refusal| U
+    S -->|ordered findings or admitted document| U
+```
+
+A wrong type can look like an absent value.
+The schema and model checks retain presence tests at the input boundary.
+A caller that changes a shared map or slice can change the output bytes.
+Tests compare type mismatches, shared storage, refusal locations, diagnostic order and canonical identity.
+The readers grant no access to external resources.
+
 ## Explicitness metadata
 
 The admitted document exposes a copied map through `Document.Explicitness`.
@@ -326,4 +397,4 @@ The architecture model records the exact intended API below.
 
 <!-- go-api implementations/go/internal/contract/sdlrules 203d0fa66bb8929cda39310b9eab118147c9f94eb47db0111ea09874d4663a80 -->
 
-<!-- go-api implementations/go/internal/base/value 6bd0b44effb8e454d34053b85412eb0a8eed58085754da3a8937f815670d43c9 -->
+<!-- go-api implementations/go/internal/base/value 70bbd6cd4ee7f0e5b5cada58168bcd3501aee9ce240fda21779a14a7087c9a06 -->
