@@ -12,6 +12,7 @@ Each issue and source revision defines a scope.
 An accepted decision is a design choice.
 It does not prove that code works or an experiment succeeded.
 
+- [Budget shortage policies](budget-shortage-policies/index.md) explains when work can start and how a shortage affects an episode.
 - [Modular participant control](modular-participant-control/index.md) explains the design recorded by accepted ADR-108.
 - [Runtime control plane](runtime-control-plane/index.md) explains profiles, state authority, and recovery boundaries under ADR-104.
 - [Execution architecture](execution-architecture/README.md) explains ADR-113 and separates local rechecks from earlier cloud observations.
