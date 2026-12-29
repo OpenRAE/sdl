@@ -26,6 +26,7 @@ A shared validator needs contexts that are safe to share.
 | Selected manifests and claims | `ApparatusManifestContext`, `BehavioralClaimContext` |
 | Backend messages and injects | `BackendResponseContext`, `BackendAdmissionContext`, the inject context interfaces |
 | Associated artifacts | `AssociatedArtifactsContext` supplies independent parent identity and bounded readers |
+| Budget events | `ResourceBudgetContext` supplies the policy, the snapshot and the expected operation and action |
 | Participant control | The agreement, content, occurrence, history and resolution context interfaces |
 | Participant information and crossing | `InformationStateContext`, `CrossingContext` |
 | Information flow | `FlowControlContext` supplies resolved source, policy, action, control and sink owners |
@@ -39,6 +40,18 @@ Some tasks stay with their existing owners.
 These include support checks and node shaping.
 Go checks the joins, IDs, hashes, scope and history.
 Owner errors are returned without private values.
+
+## Budget event attribution
+
+`Validate` checks `participant-resource-budget-event-v1` alone when the context is nil.
+That result makes no claim about the budget owner or the participant.
+With a `ResourceBudgetContext`, it also checks the policy, budget state, pool, operation, predecessor, action and episode.
+
+`contract-semantic-context-required` reports that the records cannot establish attribution.
+`contract-semantic-mismatch` reports records that conflict.
+
+An operation without participant use establishes only the budget owner.
+The [design record](../../../../docs/decisions/issue-2268-usage-event-attribution-design.md) gives each relation.
 
 ## SDL report data
 

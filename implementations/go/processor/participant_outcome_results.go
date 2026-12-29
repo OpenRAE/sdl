@@ -9,6 +9,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 type participantOutcomeSourceDeclaration struct {
@@ -20,37 +21,9 @@ type participantOutcomeTargetDeclaration struct {
 	EvidenceRefs, Limitations []string
 	Governance                *string
 }
-type participantOutcomeSourceRecord struct {
-	ID             string   `json:"source_id"`
-	Layer          string   `json:"source_layer"`
-	Ref            string   `json:"ref"`
-	Observed       string   `json:"observed_value"`
-	EvidenceRefs   []string `json:"evidence_refs"`
-	ProvenanceRefs []string `json:"provenance_refs"`
-	Diagnostics    []string `json:"diagnostics"`
-}
-type participantOutcomeTargetRecord struct {
-	ID           string   `json:"target_id"`
-	Layer        string   `json:"target_layer"`
-	Ref          string   `json:"ref"`
-	Interpreted  string   `json:"interpreted_value"`
-	EvidenceRefs []string `json:"evidence_refs"`
-	Limitations  []string `json:"limitations"`
-	Governance   *string  `json:"governance_ref"`
-	Diagnostics  []string `json:"diagnostics"`
-}
-type participantOutcomeRecord struct {
-	ID           string                           `json:"interpretation_id"`
-	Rule         string                           `json:"rule_address"`
-	Participant  string                           `json:"participant_address"`
-	Episode      string                           `json:"episode_id"`
-	Point        string                           `json:"observation_point"`
-	Sources      []participantOutcomeSourceRecord `json:"source_bindings"`
-	Targets      []participantOutcomeTargetRecord `json:"target_bindings"`
-	EvidenceRefs []string                         `json:"evidence_refs"`
-	Limitations  []string                         `json:"limitations"`
-	Diagnostics  []string                         `json:"diagnostics"`
-}
+
+// participantOutcomeRecord compares an outcome with its compiled rule.
+type participantOutcomeRecord struct{ behavior.Outcome }
 
 func participantOptionalString(raw json.RawMessage) *string {
 	if len(raw) == 0 || string(raw) == termNull {
@@ -70,38 +43,6 @@ func participantOptionalRepr(value *string) string {
 }
 func participantProvenanceRequired(layer string) bool {
 	return slices.Contains([]string{"participant_episode_status", "benchmark_milestone", "subtask", "gold_step", "human_assistance", "scaffold_variant", "cost_resource_telemetry", "privacy_redaction_result"}, layer)
-}
-func (record participantOutcomeRecord) locallyValid() bool {
-	if record.ID == "" || !strings.HasPrefix(record.Rule, "participant.outcome-interpretation-rule.") || record.Participant == "" || record.Episode == "" || record.Point == "" || len(record.Sources) == 0 || len(record.Targets) == 0 || len(record.EvidenceRefs) == 0 || len(record.Limitations) == 0 {
-		return false
-	}
-	if !participantUniqueStrings(record.EvidenceRefs) || !participantUniqueStrings(record.Limitations) || !participantUniqueStrings(record.Diagnostics) {
-		return false
-	}
-	return record.sourcesValid() && record.targetsValid()
-}
-func (record participantOutcomeRecord) sourcesValid() bool {
-	ids := map[string]bool{}
-	for _, source := range record.Sources {
-		if source.ID == "" || ids[source.ID] || source.Ref == "" || source.Observed == "" || !participantUniqueStrings(source.EvidenceRefs) || !participantUniqueStrings(source.ProvenanceRefs) || !participantUniqueStrings(source.Diagnostics) {
-			return false
-		}
-		ids[source.ID] = true
-	}
-	return true
-}
-func (record participantOutcomeRecord) targetsValid() bool {
-	ids := map[string]bool{}
-	for _, target := range record.Targets {
-		if target.ID == "" || ids[target.ID] || target.Ref == "" || target.Interpreted == "" || len(target.EvidenceRefs) == 0 || len(target.Limitations) == 0 || !participantUniqueStrings(target.EvidenceRefs) || !participantUniqueStrings(target.Limitations) || !participantUniqueStrings(target.Diagnostics) {
-			return false
-		}
-		ids[target.ID] = true
-		if target.Governance != nil && *target.Governance == "" || target.Layer == "reward_signal" && target.Governance == nil {
-			return false
-		}
-	}
-	return true
 }
 func (record participantOutcomeRecord) sourceViolations(rule participantOutcomeRule, address string, violations *participantViolations) {
 	if !violations.spend(len(rule.sources) + len(record.Sources)) {
@@ -204,7 +145,7 @@ func ParticipantOutcomeInterpretationViolations(model RuntimeModel, ruleAddress 
 	if err := participantFragmentDecode(record, admission.ParticipantOutcomeInterpretationRecord, &typed); err != nil {
 		return nil, err
 	}
-	if !typed.locallyValid() {
+	if !typed.Valid() {
 		return nil, participantContractInput()
 	}
 	violations := newParticipantViolations()

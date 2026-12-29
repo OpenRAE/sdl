@@ -9,19 +9,20 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 const oldExposureAuthorization = "exposure-authorizations.previous-cut"
 
 func TestDecisionExposureBindsEvidenceFromTheCompleteObservedResult(t *testing.T) {
-	event := participantHistoryEvent{
+	event := behavior.Record{
 		Type: termObservationEmitted, Participant: decisionFixtureParticipant, Episode: "episode:one", Instance: "attempt:one",
 		Boundary: new(decisionFixtureBoundary), Actor: new("operator"),
-		details: participantHistoryDetails{evidence: []string{"evidence:observation"}},
-		Result: &participantActionResult{EvidenceRefs: []string{"evidence:result"},
-			Preconditions: []participantResultPrecondition{{EvidenceRefs: []string{"evidence:precondition"}}},
-			Effects:       []participantResultEffect{{EvidenceRefs: []string{"evidence:effect"}}}},
-		Attributions: []participantAttributionEdge{{Evidence: []string{"evidence:attribution"}}},
+		Details: behavior.Details{Evidence: []string{"evidence:observation"}},
+		Result: &behavior.Result{EvidenceRefs: []string{"evidence:result"},
+			Preconditions: []behavior.Precondition{{EvidenceRefs: []string{"evidence:precondition"}}},
+			Effects:       []behavior.Effect{{EvidenceRefs: []string{"evidence:effect"}}}},
+		Attributions: []behavior.Attribution{{Evidence: []string{"evidence:attribution"}}},
 	}
 	projection := decisionProjection{scope: DecisionExposureScope{ObservationOrder: 0}, boundary: decisionFixtureBoundary}
 	ref := "participant-observation:" + decisionFixtureParticipant + ":episode:one:attempt:one"
@@ -29,24 +30,24 @@ func TestDecisionExposureBindsEvidenceFromTheCompleteObservedResult(t *testing.T
 		"provenance_refs": []any{"operator"}}
 	evidence := []any{"evidence:attribution", "evidence:effect", "evidence:precondition", "evidence:result", "evidence:observation"}
 	realization["evidence_refs"] = evidence
-	if !projection.historyBindsExposure(realization, []participantHistoryEvent{event}) {
+	if !projection.historyBindsExposure(realization, []behavior.Record{event}) {
 		t.Fatal("complete observed evidence did not authenticate the retained delivery")
 	}
 	for i := range evidence {
 		missing := append([]any{}, evidence[:i]...)
 		realization["evidence_refs"] = append(missing, evidence[i+1:]...)
-		if projection.historyBindsExposure(realization, []participantHistoryEvent{event}) {
+		if projection.historyBindsExposure(realization, []behavior.Record{event}) {
 			t.Fatalf("omitted evidence %q authenticated the delivery", evidence[i])
 		}
 	}
 	realization["evidence_refs"] = []any{"evidence:foreign"}
-	if projection.historyBindsExposure(realization, []participantHistoryEvent{event}) {
+	if projection.historyBindsExposure(realization, []behavior.Record{event}) {
 		t.Fatal("foreign evidence authenticated the observed delivery")
 	}
 	realization["evidence_refs"] = evidence
 	for _, order := range []json.Number{"-1", "1"} {
 		realization["delivery_order"] = order
-		if projection.historyBindsExposure(realization, []participantHistoryEvent{event}) {
+		if projection.historyBindsExposure(realization, []behavior.Record{event}) {
 			t.Fatal("unretained delivery order authenticated the observation")
 		}
 	}

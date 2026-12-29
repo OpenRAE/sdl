@@ -217,6 +217,8 @@ The Go tests below use these names for their recorded cases.
 - [Processor](../../../implementations/go/processor/) tests exercise compilation
   and configured support. [Runtime state](../../../implementations/go/internal/contract/runtimestate/)
   uses `TestRecordedVectors` for episode and closure cases.
+- [Behavior](../../../implementations/go/internal/contract/behavior/) holds the record rules
+  that admission and the processor share. It runs `TestResultRules`.
 
 | Rule | Contract | Go check or gap | Positive test | Negative test |
 | --- | --- | --- | --- | --- |
@@ -230,11 +232,12 @@ The Go tests below use these names for their recorded cases.
 | Pool consumption | `ParticipantResourcePoolStateModel` | `resourcePoolState` sums reservations and mode-specific use | Each of the six kinds has a `reference` case | Counters reject `allocation-cumulative_use` overflow. Gauges and leases reject `allocation-current_use` overflow |
 | Observation and measurement request | `ParticipantActionInput` | `participantTemporalValid` checks the observation point and distinct budget references | `TestParticipantFragmentProfilesAndTemporalJoins` | Same test rejects a different observation point and a duplicate budget reference |
 | Measurement requirements | `FlowActionRequest` | `flowActionExecution` and `flowMeasurementRequirement` check identity, reservation bounds and units | `TestFlowActionAdmissionChecksManifestExposureAndExecution` accepts actions for action rate | Same test rejects tokens for action rate |
-| Result identity | `participantActionResult` | `resourceMeasurementsValid` checks budget state references | `TestParticipantResultMeasurementsNeedDistinctBudgetStates` accepts distinct references | Same test rejects empty and duplicate references |
+| Result identity | `behavior.Result` | `Result.Valid` checks budget state references | `TestResultRules` accepts distinct references | Same test rejects empty and duplicate references |
 | Settlement record (EBM-08) | `participant-resource-budget-event-v1` | `resourceEvent` checks state reference, disposition and presence of a commit measurement | Event reference | `event-foreign-id`, `event-wrong-disposition`, `commit-without-measurement` |
+| Event attribution (EBM-03, EBM-08) | Budget event with its policy, snapshot and selected action | `checkResourceAttribution` checks one event. It covers the budget, pool, operation, predecessor, generation, action and episode | `TestResourceEventSharedUse` accepts shared use by two participants | `TestResourceEventBudgetAttribution`, `TestResourceEventPredecessor`, `TestResourceEventGeneration`, `TestResourceEventEpisodeAttribution` |
 | Atomic reserve, measured commit, release and reconcile (EBM-08, EBM-09) | Budget events and pool allocations | None for the complete operation, including interrupted retries and native evidence | None | None |
 | Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability | None | None |
-| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for budget history, generation checks or preservation of shared use and leases across reset | None | None |
+| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history or preservation of shared use and leases across reset | None | None |
 | Episode history (EBM-02, EBM-08) | Episode state and history | `EpisodeFindings` checks consistency | `episode/large-consistent` | `episode/large-head-mismatch`, `episode/large-backward` |
 | Signal mapping (EBM-10) | `participant-episode-closure-record/v1` | `ClosureFindings` checks evidence and terminal correspondence | None identified for a populated record | `family/closure-evidence-empty`, `family/closure-reason-mismatch` |
 | Exhaustion as a terminal condition (EBM-06) | Budget event and episode history | None for the causal link to termination | None | None |

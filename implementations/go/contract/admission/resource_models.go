@@ -57,7 +57,7 @@ func resourceState(v any) error {
 }
 
 func resourceEvent(v any) error {
-	disposition := map[string]string{"reserve": "reserved", "commit": "committed", "release": "released", "throttle": "throttled", "reject": termRejected, termReconcile: "reconciled"}[stringAt(v, "transition")]
+	disposition := map[string]string{"reserve": "reserved", "commit": "committed", transitionRelease: "released", "throttle": "throttled", "reject": termRejected, termReconcile: "reconciled"}[stringAt(v, "transition")]
 	return require(stringAt(v, "budget_state_ref") == resourceStateReference(v) && stringAt(v, "disposition") == disposition && (stringAt(v, "transition") != "commit" || at(v, "measured") != nil) && fieldsUnique(v, "evidence_refs"))
 }
 
@@ -84,6 +84,9 @@ func (e *Validator) resourceModel(name string, v any) (bool, error) {
 		return true, resourceDemand(v)
 	case "ParticipantResourceMeasurementModel":
 		return true, resourceMeasurement(v)
+	case "ParticipantActionResultModel":
+		measurements := at(v, "resource_measurements")
+		return true, require(len(rowSet(measurements, "budget_state_ref")) == len(array(measurements)))
 	case "ParticipantResourcePoolAllocationModel":
 		return true, require(stringAt(v, "budget_state_ref") == resourceStateReference(v))
 	case "ParticipantResourcePoolStateModel":

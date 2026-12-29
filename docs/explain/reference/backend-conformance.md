@@ -203,7 +203,7 @@ Reuse these existing surfaces before you add anything new:
   `control.ControlPlane`, and `control.Target`
 - diagnostics: `diagnostic.Diagnostic` and `Severity`
 - participant-episode semantic invariants:
-  `implementations/go/internal/contract/runtimestate/episode.go`
+  `implementations/go/internal/contract/episode/episode.go`
 - verification workflow: `.ground-control.yaml`, `.gc/plan-rules.md`,
   `implementations/tooling/go/internal/verification/policy.go`, `implementations/tooling/go/governance/requirement_workflow.go`, and
   `implementations/tooling/go/cmd/goverify`

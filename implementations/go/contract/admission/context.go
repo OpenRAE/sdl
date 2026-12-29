@@ -41,6 +41,26 @@ type BackendAdmissionContext interface {
 	InstalledCapabilities() []byte
 }
 
+// ResourceBudgetContext supplies the records that establish whose allowance a
+// participant resource budget event used. The consumer selects the policy, the
+// snapshot at the point of the event and the expected use. The event cannot
+// supply them. Without this context, admission makes no attribution claim.
+type ResourceBudgetContext interface {
+	ResourceBudgetPolicy() []byte
+	RuntimeSnapshot() []byte
+	ResourceBudgetUse() ResourceBudgetUse
+}
+
+// ResourceBudgetUse identifies the expected operation and its participant
+// action. An operation without participant use omits the three action fields.
+// That result establishes only the budget owner.
+type ResourceBudgetUse struct {
+	OperationID        string
+	ParticipantAddress string
+	EpisodeID          string
+	ActionInstanceID   string
+}
+
 func contextRequired() error {
 	return fault.New(fault.InvalidInput, "contract-semantic-context-required", nil)
 }

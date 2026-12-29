@@ -1056,7 +1056,9 @@
         "implementations/go/internal/contract/sdlrules",
         "implementations/go/contract/diagnostic",
         "implementations/go/internal/base/pyrepr",
-        "implementations/go/internal/contract/capture"
+        "implementations/go/internal/contract/capture",
+        "implementations/go/internal/contract/episode",
+        "implementations/go/internal/contract/behavior"
       ],
       "design": "docs/decisions/issue-1804-sdl-activation-design.md",
       "api_files": {
@@ -1095,7 +1097,7 @@
           "implementations/architecture-api/shared/a60e552953df0553b09f295a316b8d647a83fed3afb4e8ce552f03fc603854ef.json",
           "implementations/architecture-api/shared/afdd5dc2ffe3a934d0efbd63fe2057c4ba0d1b5c2bce2145830a1e94e24e8dfe.json",
           "implementations/architecture-api/shared/b04940511242196ac02f3b8096a3274c2f914cb4cd175da90333147bcb49cd38.json",
-          "implementations/architecture-api/shared/48ceb978141d58503e3b7d8c9b009557526167375dcbac7218b0016963f0e699.json",
+          "implementations/architecture-api/shared/9e4db9fdb27f875446afc3b77eaa2a0f2d07b63e17fd3ba89cfef836fee692b8.json",
           "implementations/architecture-api/shared/ba50a70ff645da2dcb249b5c95921fcc9532d1d04b4afa789e92911edfa2c9d8.json",
           "implementations/architecture-api/shared/bb79f7bbe47b67aa58b5c6824794e6011713635f1e927322b92271b22475d67f.json",
           "implementations/architecture-api/shared/bfb3c5917e08ca24e38bf8f14fc3b5a3a6079a9b0df7e11727c02d87fac034a7.json",
@@ -1560,7 +1562,9 @@
         "implementations/go/internal/base/value",
         "implementations/go/processor/realization",
         "implementations/go/sdl",
-        "implementations/go/internal/contract/capture"
+        "implementations/go/internal/contract/capture",
+        "implementations/go/internal/contract/behavior",
+        "implementations/go/internal/contract/episode"
       ],
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
@@ -1739,7 +1743,7 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
-          "implementations/architecture-api/shared/55a6584186eaea07c9e05b7c82a26072cc8304a836bfbd298c8ae444455bdafb.json",
+          "implementations/architecture-api/shared/91d8fa4c4c62eb0a030075721be993bcfc2d2b212562cda461c899abfe5f9655.json",
           "implementations/architecture-api/shared/5d069d9f773da33d0f5cf10f1d7a90f7209ad560ebddba6c031a9ef96b6de9c3.json",
           "implementations/architecture-api/shared/6a1649cc295169a91310dbaff2edab9c5a812606c4918d774a17a231522f61d5.json",
           "implementations/architecture-api/shared/81c072c7ddc51a28b2af4e3267a8e29fdcd9f96590dfe6cc06af1d6c861b5b58.json",
@@ -2321,6 +2325,34 @@
       }
     },
     {
+      "dir": "implementations/go/internal/contract/behavior",
+      "layer": "contract",
+      "public": true,
+      "doc": "Shared participant behavior rules for one record or one action.",
+      "imports": [
+        "implementations/go/internal/base/pyrepr"
+      ],
+      "design": "docs/decisions/issue-2268-usage-event-attribution-design.md",
+      "api_files": {
+        "linux-amd64": [
+          "implementations/architecture-api/shared/bbd3c41a3a743be3e13417b230df93803ea4a55e83b135e1b71499b0a60ce594.json"
+        ]
+      }
+    },
+    {
+      "dir": "implementations/go/internal/contract/episode",
+      "layer": "contract",
+      "public": true,
+      "doc": "Shared participant-episode state, event, sequence and result rules.",
+      "imports": [],
+      "design": "docs/decisions/issue-2268-usage-event-attribution-design.md",
+      "api_files": {
+        "linux-amd64": [
+          "implementations/architecture-api/shared/87aca004c1fe56864cfbd683957b8290c72c1ad901a543dcf3612cfb277ea2f7.json"
+        ]
+      }
+    },
+    {
       "dir": "implementations/go/internal/contract/runtimestate",
       "layer": "contract",
       "public": true,
@@ -2330,7 +2362,8 @@
         "implementations/go/contract/admission",
         "implementations/go/contract/diagnostic",
         "implementations/go/internal/base/pyrepr",
-        "implementations/go/internal/base/timestamp"
+        "implementations/go/internal/base/timestamp",
+        "implementations/go/internal/contract/episode"
       ],
       "design": "docs/decisions/issue-2079-portable-conformance-design.md",
       "api_files": {
@@ -3055,7 +3088,7 @@
     "docs/decisions/issue-1785-sdl-operations-design.md": "bff6349419cdd813b61c9179d40a9eef08f6ac2a805b85c22171212391cef6e5",
     "docs/decisions/issue-1784-runtime-inventory-design.md": "de85ca76b1c263f93f6d27b2883167e08ce0af8b01b2d7a6de90f300df8fe2e9",
     "docs/decisions/issue-2008-sdl-semantic-fixtures-design.md": "45af4be21e8b66f9db0005c5eba7fa0e97fcf48f8092a54df5191e173395b8be",
-    "docs/decisions/issue-1787-processor-design.md": "4bdaedbc047bd82b0aefbddecef7b820e414ae6e9904c18f45fd54a5f29ca193",
+    "docs/decisions/issue-1787-processor-design.md": "74ea3a14f4e3618afbf6a89a6036c75fc56236ff388e30b9c2da42d725a06168",
     "docs/decisions/issue-1787-processor-semantics-preflight.md": "471fa33574478dfd84ae888ae9a11355227f72357dc31f63deb11ba6b303729a",
     "docs/decisions/issue-1781-concept-profile-design.md": "63e97f843e6651738e1f91945645b81961959b13a9dfeb2d378f262310feace3",
     "docs/decisions/issue-1788-experiments-design.md": "60afdff00a97f4df0b3fcfb1802df8fb37cdba39064f7d08acd1940ba881966e",
@@ -3427,7 +3460,7 @@
           "runtime"
         ],
         "existing": "implementations/go/contract/admission",
-        "existing_api_sha256": "1e894d9edceb0824c3d7ce0caa55aa51c48e2d33fe7549e9eab9ab79e8108912",
+        "existing_api_sha256": "8ca6cb33fb49e30dfb243eb7f21d95b4797cbb31da04f8249f754d480e882ab0",
         "declarations": "implementations/architecture-api/planned/rae/contract/admission.go.txt",
         "declarations_sha256": "c9309d029bc60eb7bd7bff9fb8b70027f1f89483c177fb3df467b5be36c2ca6a"
       },

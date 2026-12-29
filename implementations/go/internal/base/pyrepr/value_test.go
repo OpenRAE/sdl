@@ -95,3 +95,11 @@ func deref(value *string) string {
 	}
 	return *value
 }
+
+func TestNonNegativeIntegerSpelling(t *testing.T) {
+	for number, want := range map[json.Number]bool{"0": true, "-0": true, "12": true, "-1": false, "1.0": false, "1e0": false, "-0.0": false} {
+		if got := IsNonNegativeInteger(number); got != want {
+			t.Errorf("%s: %v, want %v", number, got, want)
+		}
+	}
+}

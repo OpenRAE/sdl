@@ -14,6 +14,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 const (
@@ -137,7 +138,7 @@ type decisionProjectionAuthority struct {
 	specification participantSpecification
 	model         *runtimeModel
 	relation      map[string]string
-	events        []participantHistoryEvent
+	events        []behavior.Record
 }
 
 func (p decisionProjection) authority(model *runtimeModel, snapshot binding.RuntimeSnapshotV1) (decisionProjectionAuthority, error) {

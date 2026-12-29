@@ -39,7 +39,7 @@ Separate designs would duplicate those shared coordinates.
 
 Existing coverage this design **reuses and must not duplicate**:
 
-- **ADR-013** and `implementations/go/internal/contract/runtimestate/episode.go`
+- **ADR-013** and `implementations/go/internal/contract/episode/episode.go`
   own the runtime/contract episode surface: `ParticipantEpisodeStateEnvelopeV1`,
   `ParticipantEpisodeHistoryEventStreamV1`, their `status`,
   `terminal_reason` and `control_action`
@@ -392,7 +392,7 @@ The required negative fixtures cover these cases:
 | --- | --- | --- | --- | --- | --- |
 | Distinct terminal reasons (EBM-02) | `terminal_reason`, terminal-event→reason map | `sdl.Validate` + episode history validation | episode declaring each of completed/timed_out/truncated/interrupted with distinct conditions | truncation authored as an alias of timeout / budget exhaustion | #305 SEM-222 |
 | Authored episode policy is intent (EBM-01) | new `participant.episode-policy.<name>` compiled ref; `ParticipantEpisodeStateEnvelopeV1` | compiler + `sdl.Validate` | authored policy compiling to episode refs | authored policy asserting realized initialization/turn/terminal state | #307 DSL-120 |
-| Reset generation + lineage (EBM-03, EBM-08) | `control_action`, snapshot-stream integrity checks | snapshot rules in `runtimestate/episode.go` | reset creating gen+1 with `previous_episode_id` | reset rewriting prior history / reusing `episode_id` | #305 SEM-222 |
+| Reset generation + lineage (EBM-03, EBM-08) | `control_action`, snapshot-stream integrity checks | sequence rules in `episode/episode.go` | reset creating gen+1 with `previous_episode_id` | reset rewriting prior history / reusing `episode_id` | #305 SEM-222 |
 | RL termination/truncation closure record (EBM-10) | closure-record ref over `terminal_reason` | runtime episode validation | backend truncation mapped via closure record | backend `terminated` equated to episode terminal reason with no record | #305 SEM-222 |
 | Interaction budget projects into ADR-097 demand (EBM-04) | `ParticipantResourceBudgetPolicy`, legacy-maximum projection | `implementations/go/processor` | step/turn/time/token/tool-use budget projecting to canonical demand | a parallel `max_turns` field bypassing the resource family | #308 DSL-121 |
 | Distinct governed dimensions (EBM-05) | governed `resource_kind` + `meter_profile` catalog | planner capability admission in `processor/planning` | turn-count and tool-use as separate governed kinds | token count aggregated across incompatible meters; watchdog time as scenario-time quota | #306 SEM-223, #310 ACT-624 |

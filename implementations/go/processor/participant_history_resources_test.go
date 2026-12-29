@@ -48,30 +48,6 @@ func TestSnapshotActionReadsTheDeclarationsOfItsSpecification(t *testing.T) {
 	}
 }
 
-func TestParticipantEpisodeTerminalNamesEachTerminalEvent(t *testing.T) {
-	for event, want := range map[string]string{"episode_completed": "completed", "episode_timed_out": "timed_out", "episode_truncated": "truncated", "episode_interrupted": "interrupted", "episode_started": ""} {
-		if got := participantEpisodeTerminal(event); got != want {
-			t.Fatalf("participantEpisodeTerminal(%s) = %q, want %q", event, got, want)
-		}
-	}
-}
-
-func TestParticipantResultMeasurementsNeedDistinctBudgetStates(t *testing.T) {
-	for raw, want := range map[string]bool{
-		`{"resource_measurements":[{"budget_state_ref":"a"},{"budget_state_ref":"b"}]}`: true,
-		`{"resource_measurements":[{"budget_state_ref":"a"},{"budget_state_ref":"a"}]}`: false,
-		`{"resource_measurements":[{"budget_state_ref":""}]}`:                           false,
-	} {
-		var result participantActionResult
-		if err := json.Unmarshal([]byte(raw), &result); err != nil {
-			t.Fatal(err)
-		}
-		if result.resourceMeasurementsValid() != want {
-			t.Fatalf("%s valid = %v, want %v", raw, !want, want)
-		}
-	}
-}
-
 func TestAutonomousConcurrencyNeedsBoundedSupportAndALimit(t *testing.T) {
 	four := json.Number("4")
 	if gaps := autonomousConcurrencyGaps("2", autonomousCapabilities{SupportsBoundedConcurrency: true, MaxConcurrentActions: &four}); len(gaps) != 0 {

@@ -618,7 +618,7 @@ Tests cover quote choice, escapes, and characters added after Unicode 16.
 
 Issue #2079 adds the reference text, representation, integer and truth-value conversions of free JSON values.
 
-<!-- go-api implementations/go/internal/base/pyrepr b214ed68b40bec2e04806e7a32b4890cc063ea5726fcf87bfa300f091f519345 -->
+<!-- go-api implementations/go/internal/base/pyrepr 84009c1d73aed2a525fb817c9086112a8b50f038cd7daab457d5f8281185c5ae -->
 
 `realization.ArtifactAvailability` owns explicit availability and verified evidence facts.
 The planning type is an alias of that record, preserving its existing fields.

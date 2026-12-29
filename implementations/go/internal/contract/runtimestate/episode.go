@@ -6,36 +6,10 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/episode"
 )
 
 const episodeSchemaVersion = "participant-episode-state/v1"
-
-func episodeStatuses() []string { return []string{"initializing", statusRunning, statusTerminated} }
-func episodeReasons() []string {
-	return []string{statusCompleted, statusTimedOut, statusTruncated, "interrupted"}
-}
-func episodeActions() []string { return []string{actionInitialize, "reset", "restart"} }
-
-func episodeEventTypes() []string {
-	return []string{eventEpisodeInitialized, "episode_running", "episode_completed", "episode_timed_out", "episode_truncated", "episode_interrupted", eventEpisodeReset, eventEpisodeRestarted}
-}
-
-// episodeEventReason returns the terminal reason that an event type requires.
-func episodeEventReason(eventType string) string {
-	return map[string]string{"episode_completed": statusCompleted, "episode_timed_out": statusTimedOut, "episode_truncated": statusTruncated, "episode_interrupted": "interrupted"}[eventType]
-}
-
-// episodeEventAction returns the control action that an event type requires.
-func episodeEventAction(eventType string) string {
-	return map[string]string{eventEpisodeInitialized: actionInitialize, eventEpisodeReset: "reset", eventEpisodeRestarted: "restart"}[eventType]
-}
-
-// episodeState is a participant episode state that passed its rules.
-type episodeState struct {
-	ParticipantAddress, EpisodeID, Status, TerminalReason string
-	Sequence                                              *big.Int
-	LastAction                                            string
-}
 
 // CheckEpisodeState reports whether a participant episode state envelope
 // satisfies the episode state rules.
@@ -44,25 +18,27 @@ func CheckEpisodeState(data []byte) error {
 	return err
 }
 
-func parseEpisodeState(data []byte, dumped bool) (episodeState, error) {
+func parseEpisodeState(data []byte, dumped bool) (episode.State, error) {
 	required := []string{fieldStateSchemaVersion, fieldParticipantAddress, fieldEpisodeID, fieldSequenceNumber, fieldStatus, "initialized_at", fieldUpdatedAt, "last_control_action"}
 	if dumped {
 		required = required[1:]
 	}
 	fields, ok := requiredFields(data, required)
 	if !ok {
-		return episodeState{}, errState
+		return episode.State{}, errState
 	}
 	sequence, ok := nonNegativeInteger(fields[fieldSequenceNumber])
 	if !ok {
-		return episodeState{}, errState
+		return episode.State{}, errState
 	}
-	state := episodeState{
-		ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]), EpisodeID: pyrepr.Str(fields[fieldEpisodeID]), Status: pyrepr.Str(fields[fieldStatus]),
-		Sequence: sequence, LastAction: pyrepr.Str(fields["last_control_action"]), TerminalReason: textOrEmpty(fields["terminal_reason"]),
+	state := episode.State{
+		ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]),
+		EpisodeID:          pyrepr.Str(fields[fieldEpisodeID]), PreviousEpisodeID: textOrEmpty(fields["previous_episode_id"]), Status: pyrepr.Str(fields[fieldStatus]),
+		TerminalReason: textOrEmpty(fields["terminal_reason"]), LastAction: pyrepr.Str(fields["last_control_action"]), Sequence: sequence,
+		InitializedAt: pyrepr.Str(fields["initialized_at"]), UpdatedAt: pyrepr.Str(fields[fieldUpdatedAt]), TerminatedAt: textOrEmpty(fields["terminated_at"]),
 	}
-	if !validEpisodeState(state, fields) || !validEpisodeGeneration(state, fields["previous_episode_id"]) {
-		return episodeState{}, errState
+	if pyrepr.Str(valueOr(fields, fieldStateSchemaVersion, episodeSchemaVersion)) == "" || emptyText(fields, "previous_episode_id", "terminal_reason", "terminated_at") || !state.Valid() {
+		return episode.State{}, errState
 	}
 	return state, nil
 }
@@ -89,44 +65,19 @@ func textOrEmpty(value any) string {
 	return pyrepr.Str(value)
 }
 
-// validEpisodeState checks the vocabulary, the nonempty fields and the
-// terminal-state invariants of an episode state.
-func validEpisodeState(state episodeState, fields map[string]any) bool {
-	reason, terminated, previous := fields["terminal_reason"], fields["terminated_at"], fields["previous_episode_id"]
-	valid := slices.Contains(episodeStatuses(), state.Status) && slices.Contains(episodeActions(), state.LastAction) &&
-		(reason == nil || slices.Contains(episodeReasons(), state.TerminalReason)) &&
-		pyrepr.Str(valueOr(fields, fieldStateSchemaVersion, episodeSchemaVersion)) != "" && state.ParticipantAddress != "" && state.EpisodeID != "" &&
-		pyrepr.Str(fields["initialized_at"]) != "" && pyrepr.Str(fields[fieldUpdatedAt]) != "" &&
-		(terminated == nil || pyrepr.Str(terminated) != "") && (previous == nil || pyrepr.Str(previous) != "")
-	terminal := state.Status == statusTerminated
-	return valid && terminal == (reason != nil) && terminal == (terminated != nil)
-}
-
-// validEpisodeGeneration checks the first generation and the link of a later
-// generation to its predecessor.
-func validEpisodeGeneration(state episodeState, previous any) bool {
-	if state.Sequence.Sign() == 0 {
-		return state.LastAction == actionInitialize && previous == nil
-	}
-	return state.LastAction != actionInitialize && previous != nil && pyrepr.Str(previous) != state.EpisodeID
+// emptyText reports whether an optional member is present but has no text.
+func emptyText(fields map[string]any, names ...string) bool {
+	return slices.ContainsFunc(names, func(name string) bool { return fields[name] != nil && pyrepr.Str(fields[name]) == "" })
 }
 
 // nonNegativeInteger returns the exact value of an integer JSON number that
 // is at least zero.
 func nonNegativeInteger(value any) (*big.Int, bool) {
 	number, ok := value.(json.Number)
-	if !ok || !pyrepr.IsInteger(number) {
+	if !ok || !pyrepr.IsNonNegativeInteger(number) {
 		return nil, false
 	}
-	result, ok := new(big.Int).SetString(number.String(), 10)
-	return result, ok && result.Sign() >= 0
-}
-
-// episodeEvent is a participant episode history event that passed its rules.
-type episodeEvent struct {
-	EventType, Timestamp, ParticipantAddress, EpisodeID string
-	TerminalReason, ControlAction                       string
-	Sequence                                            *big.Int
+	return new(big.Int).SetString(number.String(), 10)
 }
 
 // CheckEpisodeEvent reports whether one participant episode history event
@@ -136,28 +87,22 @@ func CheckEpisodeEvent(data []byte) error {
 	return err
 }
 
-func parseEpisodeEvent(data []byte) (episodeEvent, error) {
+func parseEpisodeEvent(data []byte) (episode.Event, error) {
 	fields, ok := requiredFields(data, []string{"event_type", "timestamp", fieldParticipantAddress, fieldEpisodeID, fieldSequenceNumber})
 	if !ok {
-		return episodeEvent{}, errState
+		return episode.Event{}, errState
 	}
 	sequence, ok := nonNegativeInteger(fields[fieldSequenceNumber])
 	if !ok {
-		return episodeEvent{}, errState
+		return episode.Event{}, errState
 	}
-	event := episodeEvent{
-		EventType: pyrepr.Str(fields["event_type"]), Timestamp: pyrepr.Str(fields["timestamp"]), ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]),
-		EpisodeID: pyrepr.Str(fields[fieldEpisodeID]), Sequence: sequence, TerminalReason: textOrEmpty(fields["terminal_reason"]), ControlAction: textOrEmpty(fields["control_action"]),
+	event := episode.Event{
+		Timestamp: pyrepr.Str(fields["timestamp"]), ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]),
+		Type: pyrepr.Str(fields["event_type"]), EpisodeID: pyrepr.Str(fields[fieldEpisodeID]), Sequence: sequence,
+		TerminalReason: textOrEmpty(fields["terminal_reason"]), ControlAction: textOrEmpty(fields["control_action"]),
 	}
-	reason, action := fields["terminal_reason"], fields["control_action"]
-	valid := slices.Contains(episodeEventTypes(), event.EventType) && (reason == nil || slices.Contains(episodeReasons(), event.TerminalReason)) &&
-		(action == nil || slices.Contains(episodeActions(), event.ControlAction)) && event.Timestamp != "" && event.ParticipantAddress != "" && event.EpisodeID != ""
-	if !valid || event.TerminalReason != episodeEventReason(event.EventType) || event.ControlAction != episodeEventAction(event.EventType) {
-		return episodeEvent{}, errState
-	}
-	restart := event.EventType == eventEpisodeReset || event.EventType == eventEpisodeRestarted
-	if event.EventType == eventEpisodeInitialized && sequence.Sign() != 0 || restart && sequence.Sign() == 0 {
-		return episodeEvent{}, errState
+	if emptyText(fields, "terminal_reason", "control_action") || !event.Valid() {
+		return episode.Event{}, errState
 	}
 	return event, nil
 }

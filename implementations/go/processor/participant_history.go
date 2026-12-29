@@ -11,13 +11,14 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 const participantHistoryLocator = "runtime.snapshot.participant-behavior-history"
 
 type participantHistoryAnalysis struct {
 	authority  participantHistoryAuthority
-	events     []participantHistoryEvent
+	events     []behavior.Record
 	findings   []diagnostic.Diagnostic
 	violations *participantViolations
 	episodes   participantEpisodeHistories
@@ -26,7 +27,7 @@ type participantHistoryAnalysis struct {
 
 func newParticipantHistoryAnalysis(authority participantHistoryAuthority) *participantHistoryAnalysis {
 	return &participantHistoryAnalysis{
-		authority: authority, events: []participantHistoryEvent{}, findings: []diagnostic.Diagnostic{}, violations: newParticipantViolations(),
+		authority: authority, events: []behavior.Record{}, findings: []diagnostic.Diagnostic{}, violations: newParticipantViolations(),
 		replays: map[string]boundaryReplay{},
 	}
 }
@@ -70,7 +71,7 @@ func (analysis *participantHistoryAnalysis) normalize(raw []json.RawMessage, par
 		analysis.events = append(analysis.events, event)
 	}
 }
-func (analysis *participantHistoryAnalysis) addressViolations(event participantHistoryEvent, pointer string) {
+func (analysis *participantHistoryAnalysis) addressViolations(event behavior.Record, pointer string) {
 	if scope := analysis.authority.actionScope; scope != nil && !scope[participantText(event.Action)] {
 		analysis.add(pointer, "participant behavior event references unknown action_contract_address "+participantOptionalRepr(event.Action))
 	}
@@ -82,14 +83,11 @@ func (analysis *participantHistoryAnalysis) addressViolations(event participantH
 }
 func (analysis *participantHistoryAnalysis) structureViolations() {
 	for index, event := range analysis.events {
-		if event.details.present && event.Type != termObservationEmitted {
-			analysis.add(participantEventLocator(index), "participant behavior details are only allowed on observation_emitted events")
-		}
-		if len(event.details.unsupported) > 0 {
-			analysis.add(participantEventLocator(index), "observation details may only contain visible_refs, disclosed_refs, evidence_refs; unsupported fields: "+strings.Join(event.details.unsupported, ", "))
+		for _, message := range event.DetailViolations() {
+			analysis.add(participantEventLocator(index), message)
 		}
 	}
-	groups := map[string][]participantHistoryEvent{}
+	groups := map[string][]behavior.Record{}
 	order := []string{}
 	for _, event := range analysis.events {
 		if _, present := groups[event.Instance]; !present {
@@ -98,46 +96,11 @@ func (analysis *participantHistoryAnalysis) structureViolations() {
 		groups[event.Instance] = append(groups[event.Instance], event)
 	}
 	for _, instance := range order {
-		if message := participantActionInstanceViolation(groups[instance]); message != "" {
+		if message := behavior.CheckAction(groups[instance]).Message; message != "" {
 			analysis.add(instance, message)
 		}
 	}
 	analysis.jointViolations()
-}
-func participantActionInstanceViolation(events []participantHistoryEvent) string {
-	attempts := 0
-	observations := []participantHistoryEvent{}
-	transitions := []participantHistoryEvent{}
-	for _, event := range events {
-		switch event.Type {
-		case termActionAttempted:
-			attempts++
-		case termStateTransitionRecorded:
-			transitions = append(transitions, event)
-		case termObservationEmitted:
-			if event.terminal() {
-				observations = append(observations, event)
-			}
-		}
-	}
-	switch {
-	case attempts > 1:
-		return "participant action instance may only have one action_attempted event"
-	case attempts == 0:
-		return "participant behavior events require a matching action_attempted event"
-	case len(observations) != 1:
-		return "participant action instance requires exactly one terminal observation or orphaned-action observation"
-	}
-	if participantText(observations[0].Status) == "orphaned_action" {
-		return ""
-	}
-	if len(transitions) != 1 {
-		return "participant action instance requires exactly one state transition"
-	}
-	if !participantOptionalEqual(observations[0].Digest, transitions[0].Digest) {
-		return "terminal observation post_state_digest must match the state transition post_state_digest"
-	}
-	return ""
 }
 func (analysis *participantHistoryAnalysis) jointViolations() {
 	groups := map[string]map[string][]string{}
@@ -148,7 +111,7 @@ func (analysis *participantHistoryAnalysis) jointViolations() {
 		if groups[*event.Joint] == nil {
 			groups[*event.Joint] = map[string][]string{}
 		}
-		order := string(*event.Order)
+		order := strings.TrimPrefix(event.Order.String(), "-")
 		groups[*event.Joint][order] = append(groups[*event.Joint][order], event.Participant+"/"+event.Instance)
 	}
 	for _, joint := range sortedParticipantKeys(groups) {
@@ -199,7 +162,7 @@ func (analysis *participantHistoryAnalysis) contractViolations() {
 }
 func (analysis *participantHistoryAnalysis) actionContractViolations() {
 	for index, event := range analysis.events {
-		if !event.terminal() {
+		if !event.Terminal() {
 			continue
 		}
 		action, present := analysis.authority.actions[participantText(event.Action)]
@@ -212,7 +175,7 @@ func (analysis *participantHistoryAnalysis) actionContractViolations() {
 			continue
 		}
 		start := len(analysis.violations.messages)
-		event.Result.contractViolations(action, participantText(event.Action), analysis.violations)
+		participantActionResult{*event.Result}.contractViolations(action, participantText(event.Action), analysis.violations)
 		analysis.collect(pointer, start)
 	}
 }
@@ -228,7 +191,7 @@ func (analysis *participantHistoryAnalysis) outcomeContractViolations() {
 				continue
 			}
 			start := len(analysis.violations.messages)
-			record.contractViolations(rule, record.Rule, analysis.violations)
+			participantOutcomeRecord{record}.contractViolations(rule, record.Rule, analysis.violations)
 			analysis.collect(participantEventLocator(index), start)
 		}
 	}

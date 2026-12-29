@@ -1,0 +1,170 @@
+# Budget event attribution
+
+This design covers [API-418](../requirements/API-418/requirement.md) and issue #2268.
+The [contract admission package](../develop/go-architecture.md) checks one V1 event against records from one run.
+The budget owner supplies the allowance.
+The participant performs the action.
+Several participants can use the same allowance.
+
+## Consumer boundary
+
+The consumer calls `admission.Validator.Validate` for `participant-resource-budget-event-v1`.
+With a nil context, the result covers only the event.
+The portable check also gives no proof of attribution.
+For attribution, the consumer supplies a `ResourceBudgetContext`.
+
+```go
+type ResourceBudgetContext interface {
+    ResourceBudgetPolicy() []byte
+    RuntimeSnapshot() []byte
+    ResourceBudgetUse() ResourceBudgetUse
+}
+
+type ResourceBudgetUse struct {
+    OperationID, ParticipantAddress, EpisodeID, ActionInstanceID string
+}
+```
+
+The consumer selects the policy, snapshot and expected identities independently of the event.
+Another non-nil context cannot establish attribution.
+
+The operation is mandatory.
+Participant use requires the participant address, episode ID and action instance ID together.
+An operation without participant use omits all three.
+That result establishes only the budget owner.
+
+The validator reports missing evidence when the snapshot binds that operation to an action.
+It also does so when a participant owns the budget, unless the event is a reconciliation.
+A reconciliation changes the budget and has no action.
+
+```mermaid
+flowchart LR
+  Producer[Event producer] -->|Untrusted V1 event| Read
+  Records[(Consumer records)] -->|Policy and snapshot at the selected point| Consumer[Run owner]
+  Consumer -->|Trusted selection and bounded document inputs| Read
+  subgraph SDL contract admission
+    Read[Check schemas and models] -->|Event, demand, state and allocation| Budget[Check allowance]
+    Read -->|Action, measurements and history| Use[Check use]
+    Budget -->|Owner, operation, meter and generation| Use
+  end
+  Use -->|Admitted event or fault| Consumer
+  Read -->|Input fault| Consumer
+  Budget -->|Missing evidence or conflict| Consumer
+```
+
+## Allowance and operation
+
+The validator checks both context documents with the existing input limits and model rules.
+The policy address and budget ID select one demand.
+The canonical state reference selects the snapshot state.
+The demand and state must agree on owner kind, owner reference, pool, limit, reset mode and accounting mode.
+
+The event must match all corresponding fields.
+Resource kind, unit and meter profile must agree across the records.
+The comparison includes all fields of a private resource kind.
+
+The state determines the canonical pool identity.
+The pool allocation must name the same policy, budget and state.
+The event execution generation must equal the state and allocation generations.
+The same check applies to each execution service that lists this state.
+
+The service must name the same policy address.
+The observed generation can lag.
+The service policy digest also covers the time model, so it is not compared with the budget policy digest.
+
+The event operation must match the selected operation.
+A retained copy with the same event ID must agree with the event.
+
+The history is available when the snapshot retains an event for the budget state.
+The retained events cannot contain a cycle of predecessors.
+
+The predecessor of a commit or a release is its reservation.
+The reservation must match the operation, generation, requested amount, owner, pool, resource, unit and meter.
+If the history retains the reservation, the event must name it.
+If the history is available but does not retain a reservation for the event, the link is unverified.
+The measured amount cannot exceed the reservation.
+
+The predecessor of another transition is the previous event of the budget.
+It can belong to another operation or an earlier generation.
+The first transition has no retained predecessor.
+An absent record is a fault only if the history has another event without a retained predecessor.
+In that case, the link is unverified.
+
+Without history, the check covers attribution only.
+
+Other operations can share a budget.
+The last event in the state need not be the selected event.
+
+## Participant and episode
+
+In the behavior history, each record must agree with its participant key and its result.
+All records and results of the action must give the same participant, episode, action instance and action contract.
+This rule also applies to a record that does not name the operation.
+If a record omits its action contract, the action is not established.
+
+A participant owner must match that participant.
+A tenant, shared service or fleet keeps its own owner reference across an episode reset.
+
+An execution attempt can bind the operation through `operation_ref`.
+A result can bind it through `resource_measurements`.
+An action has one attempt, and that attempt cannot name another operation.
+The `internal/contract/behavior` package owns each rule for one record or one action that needs no compiled scenario.
+These rules cover the action result, interaction, details, attribution, outcome and temporal context of a record.
+Admission and the processor use the same rules.
+
+The processor owns the rules that compare several actions or need a compiled scenario.
+These rules cover joint order, compiled contracts and visibility.
+A test gives the same histories to admission and to the processor, and both must give the same result.
+
+A commit requires an ended action. An action can end in two ways:
+
+- A completed action has an attempt, one state transition and one terminal observation with the same state digest.
+- An indeterminate action has an attempt and one `orphaned_action` observation.
+  Its effect is unknown, so the history rules do not require a state transition or a digest.
+  It can still use budget.
+
+An unfinished action can hold a reservation.
+
+Without the attempt, the action is not established.
+
+Every record that names the operation must identify the same action.
+Two actions for one operation cannot establish participant use.
+
+A result has one measurement for each budget state.
+A commit requires a measurement for the state in the selected result.
+Each such measurement must match the operation, generation, resource, unit, meter and amount.
+The event must contain its evidence references.
+The event can contain more references, because one commit covers all measured resources.
+Event IDs and free text supply no identity evidence.
+
+The participant episode history at the selected point determines the current episode.
+The `internal/contract/episode` package owns the state, event, sequence and result rules.
+Admission, the runtime-state checks and the processor use the same rules.
+A sequence number must be an integer without a fraction or an exponent.
+A new sequence must start with a reset or restart, and each sequence has one episode ID.
+If two sequences use the current episode ID, the action does not identify its episode.
+
+An episode result, if present, must agree with the history head.
+It must name the previous episode that the history retains.
+The execution generation and the episode sequence have separate meanings.
+An earlier action needs records from its own episode.
+
+## Failure and protection
+
+Missing or ambiguous evidence gives `contract-semantic-context-required`.
+Conflicting records give `contract-semantic-mismatch`.
+Invalid documents retain their existing input checks.
+No failure returns an admitted value.
+
+The validator does not log payloads, retrieve references or change counters.
+It cannot prove that the consumer selected authentic records or the latest snapshot.
+The runtime owns those guarantees and live accounting.
+
+This design uses the [episode rules](adrs/adr-013-participant-episode-lifecycle-boundaries.md)
+and the [behavior history rules](adrs/adr-054-participant-runtime-observable-lifecycle.md).
+It follows the [proposed budget design](adrs/adr-097-scoped-participant-resource-budgets-and-shared-service-fairness.md).
+The existing V1 records supply the links for these checks.
+
+<!-- go-api implementations/go/internal/contract/episode a829af2f56cf348ea80f215754ef5bff12effc24d14b3916a3bdc9dcfd82e60b -->
+
+<!-- go-api implementations/go/internal/contract/behavior a3a92ad35d2ad3893d32387d00cc2af0f05ae5eaf66aece76539e4942e9699f8 -->

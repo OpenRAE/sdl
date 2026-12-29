@@ -146,7 +146,7 @@ func temporalParticipantEvent(participant string, event, clocks any, attempts ma
 	if stringAt(event, fieldParticipantAddress) != participant {
 		return invalid()
 	}
-	if stringAt(event, "event_type") == "action_attempted" {
+	if stringAt(event, "event_type") == eventActionAttempted {
 		if attempts[key] != nil {
 			return invalid()
 		}
