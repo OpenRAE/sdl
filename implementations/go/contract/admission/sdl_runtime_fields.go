@@ -67,5 +67,5 @@ func sdlNetworkEndpoint(v any) error {
 	return require(nonblankSDLFields(v, "network") && fieldsUnique(v, "aliases", "dns_names") && sdlIPAddress(stringAt(v, "ip_address")) && sdlIPAddress(stringAt(v, "gateway")) && (mac == "" || variableRef(mac) || sdlMAC.MatchString(mac)))
 }
 func sdlPublishedPort(v any) error {
-	return require(at(v, "container_port") != nil && sdlOptionalPort(at(v, "container_port")) && sdlOptionalPort(at(v, "host_port")) && !sdlBlank(text(defaultMember(v, "protocol", termTCP))) && sdlIPAddress(stringAt(v, "host_ip")))
+	return require(at(v, "container_port") != nil && !sdlBlank(text(defaultMember(v, "protocol", termTCP))) && sdlIPAddress(stringAt(v, "host_ip")))
 }

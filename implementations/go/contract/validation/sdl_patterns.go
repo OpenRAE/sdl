@@ -11,6 +11,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 const (
@@ -67,15 +68,15 @@ func applySDLFieldPatterns(id string, root map[string]any) (map[string]any, erro
 	if err != nil {
 		return nil, err
 	}
-	defs := maps.Clone(sdlSchemaObject(root["$defs"]))
+	defs := maps.Clone(value.Object(root["$defs"]))
 	for name, fields := range record.Contracts[id] {
-		model := maps.Clone(sdlSchemaObject(defs[name]))
-		properties := maps.Clone(sdlSchemaObject(model["properties"]))
+		model := maps.Clone(value.Object(defs[name]))
+		properties := maps.Clone(value.Object(model["properties"]))
 		if name == "" || len(fields) == 0 || properties == nil {
 			return nil, sdlPatternInvalid()
 		}
 		for field, facts := range fields {
-			property, err := applySDLPatternFacts(root, sdlSchemaObject(properties[field]), facts)
+			property, err := applySDLPatternFacts(root, value.Object(properties[field]), facts)
 			if field == "" || err != nil {
 				return nil, sdlPatternInvalid()
 			}
@@ -132,11 +133,6 @@ func validSDLPatternFact(fact sdlFieldPattern) bool {
 	return true
 }
 
-func sdlSchemaObject(value any) map[string]any {
-	object, _ := value.(map[string]any)
-	return object
-}
-
 func rewriteSDLPattern(root, schema map[string]any, fact sdlFieldPattern, depth int) (map[string]any, bool, error) {
 	if depth >= 32 || schema == nil {
 		return nil, false, sdlPatternInvalid()
@@ -144,9 +140,9 @@ func rewriteSDLPattern(root, schema map[string]any, fact sdlFieldPattern, depth 
 	if reference, ok := schema["$ref"].(string); ok {
 		var target any = root
 		for _, token := range jsonpointer.Tokens(strings.TrimPrefix(reference, "#")) {
-			target = sdlSchemaObject(target)[token]
+			target = value.Object(target)[token]
 		}
-		resolved := maps.Clone(sdlSchemaObject(target))
+		resolved := maps.Clone(value.Object(target))
 		if resolved == nil {
 			return nil, false, sdlPatternInvalid()
 		}
@@ -169,7 +165,7 @@ func rewriteSDLPatternChildren(root, schema map[string]any, fact sdlFieldPattern
 	if len(fact.Path) > 0 && schema["items"] != nil {
 		child := fact
 		child.Path = fact.Path[1:]
-		updated, found, err := rewriteSDLPattern(root, sdlSchemaObject(schema["items"]), child, depth+1)
+		updated, found, err := rewriteSDLPattern(root, value.Object(schema["items"]), child, depth+1)
 		if err != nil {
 			return nil, false, err
 		}
@@ -221,7 +217,7 @@ func rewriteSDLPatternAlternatives(root, schema map[string]any, fact sdlFieldPat
 func rewriteSDLPatternBranches(root map[string]any, branches []any, fact sdlFieldPattern, depth int) ([]any, error) {
 	var copies []any
 	for index, branch := range branches {
-		updated, found, err := rewriteSDLPattern(root, sdlSchemaObject(branch), fact, depth+1)
+		updated, found, err := rewriteSDLPattern(root, value.Object(branch), fact, depth+1)
 		if err != nil {
 			return nil, err
 		}

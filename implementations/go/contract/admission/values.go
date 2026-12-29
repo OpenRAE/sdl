@@ -6,11 +6,13 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
-func object(v any) map[string]any { m, _ := v.(map[string]any); return m }
-func array(v any) []any           { a, _ := v.([]any); return a }
-func text(v any) string           { s, _ := v.(string); return s }
+func object(v any) map[string]any { return value.Object(v) }
+func array(v any) []any           { return value.Array(v) }
+func text(v any) string           { return value.Text(v) }
 func boolean(v any) bool          { b, _ := v.(bool); return b }
 func at(v any, path ...string) any {
 	for _, key := range path {

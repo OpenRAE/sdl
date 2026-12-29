@@ -673,11 +673,35 @@
         "implementations/go/base/canonjson"
       ],
       "design": "docs/decisions/issue-1783-sdl-semantics-design.md",
-      "api_files": {
+      "api": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/c6effc1cb0513bd7143bfa56ca6da036b6ee9db3541c29c781590d6c05543aad.json",
-          "implementations/architecture-api/shared/5d069d9f773da33d0f5cf10f1d7a90f7209ad560ebddba6c031a9ef96b6de9c3.json",
-          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json"
+          "const github.com/OpenRAE/rae/implementations/go/internal/base/value.MaterializationBytes untyped int = 4194304",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Array(input any) []any",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Canonical(value any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits) ([]byte, error)",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.DeclaredDocument(text string) github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.DecodeExact(data []byte, target any) error",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Default() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Encode(value any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits) ([]byte, error)",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Materialization() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Object(input any) map[string]any",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Plan() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Runtime() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Text(input any) string",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Validate(value any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits) error",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.ValidateProjected(root any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits, project func(any) (any, error)) error",
+          "method *github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText func (github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText).MarshalJSON() ([]byte, error) selected=func() ([]byte, error)",
+          "method *github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits func (github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits).Validate() error selected=func() error",
+          "method error func (error).Error() string selected=func() string",
+          "method github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText func (github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText).MarshalJSON() ([]byte, error) selected=func() ([]byte, error)",
+          "method github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits func (github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits).Validate() error selected=func() error",
+          "package value",
+          "type any = interface{}",
+          "type error constraints[] interface{Error() string} comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/internal/base/value.DocumentText constraints[] struct{} unexported-fields=true comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits constraints[] struct{MaxDepth int \"json:\\\"max_depth\\\"\" embedded=false; MaxNodes int \"json:\\\"max_nodes\\\"\" embedded=false; MaxOperations int \"json:\\\"max_operations\\\"\" embedded=false; MaxMembers int \"json:\\\"max_members\\\"\" embedded=false; MaxIdentityChecks int \"json:\\\"max_identity_checks\\\"\" embedded=false; MaxReferenceHops int \"json:\\\"max_reference_hops\\\"\" embedded=false; MaxScalarBytes int \"json:\\\"max_scalar_bytes\\\"\" embedded=false; MaxTotalScalarBytes int \"json:\\\"max_total_scalar_bytes\\\"\" embedded=false; MaxDiagnostics int \"json:\\\"max_diagnostics\\\"\" embedded=false; MaxDocumentScalarBytes int \"json:\\\"max_document_scalar_bytes,omitempty\\\"\" embedded=false} unexported-fields=false comparable=true",
+          "var github.com/OpenRAE/rae/implementations/go/internal/base/value.ErrInput error",
+          "var github.com/OpenRAE/rae/implementations/go/internal/base/value.ErrLimit error",
+          "var github.com/OpenRAE/rae/implementations/go/internal/base/value.ErrLimits error"
         ]
       }
     },
@@ -835,7 +859,8 @@
         "implementations/go/base/ingress",
         "implementations/go/base/fault",
         "implementations/go/base/canonjson",
-        "implementations/go/internal/base/jsonpointer"
+        "implementations/go/internal/base/jsonpointer",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1780-contract-validation-design.md",
       "api_files": {
@@ -986,7 +1011,8 @@
       "imports": [
         "implementations/go/base/canonjson",
         "implementations/go/base/digest",
-        "implementations/go/internal/base/urisafety"
+        "implementations/go/internal/base/urisafety",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1781-concept-profile-design.md",
       "api_files": {
@@ -1487,7 +1513,8 @@
         "implementations/go/base/fault",
         "implementations/go/base/ingress",
         "implementations/go/contract/admission",
-        "implementations/go/internal/sdl/source"
+        "implementations/go/internal/sdl/source",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1785-sdl-operations-design.md",
       "api_files": {
@@ -1523,7 +1550,8 @@
         "implementations/go/internal/sdl/source",
         "implementations/go/sdl/module",
         "implementations/go/base/canonjson",
-        "implementations/go/base/digest"
+        "implementations/go/base/digest",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1789-processor-analysis-design.md",
       "api_files": {
@@ -2084,7 +2112,8 @@
         "implementations/go/processor",
         "implementations/go/processor/comparison",
         "implementations/go/sdl",
-        "implementations/go/internal/base/release"
+        "implementations/go/internal/base/release",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1789-processor-analysis-design.md",
       "api_files": {
@@ -2347,7 +2376,8 @@
         "implementations/go/sdl",
         "implementations/go/base/canonjson",
         "implementations/go/base/ingress",
-        "implementations/go/contract/validation"
+        "implementations/go/contract/validation",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1786-authoring-services-design.md",
       "api_files": {
@@ -2440,7 +2470,8 @@
         "implementations/go/processor",
         "implementations/go/processor/planning",
         "implementations/go/sdl",
-        "implementations/go/internal/base/pyrepr"
+        "implementations/go/internal/base/pyrepr",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1796-public-api-proposal.md",
       "api_files": {
@@ -2829,7 +2860,8 @@
         "implementations/go/processor",
         "implementations/go/processor/analysis",
         "implementations/go/processor/planning",
-        "implementations/go/sdl"
+        "implementations/go/sdl",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1800-research-instruments-design.md",
       "api_files": {
@@ -3141,7 +3173,7 @@
     "specs/sdl/diagnostics.md": "899a8b8328e73928cbd4fb927a67145a4b6e231a0b07048e87904ad87aa2ddef",
     "docs/decisions/adrs/adr-119-consumer-parse-of-supplied-sdl-sources.md": "b29df4c1c6dcb690d540532011f498a0a1afbe794877ec38e5b80d8cb66b5442",
     "docs/decisions/issue-1799-go-governance-design.md": "8364e15ccd20629ddf0911e0d1bef435e0b3a1b4e6c09187572c8651f95bafb5",
-    "docs/decisions/issue-1783-sdl-semantics-design.md": "ab7df0f0850aa0d15fe6323bc643aefe70c9fcd8720b6e9a2fb9a88dde00e680",
+    "docs/decisions/issue-1783-sdl-semantics-design.md": "7f38b653fd3d9c0001ca14035cdb97159b7dafc3af9a45990fa8650c77624615",
     "docs/decisions/issue-1785-sdl-operations-design.md": "bff6349419cdd813b61c9179d40a9eef08f6ac2a805b85c22171212391cef6e5",
     "docs/decisions/issue-1784-runtime-inventory-design.md": "de85ca76b1c263f93f6d27b2883167e08ce0af8b01b2d7a6de90f300df8fe2e9",
     "docs/decisions/issue-2008-sdl-semantic-fixtures-design.md": "45af4be21e8b66f9db0005c5eba7fa0e97fcf48f8092a54df5191e173395b8be",

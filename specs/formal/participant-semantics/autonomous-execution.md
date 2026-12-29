@@ -109,6 +109,140 @@ V1 and v2 limits compile into the same canonical demand representation with
 `legacy_maximum` provenance. They do not acquire v3 capacity, fairness,
 isolation, or runtime-accounting requirements.
 
+## Budget consumption and exhaustion (SEM-223)
+
+A quota limits what a participant can consume in a resource domain.
+Apply the [episode model](../participant-episode-model/README.md#budget-domain)
+and [ADR-097](../../../docs/decisions/adrs/adr-097-scoped-participant-resource-budgets-and-shared-service-fairness.md)
+to each demand in the V3 vector.
+
+The policy specifies demand. The backend manifest specifies pool capacity.
+The runtime ledger determines availability. Native measurements and their
+evidence establish actual use. A capability claim alone proves none of these.
+
+### Scope and observation
+
+Bind the action to its participant, policy, execution generation and applicable
+episode. Identify each pool by its reference, owner kind and address, resource
+kind, unit, accounting mode and meter profile. Charge shared use across all
+policies that draw from that pool. Check each parent limit too.
+An owner reference grants no access to another tenant.
+
+Observe the ledger immediately before native work and after each accounting
+transition. At the action observation boundary, disclose the remaining quota
+or a terminal condition only if the participant view explicitly permits it.
+Apply the same rule to errors, diagnostics and evidence. An undisclosed
+balance stays hidden even when admission fails.
+
+| Dimension | What the meter records at settlement | What counts against the limit |
+| --- | --- | --- |
+| Action rate | Actions in the declared window | Committed count in that window |
+| Concurrent actions | Actions in flight | Current occupancy until completion or release |
+| Storage growth | Bytes of persistent growth | Accumulated growth until verified reclamation |
+| Inference tokens | Tokens under the declared tokenizer and input, output or billing basis | Committed count in the window or cumulative total |
+| Image generations | Images under the declared meter | Committed count in the window or cumulative total |
+| Accelerator | Allocation in accelerator milliseconds | Current use under the lease until release or reconciliation |
+
+Keep steps, turns, scenario time, tokens and tool calls distinct.
+Each requires a governed kind, unit, meter and reset basis. A tool call
+counts as an action only under an explicit equivalence rule. A host watchdog
+cannot measure scenario time. Do not combine counts from incompatible meters.
+
+### Reservation and settlement
+
+For each demand, compute `remaining = limit - used - reserved`.
+Use `cumulative_use` for counters and `current_use` for gauges and leases.
+For a physical pool, subtract the sum of use and reservations across its
+allocations from configured capacity.
+
+1. Reserve the complete vector atomically before dispatch. Each requested
+   amount must fit its remaining allowance and all applicable pool bounds.
+   If any check fails, reserve nothing and skip dispatch. A request can
+   exceed a positive balance without exhausting it.
+2. Settle each reservation once under the stable operation identity.
+   Commit only a complete, bounded measurement vector with matching operation,
+   generation, resource, unit, meter and evidence. Each measured amount must
+   be at most the amount reserved for that dimension. Remove the reservation,
+   charge measured use and return any unused balance. Repeat reservations
+   can consume the remaining balance.
+3. On failure, cancellation, timeout, stale generation, invalid evidence or
+   teardown, release or reconcile the reservation exactly once. Release
+   removes the hold without a new charge. Reconcile uncertain use against
+   evidence before making that capacity available again.
+
+Append each transition in order with its predecessor, operation, generation,
+budget state, owner, pool, quantity, meter, disposition and evidence.
+Reject stale, future and cross-generation events. A retry must neither
+duplicate a charge nor release another operation's reservation.
+
+For example, a token limit of 100 with 60 committed and 30 reserved leaves 10.
+A measured commit of 20 replaces the hold of 30. The next action can request
+up to 20 tokens if the pool permits it.
+
+### Exhaustion and reset
+
+A dimension is exhausted when its remaining allowance is zero or less.
+A release can restore availability. A negative balance violates the bound.
+Use the SEM-211 `resource` precondition and `exhausted` constraint state.
+Record the applicable disposition explicitly. A `resource_exhausted` failure
+alone cannot end an episode or change workflow state.
+
+Only an explicit SEM-222 terminal transition with evidence linking the
+exhausted dimension to the applicable condition can truncate or interrupt
+the episode. Keep completion, timeout, truncation and interruption distinct.
+A reinforcement learning or game signal requires a closure record that maps
+the signal to the terminal reason.
+
+Before advancing generation, drain or reconcile outstanding reservations.
+Append the new episode generation and retain prior history. An episode or
+segment reset clears only allowances that name that reset owner. Preserve
+tenant, shared-service and fleet use.
+
+Only the responsible owner can release
+a lease or reconcile an outstanding hold. Mark unresolved leases as such.
+Storage growth requires evidence of reclamation. Windowed allowances reset
+only at their declared clock boundary.
+
+### Rule and test coverage
+
+The table distinguishes checks on individual records from checks across
+operations. “None” means no direct check or test was identified for that rule.
+The Go tests below use these names for their recorded cases.
+
+- [Admission](../../../implementations/go/contract/admission/) runs
+  `TestResourceBudgetModelReferenceVerdicts` for policy, state and event cases.
+  Their positive cases use `participant-resource-budget-<type>-v1-reference`.
+- The same package runs `TestResourceProfileReferenceVerdicts` for manifest
+  cases and `TestResourcePoolLedgerMatchesIndependentPython` for pool cases.
+- [Processor](../../../implementations/go/processor/) tests exercise compilation
+  and configured support. [Runtime state](../../../implementations/go/internal/contract/runtimestate/)
+  uses `TestRecordedVectors` for episode and closure cases.
+- [Behavior](../../../implementations/go/internal/contract/behavior/) holds the record rules
+  that admission and the processor share. It runs `TestResultRules`.
+
+| Rule | Contract | Go check or gap | Positive test | Negative test |
+| --- | --- | --- | --- | --- |
+| Demand and owner (EBM-01, EBM-04) | `participantAutonomous.ResourceDemands` | `participantBudget` projects legacy and authored limits | `TestParticipantBudgetKeepsExactLimitsAndOwnerIdentity` | Same test rejects an unresolved owner |
+| Owner graph and dimensions (EBM-03, EBM-05) | `participant-resource-budget-policy-v1` | `resourcePolicy`, `resourceQuantity` | Policy reference | `foreign-owner`, `unknown-parent`, `missing-vector`, `bad-unit`, `bad-accounting` |
+| Policy conversion (EBM-04) | Flat compiler demands and nested policy demands | None identified for conversion between these representations | None | None |
+| Distinct interaction meters (EBM-05) | Governed resource profiles | None for substitution across all five interaction dimensions | None | None |
+| Configured pools and isolation (EBM-09) | `backend-manifest-v2` | `resourceCapabilities`, `resourceCrossRange` | `native-complete` | `duplicate-pool`, `cross-range-unpartitioned` |
+| Reset profile and aggregate limits (EBM-03, EBM-09) | Manifest and policy | `participantResourceSupportGaps` | `TestResourceSupportChecksChosenResetAgainstPinnedSemantics` | Same test changes reset. `TestResourceSupportAggregatesCompetingPolicyLimits` exceeds capacity |
+| Reservation bounds | `participant-resource-budget-state-v1` | `resourceState` checks reserved plus current use against both bounds | State reference | `state-excess-reservation`, `state-excess-usage` |
+| Pool consumption | `ParticipantResourcePoolStateModel` | `resourcePoolState` sums reservations and mode-specific use | Each of the six kinds has a `reference` case | Counters reject `allocation-cumulative_use` overflow. Gauges and leases reject `allocation-current_use` overflow |
+| Observation and measurement request | `ParticipantActionInput` | `participantTemporalValid` checks the observation point and distinct budget references | `TestParticipantFragmentProfilesAndTemporalJoins` | Same test rejects a different observation point and a duplicate budget reference |
+| Measurement requirements | `FlowActionRequest` | `flowActionExecution` and `flowMeasurementRequirement` check identity, reservation bounds and units | `TestFlowActionAdmissionChecksManifestExposureAndExecution` accepts actions for action rate | Same test rejects tokens for action rate |
+| Result identity | `behavior.Result` | `Result.Valid` checks budget state references | `TestResultRules` accepts distinct references | Same test rejects empty and duplicate references |
+| Settlement record (EBM-08) | `participant-resource-budget-event-v1` | `resourceEvent` checks state reference, disposition and presence of a commit measurement | Event reference | `event-foreign-id`, `event-wrong-disposition`, `commit-without-measurement` |
+| Event attribution (EBM-03, EBM-08) | Budget event with its policy, snapshot and selected action | `checkResourceAttribution` checks one event. It covers the budget, pool, operation, predecessor, generation, action and episode | `TestResourceEventSharedUse` accepts shared use by two participants | `TestResourceEventBudgetAttribution`, `TestResourceEventPredecessor`, `TestResourceEventGeneration`, `TestResourceEventEpisodeAttribution` |
+| Atomic reserve, measured commit, release and reconcile (EBM-08, EBM-09) | Budget events and pool allocations | None for the complete operation, including interrupted retries and native evidence | None | None |
+| Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability | None | None |
+| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history or preservation of shared use and leases across reset | None | None |
+| Episode history (EBM-02, EBM-08) | Episode state and history | `EpisodeFindings` checks consistency | `episode/large-consistent` | `episode/large-head-mismatch`, `episode/large-backward` |
+| Signal mapping (EBM-10) | `participant-episode-closure-record/v1` | `ClosureFindings` checks evidence and terminal correspondence | None identified for a populated record | `family/closure-evidence-empty`, `family/closure-reason-mismatch` |
+| Exhaustion as a terminal condition (EBM-06) | Budget event and episode history | None for the causal link to termination | None | None |
+| Visibility (EBM-07) | Participant view and evidence | None for quota disclosure across all participant outputs | None | None |
+
 <!-- vale RAES.HeadingCase = NO -->
 ## Bounded action guarantees (ACT-614)
 
@@ -604,10 +738,11 @@ production backend still must prove that its selected participant
 implementation, native adapter, targets, evidence, and readback faithfully
 materialize a scenario.
 
-V3 additionally covers canonical legacy projection, atomic multi-resource admission and reservation, and typed runtime state/events.
-It also covers
-generation-fenced settlement and reset reconciliation, durable/control-plane
-projection, and cross-range isolation rejection. Invocation tool actions cover the compiled relation, the capability claim and registration, and port admission and refusal.
+The [SEM-223 coverage table](#rule-and-test-coverage) identifies the V3
+checks for demand, configured capacity and accounting records. It lists
+the runtime transitions that still lack direct evidence.
+
+Invocation tool actions cover the compiled relation, the capability claim and registration, and port admission and refusal.
 They also cover one-use dispatch, closure, serial and concurrent settlement, and
 history-view projection. No conformance probe family exercises them yet.
 

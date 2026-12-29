@@ -23,13 +23,6 @@ const (
 	termNodeLocal     = "node_local"
 )
 
-func sdlOptionalPort(v any) bool {
-	if v == nil || variableRef(text(v)) {
-		return true
-	}
-	n, ok := integer(v)
-	return ok && n >= 1 && n <= 65535
-}
 func sdlListenerAddress(value string) bool {
 	if value == "" || variableRef(value) {
 		return true
@@ -61,7 +54,7 @@ func sdlListenerModel(v any) error {
 	}
 	bind := stringAt(v, "bind_interface")
 	input.network = at(v, "port") != nil || input.address != "" || bind != ""
-	if !sdlOptionalPort(at(v, "port")) || !sdlListenerAddress(input.address) || input.socket != "" && !variableRef(input.socket) && !strings.HasPrefix(input.socket, "/") && !strings.HasPrefix(input.socket, "@") || bind != "" && !variableRef(bind) && !sdlInterfaceName.MatchString(bind) {
+	if !sdlListenerAddress(input.address) || input.socket != "" && !variableRef(input.socket) && !strings.HasPrefix(input.socket, "/") && !strings.HasPrefix(input.socket, "@") || bind != "" && !variableRef(bind) && !sdlInterfaceName.MatchString(bind) {
 		return invalid()
 	}
 	for _, check := range []func() error{input.transport, input.familyShape, input.scopeShape, input.familyScope, input.publishedRefs} {
