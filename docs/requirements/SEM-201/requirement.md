@@ -35,3 +35,8 @@ Current state: implemented. Fail-closed validation prevents unresolved meaning f
 - TESTS → TEST `implementations/go/processor/planning/objective_agreement_test.go`
 - IMPLEMENTS → ADR `ADR-082` (Authored Identity Domain Topology)
 - IMPLEMENTS → GITHUB_ISSUE `763` (SDL gap: authored domain topology (DC role / domain-join) for domain-backed realization)
+- IMPLEMENTS → GITHUB_ISSUE `2117` (Reject invalid variable values and read old records.)
+- CONSTRAINS → SPEC `specs/sdl/variables-and-instantiation.md` (Define allowed values and fail-closed binding rules.)
+- CONSTRAINS → SPEC `specs/sdl/variation-points.md` (Limit point values to a variable's finite domain.)
+- TESTS → TEST `implementations/go/sdl/scenario_test.go` (Reject invalid defaults, wrong types, values outside the domain, and module parameters that lack permission.)
+- TESTS → TEST `implementations/go/sdl/emitted_snapshot_test.go` (Reject finite domains that conflict with values in old snapshots.)

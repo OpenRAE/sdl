@@ -254,3 +254,153 @@ func TestPublicScenarioParseInstantiatedPreservesOrder(t *testing.T) {
 		t.Fatal("parsing an instantiated source sorted its declarations")
 	}
 }
+
+func TestVariableDomainDeclaration(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		varDecl string
+		wantErr bool
+	}{
+		{name: "omitted-accepts-default", varDecl: `{type: integer, default: 2}`},
+		{name: "empty-accepts-default", varDecl: `{type: integer, default: 2, allowed_values: []}`},
+		{name: "singleton-accepts-member-default", varDecl: `{type: integer, default: 2, allowed_values: [2]}`},
+		{name: "singleton-rejects-nonmember-default", varDecl: `{type: integer, default: 3, allowed_values: [2]}`, wantErr: true},
+		{name: "string-default-rejected", varDecl: `{type: integer, default: "2", allowed_values: []}`, wantErr: true},
+		{name: "boolean-default-rejected", varDecl: `{type: integer, default: true, allowed_values: []}`, wantErr: true},
+		{name: "string-member-rejected", varDecl: `{type: integer, default: 2, allowed_values: ["2"]}`, wantErr: true},
+		{name: "boolean-member-rejected", varDecl: `{type: integer, default: 2, allowed_values: [true]}`, wantErr: true},
+		{name: "null-domain-rejected", varDecl: `{type: integer, default: 2, allowed_values: null}`, wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			source := "name: example\nvariables:\n  v: " + test.varDecl + "\ndescription: 'try-${v}'\n"
+			_, err := sdl.Parse([]byte(source), sdl.DefaultParseOptions())
+			if (err != nil) != test.wantErr {
+				t.Fatalf("Parse() err = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+
+type rootDomainCase struct {
+	name      string
+	domain    string
+	params    map[string]any
+	wantDesc  string
+	wantCount json.Number
+	wantErr   bool
+}
+
+type moduleDomainCase struct {
+	name     string
+	varDecl  string
+	importP  string
+	wantDesc string
+	wantErr  bool
+}
+
+func TestVariableDomainBinding(t *testing.T) {
+	for _, test := range []rootDomainCase{
+		{name: "root/omitted-default", wantDesc: "try-2", wantCount: "2"},
+		{name: "root/empty-default", domain: ", allowed_values: []", wantDesc: "try-2", wantCount: "2"},
+		{name: "root/singleton-default", domain: ", allowed_values: [2]", wantDesc: "try-2", wantCount: "2"},
+		{name: "root/omitted-supplied-3", params: map[string]any{"v": 3}, wantDesc: "try-3", wantCount: "3"},
+		{name: "root/empty-supplied-3", domain: ", allowed_values: []", params: map[string]any{"v": 3}, wantDesc: "try-3", wantCount: "3"},
+		{name: "root/singleton-supplied-2", domain: ", allowed_values: [2]", params: map[string]any{"v": 2}, wantDesc: "try-2", wantCount: "2"},
+		{name: "root/singleton-supplied-3-rejected", domain: ", allowed_values: [2]", params: map[string]any{"v": 3}, wantErr: true},
+		{name: "root/empty-wrong-type-string", domain: ", allowed_values: []", params: map[string]any{"v": "2"}, wantErr: true},
+		{name: "root/empty-wrong-type-bool", domain: ", allowed_values: []", params: map[string]any{"v": true}, wantErr: true},
+		{name: "root/undeclared-param-rejected", domain: ", allowed_values: []", params: map[string]any{"extra": 2}, wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) { checkRootVariableDomainBinding(t, test) })
+	}
+
+	// Module binding: module.parameters authorizes v separately from module.exports (nodes: [box]).
+	for _, test := range []moduleDomainCase{
+		{name: "module/omitted-default", varDecl: `{type: integer, default: 2}`, wantDesc: "try-2"},
+		{name: "module/empty-default", varDecl: `{type: integer, default: 2, allowed_values: []}`, wantDesc: "try-2"},
+		{name: "module/singleton-default", varDecl: `{type: integer, default: 2, allowed_values: [2]}`, wantDesc: "try-2"},
+		{name: "module/omitted-supplied-3", varDecl: `{type: integer, default: 2}`, importP: `, parameters: {v: 3}`, wantDesc: "try-3"},
+		{name: "module/empty-supplied-3", varDecl: `{type: integer, default: 2, allowed_values: []}`, importP: `, parameters: {v: 3}`, wantDesc: "try-3"},
+		{name: "module/singleton-supplied-2", varDecl: `{type: integer, default: 2, allowed_values: [2]}`, importP: `, parameters: {v: 2}`, wantDesc: "try-2"},
+		{name: "module/singleton-supplied-3-rejected", varDecl: `{type: integer, default: 2, allowed_values: [2]}`, importP: `, parameters: {v: 3}`, wantErr: true},
+		{name: "module/invalid-default-rejected", varDecl: `{type: integer, default: 3, allowed_values: [2]}`, wantErr: true},
+		{name: "module/unauthorized-param-rejected", varDecl: `{type: integer, default: 2, allowed_values: []}`, importP: `, parameters: {hidden: 1}`, wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) { checkModuleVariableDomainBinding(t, test) })
+	}
+}
+
+func checkRootVariableDomainBinding(t *testing.T, test rootDomainCase) {
+	t.Helper()
+	source := []byte("name: example\nvariables:\n  v: {type: integer, default: 2" + test.domain + "}\ndescription: 'try-${v}'\nnodes:\n  box: {type: compute}\ninfrastructure:\n  box: {count: '${v}'}\n")
+	family, err := sdl.Parse(source, sdl.DefaultParseOptions())
+	if err != nil {
+		t.Fatalf("Parse() unexpected error: %v", err)
+	}
+	instance, err := sdl.Instantiate(family, test.params)
+	if test.wantErr {
+		checkRejectedRootBindingAndRetry(t, family, instance, err)
+		return
+	}
+	if err != nil {
+		t.Fatalf("Instantiate() unexpected error: %v", err)
+	}
+	doc := instance.Document()
+	if got := doc["description"]; got != test.wantDesc {
+		t.Errorf("description = %v, want %s", got, test.wantDesc)
+	}
+	infra := requireType[map[string]any](t, doc["infrastructure"])
+	box := requireType[map[string]any](t, infra["box"])
+	if got := box["count"]; got != test.wantCount {
+		t.Errorf("infrastructure.box.count = %v (%T), want %v", got, got, test.wantCount)
+	}
+	checkDeclaredNodeBinding(t, instance, "box", "nodes.box")
+}
+
+func checkRejectedRootBindingAndRetry(t *testing.T, family sdl.Scenario, instance sdl.InstantiatedScenario, err error) {
+	t.Helper()
+	if err == nil || instance != nil {
+		t.Fatalf("Instantiate() = (%v, %v), want refusal and nil instance", instance, err)
+	}
+	retried, retryErr := sdl.Instantiate(family, map[string]any{"v": 2})
+	if retryErr != nil {
+		t.Fatalf("retry Instantiate(v=2): %v", retryErr)
+	}
+	if got := retried.Document()["description"]; got != "try-2" {
+		t.Fatalf("retried description = %v, want try-2", got)
+	}
+}
+
+func checkModuleVariableDomainBinding(t *testing.T, test moduleDomainCase) {
+	t.Helper()
+	child := []byte("name: child\nmodule: {id: example/child, version: 1.0.0, parameters: [v], exports: {nodes: [box]}}\nvariables:\n  v: " + test.varDecl + "\n  hidden: {type: integer, default: 1}\nnodes:\n  box: {type: compute, description: 'try-${v}'}\n")
+	files := fstest.MapFS{
+		"root.yaml":  {Data: []byte("name: root\nimports: [{path: child.yaml, namespace: lib" + test.importP + "}]\n")},
+		"child.yaml": {Data: child},
+	}
+	family, err := sdl.ParseContext(sdl.SourceContext{Root: "root.yaml", FS: files}, sdl.DefaultParseOptions())
+	if (err != nil) != test.wantErr {
+		t.Fatalf("ParseContext() err = %v, wantErr %v", err, test.wantErr)
+	}
+	if test.wantErr {
+		return
+	}
+	instance, err := sdl.Instantiate(family, nil)
+	if err != nil {
+		t.Fatalf("Instantiate() unexpected error: %v", err)
+	}
+	nodes := requireType[map[string]any](t, instance.Document()["nodes"])
+	box := requireType[map[string]any](t, nodes["lib.box"])
+	if got := box["description"]; got != test.wantDesc {
+		t.Errorf("nodes.lib.box.description = %v, want %s", got, test.wantDesc)
+	}
+	checkDeclaredNodeBinding(t, instance, "lib.box", "nodes.lib.box")
+}
+
+func checkDeclaredNodeBinding(t *testing.T, instance sdl.Scenario, alias, want string) {
+	t.Helper()
+	bindings, err := sdl.ReferenceBindings(instance)
+	if err != nil || len(bindings[alias]) != 1 || bindings[alias][0] != want {
+		t.Errorf("declared identity %q = %v, %v, want [%s]", alias, bindings[alias], err, want)
+	}
+}

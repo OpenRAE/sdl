@@ -19,7 +19,7 @@ defines a typed, optionally-constrained parameter:
 |-------|---------|
 | `type` | One of `string`, `integer`, `boolean`, `number`. **REQUIRED**. |
 | `default` | The value used when no parameter is supplied. **OPTIONAL**. |
-| `allowed_values` | A closed set of permitted values. **OPTIONAL**. |
+| `allowed_values` | A closed set of permitted values when nonempty. Omission and `[]` impose no membership restriction within `type`. **OPTIONAL**. |
 | `required` | Whether a value must be supplied at instantiation when no default exists. Defaults to false. |
 | `description` | Free text. **OPTIONAL**. |
 
@@ -29,8 +29,15 @@ Type conformance rules, enforced when the variable is defined:
    `number` admits integers and floats but excludes booleans; `boolean` is
    strictly boolean; `string` is strictly string.
 2. Every member of `allowed_values` **MUST** match `type`.
-3. If both `default` and `allowed_values` are set, `default` **MUST** be a member
-   of `allowed_values`.
+3. If `allowed_values` is omitted or empty (`[]`), any value that matches `type`
+   passes membership (subject to existing scalar, numeric-domain, and semantic
+   checks).
+4. If `allowed_values` is nonempty, `default` (when set) and every bound value
+   **MUST** be a member of `allowed_values`. For an integer variable `v` with
+   `default: 2`, omitting `allowed_values` or writing `allowed_values: []`
+   permits `2` and `3`, while `allowed_values: [2]` permits `2` and rejects `3`.
+   Module defaults and supplied `imports[].parameters` values (authorized by
+   `module.parameters`) use this same membership rule.
 
 The variable **name** (the map key) **MUST** use the portable local-identifier
 grammar `^[a-z0-9][a-z0-9_-]{0,63}$`
@@ -72,8 +79,8 @@ Parameter values retain their owning field types. For any declaration `d` and
 two valid parameter environments `p1` and `p2`, canonical identity is invariant:
 `address(d, p1) = address(d, p2)`.
 
-Variables are **not** resolved at parse time. An authored document preserves
-`${…}` placeholders structurally; resolution happens only at instantiation.
+Variables are **not** resolved during standalone parsing. Root variables resolve
+at instantiation, while module parameters bind during module composition.
 Authoring-time semantic validation checks every `${name}` token, whether it is a
 full-value placeholder or embedded in a larger string, and fails if `name` is
 not declared in `variables`.
@@ -96,8 +103,9 @@ For each declared variable, a value is chosen in this order:
 Each chosen value is then checked:
 
 5. its type **MUST** match the variable's `type`, else a **type-mismatch error**;
-6. if `allowed_values` is set, the value **MUST** be a member, else an
-   **allowed-values error**.
+6. if `allowed_values` is nonempty, the value **MUST** be a member, else an
+   **allowed-values error**. Omission and `allowed_values: []` impose no
+   membership restriction (§1).
 
 Numeric bindings and every finite alternative also MUST pass the canonical-domain check in §2.
 
@@ -169,7 +177,10 @@ They preserve the authored cascade across expansion and instantiation.
 They do not claim that downstream realization occurred or turn the authoring block into
 executable scenario content.
 
-The provenance supplies selected inputs and verification anchors for replay. It
+The provenance supplies selected inputs and verification anchors for replay.
+In `parameter_derivations`, an empty `allowed_values` list means no finite
+domain was retained for that parameter; it is independent of whether the
+authored source omitted `allowed_values` or supplied `[]`. It
 does not make replay self-contained or prove that the described transformation ran.
 Repeated resolution still depends on source availability, source bytes,
 and current trust policy. Tools **MUST NOT** duplicate binding values into

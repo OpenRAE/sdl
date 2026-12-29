@@ -1,0 +1,41 @@
+{
+  "schema_version": "requirement-scope/v1",
+  "issue_number": 2117,
+  "primary_requirement_uid": "DSL-101",
+  "requirement_uids": [
+    "DSL-101",
+    "SEM-201"
+  ],
+  "bindings": {
+    "docs/explain/sdl/sections.md": [
+      "DSL-101"
+    ],
+    "docs/governance/requirement-scopes/2117.json": [
+      "DSL-101"
+    ],
+    "docs/requirements/DSL-101/requirement.md": [
+      "DSL-101"
+    ],
+    "docs/requirements/SEM-201/requirement.md": [
+      "SEM-201"
+    ],
+    "implementations/go/internal/app/resources/data/0000": [
+      "DSL-101"
+    ],
+    "implementations/go/sdl/emitted_snapshot_test.go": [
+      "DSL-101"
+    ],
+    "implementations/go/sdl/scenario_test.go": [
+      "DSL-101"
+    ],
+    "specs/sdl/variables-and-instantiation.md": [
+      "DSL-101"
+    ],
+    "specs/sdl/variation-points.md": [
+      "DSL-101"
+    ],
+    "tools/policy/requirement_order.yaml": [
+      "DSL-101"
+    ]
+  }
+}
