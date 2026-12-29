@@ -13,6 +13,8 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
+
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // locatedError keeps the input locations of a refused instance. The
@@ -209,8 +211,8 @@ func (f *schemaFailures) identifierRule(current *jsonschema.ValidationError) boo
 		return false
 	}
 	schema, _ := atDefaultPath(f.raw, schemaFragment(current.SchemaURL))
-	rule := jsonObject(schema)
-	return rule["pattern"] == "^[a-z0-9]" && jsonObject(rule["not"])["pattern"] == "[^a-z0-9_-]"
+	rule := basevalue.Object(schema)
+	return rule["pattern"] == "^[a-z0-9]" && basevalue.Object(rule["not"])["pattern"] == "[^a-z0-9_-]"
 }
 
 func (f *schemaFailures) add(location []string, tags []unionTag) string {
@@ -243,14 +245,14 @@ func (f *schemaFailures) unionBranch(current *jsonschema.ValidationError) (*json
 		keyword = "anyOf"
 	}
 	schema, _ := atDefaultPath(f.raw, schemaFragment(current.SchemaURL))
-	members, _ := jsonObject(schema)[keyword].([]any)
+	members, _ := basevalue.Object(schema)[keyword].([]any)
 	value, _ := atDefaultPath(f.root, instancePointer(current.InstanceLocation))
 	target, tag, tagged := memberTarget(schema, members, value)
 	if !tagged {
 		return nil, "", false
 	}
 	for i, member := range members {
-		reference, _ := jsonObject(member)["$ref"].(string)
+		reference, _ := basevalue.Object(member)["$ref"].(string)
 		if target == "" || reference != target {
 			continue
 		}
@@ -275,7 +277,7 @@ var selectedUnionTags = map[string]string{ //nolint:gochecknoglobals // Immutabl
 // a value. An empty target means that no member matches the tag.
 func memberTarget(schema any, members []any, value any) (string, string, bool) {
 	fields, _ := value.(map[string]any)
-	selector, _ := jsonObject(schema)["discriminator"].(map[string]any)
+	selector, _ := basevalue.Object(schema)["discriminator"].(map[string]any)
 	if mapping, ok := selector["mapping"].(map[string]any); ok {
 		property, _ := selector["propertyName"].(string)
 		tag, _ := fields[property].(string)
@@ -286,7 +288,7 @@ func memberTarget(schema any, members []any, value any) (string, string, bool) {
 		return "", "", false
 	}
 	for _, member := range members {
-		reference, _ := jsonObject(member)["$ref"].(string)
+		reference, _ := basevalue.Object(member)["$ref"].(string)
 		if _, selected := selectedUnionTags[reference]; !selected {
 			return "", "", false
 		}
@@ -334,12 +336,6 @@ func optionalBranch(failure *jsonschema.ValidationError) bool {
 	return ok && len(mismatch.Want) == 1 && mismatch.Want[0] == jsonNull && optionalMember.MatchString(failure.SchemaURL)
 }
 
-// jsonObject returns the members of a JSON object value, or nil for another value.
-func jsonObject(value any) map[string]any {
-	object, _ := value.(map[string]any)
-	return object
-}
-
 // unionMembers indexes the members of each discriminated union by reference.
 func unionMembers(root any) map[string]string {
 	result := map[string]string{}
@@ -347,7 +343,7 @@ func unionMembers(root any) map[string]string {
 	walk = func(node any) {
 		switch typed := node.(type) {
 		case map[string]any:
-			addUnionMembers(result, jsonObject(typed["discriminator"]))
+			addUnionMembers(result, basevalue.Object(typed["discriminator"]))
 			for _, child := range typed {
 				walk(child)
 			}
@@ -367,7 +363,7 @@ func addUnionMembers(result map[string]string, selector map[string]any) {
 	if property == "" {
 		return
 	}
-	for _, target := range jsonObject(selector["mapping"]) {
+	for _, target := range basevalue.Object(selector["mapping"]) {
 		if reference, ok := target.(string); ok {
 			result[reference] = property
 		}
@@ -414,7 +410,7 @@ func (f *schemaFailures) memberNames(failure *jsonschema.ValidationError, locati
 	switch rule := failure.ErrorKind.(type) {
 	case *kind.Required:
 		schema, _ := atDefaultPath(f.raw, schemaFragment(failure.SchemaURL))
-		order, _ := jsonObject(schema)["required"].([]any)
+		order, _ := basevalue.Object(schema)["required"].([]any)
 		return slices.SortedStableFunc(slices.Values(rule.Missing), func(a, b string) int {
 			return slices.Index(order, any(a)) - slices.Index(order, any(b))
 		})
@@ -522,10 +518,10 @@ func (f *schemaFailures) labeledUnion(current *jsonschema.ValidationError, model
 		return false
 	}
 	schema, _ := atDefaultPath(f.raw, fragment)
-	members, _ := jsonObject(schema)["anyOf"].([]any)
+	members, _ := basevalue.Object(schema)["anyOf"].([]any)
 	position := map[string]int{}
 	for i, member := range members {
-		if jsonObject(member)["type"] != jsonNull {
+		if basevalue.Object(member)["type"] != jsonNull {
 			position["/anyOf/"+strconv.Itoa(i)] = len(position)
 		}
 	}

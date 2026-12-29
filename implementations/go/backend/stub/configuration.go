@@ -9,6 +9,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // Configuration supplies explicit constructor inputs. Only provisioning uses
@@ -106,5 +107,5 @@ func table(input map[string]any, key string) map[string]any {
 	}
 	return result
 }
-func array(input any) []any                        { result, _ := input.([]any); return result }
+func array(input any) []any                        { return value.Array(input) }
 func text(input map[string]any, key string) string { result, _ := input[key].(string); return result }

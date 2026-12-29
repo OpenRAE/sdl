@@ -21,12 +21,14 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/concept"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/corpus"
 	"github.com/OpenRAE/rae/implementations/go/internal/sdl/source"
 	"github.com/OpenRAE/rae/implementations/go/sdl/module"
 )
 
-// The embedded presentation metadata is immutable and has no validation authority.
+// The embedded presentation metadata is immutable. Its scalar policies
+// supply numeric limits; the published contracts stay the authority.
 //
 //go:embed layout.json
 var presentation embed.FS
@@ -402,8 +404,8 @@ func object(value any) map[string]any {
 		return nil
 	}
 }
-func array(v any) []any { s, _ := v.([]any); return s }
-func text(v any) string { s, _ := v.(string); return s }
+func array(v any) []any { return value.Array(v) }
+func text(v any) string { return value.Text(v) }
 
 // captureRequest returns no captured authority when the caller selected FS.
 //

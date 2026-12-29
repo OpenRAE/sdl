@@ -7,6 +7,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // SchemaInstance describes an applicable published schema at an original input
@@ -76,6 +77,6 @@ func (c contract) memberTag(current visit) (string, bool) {
 		return "", false
 	}
 	property, member := c.members()[schemaPointer]
-	tag, _ := jsonObject(current.value)[property].(string)
+	tag, _ := value.Object(current.value)[property].(string)
 	return tag, member && tag != ""
 }

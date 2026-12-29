@@ -7,6 +7,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // EncodeText renders the human projection of a report. It renders the same
@@ -30,10 +31,10 @@ func (c *Checker) EncodeText(r Report) (string, error) {
 			lines = append(lines, key+": "+safeText(payload[key]))
 		}
 	}
-	for _, item := range textItems(summary["missing_checks"]) {
+	for _, item := range basevalue.Array(summary["missing_checks"]) {
 		lines = append(lines, "missing required check: "+safeText(item))
 	}
-	for _, item := range textItems(payload["cases"]) {
+	for _, item := range basevalue.Array(payload["cases"]) {
 		if record, ok := item.(map[string]any); ok {
 			lines = append(lines, textCase(record)...)
 		}
@@ -84,7 +85,7 @@ func textCase(record map[string]any) []string {
 
 func textDiagnostics(value any, prefix string) []string {
 	var lines []string
-	for _, item := range textItems(value) {
+	for _, item := range basevalue.Array(value) {
 		if record, ok := item.(map[string]any); ok {
 			lines = append(lines, prefix+safeText(record["code"])+": "+safeText(record["message"]))
 		}
@@ -94,15 +95,10 @@ func textDiagnostics(value any, prefix string) []string {
 
 func prefixed(prefix string, value any) []string {
 	var lines []string
-	for _, item := range textItems(value) {
+	for _, item := range basevalue.Array(value) {
 		lines = append(lines, prefix+safeText(item))
 	}
 	return lines
-}
-
-func textItems(value any) []any {
-	items, _ := value.([]any)
-	return items
 }
 
 // safeText returns the text form of a value as an ASCII-escaped JSON string

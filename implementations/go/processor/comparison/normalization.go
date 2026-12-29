@@ -5,6 +5,8 @@ import (
 	_ "embed" // Required by the go:embed directive for native owner metadata.
 	"encoding/json"
 	"sync"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // ownerNormalization records only missing factory defaults, serializer omissions,
@@ -136,7 +138,7 @@ func (w *normalizationWork) child(rule normalizationChild, input any, depth int)
 	return nil
 }
 func (w *normalizationWork) items(rule normalizationChild, input any, depth int) error {
-	for _, child := range array(input) {
+	for _, child := range value.Array(input) {
 		if err := w.child(rule, child, depth+1); err != nil {
 			return err
 		}
@@ -144,7 +146,7 @@ func (w *normalizationWork) items(rule normalizationChild, input any, depth int)
 	return nil
 }
 func (w *normalizationWork) values(rule normalizationChild, input any, depth int) error {
-	for _, child := range object(input) {
+	for _, child := range value.Object(input) {
 		if err := w.child(rule, child, depth+1); err != nil {
 			return err
 		}

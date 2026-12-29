@@ -39,3 +39,37 @@ func TestDecodeExactRefusesInvalidText(t *testing.T) {
 		t.Error("a number became text")
 	}
 }
+
+func TestJSONValueReaders(t *testing.T) {
+	t.Parallel()
+	type namedText string
+	type namedObject map[string]any
+	type namedArray []any
+	object, array := map[string]any{"a": "b"}, []any{"a"}
+	Object(object)["shared"] = true
+	Array(array)[0] = "shared"
+	if object["shared"] != true || array[0] != "shared" {
+		t.Error("a reader copied its input")
+	}
+	if Object(map[string]any{}) == nil || Array([]any{}) == nil {
+		t.Error("a reader lost an empty collection")
+	}
+	if Text("text") != "text" {
+		t.Error("Text() changed its input")
+	}
+	for _, input := range []any{nil, true, "text", json.Number("1"), array, []any(nil), namedObject{"a": 1}, map[string]any(nil), json.RawMessage(`{}`)} {
+		if got := Object(input); got != nil {
+			t.Errorf("Object(%#v) = %v", input, got)
+		}
+	}
+	for _, input := range []any{nil, true, "text", json.Number("1"), object, []any(nil), namedArray{1}, []string{"a"}, json.RawMessage(`[]`)} {
+		if got := Array(input); got != nil {
+			t.Errorf("Array(%#v) = %v", input, got)
+		}
+	}
+	for _, input := range []any{nil, true, json.Number("1"), object, array, namedText("text"), []byte("text"), json.RawMessage(`"text"`)} {
+		if got := Text(input); got != "" {
+			t.Errorf("Text(%#v) = %q", input, got)
+		}
+	}
+}

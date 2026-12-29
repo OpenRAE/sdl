@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/profile"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"github.com/OpenRAE/rae/implementations/go/internal/sdl/source"
 )
 
@@ -56,15 +57,13 @@ func filterGuidance(document map[string]any, audience string) {
 		kept := []any{}
 		for _, item := range entries {
 			entry, isMap := item.(map[string]any)
-			if isMap && slices.ContainsFunc(listValues(entry["audience"]), func(value any) bool { return pyText(value) == audience }) {
+			if isMap && slices.ContainsFunc(basevalue.Array(entry["audience"]), func(value any) bool { return pyText(value) == audience }) {
 				kept = append(kept, entry)
 			}
 		}
 		guidance[category] = kept
 	}
 }
-
-func listValues(value any) []any { items, _ := value.([]any); return items }
 
 // IntendedUseProfiles returns the profile catalog or one selected profile.
 // It reports OpenRAE delivery capability, not a scenario assessment.
@@ -77,7 +76,7 @@ func (s *Service) IntendedUseProfiles(profileID string) (string, error) {
 			"reason": "This tool reports whether OpenRAE delivers the concerns required by an intended-use profile. It does not inspect or certify an individual scenario, experiment, backend, or run."},
 	}
 	selected := strings.TrimSpace(profileID)
-	profiles := listValues(catalog.taxonomy["profiles"])
+	profiles := basevalue.Array(catalog.taxonomy["profiles"])
 	if selected == "" {
 		summaries := make([]any, 0, len(profiles))
 		for _, raw := range profiles {
@@ -222,7 +221,7 @@ func concernRecord(concern, delivery map[string]any) map[string]any {
 		}
 	}
 	// The catalog is shared by concurrent requests, so each record owns copies.
-	evidence := slices.Clone(listValues(record["evidence"]))
+	evidence := slices.Clone(basevalue.Array(record["evidence"]))
 	for i, raw := range evidence {
 		if entry, ok := raw.(map[string]any); ok {
 			entry = maps.Clone(entry)
@@ -240,7 +239,7 @@ func concernRecord(concern, delivery map[string]any) map[string]any {
 
 func keyed(value any) map[string]map[string]any {
 	result := map[string]map[string]any{}
-	for _, raw := range listValues(value) {
+	for _, raw := range basevalue.Array(value) {
 		if item, ok := raw.(map[string]any); ok {
 			result[pyText(item["concern_id"])] = item
 		}

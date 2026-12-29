@@ -10,6 +10,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
@@ -111,8 +112,8 @@ func formalCompileProbe(ctx context.Context, text string) (processor.Compilation
 	}
 	return model, nil
 }
-func formalObject(value any) map[string]any { row, _ := value.(map[string]any); return row }
-func formalArray(value any) []any           { rows, _ := value.([]any); return rows }
+func formalObject(input any) map[string]any { return value.Object(input) }
+func formalArray(input any) []any           { return value.Array(input) }
 func formalStringField(row map[string]any, name string) string {
 	value, _ := row[name].(string)
 	return value

@@ -15,6 +15,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/urisafety"
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // Dialect is the only admitted profile schema dialect.
@@ -54,7 +55,7 @@ func modelRules() map[string]func(any) bool {
 		"DomainProfileSchemaModel":               schemaIdentity,
 		"domain-profile-definition-v1":           definitionDigestMatches,
 		"DomainProfileDefinitionModel":           definitionDigestMatches,
-		"DomainProfileDefinitionProvenanceModel": func(v any) bool { return inert(text(field(v, "source_locator"))) },
+		"DomainProfileDefinitionProvenanceModel": func(v any) bool { return inert(basevalue.Text(field(v, "source_locator"))) },
 		"AdmittedDomainProfileDefinitionModel":   admittedSourceDigest,
 		"domain-profile-support-declaration-v1":  supportSets,
 		"DomainProfileSupportDeclarationModel":   supportSets,
@@ -76,27 +77,27 @@ func inert(uri string) bool {
 	return urisafety.Check(uri, urisafety.Options{ForbiddenSchemes: []string{"data", "file"}, ForbidFragment: true}) == nil
 }
 
-func authorityInert(v any) bool { return inert(text(field(v, "authority"))) }
+func authorityInert(v any) bool { return inert(basevalue.Text(field(v, "authority"))) }
 
 // schemaIdentity checks the pinned schema: an inert ID that the document
 // repeats, the selected dialect, the RFC 8785 document digest and the
 // required vocabularies that the document declares.
 func schemaIdentity(v any) bool {
-	document := object(field(v, "schema_document"))
-	dialect := text(member(v, "dialect", Dialect))
-	if !inert(text(field(v, "schema_id"))) || text(document["$schema"]) != dialect || text(document["$id"]) != text(field(v, "schema_id")) || !sortedUnique(v, "required_vocabularies") {
+	document := basevalue.Object(field(v, "schema_document"))
+	dialect := basevalue.Text(member(v, "dialect", Dialect))
+	if !inert(basevalue.Text(field(v, "schema_id"))) || basevalue.Text(document["$schema"]) != dialect || basevalue.Text(document["$id"]) != basevalue.Text(field(v, "schema_id")) || !sortedUnique(v, "required_vocabularies") {
 		return false
 	}
 	documentDigest, err := Digest(document)
-	if err != nil || documentDigest != text(field(v, "schema_digest")) {
+	if err != nil || documentDigest != basevalue.Text(field(v, "schema_digest")) {
 		return false
 	}
 	declared, present := document["$vocabulary"]
-	if present && object(declared) == nil {
+	if present && basevalue.Object(declared) == nil {
 		return false
 	}
 	required := map[string]bool{}
-	for uri, flag := range object(declared) {
+	for uri, flag := range basevalue.Object(declared) {
 		value, ok := flag.(bool)
 		if !ok {
 			return false
@@ -119,16 +120,16 @@ func definitionDigestMatches(v any) bool {
 		return false
 	}
 	expected, err := DefinitionDigest(v)
-	return err == nil && text(field(field(v, "coordinate"), "definition_digest")) == expected
+	return err == nil && basevalue.Text(field(field(v, "coordinate"), "definition_digest")) == expected
 }
 
 // DefinitionDigest returns the RFC 8785 digest of the self-free projection of
 // a definition: its identity without the digest, the schema with its
 // published defaults, the semantic contract and the allowed contexts.
 func DefinitionDigest(definition any) (string, error) {
-	identity := maps.Clone(object(field(definition, "coordinate")))
+	identity := maps.Clone(basevalue.Object(field(definition, "coordinate")))
 	delete(identity, "definition_digest")
-	schema := maps.Clone(object(field(definition, "profile_schema")))
+	schema := maps.Clone(basevalue.Object(field(definition, "profile_schema")))
 	if _, present := schema["dialect"]; !present {
 		schema["dialect"] = Dialect
 	}
@@ -159,7 +160,7 @@ func Digest(value any) (string, error) {
 }
 
 func admittedSourceDigest(v any) bool {
-	return text(field(field(v, "provenance"), "source_digest")) == text(field(field(field(v, "definition"), "coordinate"), "definition_digest"))
+	return basevalue.Text(field(field(v, "provenance"), "source_digest")) == basevalue.Text(field(field(field(v, "definition"), "coordinate"), "definition_digest"))
 }
 
 func supportSets(v any) bool {
@@ -182,7 +183,7 @@ func supportSets(v any) bool {
 func contextCounts(v any) bool {
 	limit := Limit(field(v, "limits"), "max_definitions", defaultMaxCount)
 	for _, name := range []string{"definitions", "namespace_admissions", "support_declarations"} {
-		if len(array(field(v, name))) > limit {
+		if len(basevalue.Array(field(v, name))) > limit {
 			return false
 		}
 	}
@@ -192,7 +193,7 @@ func contextCounts(v any) bool {
 // Limit returns the integer limit member, its default when absent, or zero
 // for a member that is not an integer from 0 to 16,777,216.
 func Limit(limits any, name string, fallback int) int {
-	value, present := object(limits)[name]
+	value, present := basevalue.Object(limits)[name]
 	if !present {
 		return fallback
 	}
@@ -208,16 +209,16 @@ func Limit(limits any, name string, fallback int) int {
 }
 
 func evidenceBasis(v any) bool {
-	observed := text(field(v, "basis")) == "observed"
-	return sortedUnique(v, "evidence_refs") && observed == (len(array(field(v, "evidence_refs"))) > 0)
+	observed := basevalue.Text(field(v, "basis")) == "observed"
+	return sortedUnique(v, "evidence_refs") && observed == (len(basevalue.Array(field(v, "evidence_refs"))) > 0)
 }
 
 func childIDsUnique(v any) bool {
 	ids := map[string]bool{}
-	for _, child := range array(field(v, "children")) {
-		ids[text(field(child, "binding_id"))] = true
+	for _, child := range basevalue.Array(field(v, "children")) {
+		ids[basevalue.Text(field(child, "binding_id"))] = true
 	}
-	return len(ids) == len(array(field(v, "children")))
+	return len(ids) == len(basevalue.Array(field(v, "children")))
 }
 
 func sortedUnique(v any, name string) bool {
@@ -225,22 +226,19 @@ func sortedUnique(v any, name string) bool {
 	return slices.IsSorted(values) && len(slices.Compact(slices.Clone(values))) == len(values)
 }
 
-func object(v any) map[string]any  { m, _ := v.(map[string]any); return m }
-func array(v any) []any            { a, _ := v.([]any); return a }
-func text(v any) string            { s, _ := v.(string); return s }
-func field(v any, name string) any { return object(v)[name] }
+func field(v any, name string) any { return basevalue.Object(v)[name] }
 
 func member(v any, name string, fallback any) any {
-	if value, present := object(v)[name]; present {
+	if value, present := basevalue.Object(v)[name]; present {
 		return value
 	}
 	return fallback
 }
 
 func texts(v any) []string {
-	result := make([]string, 0, len(array(v)))
-	for _, value := range array(v) {
-		result = append(result, text(value))
+	result := make([]string, 0, len(basevalue.Array(v)))
+	for _, value := range basevalue.Array(v) {
+		result = append(result, basevalue.Text(value))
 	}
 	return result
 }

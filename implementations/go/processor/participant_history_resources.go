@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // The constructors in this file read participant facts from free-form
@@ -35,17 +36,10 @@ func mappings(value any) []map[string]any {
 	return result
 }
 
-// nonTextList returns the items of a list member that is not text or an
-// object. Other members have no items.
-func nonTextList(value any) []any {
-	items, _ := value.([]any)
-	return items
-}
-
 // stringSet keeps the nonempty strings of a list member.
 func stringSet(value any) []string {
 	result := []string{}
-	for _, item := range nonTextList(value) {
+	for _, item := range basevalue.Array(value) {
 		if text, ok := item.(string); ok && text != "" && !slices.Contains(result, text) {
 			result = append(result, text)
 		}

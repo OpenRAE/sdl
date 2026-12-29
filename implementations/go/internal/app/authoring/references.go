@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	basevalue "github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // edgeField names one member of an entry that the display graph follows.
@@ -231,7 +233,7 @@ func switchLines(nodes, infrastructure map[string]any, name string, connected []
 func services(value any) string {
 	node, _ := value.(map[string]any)
 	var names []string
-	for _, raw := range listValues(node["services"]) {
+	for _, raw := range basevalue.Array(node["services"]) {
 		service, _ := raw.(map[string]any)
 		if name, _ := service[termName].(string); name != "" {
 			names = append(names, name)

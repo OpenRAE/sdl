@@ -91,8 +91,8 @@ func (w *normalizer) fieldInput(pointer, name string, value any) (any, error) {
 	if (model == "RuntimePublishedPort" || model == "RuntimePublishedPortRef") && name == protocolField && !variable(value) {
 		return w.publishedProtocol(value)
 	}
-	if bound, ok := integerBound(model, name); ok && value != nil && !variable(value) {
-		return boundedInteger(value, bound)
+	if policy, ok := w.integerPolicy(pointer, model, name); ok && value != nil && !variable(value) {
+		return boundedInteger(value, policy)
 	}
 	if (model == "ImportDecl" || model == "ModuleDescriptor") && name == versionField {
 		return value, versionText(value)
@@ -146,36 +146,29 @@ func nodeInput(name string, value any) (any, error) {
 	}
 	return value, nil
 }
-func boundedInteger(value any, bound integerRange) (any, error) {
+func boundedInteger(value any, policy scalarPolicy) (any, error) {
 	parsed, err := normalizeInteger(value, true)
 	if err != nil {
 		return nil, err
 	}
-	n, ok := parsed.(json.Number)
-	if !ok {
-		return nil, invalid()
-	}
-	number, valid := new(big.Int).SetString(n.String(), 10)
-	if !valid || number.Cmp(big.NewInt(bound.minimum)) < 0 || bound.maximum > 0 && number.Cmp(big.NewInt(bound.maximum)) > 0 {
-		return nil, invalid()
+	if err = scalarNumberBounds(parsed, policy); err != nil {
+		return nil, err
 	}
 	return parsed, nil
 }
 
-type integerRange struct{ minimum, maximum int64 }
-
-func integerBound(model, name string) (integerRange, bool) {
+// integerPolicy returns the limits of a field that takes a strict integer
+// before scalar retention. The layout has no limits for the Condition fields.
+func (w *normalizer) integerPolicy(pointer, model, name string) (scalarPolicy, bool) {
 	switch model + "/" + name {
-	case "Resources/cpu", "InfraNode/count":
-		return integerRange{minimum: 1}, true
+	case "Resources/cpu", "InfraNode/count", "ServicePort/port":
+		return w.parser.layoutFor(w.id, pointer).Scalar[name], true
 	case "Condition/interval", "Condition/timeout":
-		return integerRange{minimum: 1}, true
+		return scalarPolicy{Minimum: new("1")}, true
 	case "Condition/retries", "Condition/start_period":
-		return integerRange{}, true
-	case "ServicePort/port":
-		return integerRange{minimum: 1, maximum: 65535}, true
+		return scalarPolicy{Minimum: new("0")}, true
 	}
-	return integerRange{}, false
+	return scalarPolicy{}, false
 }
 func architecture(value any) any {
 	s, ok := value.(string)

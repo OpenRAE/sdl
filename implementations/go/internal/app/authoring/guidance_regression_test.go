@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"sync"
 	"testing"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // TestIntendedUseProfilesKeepsTheSharedCatalog checks that a profile request
@@ -49,7 +51,7 @@ func TestIntendedUseProfilesKeepsTheSharedCatalog(t *testing.T) {
 func catalogEvidenceWithoutContract(s *Service) int {
 	count := 0
 	for _, concern := range keyed(s.completeness.assessment["concerns"]) {
-		for _, raw := range listValues(concern["evidence"]) {
+		for _, raw := range value.Array(concern["evidence"]) {
 			if evidence, ok := raw.(map[string]any); ok {
 				if _, present := evidence["contract_id"]; !present {
 					count++
