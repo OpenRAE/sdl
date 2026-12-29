@@ -1,12 +1,10 @@
 {
   "schema": "raes-go-architecture/v2",
   "modules": [
-
     {
       "dir": "implementations/go",
       "path": "github.com/OpenRAE/rae/implementations/go"
     },
-
     {
       "dir": "implementations/tooling/go",
       "path": "github.com/OpenRAE/rae/implementations/tooling/go"
@@ -321,7 +319,6 @@
     }
   ],
   "packages": [
-
     {
       "dir": "implementations/go/base/address",
       "layer": "base",
@@ -338,7 +335,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/base/canonjson",
       "layer": "base",
@@ -355,7 +351,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/base/digest",
       "layer": "base",
@@ -371,7 +366,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/base/ingress",
       "layer": "base",
@@ -391,7 +385,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/jsonpointer",
       "layer": "base",
@@ -405,7 +398,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/randstream",
       "layer": "base",
@@ -423,7 +415,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/urisafety",
       "layer": "base",
@@ -440,7 +431,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/arch",
       "layer": "tooling",
@@ -460,7 +450,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/archcheck",
       "layer": "tooling",
@@ -476,7 +465,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/raesvet",
       "layer": "tooling",
@@ -494,7 +482,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/regressiontest",
       "layer": "tooling",
@@ -508,7 +495,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/lint/getprefix",
       "layer": "tooling",
@@ -528,7 +514,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/lint/gotwant",
       "layer": "tooling",
@@ -548,7 +533,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/lint/wrapverb",
       "layer": "tooling",
@@ -568,7 +552,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/base/clock",
       "layer": "base",
@@ -586,7 +569,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/base/fault",
       "layer": "base",
@@ -602,7 +584,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/timestamp",
       "layer": "base",
@@ -621,7 +602,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/softwareversion",
       "layer": "base",
@@ -642,7 +622,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/domain",
       "layer": "base",
@@ -662,7 +641,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/value",
       "layer": "base",
@@ -705,7 +683,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/logrecord",
       "layer": "base",
@@ -727,7 +704,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/graph",
       "layer": "base",
@@ -744,7 +720,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/secretref",
       "layer": "base",
@@ -761,7 +736,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/corpus",
       "layer": "contract",
@@ -780,7 +754,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/binding",
       "layer": "contract",
@@ -847,7 +820,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/validation",
       "layer": "contract",
@@ -874,7 +846,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/contractgen",
       "layer": "tooling",
@@ -893,7 +864,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/contractgen",
       "layer": "tooling",
@@ -909,7 +879,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/diagnostic",
       "layer": "contract",
@@ -928,7 +897,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/concept",
       "layer": "contract",
@@ -959,7 +927,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/profile",
       "layer": "contract",
@@ -1002,7 +969,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/domainprofile",
       "layer": "contract",
@@ -1023,7 +989,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/capture",
       "layer": "contract",
@@ -1040,7 +1005,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/packaged",
       "layer": "contract",
@@ -1065,7 +1029,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/admission",
       "layer": "contract",
@@ -1156,7 +1119,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/sdl/source",
       "layer": "sdl",
@@ -1180,7 +1142,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/sdl/authoring",
       "layer": "sdl",
@@ -1247,7 +1208,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/governance",
       "layer": "tooling",
@@ -1278,7 +1238,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/policycheck",
       "layer": "tooling",
@@ -1296,7 +1255,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/acquire",
       "layer": "tooling",
@@ -1317,7 +1275,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/archive",
       "layer": "tooling",
@@ -1344,7 +1301,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/install",
       "layer": "tooling",
@@ -1369,7 +1325,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/devtool",
       "layer": "tooling",
@@ -1394,7 +1349,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/bootstrap",
       "layer": "tooling",
@@ -1421,7 +1375,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/devartifact",
       "layer": "tooling",
@@ -1441,7 +1394,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/prooftool",
       "layer": "tooling",
@@ -1465,7 +1417,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/researchcapture",
       "layer": "tooling",
@@ -1481,7 +1432,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/sdlrules",
       "layer": "contract",
@@ -1501,7 +1451,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/sdl/module",
       "layer": "sdl",
@@ -1532,7 +1481,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/sdl",
       "layer": "sdl",
@@ -1594,7 +1542,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor",
       "layer": "processor",
@@ -1665,7 +1612,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor/realization",
       "layer": "processor",
@@ -1723,7 +1669,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor/planning",
       "layer": "processor",
@@ -1788,7 +1733,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/pyrepr",
       "layer": "base",
@@ -1809,7 +1753,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor/comparison",
       "layer": "processor",
@@ -1840,7 +1783,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor/trial",
       "layer": "processor",
@@ -1911,7 +1853,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/backend",
       "layer": "backend",
@@ -1979,7 +1920,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/backend/stub",
       "layer": "backend",
@@ -2038,7 +1978,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/contract/runtime",
       "layer": "contract",
@@ -2091,7 +2030,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/processor/analysis",
       "layer": "processor",
@@ -2152,7 +2090,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/resources",
       "layer": "app",
@@ -2173,7 +2110,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/sdl/language",
       "layer": "sdl",
@@ -2227,7 +2163,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/sdl/language",
       "layer": "sdl",
@@ -2259,7 +2194,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/pipeline",
       "layer": "app",
@@ -2325,7 +2259,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/semantic",
       "layer": "app",
@@ -2354,7 +2287,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/authoring",
       "layer": "app",
@@ -2392,7 +2324,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/behavior",
       "layer": "contract",
@@ -2408,7 +2339,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/episode",
       "layer": "contract",
@@ -2422,7 +2352,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/contract/runtimestate",
       "layer": "contract",
@@ -2445,7 +2374,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/conformance",
       "layer": "conformance",
@@ -2523,7 +2451,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/conformance/evidence",
       "layer": "conformance",
@@ -2586,7 +2513,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/conformance/realization",
       "layer": "conformance",
@@ -2625,7 +2551,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/cmd/raes-mcp",
       "layer": "command",
@@ -2643,7 +2568,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/command/authoring",
       "layer": "adapter",
@@ -2669,7 +2593,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/adapter/cli",
       "layer": "adapter",
@@ -2699,7 +2622,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/adapter/mcp",
       "layer": "adapter",
@@ -2728,7 +2650,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/modules",
       "layer": "app",
@@ -2757,7 +2678,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/app/processing",
       "layer": "app",
@@ -2803,7 +2723,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/internal/base/release",
       "layer": "base",
@@ -2818,7 +2737,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/researchcheck",
       "layer": "tooling",
@@ -2835,7 +2753,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/go/cmd/researchobserve",
       "layer": "command",
@@ -2870,7 +2787,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/internal/researchcapture",
       "layer": "tooling",
@@ -2894,7 +2810,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/goverify",
       "layer": "tooling",
@@ -2910,7 +2825,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/internal/formalmodel",
       "layer": "tooling",
@@ -2920,7 +2834,6 @@
       "design": "docs/decisions/issue-1804-sdl-activation-design.md",
       "api": {"linux-amd64": ["package formalmodel"]}
     },
-
     {
       "dir": "implementations/tooling/go/internal/verification",
       "layer": "tooling",
@@ -2948,7 +2861,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/crossingcheck",
       "layer": "tooling",
@@ -2971,7 +2883,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/internal/release",
       "layer": "tooling",
@@ -3121,7 +3032,6 @@
         ]
       }
     },
-
     {
       "dir": "implementations/tooling/go/cmd/releaseevidence",
       "layer": "tooling",
@@ -3147,6 +3057,7 @@
     }
   ],
   "overview": "docs/develop/go-architecture.md",
+
   "sources": {
     "docs/decisions/issue-2084-go-proof-and-research-captures-design.md": "76c35bc2e9ef810cc6cbc835d953b5fc74e7b34d4d3502697b3daf3b012a442c",
     "docs/decisions/adrs/adr-104-runtime-control-plane-architecture.md": "790d2c4119d2c37562aaad3d5cee3ffa4740ac150511f035f3376dd46d28e4b0",
@@ -3197,10 +3108,10 @@
     "docs/decisions/issue-1802-go-release-design.md": "59ca829ef1c965528bbded3e045821917369472953b9b3d68f83390018d3a56f",
     "docs/decisions/adrs/adr-107-artifact-promotion-and-release-admission.md": "f2809d357cc0dd66eb63207fa1305b10743e5ee7c732d99e78fddb2e20eacb24"
   },
+
   "consumer_api": {
     "design": "docs/decisions/issue-1825-public-go-api.md",
     "modules": [
-
       {
         "owner": "rae",
         "repository": "OpenRAE/sdl",
@@ -3208,7 +3119,6 @@
       }
     ],
     "packages": [
-
       {
         "owner": "rae",
         "path": "base/fault",
@@ -3231,7 +3141,6 @@
         "existing": "implementations/go/base/fault",
         "existing_api_sha256": "5bb58f771c0ad4d13ad2a8417dbc875034009e187a5929c35c5c8a3ff7ee926d"
       },
-
       {
         "owner": "rae",
         "path": "base/ingress",
@@ -3254,7 +3163,6 @@
         "existing": "implementations/go/base/ingress",
         "existing_api_sha256": "ee2ea02d50e1d5188d79e85f22b20cf6c7ff183fbefa87415dfc7f442b954279"
       },
-
       {
         "owner": "rae",
         "path": "base/canonjson",
@@ -3277,7 +3185,6 @@
         "existing": "implementations/go/base/canonjson",
         "existing_api_sha256": "8090ef8e994683fb3b8bce36dec7bd5daf12063a5538ac7228112bfafc24cfd5"
       },
-
       {
         "owner": "rae",
         "path": "base/digest",
@@ -3298,7 +3205,6 @@
         "existing": "implementations/go/base/digest",
         "existing_api_sha256": "7ac25410216701be19eab0cdca4fde514939b437b66101fbf8ee25675283d869"
       },
-
       {
         "owner": "rae",
         "path": "base/address",
@@ -3322,7 +3228,6 @@
         "existing": "implementations/go/base/address",
         "existing_api_sha256": "891513938d5d2633f5c5c5f090ffe1c53dd0ef6426d27c302a1a3b07186a87cc"
       },
-
       {
         "owner": "rae",
         "path": "base/clock",
@@ -3347,7 +3252,6 @@
         "declarations": "implementations/architecture-api/planned/rae/base/clock.go.txt",
         "declarations_sha256": "9041dfc1dab0a09d37bab94f6b1f977df78a5d165a426721818ebfccd50bc1d0"
       },
-
       {
         "owner": "rae",
         "path": "contract/binding",
@@ -3373,7 +3277,6 @@
         "existing": "implementations/go/contract/binding",
         "existing_api_sha256": "98c8494306ff8dec9212b6ae07e34db75b94905c5e68a9757a66bcd2840da467"
       },
-
       {
         "owner": "rae",
         "path": "contract/validation",
@@ -3403,7 +3306,6 @@
         "existing": "implementations/go/contract/validation",
         "existing_api_sha256": "1506e067f36f79a7948c9be170757d979950b2ee3cc19f9e008045ab4e8fc093"
       },
-
       {
         "owner": "rae",
         "path": "contract/admission",
@@ -3562,7 +3464,6 @@
         "declarations": "implementations/architecture-api/planned/rae/contract/admission.go.txt",
         "declarations_sha256": "c9309d029bc60eb7bd7bff9fb8b70027f1f89483c177fb3df467b5be36c2ca6a"
       },
-
       {
         "owner": "rae",
         "path": "contract/concept",
@@ -3609,7 +3510,6 @@
         "declarations": "implementations/architecture-api/planned/rae/contract/concept.go.txt",
         "declarations_sha256": "66429cd167c4bfd4c1eed73dee56f61182be8322629675435613c06553caeb25"
       },
-
       {
         "owner": "rae",
         "path": "contract/profile",
@@ -3668,7 +3568,6 @@
         "declarations": "implementations/architecture-api/planned/rae/contract/profile.go.txt",
         "declarations_sha256": "e1adb8c7f6ea01a882be92b554f4ff56f8fb912619c711c09dd5caa51e0debdf"
       },
-
       {
         "owner": "rae",
         "path": "contract/diagnostic",
@@ -3697,7 +3596,6 @@
         "declarations": "implementations/architecture-api/planned/rae/contract/diagnostic.go.txt",
         "declarations_sha256": "83f9e5fea4ceffdfd04b99f3d9f5caf066886bda5b80e56e4e7c9e4bf7c49082"
       },
-
       {
         "owner": "rae",
         "path": "sdl",
@@ -3785,7 +3683,6 @@
         "declarations": "implementations/architecture-api/planned/rae/sdl.go.txt",
         "declarations_sha256": "24980d1a9e2fc7e1d9456dd02614478eb710f18140b664fb0c948e0f97a256fd"
       },
-
       {
         "owner": "rae",
         "path": "sdl/module",
@@ -3819,7 +3716,6 @@
         "declarations": "implementations/architecture-api/planned/rae/sdl/module.go.txt",
         "declarations_sha256": "76726e747a28a601726038eedce23ae103d0ec3b085bfda66e84e6d951ac7442"
       },
-
       {
         "owner": "rae",
         "path": "sdl/language",
@@ -3846,7 +3742,6 @@
         "declarations": "implementations/architecture-api/planned/rae/sdl/language.go.txt",
         "declarations_sha256": "b52f1cda7fe0be31b7ea2e6c51e2f65ecc34310522c0de3db742db28209aaa45"
       },
-
       {
         "owner": "rae",
         "path": "processor",
@@ -3930,7 +3825,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor.go.txt",
         "declarations_sha256": "ea3579887090a82a8b99a3f9634ee1bbb1942bc6153655706ea86c3c05c9cef9"
       },
-
       {
         "owner": "rae",
         "path": "processor/planning",
@@ -3981,7 +3875,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor/planning.go.txt",
         "declarations_sha256": "93c30f8d0126779efdb199b57ac44df2c895f7777b8d58864489363b56f7acc2"
       },
-
       {
         "owner": "rae",
         "path": "processor/trial",
@@ -4037,7 +3930,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor/trial.go.txt",
         "declarations_sha256": "561f99f0b075fda7d05eb30c7d0a812aa5ac17082411c627b14649ab93722164"
       },
-
       {
         "owner": "rae",
         "path": "processor/realization",
@@ -4090,7 +3982,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor/realization.go.txt",
         "declarations_sha256": "17670c00d3e0ebd21377790cfa03433049f04f7adda6a57b3f614a7fa76fcea4"
       },
-
       {
         "owner": "rae",
         "path": "processor/analysis",
@@ -4127,7 +4018,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor/analysis.go.txt",
         "declarations_sha256": "19382a5bbbeaded46103e0a2adae5ea4bb6f8578eda62660b5a44de1445f7d86"
       },
-
       {
         "owner": "rae",
         "path": "backend",
@@ -4183,7 +4073,6 @@
         "declarations": "implementations/architecture-api/planned/rae/backend.go.txt",
         "declarations_sha256": "47f5f5330d69fa360e032857d132d56fe406bbf9e98060c21b1cb30a69b7167b"
       },
-
       {
         "owner": "rae",
         "path": "backend/stub",
@@ -4223,7 +4112,6 @@
         "declarations": "implementations/architecture-api/planned/rae/backend/stub.go.txt",
         "declarations_sha256": "1ede1b64e7b73c0b94960270c24675632146335a7559e3671dd3e04b191381f8"
       },
-
       {
         "owner": "rae",
         "path": "conformance",
@@ -4261,7 +4149,6 @@
         "declarations": "implementations/architecture-api/planned/rae/conformance.go.txt",
         "declarations_sha256": "87dca3c32ce42da3c0fc7cefab829e99662b76bb1040aa3f882f1f87ac0c0b7e"
       },
-
       {
         "owner": "rae",
         "path": "command/authoring",
@@ -4283,7 +4170,6 @@
         "declarations": "implementations/architecture-api/planned/rae/command/authoring.go.txt",
         "declarations_sha256": "a5b9d0e6f3a5f8af29987ec43e70129f45676fc2c77478f27d08ac0fcf6f1e3f"
       },
-
       {
         "owner": "rae",
         "path": "contract/runtime",
@@ -4343,7 +4229,6 @@
         "declarations": "implementations/architecture-api/planned/rae/contract/runtime.go.txt",
         "declarations_sha256": "15bede9bb38fc63c05d9156a0a0f0bfe31dee983203a2c20ac9e378cbb8c48d6"
       },
-
       {
         "owner": "rae",
         "path": "processor/comparison",
@@ -4375,7 +4260,6 @@
         "declarations": "implementations/architecture-api/planned/rae/processor/comparison.go.txt",
         "declarations_sha256": "4c88544badf5881ea7fdb43e85a395fca1267b205992923d8491f9765c6657aa"
       },
-
       {
         "owner": "rae",
         "path": "conformance/realization",

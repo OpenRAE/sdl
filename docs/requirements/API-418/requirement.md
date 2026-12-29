@@ -57,4 +57,3 @@ Primary-source refresh shows that participant budgets and quota consumption need
 - TESTS → TEST `implementations/go/processor/participant_history_resources_test.go` (participant history tests)
 - TESTS → TEST `implementations/go/internal/base/pyrepr/value_test.go` (exact integer tests)
 - TESTS → TEST `implementations/go/internal/contract/episode/episode_test.go` (episode rule tests)
-- TESTS → TEST `implementations/tooling/go/internal/verification/secret_exceptions_test.go` (scan boundaries of the architecture record)
