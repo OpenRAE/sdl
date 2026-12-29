@@ -41,3 +41,4 @@ Current state: partially implemented. Semantic consistency is required so langua
 - TESTS → TEST `implementations/go/sdl/emitted_snapshot_test.go` (Check emitted Go snapshots with their schema and reader)
 - TESTS → TEST `implementations/go/processor/planning/objective_agreement_test.go`
 - IMPLEMENTS → GITHUB_ISSUE `2130` (Check emitted Go snapshots against their own schema and public reader)
+- DOCUMENTS → GITHUB_ISSUE `2125` (Write workflow step names from the published schema in Python snapshots)

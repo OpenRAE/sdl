@@ -546,7 +546,9 @@ ownership:
     - docs/decisions/issue-2116-numeric-parameter-derivations-design.md
     - docs/governance/requirement-scopes/2116.json
     - docs/governance/requirement-scopes/2117.json
+    - docs/governance/requirement-scopes/2125.json
     - docs/migration/README.md
+    - docs/migration/go-cutover.md
     - docs/migration/progressive-semantics.md
     - specs/evolution/progressive-semantics.md
     # Issue #299 connects exact SDL control-context pins to existing participant configuration.

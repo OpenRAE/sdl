@@ -40,6 +40,8 @@ time_progression_policies:
 
 const plainSnapshotSource = "name: plain\nnodes: {server: {type: compute}}\n"
 
+const endStepSource = "name: demo\nworkflows: {w: {start: finish, steps: {finish: {type: end}}}}\n"
+
 // emittedSnapshot is the exact artifact that the writer ships.
 type emittedSnapshot struct {
 	instance sdl.InstantiatedScenario
@@ -89,6 +91,20 @@ func workflowSource(t *testing.T) sdl.SourceContext {
 		t.Fatalf("workflow fixture: %v", err)
 	}
 	return textSource(cases[0].Source)
+}
+
+// switchSource changes the recorded decision into a switch with the same targets.
+func switchSource(t *testing.T) sdl.SourceContext {
+	t.Helper()
+	const (
+		decision = "{type: decision, when: {assertions: [gate]}, then: execute, else: finish}"
+		choice   = "{type: switch, cases: [{when: {assertions: [gate]}, next: execute}], default: finish}"
+	)
+	source := string(workflowSource(t).Sources["root.yaml"])
+	if strings.Count(source, decision) != 1 {
+		t.Fatalf("workflow fixture does not contain %s exactly once", decision)
+	}
+	return textSource(strings.Replace(source, decision, choice, 1))
 }
 
 func composedSource() sdl.SourceContext {
@@ -166,6 +182,28 @@ func TestEmittedSnapshotReadback(t *testing.T) {
 			references: map[string]string{"flow": "workflows.flow", "first": "objectives.first", "gate": "assertions.gate"},
 		},
 		{
+			name:   "workflow-end",
+			source: textSource(endStepSource),
+			values: map[string]string{
+				"/workflows/w/steps/finish/type":    `"end"`,
+				"/workflows/w/steps/finish/then":    `""`,
+				"/workflows/w/steps/finish/else":    `""`,
+				"/workflows/w/steps/finish/default": `""`,
+			},
+			references: map[string]string{"w": "workflows.w"},
+		},
+		{
+			name:   "workflow-switch",
+			source: switchSource(t),
+			values: map[string]string{
+				"/workflows/flow/steps/branch/type":                    `"switch"`,
+				"/workflows/flow/steps/branch/cases/0/next":            `"execute"`,
+				"/workflows/flow/steps/branch/cases/0/when/assertions": `["gate"]`,
+				"/workflows/flow/steps/branch/default":                 `"finish"`,
+			},
+			references: map[string]string{"flow": "workflows.flow"},
+		},
+		{
 			name:   "typed-scalar",
 			source: typedSource(),
 			values: map[string]string{
@@ -192,19 +230,49 @@ func TestEmittedSnapshotReadback(t *testing.T) {
 	}
 }
 
+func TestEmittedExampleSnapshotReadback(t *testing.T) {
+	for _, name := range []string{
+		"reconciliation-demo-v1",
+		"reconciliation-demo-v2",
+		"enterprise-participant-evidence-loop",
+		"port-authority-surge-response",
+		"satcom-release-poisoning",
+	} {
+		t.Run(name, func(t *testing.T) {
+			checkEmittedReadback(t, readbackCase{source: sdl.SourceContext{
+				Root: "examples/scenarios/" + name + ".sdl.yaml",
+				FS:   os.DirFS(repositoryRoot),
+			}})
+		})
+	}
+}
+
 func checkEmittedReadback(t *testing.T, test readbackCase) {
 	t.Helper()
 	emitted := emitSnapshot(t, test.source)
 	if err := checkEmittedSchema(t, emitted.raw); err != nil {
 		t.Fatalf("emitted snapshot fails its own schema: %v", err)
 	}
+	var envelope struct {
+		Profile  string `json:"profile"`
+		Scenario any    `json:"scenario"`
+	}
+	if err := json.Unmarshal(emitted.raw, &envelope); err != nil {
+		t.Fatal(err)
+	}
+	if want := "raes-sdl-instantiated-snapshot/v2"; envelope.Profile != want {
+		t.Errorf("emitted profile = %q, want %q", envelope.Profile, want)
+	}
 	restored, err := sdl.AdmitSnapshotWithContext(t.Context(), emitted.raw, emitted.digest)
 	if err != nil {
 		t.Fatalf("emitted snapshot refused: %v", err)
 	}
 	for pointer, want := range test.values {
+		if got := string(snapshotTestJSON(t, documentValue(t, envelope.Scenario, pointer))); got != want {
+			t.Errorf("emitted %s = %s, want %s", pointer, got, want)
+		}
 		if got := string(snapshotTestJSON(t, documentValue(t, restored.Document(), pointer))); got != want {
-			t.Errorf("%s = %s, want %s", pointer, got, want)
+			t.Errorf("restored %s = %s, want %s", pointer, got, want)
 		}
 	}
 	checkRestoredReferences(t, emitted.instance, restored, test.references)
@@ -262,6 +330,10 @@ func TestChangedSnapshotFailsTheOwningCheck(t *testing.T) {
 		schema, admission   string
 	}{
 		{name: "wrong-wire-name", source: workflowSource(t), before: `"then":"execute"`, after: `"then_step":"execute"`, schema: "contract-schema-mismatch", admission: "sdl-model-invalid"},
+		{name: "wrong-else-name", source: workflowSource(t), before: `"else":"finish"`, after: `"else_step":"finish"`, schema: "contract-schema-mismatch", admission: "sdl-model-invalid"},
+		{name: "wrong-default-name", source: switchSource(t), before: `"default":"finish"`, after: `"default_step":"finish"`, schema: "contract-schema-mismatch", admission: "sdl-model-invalid"},
+		{name: "wrong-case-next-name", source: switchSource(t), before: `"next":"execute"`, after: `"next_step":"execute"`, schema: "contract-schema-mismatch", admission: "sdl-model-invalid"},
+		{name: "wrong-end-names", source: textSource(endStepSource), before: `"default":"","description":"","else":""`, after: `"default_step":"","description":"","else_step":""`, schema: "contract-schema-mismatch", admission: "sdl-model-invalid"},
 		{name: "inconsistent-derivation", source: composedSource(), before: `"model":"model-1.5-1.5"`, after: `"model":"model-1.5-2"`, admission: "sdl-model-invalid"},
 		{name: "undeclared-branch-target", source: workflowSource(t), before: `"then":"execute"`, after: `"then":"absent"`, admission: "sdl-semantic-invalid"},
 		{name: "foreign-clock", source: textSource(clockSnapshotSource), before: `"clock_ref":"guest","mapping_ref"`, after: `"clock_ref":"absent","mapping_ref"`, admission: "sdl-semantic-invalid"},
