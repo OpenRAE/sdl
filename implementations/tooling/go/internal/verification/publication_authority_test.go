@@ -22,6 +22,7 @@ type authorityJob struct {
 	Environment any               `yaml:"environment"`
 	Steps       []struct {
 		If   string         `yaml:"if"`
+		Run  string         `yaml:"run"`
 		Uses string         `yaml:"uses"`
 		With map[string]any `yaml:"with"`
 	} `yaml:"steps"`
@@ -107,7 +108,7 @@ func TestDocumentationPublishesOnlyFromMain(t *testing.T) {
 	if diff := cmp.Diff(readOnly, workflow.Permissions); diff != "" {
 		t.Errorf("workflow permissions (-want +got):\n%s", diff)
 	}
-	if len(workflow.Jobs) != 2 {
+	if len(workflow.Jobs) != 3 {
 		t.Fatalf("jobs = %d", len(workflow.Jobs))
 	}
 	build, deploy := workflow.Jobs["build"], workflow.Jobs["deploy"]
@@ -121,6 +122,31 @@ func TestDocumentationPublishesOnlyFromMain(t *testing.T) {
 	}
 	if len(deploy.Steps) != 1 || !strings.HasPrefix(deploy.Steps[0].Uses, "actions/deploy-pages@") {
 		t.Errorf("the deployment job does more than deploy: %v", deploy.Steps)
+	}
+}
+
+// External hosts can fail at any time. Only a manual run contacts them, so they
+// cannot fail a pull request or a publication.
+func TestDocumentationChecksExternalLinksOnlyOnManualRuns(t *testing.T) {
+	workflow, _ := readAuthorityWorkflow(t, "docs.yml")
+	if _, manual := workflow.On["workflow_dispatch"]; !manual {
+		t.Error("the workflow has no manual trigger")
+	}
+	commands := map[string][]string{}
+	for name, job := range workflow.Jobs {
+		for _, step := range job.Steps {
+			if strings.Contains(step.Run, "make -C docs") {
+				commands[name] = append(commands[name], step.Run)
+			}
+		}
+	}
+	want := map[string][]string{"build": {"make -C docs docs-local"}, "external-links": {"make -C docs docs-links"}}
+	if diff := cmp.Diff(want, commands); diff != "" {
+		t.Errorf("documentation commands (-want +got):\n%s", diff)
+	}
+	links := workflow.Jobs["external-links"]
+	if links.If != "github.event_name == 'workflow_dispatch'" || links.Permissions != nil || links.Environment != nil {
+		t.Errorf("external links: if %q, permissions %v, environment %v", links.If, links.Permissions, links.Environment)
 	}
 }
 

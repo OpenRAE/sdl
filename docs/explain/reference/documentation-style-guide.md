@@ -210,6 +210,8 @@ make -C docs docs-links
 The first command checks the public sources and writes the site to `docs/_build/html`.
 It checks routes and local links. The second command also checks external links.
 Both commands acquire the reviewed tools before use.
+Pull request CI runs the first command only.
+Start the `Docs` workflow manually to check external links in CI.
 
 Full repository checks run in CI.
 Keep local tests targeted and pre-commit limited to hygiene and secrets.

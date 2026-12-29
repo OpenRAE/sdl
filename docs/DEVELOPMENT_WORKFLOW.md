@@ -54,7 +54,12 @@ make -C docs docs-local
 
 This checks public sources, builds Go API pages, and checks routes and local links.
 It writes `docs/_build/html`.
-External link and full repository checks run in CI.
+Full repository checks run in CI.
+The `external-links` job checks external links. It runs only when you start the `Docs` workflow manually:
+
+```shell
+gh workflow run docs.yml --ref <branch>
+```
 
 ## Debug a failed check
 
