@@ -245,6 +245,16 @@ The four possible attempts need at most 1,200 tokens.
 If each dispatch instead reserves 500 tokens, the fourth can require 900 committed tokens plus a hold of 500.
 The peak then reaches 1,400 tokens even though total consumption cannot exceed 1,200.
 
+Each row gives the capacity required before dispatch.
+Each previous attempt consumed 300 tokens and released any unused reservation.
+
+| Turn | Attempt | Committed tokens | With a 300-token hold | With a 500-token hold |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 0 | 300 | 500 |
+| 1 | 2 | 300 | 600 | 800 |
+| 2 | 1 | 600 | 900 | 1,100 |
+| 2 | 2 | 900 | 1,200 | 1,400 |
+
 Return to the 300-token reservation.
 The backend must also bound and reserve the other five dimensions.
 With 1,199 tokens and sufficient other capacity, refuse entry.
@@ -253,7 +263,7 @@ With both named demands short at tick 7, wait until tick 27 at most.
 If both recover at tick 12, recheck everything before entry.
 An additional blocking ancestor selects `otherwise`.
 A separate scope outside this span could select per-dispatch admission.
-It cannot remove the enclosing guarantee inside the span.
+Each dispatch in the span must satisfy the enclosing guarantee.
 
 ### Report refusal and closure
 
