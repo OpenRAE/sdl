@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestSDLFieldRecordsFailClosed(t *testing.T) {
@@ -34,8 +36,9 @@ func checkSDLPortCases(t *testing.T, cases []sdlPortCase) {
 	for _, c := range cases {
 		t.Run(c.model+"/"+c.name, func(t *testing.T) {
 			// The comparison includes the member that the refusal names.
-			if got := owner.definitions[c.model](c.value); !reflect.DeepEqual(got, c.want) {
-				t.Errorf("%v = %#v, want %#v", c.value, got, c.want)
+			got := owner.definitions[c.model](c.value)
+			if diff := cmp.Diff(c.want, got, cmp.Exporter(func(reflect.Type) bool { return true })); diff != "" {
+				t.Errorf("%v: %s", c.value, diff)
 			}
 		})
 	}

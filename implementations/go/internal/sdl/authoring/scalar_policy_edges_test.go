@@ -3,12 +3,13 @@ package authoring
 import (
 	"encoding/json"
 	"maps"
-	"reflect"
 	"slices"
 	"strconv"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+
+	"github.com/OpenRAE/rae/implementations/go/base/fault"
 )
 
 func TestScalarPolicyConversionsPreserveStrictAndCoercingKinds(t *testing.T) {
@@ -88,7 +89,7 @@ func (c integerFieldCase) check(t *testing.T, id string) {
 		}
 	}
 	for _, value := range c.refused {
-		if got, err := integerField(t, id, c.model, c.name, value); !reflect.DeepEqual(err, invalid()) {
+		if got, err := integerField(t, id, c.model, c.name, value); !cmp.Equal(err, invalid(), cmp.AllowUnexported(fault.Error{})) {
 			t.Errorf("%s %s.%s: %v = %v, %v; want a model refusal", id, c.model, c.name, value, got, err)
 		}
 	}
