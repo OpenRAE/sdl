@@ -1,17 +1,22 @@
 package verification
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
 
-const genericSecretRule = "generic-api-key"
+const (
+	genericSecretRule = "generic-api-key"
+	architectureModel = "implementations/architecture.json"
+)
 
 type secretFinding struct {
 	File      string `json:"File"`
@@ -68,16 +73,22 @@ func TestSecretScanExceptionsStayNarrow(t *testing.T) {
 	generic := strings.Join([]string{"Ab9x", "Q7mR", "4vN2", "kL8p", "W6zT"}, "")
 	cloud := strings.Join([]string{"AKIA", "QW7R", "TM3P", "X5NH", "Z2VS"}, "")
 	for _, tc := range []struct{ name, path, field string }{
-		{"api snapshot", "implementations/architecture.json", `"existing_api_sha256": "%s"`},
-		{"public API record", "implementations/architecture.json", `"docs/decisions/issue-1825-public-go-api.md": "%s"`},
-		{"validator decision", "implementations/architecture.json", `"docs/decisions/issue-1788-validator-key-decision.md": "%s"`},
-		{"API proposal", "implementations/architecture.json", `"docs/decisions/issue-1796-public-api-proposal.md": "%s"`},
-		{"transport proposal", "implementations/architecture.json", `"docs/decisions/issue-1797-runtime-transport-api-proposal.md": "%s"`},
+		{"api snapshot", architectureModel, `"existing_api_sha256": "%s"`},
+		{"public API record", architectureModel, `"docs/decisions/issue-1825-public-go-api.md": "%s"`},
+		{"validator decision", architectureModel, `"docs/decisions/issue-1788-validator-key-decision.md": "%s"`},
+		{"API proposal", architectureModel, `"docs/decisions/issue-1796-public-api-proposal.md": "%s"`},
+		{"transport proposal", architectureModel, `"docs/decisions/issue-1797-runtime-transport-api-proposal.md": "%s"`},
 		{"random stream vector", "contracts/fixtures/random-stream-vectors/vector.json", `"stream_key_hex": "%s"`},
 		{"random stream answer", "implementations/go/internal/base/randstream/randstream_test.go", `zeroKey = "%s"`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			checkSecretException(t, binary, tc.path, fmt.Sprintf(tc.field, checksum)+"\n", generic, cloud)
+			if tc.path == architectureModel {
+				other := strings.NewReplacer("existing", "not_existing", "/issue", "/not-issue").Replace(tc.field)
+				if !scanSecrets(t, binary, map[string]string{tc.path: fmt.Sprintf(other, checksum) + "\n"})[tc.path+":1 "+genericSecretRule] {
+					t.Error("the scanner does not report a field with a longer name")
+				}
+			}
 		})
 	}
 }
@@ -101,6 +112,27 @@ func checkSecretException(t *testing.T, binary, path, admitted, generic, cloud s
 	for _, finding := range want {
 		if !observed[finding] {
 			t.Errorf("the scanner does not report %s: %v", finding, observed)
+		}
+	}
+}
+
+// Gitleaks reads a large file in parts. It ends a part at an empty line, or
+// after 25,000 more bytes without one. An empty line before each public digest
+// keeps the full field in one part, so the exact scanner exception matches it.
+func TestPublicDigestsStayInOneScannerPart(t *testing.T) {
+	const lookahead = 25_000
+	model, err := os.ReadFile("../../../../architecture.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := regexp.MustCompile(`"[^"\n]*(?:api|key)[^"\n]*": "[0-9a-f]{64}"`).FindAllIndex(model, -1)
+	if len(fields) == 0 {
+		t.Fatal("the architecture model has no public digest")
+	}
+	for _, field := range fields {
+		if !bytes.Contains(model[max(0, field[1]-lookahead):field[0]], []byte("\n\n")) {
+			t.Errorf("line %d: add an empty line before this section of the architecture model",
+				bytes.Count(model[:field[0]], []byte("\n"))+1)
 		}
 	}
 }

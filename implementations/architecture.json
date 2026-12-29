@@ -3024,6 +3024,7 @@
     }
   ],
   "overview": "docs/develop/go-architecture.md",
+
   "sources": {
     "docs/decisions/issue-2084-go-proof-and-research-captures-design.md": "76c35bc2e9ef810cc6cbc835d953b5fc74e7b34d4d3502697b3daf3b012a442c",
     "docs/decisions/adrs/adr-104-runtime-control-plane-architecture.md": "790d2c4119d2c37562aaad3d5cee3ffa4740ac150511f035f3376dd46d28e4b0",
@@ -3074,6 +3075,7 @@
     "docs/decisions/issue-1802-go-release-design.md": "59ca829ef1c965528bbded3e045821917369472953b9b3d68f83390018d3a56f",
     "docs/decisions/adrs/adr-107-artifact-promotion-and-release-admission.md": "f2809d357cc0dd66eb63207fa1305b10743e5ee7c732d99e78fddb2e20eacb24"
   },
+
   "consumer_api": {
     "design": "docs/decisions/issue-1825-public-go-api.md",
     "modules": [
