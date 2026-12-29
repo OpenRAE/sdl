@@ -21,3 +21,4 @@ Primary-source refresh shows that budgeted interaction is not just metadata; it 
 ## Traceability
 
 - DOCUMENTS → SPEC `specs/formal/participant-episode-model/README.md` (Participant episode + budget model formal design (issue #122))
+- DOCUMENTS → SPEC `specs/formal/participant-semantics/autonomous-execution.md` (Budget rules, issue #2279)
