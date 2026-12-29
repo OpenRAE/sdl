@@ -30,6 +30,9 @@ Requirement inventory phase. Status audit deferred until the full canonical grap
 - CONSTRAINS → SPEC `contracts/schemas/sdl/sdl-authoring-input-v1.json` (Versioned authoritative SDL authoring schema)
 - TESTS → TEST `implementations/go/internal/sdl/authoring/semantic_corpus_test.go`
 - TESTS → TEST `implementations/go/internal/sdl/source/fuzz_test.go`
+- TESTS → TEST `implementations/go/sdl/emitted_snapshot_test.go` (Check the published workflow field names in emitted snapshots)
+- DOCUMENTS → DOCUMENTATION `docs/migration/go-cutover.md` (Instructions for holders of invalid Python workflow snapshots)
+- IMPLEMENTS → GITHUB_ISSUE `2125` (Write workflow step names from the published schema in Python snapshots)
 - IMPLEMENTS → GITHUB_ISSUE `429` (SDL cannot express scenario-native network-sensor (NSM/IDS) monitoring posture)
 - IMPLEMENTS → PULL_REQUEST `435` (added: runtime network sensor posture)
 - IMPLEMENTS → SPEC `contracts/schemas/sdl/sdl-authoring-input-v1.json` (SDL authoring schema network_sensors contract)

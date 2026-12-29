@@ -187,6 +187,32 @@ the `raes` and `raes_*` packages, for example `raes.parse_sdl_file`. Code that
 imports these packages must use the `raes` command, the `raes-mcp` server, or
 the HTTP API. Go code can use the [public Go modules](../public/guides/go.md) that issue #1825 defines.
 
+## Python snapshots with workflows
+
+The Python implementation wrote incorrect field names in each instantiated snapshot that contains a workflow step.
+The published schema does not permit these names, and Go refuses the snapshot.
+
+| Location | Python name | Published name |
+| --- | --- | --- |
+| Workflow step | `then_step` | `then` |
+| Workflow step | `else_step` | `else` |
+| Workflow step | `default_step` | `default` |
+| Switch case | `next_step` | `next` |
+
+If you have such a snapshot, make a new one from its source:
+
+1. Keep the original snapshot and its digest as the record of the earlier run.
+2. Get the original SDL source and each module that it imports.
+3. Get the original parameter values. Get the instantiation profile and the recorded variation selections, if there are any.
+4. Instantiate the source with Go. Supply only the values that were supplied before, because the snapshot records which values are defaults.
+   If the source has [variation points](../explain/sdl/variation-points.md), use the Go `sdl.Select` function with the recorded outcomes.
+5. Make the new snapshot and calculate its digest.
+6. Issue again each record that must refer to the new snapshot.
+
+Do not rename the fields in the original snapshot, and do not give its digest to the new snapshot.
+The new snapshot has a different digest.
+If an original input is not available, you cannot show that a new snapshot is equivalent.
+
 ## Control-plane stores
 
 The Go runtime in `OpenRAE/runtime` does not read the control-plane stores that the Python runtime
