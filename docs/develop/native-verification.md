@@ -46,6 +46,8 @@ The staged route reads one immutable index tree.
 Other routes read selected working-tree files.
 Files under `research/` retain the existing exclusion.
 Private-key fixture exclusions do not exempt files from Gitleaks.
+Gitleaks reads a large file in parts and ends a part at an empty line when it can.
+Keep the empty lines in `implementations/architecture.json`, so that each public digest stays in one part.
 
 An added file has a size limit of 500 KiB.
 The metadata in `implementations/architecture-api/` and `implementations/architecture.json` has no such limit.

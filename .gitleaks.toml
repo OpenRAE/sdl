@@ -73,11 +73,11 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 regexTarget = "match"
 regexes = [
-  '''existing_api_sha256":\s*"[0-9a-f]{64}"''',
-  '''issue-1825-public-go-api\.md":\s*"[0-9a-f]{64}"''',
-  '''issue-1788-validator-key-decision\.md":\s*"[0-9a-f]{64}"''',
-  '''issue-1796-public-api-proposal\.md":\s*"[0-9a-f]{64}"''',
-  '''issue-1797-runtime-transport-api-proposal\.md":\s*"[0-9a-f]{64}"''',
+  '''^existing_api_sha256":\s*"[0-9a-f]{64}"''',
+  '''^issue-1825-public-go-api\.md":\s*"[0-9a-f]{64}"''',
+  '''^issue-1788-validator-key-decision\.md":\s*"[0-9a-f]{64}"''',
+  '''^issue-1796-public-api-proposal\.md":\s*"[0-9a-f]{64}"''',
+  '''^issue-1797-runtime-transport-api-proposal\.md":\s*"[0-9a-f]{64}"''',
 ]
 paths = ['''(^|/)implementations/architecture\.json$''']
 
