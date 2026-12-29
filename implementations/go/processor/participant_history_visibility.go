@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 type participantObservationAnchor struct{ instance, boundary string }
@@ -284,25 +285,21 @@ func (analysis *participantHistoryAnalysis) detailVisibilityViolations(anchors p
 		if !present {
 			continue
 		}
-		pointer := participantEventLocator(index)
-		for _, message := range event.details.errors {
-			analysis.add(pointer, message)
-		}
-		if len(event.details.errors) > 0 {
+		if len(event.Details.Errors) > 0 {
 			continue
 		}
-		if len(event.details.visible)+len(event.details.disclosed)+len(event.details.evidence) == 0 {
+		if len(event.Details.Visible)+len(event.Details.Disclosed)+len(event.Details.Evidence) == 0 {
 			continue
 		}
 		relation, order := analysis.effectiveRelation(boundary, participantText(event.Boundary), index, anchors)
-		analysis.detailVisibility(pointer, event.details, boundary, relation, order)
+		analysis.detailVisibility(participantEventLocator(index), event.Details, boundary, relation, order)
 	}
 }
-func (analysis *participantHistoryAnalysis) detailVisibility(pointer string, details participantHistoryDetails, boundary participantBoundary, relation map[string]string, order string) {
+func (analysis *participantHistoryAnalysis) detailVisibility(pointer string, details behavior.Details, boundary participantBoundary, relation map[string]string, order string) {
 	for _, field := range []struct {
 		name, label string
 		refs        []string
-	}{{termVisibleRefs, "participant-visible", details.visible}, {termDisclosedRefs, termDisclosed, details.disclosed}} {
+	}{{termVisibleRefs, "participant-visible", details.Visible}, {termDisclosedRefs, termDisclosed, details.Disclosed}} {
 		for _, ref := range field.refs {
 			disposition, present := participantDisposition(boundary, relation, ref)
 			if field.name == termVisibleRefs && participantVisible(disposition) || field.name == termDisclosedRefs && disposition == termDisclosed {
@@ -315,7 +312,7 @@ func (analysis *participantHistoryAnalysis) detailVisibility(pointer string, det
 			analysis.add(pointer, fmt.Sprintf("observation %s may only contain %s refs at effective_order %s: %s has disposition %s", field.name, field.label, order, pyrepr.Quote(ref), repr))
 		}
 	}
-	for _, ref := range details.evidence {
+	for _, ref := range details.Evidence {
 		if !participantEvidenceAuthorized(boundary, relation, ref) {
 			analysis.add(pointer, fmt.Sprintf("observation evidence_refs may only contain boundary evidence refs at effective_order %s: %s", order, pyrepr.Quote(ref)))
 		}
@@ -343,7 +340,7 @@ func (analysis *participantHistoryAnalysis) resultRefsVisibility(pointer, owner,
 		}
 	}
 }
-func (analysis *participantHistoryAnalysis) resultVisibility(pointer string, event participantHistoryEvent, boundary participantBoundary, relation map[string]string, order string) {
+func (analysis *participantHistoryAnalysis) resultVisibility(pointer string, event behavior.Record, boundary participantBoundary, relation map[string]string, order string) {
 	if event.Result == nil {
 		return
 	}
@@ -360,10 +357,10 @@ func (analysis *participantHistoryAnalysis) resultVisibility(pointer string, eve
 	}
 	analysis.resultRefsVisibility(pointer, "", "evidence_ref", event.Result.EvidenceRefs, true, cut)
 }
-func (analysis *participantHistoryAnalysis) attributionVisibility(pointer string, event participantHistoryEvent, boundary participantBoundary, relation map[string]string, order string) {
+func (analysis *participantHistoryAnalysis) attributionVisibility(pointer string, event behavior.Record, boundary participantBoundary, relation map[string]string, order string) {
 	for _, edge := range event.Attributions {
 		analysis.attributionEvidence(pointer, edge.ID, edge.Evidence, boundary, relation, order)
-		for _, candidate := range []participantAttributionCandidate{edge.Cause, edge.Effect} {
+		for _, candidate := range []behavior.AttributionCandidate{edge.Cause, edge.Effect} {
 			if candidate.Kind == "action" {
 				continue
 			}
@@ -402,7 +399,7 @@ func (analysis *participantHistoryAnalysis) outcomeEvidence(pointer, id string, 
 		}
 	}
 }
-func (analysis *participantHistoryAnalysis) outcomeVisibility(pointer string, event participantHistoryEvent, boundary participantBoundary, relation map[string]string, order string) {
+func (analysis *participantHistoryAnalysis) outcomeVisibility(pointer string, event behavior.Record, boundary participantBoundary, relation map[string]string, order string) {
 	for _, record := range event.Outcomes {
 		analysis.outcomeEvidence(pointer, record.ID, record.EvidenceRefs, false, boundary, relation, order)
 		for _, source := range record.Sources {

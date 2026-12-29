@@ -1,0 +1,483 @@
+{
+  "event": {
+    "budget_id": "tokens",
+    "budget_state_ref": "participant.autonomous-execution.green.resource-budget-state.tokens",
+    "disposition": "committed",
+    "event_id": "action-1:participant.autonomous-execution.green.resource-budget-state.tokens:commit",
+    "evidence_refs": [
+      "evidence.resource-meter.action-1"
+    ],
+    "execution_generation": 3,
+    "measured": 450,
+    "meter_profile_ref": "tokenizer.example/v1",
+    "operation_id": "action-1",
+    "owner_ref": "provision.node.inference.service.http",
+    "policy_address": "participant.autonomous-execution.green",
+    "pool_ref": "inference-pool",
+    "predecessor_event_ref": "action-1:participant.autonomous-execution.green.resource-budget-state.tokens:reserve",
+    "requested": 500,
+    "resource_kind": "inference_tokens",
+    "schema_version": "participant-resource-budget-event/v1",
+    "transition": "commit",
+    "unit": "tokens"
+  },
+  "policy": {
+    "demands": [
+      {
+        "budget_id": "actions",
+        "limit": 24,
+        "owner": {
+          "kind": "participant",
+          "owner_id": "participant",
+          "owner_ref": "participant.behavior.green"
+        },
+        "pool_ref": "participant-pool",
+        "quantity": {
+          "accounting_mode": "windowed_counter",
+          "amount": 1,
+          "meter_profile_ref": "raes.action-attempt/v1",
+          "resource_kind": "action_rate",
+          "unit": "actions"
+        },
+        "reservation": 1,
+        "reset": "time_segment",
+        "window_ticks": 100
+      },
+      {
+        "budget_id": "concurrency",
+        "limit": 2,
+        "owner": {
+          "kind": "participant",
+          "owner_id": "participant",
+          "owner_ref": "participant.behavior.green"
+        },
+        "pool_ref": "participant-pool",
+        "quantity": {
+          "accounting_mode": "reservable_gauge",
+          "amount": 1,
+          "meter_profile_ref": "raes.concurrent-action/v1",
+          "resource_kind": "concurrent_actions",
+          "unit": "actions"
+        },
+        "reservation": 1,
+        "reset": "reconciled"
+      },
+      {
+        "budget_id": "storage",
+        "limit": 1048576,
+        "owner": {
+          "kind": "deployment_tenant",
+          "owner_id": "range",
+          "owner_ref": "deployment.tenant.range-a"
+        },
+        "pool_ref": "range-pool",
+        "quantity": {
+          "accounting_mode": "growth_counter",
+          "amount": 4096,
+          "meter_profile_ref": "raes.logical-byte/v1",
+          "resource_kind": "storage_growth",
+          "unit": "bytes"
+        },
+        "reservation": 4096,
+        "reset": "reconciled"
+      },
+      {
+        "budget_id": "tokens",
+        "limit": 20000,
+        "owner": {
+          "kind": "shared_service",
+          "owner_id": "inference",
+          "owner_ref": "provision.node.inference.service.http"
+        },
+        "pool_ref": "inference-pool",
+        "quantity": {
+          "accounting_mode": "windowed_counter",
+          "amount": 500,
+          "meter_profile_ref": "tokenizer.example/v1",
+          "resource_kind": "inference_tokens",
+          "unit": "tokens"
+        },
+        "reservation": 500,
+        "reset": "time_segment",
+        "window_ticks": 100
+      },
+      {
+        "budget_id": "images",
+        "limit": 20,
+        "owner": {
+          "kind": "shared_service",
+          "owner_id": "inference",
+          "owner_ref": "provision.node.inference.service.http"
+        },
+        "pool_ref": "inference-pool",
+        "quantity": {
+          "accounting_mode": "cumulative_counter",
+          "amount": 1,
+          "meter_profile_ref": "raes.image-generation/v1",
+          "resource_kind": "image_generations",
+          "unit": "images"
+        },
+        "reservation": 1,
+        "reset": "run"
+      },
+      {
+        "budget_id": "accelerator",
+        "limit": 60000,
+        "owner": {
+          "kind": "fleet",
+          "owner_id": "fleet",
+          "owner_ref": "fleet.primary"
+        },
+        "pool_ref": "accelerator-pool",
+        "quantity": {
+          "accounting_mode": "lease",
+          "amount": 1000,
+          "meter_profile_ref": "raes.accelerator-class.generic/v1",
+          "resource_kind": "accelerator",
+          "unit": "accelerator_milliseconds"
+        },
+        "reservation": 1000,
+        "reset": "reconciled"
+      }
+    ],
+    "fairness": {
+      "borrowing": "lendable_only",
+      "max_queue_ticks": 20,
+      "policy": "weighted_fair",
+      "priority_class": "background",
+      "protected": false,
+      "reclaim": "yield",
+      "starvation_bound_ticks": 100,
+      "weight": 1
+    },
+    "owners": [
+      {
+        "kind": "participant",
+        "owner_id": "participant",
+        "owner_ref": "participant.behavior.green"
+      },
+      {
+        "kind": "deployment_tenant",
+        "owner_id": "range",
+        "owner_ref": "deployment.tenant.range-a"
+      },
+      {
+        "kind": "shared_service",
+        "owner_id": "inference",
+        "owner_ref": "provision.node.inference.service.http"
+      },
+      {
+        "kind": "fleet",
+        "owner_id": "fleet",
+        "owner_ref": "fleet.primary"
+      }
+    ],
+    "policy_address": "participant.autonomous-execution.green",
+    "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "policy_id": "green-shared-capacity",
+    "schema_version": "participant-resource-budget-policy/v1"
+  },
+  "snapshot": {
+    "participant_behavior_history": {
+      "participant.behavior.green": [
+        {
+          "action_contract_address": "participant.action-contract.query",
+          "action_instance_id": "green-action",
+          "actor_provenance": "agent",
+          "episode_id": "green-2",
+          "event_type": "action_attempted",
+          "lifecycle_phase": "execution_attempt",
+          "operation_ref": "action-1",
+          "operation_state": "completed",
+          "participant_address": "participant.behavior.green",
+          "phase_realization": "runtime_mediated",
+          "timestamp": "2026-04-11T10:01:00Z",
+          "joint_action_set_id": "joint",
+          "realized_order": 0,
+          "interaction_class": "contention",
+          "interaction_ref": "interaction",
+          "shared_state_refs": [
+            "shared"
+          ]
+        },
+        {
+          "action_contract_address": "participant.action-contract.query",
+          "action_instance_id": "green-action",
+          "episode_id": "green-2",
+          "event_type": "state_transition_recorded",
+          "lifecycle_phase": "state_update_commit",
+          "participant_address": "participant.behavior.green",
+          "phase_realization": "runtime_mediated",
+          "post_state_digest": "state",
+          "state_transition_kind": "query",
+          "timestamp": "2026-04-11T10:01:00Z"
+        },
+        {
+          "action_contract_address": "participant.action-contract.query",
+          "action_instance_id": "green-action",
+          "action_result": {
+            "action_contract_address": "participant.action-contract.query",
+            "action_instance_id": "green-action",
+            "effects": [
+              {
+                "description": "The model gives an answer.",
+                "effect_class": "intended_effect",
+                "effect_id": "answer",
+                "evidence_refs": [
+                  "evidence.answer"
+                ]
+              }
+            ],
+            "episode_id": "green-2",
+            "observation_point": "green-action:after",
+            "participant_address": "participant.behavior.green",
+            "preconditions": [
+              {
+                "action_contract_address": "participant.action-contract.query",
+                "episode_id": "green-2",
+                "observation_point": "green-action:before",
+                "participant_address": "participant.behavior.green",
+                "precondition_class": "resource",
+                "precondition_id": "ready",
+                "status": "satisfied"
+              }
+            ],
+            "resource_measurements": [
+              {
+                "budget_state_ref": "participant.autonomous-execution.green.resource-budget-state.tokens",
+                "evidence_refs": [
+                  "evidence.resource-meter.action-1"
+                ],
+                "execution_generation": 3,
+                "measured": 450,
+                "meter_profile_ref": "tokenizer.example/v1",
+                "operation_id": "action-1",
+                "resource_kind": "inference_tokens",
+                "unit": "tokens"
+              }
+            ],
+            "status": "succeeded"
+          },
+          "episode_id": "green-2",
+          "event_type": "observation_emitted",
+          "lifecycle_phase": "observation_emission",
+          "observation_boundary_address": "participant.observation-boundary.query",
+          "observation_status": "terminal",
+          "participant_address": "participant.behavior.green",
+          "phase_realization": "runtime_mediated",
+          "post_state_digest": "state",
+          "timestamp": "2026-04-11T10:01:00Z",
+          "details": {
+            "visible_refs": [
+              "visible"
+            ],
+            "evidence_refs": [
+              "evidence.detail"
+            ]
+          },
+          "temporal_contexts": [
+            {
+              "temporal_contract_id": "time",
+              "time_domain": "wall_clock_time",
+              "clock_authority": "clock",
+              "event_points": [
+                "start",
+                "end"
+              ],
+              "observation_point": "green-action:after"
+            }
+          ],
+          "attribution_edges": [
+            {
+              "participant_address": "participant.behavior.green",
+              "episode_id": "green-2",
+              "observation_point": "green-action:after",
+              "edge_id": "edge",
+              "cause_candidate": {
+                "candidate_kind": "action",
+                "ref": "green-action",
+                "description": "cause"
+              },
+              "effect_candidate": {
+                "candidate_kind": "observation",
+                "ref": "visible",
+                "description": "effect"
+              },
+              "ordering_basis": {
+                "basis_kind": "episode_order",
+                "relation_ref": "order",
+                "description": "order"
+              },
+              "evidence_basis": {
+                "capture_apparatus": "log",
+                "granularity": "event",
+                "loss_model": "none",
+                "redaction_policy": "none",
+                "observer_effects": [
+                  "none"
+                ]
+              },
+              "support_class": "observation_support",
+              "confidence": "high",
+              "strength": "strong",
+              "limitations": [
+                "one run"
+              ],
+              "evidence_refs": [
+                "evidence.edge"
+              ]
+            }
+          ],
+          "outcome_interpretations": [
+            {
+              "participant_address": "participant.behavior.green",
+              "episode_id": "green-2",
+              "observation_point": "green-action:after",
+              "interpretation_id": "outcome",
+              "rule_address": "participant.outcome-interpretation-rule.answer",
+              "evidence_refs": [
+                "evidence.detail"
+              ],
+              "limitations": [
+                "one run"
+              ],
+              "source_bindings": [
+                {
+                  "source_id": "action",
+                  "source_layer": "participant_action_outcome",
+                  "ref": "participant.action-contract.query",
+                  "observed_value": "succeeded"
+                },
+                {
+                  "source_id": "claim",
+                  "source_layer": "evidence_claim",
+                  "ref": "evidence.edge",
+                  "observed_value": "present",
+                  "evidence_refs": [
+                    "evidence.answer"
+                  ]
+                }
+              ],
+              "target_bindings": [
+                {
+                  "target_id": "reward",
+                  "target_layer": "reward_signal",
+                  "ref": "reward",
+                  "interpreted_value": "1",
+                  "governance_ref": "governance",
+                  "evidence_refs": [
+                    "evidence.detail"
+                  ],
+                  "limitations": [
+                    "one run"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "participant_episode_history": {
+      "participant.behavior.green": [
+        {
+          "control_action": "initialize",
+          "episode_id": "green-1",
+          "event_type": "episode_initialized",
+          "participant_address": "participant.behavior.green",
+          "sequence_number": 0,
+          "timestamp": "2026-04-11T10:00:00Z"
+        },
+        {
+          "control_action": "reset",
+          "episode_id": "green-2",
+          "event_type": "episode_reset",
+          "participant_address": "participant.behavior.green",
+          "sequence_number": 1,
+          "timestamp": "2026-04-11T10:00:00Z"
+        }
+      ],
+      "participant.behavior.red": [
+        {
+          "control_action": "initialize",
+          "episode_id": "red-1",
+          "event_type": "episode_initialized",
+          "participant_address": "participant.behavior.red",
+          "sequence_number": 0,
+          "timestamp": "2026-04-11T10:00:00Z"
+        }
+      ]
+    },
+    "participant_execution_services": {},
+    "participant_resource_budget_states": {
+      "participant.autonomous-execution.green.resource-budget-state.tokens": {
+        "accounting_mode": "windowed_counter",
+        "budget_id": "tokens",
+        "configured_capacity": 20000,
+        "cumulative_use": 450,
+        "current_use": 0,
+        "evidence_refs": [
+          "evidence.resource-meter.action-1"
+        ],
+        "generation": 3,
+        "last_event_ref": "action-1:participant.autonomous-execution.green.resource-budget-state.tokens:commit",
+        "limit": 20000,
+        "meter_profile_ref": "tokenizer.example/v1",
+        "owner_kind": "shared_service",
+        "owner_ref": "provision.node.inference.service.http",
+        "policy_address": "participant.autonomous-execution.green",
+        "pool_ref": "inference-pool",
+        "reconciliation_status": "reconciled",
+        "rejected": 0,
+        "reserved": 0,
+        "reset": "time_segment",
+        "resource_kind": "inference_tokens",
+        "schema_version": "participant-resource-budget-state/v1",
+        "state_ref": "participant.autonomous-execution.green.resource-budget-state.tokens",
+        "throttled": 0,
+        "unit": "tokens"
+      }
+    },
+    "participant_resource_pool_states": {
+      "participant-resource-pool:sha256:5e19ab42944b459698747960b97f746602ca7e911597dca102229f2a84d78dd1": {
+        "accounting_mode": "windowed_counter",
+        "allocations": {
+          "participant.autonomous-execution.green.resource-budget-state.tokens": {
+            "borrowing": "lendable_only",
+            "budget_id": "tokens",
+            "budget_state_ref": "participant.autonomous-execution.green.resource-budget-state.tokens",
+            "cumulative_use": 450,
+            "current_use": 0,
+            "generation": 3,
+            "max_queue_ticks": 20,
+            "policy_address": "participant.autonomous-execution.green",
+            "priority_class": "standard",
+            "protected": false,
+            "reclaim": "yield",
+            "reserved": 0,
+            "starvation_bound_ticks": 100,
+            "weight": 1
+          }
+        },
+        "borrowing": "lendable_only",
+        "capacity": 20000,
+        "fairness_policy": "weighted_fair",
+        "max_queue_ticks": 20,
+        "meter_profile_ref": "tokenizer.example/v1",
+        "owner_kind": "shared_service",
+        "owner_ref": "provision.node.inference.service.http",
+        "pool_ref": "inference-pool",
+        "pool_state_ref": "participant-resource-pool:sha256:5e19ab42944b459698747960b97f746602ca7e911597dca102229f2a84d78dd1",
+        "priority_classes": [
+          "standard"
+        ],
+        "protected_capacity": 0,
+        "reclaim": "yield",
+        "resource_kind": "inference_tokens",
+        "starvation_bound_ticks": 100,
+        "unit": "tokens"
+      }
+    },
+    "schema_version": "runtime-snapshot/v1"
+  }
+}

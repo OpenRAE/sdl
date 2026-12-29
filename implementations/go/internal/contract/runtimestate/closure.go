@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/episode"
 )
 
 // closureReasons returns the terminal reasons that a closure signal may
@@ -37,7 +38,7 @@ func parseClosureRecord(value any) (closureRecord, bool) {
 	}
 	record := closureRecord{ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]), EpisodeID: pyrepr.Str(fields[fieldEpisodeID]), Reason: pyrepr.Str(fields["mapped_terminal_reason"]), Sequence: sequence}
 	signal := pyrepr.Str(fields["source_signal"])
-	if closureReasons(signal) == nil || !slices.Contains(episodeReasons(), record.Reason) {
+	if closureReasons(signal) == nil || !slices.Contains(episode.TerminalReasons(), record.Reason) {
 		return closureRecord{}, false
 	}
 	for _, key := range []string{fieldParticipantAddress, fieldEpisodeID, "deriving_authority", "derived_at"} {
@@ -95,7 +96,7 @@ func terminalReasons(s snapshot) map[string]map[[2]string]string {
 		reasons := map[[2]string]string{}
 		for _, raw := range s.EpisodeHistory.values[address] {
 			event, err := parseEpisodeEvent(raw)
-			if err == nil && event.ParticipantAddress == address && episodeEventReason(event.EventType) != "" && event.TerminalReason != "" {
+			if err == nil && event.ParticipantAddress == address && event.Terminal() && event.TerminalReason != "" {
 				reasons[[2]string{event.EpisodeID, event.Sequence.String()}] = event.TerminalReason
 			}
 		}

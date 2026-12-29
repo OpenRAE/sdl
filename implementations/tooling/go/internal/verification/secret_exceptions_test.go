@@ -104,3 +104,21 @@ func checkSecretException(t *testing.T, binary, path, admitted, generic, cloud s
 		}
 	}
 }
+
+// Gitleaks scans a large file in parts. After 100,000 bytes, it ends a part at
+// a blank line in the next 25,000 bytes. Without a blank line, it can cut a
+// public digest and then report the rest as a secret (#2285).
+func TestArchitectureModelHasSafeScanBoundaries(t *testing.T) {
+	const peek = 25_000
+	data, err := os.ReadFile("../../../../architecture.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	offset := 0
+	for section := range strings.SplitSeq(string(data), "\n\n") {
+		if len(section) >= peek {
+			t.Errorf("the model has no blank line in the %d bytes after byte %d", len(section), offset)
+		}
+		offset += len(section) + 2
+	}
+}

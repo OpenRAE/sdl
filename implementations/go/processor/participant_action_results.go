@@ -1,7 +1,6 @@
 package processor
 
 import (
-	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -9,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 type participantConditionDeclaration struct {
@@ -19,44 +19,10 @@ type participantEffectDeclaration struct {
 	ID, Class                string
 	TargetRefs, EvidenceRefs []string
 }
-type participantResultPrecondition struct {
-	ID           string   `json:"precondition_id"`
-	Class        string   `json:"precondition_class"`
-	Status       string   `json:"status"`
-	Participant  string   `json:"participant_address"`
-	Episode      string   `json:"episode_id"`
-	Action       string   `json:"action_contract_address"`
-	Point        string   `json:"observation_point"`
-	SupportRefs  []string `json:"support_refs"`
-	EvidenceRefs []string `json:"evidence_refs"`
-	Diagnostics  []string `json:"diagnostics"`
-}
-type participantResultEffect struct {
-	ID           string   `json:"effect_id"`
-	Class        string   `json:"effect_class"`
-	Description  string   `json:"description"`
-	TargetRefs   []string `json:"target_refs"`
-	EvidenceRefs []string `json:"evidence_refs"`
-	Diagnostics  []string `json:"diagnostics"`
-}
-type participantActionResult struct {
-	Status               string                          `json:"status"`
-	Participant          string                          `json:"participant_address"`
-	Episode              string                          `json:"episode_id"`
-	Instance             string                          `json:"action_instance_id"`
-	Action               string                          `json:"action_contract_address"`
-	Point                string                          `json:"observation_point"`
-	Preconditions        []participantResultPrecondition `json:"preconditions"`
-	Effects              []participantResultEffect       `json:"effects"`
-	Failure              *string                         `json:"failure_class"`
-	Observations         []string                        `json:"observations"`
-	EvidenceRefs         []string                        `json:"evidence_refs"`
-	Diagnostics          []string                        `json:"diagnostics"`
-	TemporalEvidence     []json.RawMessage               `json:"temporal_evidence"`
-	ResourceMeasurements []struct {
-		BudgetStateRef string `json:"budget_state_ref"`
-	} `json:"resource_measurements"`
-}
+
+// participantActionResult compares a result with its compiled action contract.
+type participantActionResult struct{ behavior.Result }
+
 type participantViolations struct {
 	messages []string
 	work     participantWork
@@ -91,83 +57,6 @@ func (violations *participantViolations) spend(count int) bool {
 	if !violations.work.spend(count) {
 		violations.err = participantContractInput()
 		return false
-	}
-	return true
-}
-func (result participantActionResult) locallyValid() bool {
-	if result.Participant == "" || result.Episode == "" || result.Instance == "" || !strings.HasPrefix(result.Action, "participant.action-contract.") || !participantObservationPoint(result.Point, result.Instance) || len(result.Preconditions) == 0 {
-		return false
-	}
-	if !participantUniqueStrings(result.Observations) || !participantUniqueStrings(result.EvidenceRefs) || !participantUniqueStrings(result.Diagnostics) {
-		return false
-	}
-	if !result.preconditionsValid() || !result.effectsValid() {
-		return false
-	}
-	return result.resourceMeasurementsValid() && result.failureStateValid()
-}
-func (result participantActionResult) resourceMeasurementsValid() bool {
-	ids := map[string]bool{}
-	for _, measurement := range result.ResourceMeasurements {
-		if measurement.BudgetStateRef == "" || ids[measurement.BudgetStateRef] {
-			return false
-		}
-		ids[measurement.BudgetStateRef] = true
-	}
-	return true
-}
-func (result participantActionResult) failureStateValid() bool {
-	if !result.blockedPreconditionsValid() {
-		return false
-	}
-	if (result.Status == termSucceeded || result.Status == termAccepted) && result.Failure != nil {
-		return false
-	}
-	if (result.Status == termSucceeded || result.Status == termPartialSuccess) && len(result.Effects) == 0 {
-		return false
-	}
-	return !slices.Contains([]string{"rejected", "withheld", termFailed, termPartialSuccess, termUnknown}, result.Status) || result.Failure != nil
-}
-func (result participantActionResult) blockedPreconditionsValid() bool {
-	success := slices.Contains([]string{termAccepted, termSucceeded, termPartialSuccess}, result.Status)
-	for _, precondition := range result.Preconditions {
-		if precondition.Status == "unsatisfied" || precondition.Status == "unresolved" {
-			if success || result.Failure == nil {
-				return false
-			}
-		}
-	}
-	return true
-}
-func participantObservationPoint(point, instance string) bool {
-	return instance != "" && slices.Contains(strings.Split(point, ":"), instance)
-}
-func (result participantActionResult) preconditionsValid() bool {
-	ids := map[string]bool{}
-	for _, item := range result.Preconditions {
-		if item.ID == "" || ids[item.ID] || item.Participant != result.Participant || item.Episode != result.Episode || item.Action != result.Action || !participantObservationPoint(item.Point, result.Instance) {
-			return false
-		}
-		ids[item.ID] = true
-		if !participantUniqueStrings(item.SupportRefs) || !participantUniqueStrings(item.EvidenceRefs) || !participantUniqueStrings(item.Diagnostics) {
-			return false
-		}
-	}
-	return true
-}
-func (result participantActionResult) effectsValid() bool {
-	ids := map[string]bool{}
-	for _, item := range result.Effects {
-		if item.ID == "" || item.Description == "" || ids[item.ID] {
-			return false
-		}
-		ids[item.ID] = true
-		if !participantUniqueStrings(item.TargetRefs) || !participantUniqueStrings(item.EvidenceRefs) || !participantUniqueStrings(item.Diagnostics) {
-			return false
-		}
-		if item.Class != "no_effect" && item.Class != "unknown_effect" && len(item.TargetRefs)+len(item.EvidenceRefs) == 0 {
-			return false
-		}
 	}
 	return true
 }
@@ -211,7 +100,7 @@ func (result participantActionResult) preconditionViolations(action participantA
 	}
 	result.missingPreconditionViolations(declared, reported, address, violations)
 }
-func participantPreconditionRefViolations(item participantResultPrecondition, definition participantConditionDeclaration, violations *participantViolations) {
+func participantPreconditionRefViolations(item behavior.Precondition, definition participantConditionDeclaration, violations *participantViolations) {
 	for _, ref := range violations.difference(item.SupportRefs, definition.SupportRefs) {
 		violations.add(fmt.Sprintf("action_result precondition %s reports undeclared support_ref %s", pyrepr.Quote(item.ID), pyrepr.Quote(ref)))
 	}
@@ -257,7 +146,7 @@ func (result participantActionResult) effectViolations(action participantAction,
 		}
 	}
 }
-func participantEffectRefViolations(item participantResultEffect, definition participantEffectDeclaration, violations *participantViolations) {
+func participantEffectRefViolations(item behavior.Effect, definition participantEffectDeclaration, violations *participantViolations) {
 	for _, ref := range violations.difference(item.TargetRefs, definition.TargetRefs) {
 		violations.add(fmt.Sprintf("action_result effect %s reports undeclared target_ref %s", pyrepr.Quote(item.ID), pyrepr.Quote(ref)))
 	}
@@ -307,7 +196,7 @@ func ParticipantActionResultViolations(model RuntimeModel, actionContractAddress
 	if err := participantFragmentDecode(result, admission.ParticipantActionResult, &record); err != nil {
 		return nil, err
 	}
-	if !record.locallyValid() {
+	if !record.Valid() {
 		return nil, participantContractInput()
 	}
 	violations := newParticipantViolations()

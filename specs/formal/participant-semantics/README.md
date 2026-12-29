@@ -1148,7 +1148,7 @@ Design commitments:
 
 Current implementation artifacts for the first `SEM-212` slice:
 
-- `implementations/go/processor/participant_history_types.go`
+- `implementations/go/internal/contract/behavior/interpretation.go`
   defines controlled candidate, ordering-basis, and support-class
   vocabularies;
 - `implementations/go/processor` defines typed

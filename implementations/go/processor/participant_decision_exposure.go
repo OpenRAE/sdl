@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
 )
 
 // DecisionExposureScope identifies the participant, selected implementation, and exact projection cut.
@@ -49,7 +50,7 @@ type DecisionExposureResolver interface {
 }
 
 func (p decisionProjection) projectExposure(ctx context.Context, resolver DecisionExposureResolver,
-	events []participantHistoryEvent, items map[string]bool) ([]any, error) {
+	events []behavior.Record, items map[string]bool) ([]any, error) {
 	requested, _ := p.assurance["exposure_bindings"].([]any)
 	if len(items) > decisionMaxItems || len(items) != len(requested) || ctx.Err() != nil {
 		return nil, invalidDecisionSurface()
@@ -169,7 +170,7 @@ func decisionExposureMatches(binding, policy map[string]any, query DecisionExpos
 }
 
 func (p decisionProjection) bindExposureRealization(ctx context.Context, resolver DecisionExposureResolver, query DecisionExposureQuery,
-	binding map[string]any, events []participantHistoryEvent) error {
+	binding map[string]any, events []behavior.Record) error {
 	if p.v2 {
 		return nil
 	}
@@ -207,7 +208,7 @@ func (p decisionProjection) verifyDeliveryExposure(ctx context.Context, resolver
 	return nil
 }
 
-func (p decisionProjection) historyBindsExposure(realization map[string]any, events []participantHistoryEvent) bool {
+func (p decisionProjection) historyBindsExposure(realization map[string]any, events []behavior.Record) bool {
 	order := decisionInteger(realization["delivery_order"])
 	if order < 0 || order > p.scope.ObservationOrder || order >= int64(len(events)) {
 		return false
@@ -229,8 +230,8 @@ func (p decisionProjection) historyBindsExposure(realization map[string]any, eve
 	return matching == 1
 }
 
-func observationEvidence(event participantHistoryEvent) []string {
-	out := slices.Clone(event.details.evidence)
+func observationEvidence(event behavior.Record) []string {
+	out := slices.Clone(event.Details.Evidence)
 	if event.Result != nil {
 		out = append(out, event.Result.EvidenceRefs...)
 		for _, row := range event.Result.Preconditions {

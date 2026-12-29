@@ -125,6 +125,12 @@ func IsInteger(number json.Number) bool {
 	return !strings.ContainsAny(number.String(), ".eE")
 }
 
+// IsNonNegativeInteger reports whether a JSON number is an integer that is at
+// least zero. Negative zero is zero.
+func IsNonNegativeInteger(number json.Number) bool {
+	return IsInteger(number) && (number == "-0" || !strings.HasPrefix(number.String(), "-"))
+}
+
 // Int converts a JSON value as the reference int() does. It reports
 // false when the conversion fails.
 func Int(value any) (*big.Int, bool) {

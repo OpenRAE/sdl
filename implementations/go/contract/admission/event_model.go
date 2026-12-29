@@ -12,7 +12,7 @@ func behaviorLifecycle(v any) error {
 		return invalid()
 	}
 	switch stringAt(v, "event_type") {
-	case "action_attempted":
+	case eventActionAttempted:
 		return require(phase == "intent_or_proposal" || phase == "selection_or_admission" || phase == "execution_attempt")
 	case "state_transition_recorded":
 		return require(phase == "state_update_commit")
