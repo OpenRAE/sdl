@@ -292,6 +292,60 @@ func TestResourceEventPrivateResource(t *testing.T) {
 	})
 }
 
+func TestResourceEventClearing(t *testing.T) {
+	t.Parallel()
+	// The selected reconciliation starts generation 3 and clears a commit of
+	// generation 2.
+	control := func(t *testing.T) *budgetRecords {
+		t.Helper()
+		r := newBudgetRecords(t)
+		commit := copyRecord(t, r.event)
+		commit["event_id"], commit["execution_generation"] = "earlier", json.Number("2")
+		r.event["event_id"], r.event["transition"], r.event["disposition"], r.event["predecessor_event_ref"] = "reconcile", "reconcile", "reconciled", "earlier"
+		r.event["measured"], r.event["cleared_event_refs"] = json.Number("0"), []any{"earlier"}
+		r.retain(commit)
+		r.use = ResourceBudgetUse{OperationID: r.use.OperationID}
+		r.snapshot["participant_behavior_history"] = map[string]any{}
+		r.state["reset"], r.demand()["reset"] = "reconciled", "reconciled"
+		r.setUse("450")
+		return r
+	}
+	retained := func(r *budgetRecords, id string) map[string]any {
+		return object(at(r.snapshot, "participant_resource_budget_events", id))
+	}
+	runBudgetCases(t, control, []budgetCase{
+		{"retained-copy", "", func(r *budgetRecords) { r.retain(copyRecord(t, r.event)) }},
+		{"other-copy", attributionMismatch, func(r *budgetRecords) {
+			r.retain(copyRecord(t, r.event))
+			r.event["cleared_event_refs"] = []any{"other"}
+		}},
+		{"same-generation", attributionMismatch, func(r *budgetRecords) {
+			retained(r, "earlier")["execution_generation"] = json.Number("3")
+			r.event["predecessor_event_ref"] = "earlier"
+		}},
+		{"after-generation-start", attributionMismatch, func(r *budgetRecords) {
+			throttle := copyRecord(t, r.event)
+			throttle["event_id"], throttle["transition"], throttle["disposition"] = "throttle", "throttle", "throttled"
+			delete(throttle, "measured")
+			delete(throttle, "cleared_event_refs")
+			r.retain(throttle)
+			r.event["predecessor_event_ref"] = "throttle"
+		}},
+		{"cleared-two-times", attributionMismatch, func(r *budgetRecords) {
+			first := copyRecord(t, r.event)
+			first["event_id"] = "first"
+			r.retain(first)
+		}},
+		{"selected-event-is-not-a-commit", attributionMismatch, func(r *budgetRecords) {
+			// The retained reconciliation names the selected event.
+			first := copyRecord(t, r.event)
+			first["event_id"], first["cleared_event_refs"] = "first", []any{"reconcile"}
+			r.retain(first)
+			delete(r.event, "cleared_event_refs")
+		}},
+	})
+}
+
 func TestResourceEventPredecessor(t *testing.T) {
 	t.Parallel()
 	retained := func(t *testing.T) *budgetRecords {
@@ -366,7 +420,7 @@ func TestResourceEventReservationPredecessor(t *testing.T) {
 	runBudgetCases(t, next, []budgetCase{
 		{"first", "", func(r *budgetRecords) {
 			r.event["predecessor_event_ref"] = "initial"
-			prior(r)["predecessor_event_ref"] = "next"
+			prior(r)["predecessor_event_ref"], prior(r)["execution_generation"] = "next", json.Number("3")
 		}},
 		{"unknown", attributionMissing, func(r *budgetRecords) { r.event["predecessor_event_ref"] = "unknown" }},
 		{"omitted", attributionMissing, func(r *budgetRecords) { delete(r.event, "predecessor_event_ref") }},
@@ -652,6 +706,7 @@ func TestResourceEventSharedUse(t *testing.T) {
 		reservation := red.reservation(t)
 		reservation["predecessor_event_ref"] = r.event["event_id"]
 		r.retain(r.reservation(t), copyRecord(t, r.event), reservation, red.event)
+		r.setUse("900")
 		return r
 	}
 	select2 := func(r *budgetRecords, event string) {

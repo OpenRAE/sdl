@@ -1193,6 +1193,14 @@ ownership:
     - docs/requirements/RUN-310/requirement.md
     - docs/requirements/RUN-319/requirement.md
   semantics-expansion:
+    # Issue #2280 design record and budget event contract for the budget checks (SEM-223).
+    - docs/decisions/issue-2280-budget-ownership-design.md
+    - docs/decisions/adrs/README.md
+    - docs/decisions/adrs/adr-128-runtime-and-backend-trust.md
+    - docs/decisions/adrs/adr-index.yaml
+    - contracts/schemas/participant-runtime/participant-resource-budget-event-v1.json
+    - contracts/schemas/snapshots/runtime-snapshot-v1.json
+    - contracts/schemas/control-plane/trial-outcome-v1.json
     # Issue #2118 binds closure validation and its architecture to the episode owners.
     - docs/decisions/issue-2118-episode-closure-design.md
     - docs/decisions/issue-2118-episode-closure-preflight.md

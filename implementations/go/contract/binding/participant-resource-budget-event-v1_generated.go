@@ -8,6 +8,7 @@ import "encoding/json"
 type ParticipantResourceBudgetEventV1 struct {
 	BudgetId            Field[string]          "json:\"budget_id,omitzero\""
 	BudgetStateRef      Field[string]          "json:\"budget_state_ref,omitzero\""
+	ClearedEventRefs    Field[[]string]        "json:\"cleared_event_refs,omitzero\""
 	Disposition         Field[string]          "json:\"disposition,omitzero\""
 	EventId             Field[string]          "json:\"event_id,omitzero\""
 	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""

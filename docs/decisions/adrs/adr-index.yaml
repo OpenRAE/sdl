@@ -756,3 +756,5 @@ adrs:
       - date: 2026-12-26
         ref: "#1898"
         summary: "CI no longer runs mutation diagnostics. A person starts mutation tests by hand."
+  - id: ADR-128
+    path: docs/decisions/adrs/adr-128-runtime-and-backend-trust.md

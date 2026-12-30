@@ -96,7 +96,7 @@ type d466844cf00011b5dc816dc struct {
 
 type d466844cf00028436264f8f string
 
-type d466844cf0004018f8cc6fb d466844cf00f09e1578ec20
+type d466844cf0004018f8cc6fb d466844cf00a932cfa602b0
 
 type d466844cf000427301e3aac string
 
@@ -661,6 +661,28 @@ type d466844cf00a6c4d7854798 d466844cf00ded32386553a
 
 type d466844cf00a879a9335210 d466844cf00893fe1a27124
 
+type d466844cf00a932cfa602b0 struct {
+	BudgetId            Field[string]          "json:\"budget_id,omitzero\""
+	BudgetStateRef      Field[string]          "json:\"budget_state_ref,omitzero\""
+	ClearedEventRefs    Field[[]string]        "json:\"cleared_event_refs,omitzero\""
+	Disposition         Field[string]          "json:\"disposition,omitzero\""
+	EventId             Field[string]          "json:\"event_id,omitzero\""
+	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""
+	ExecutionGeneration Field[json.Number]     "json:\"execution_generation,omitzero\""
+	Measured            Field[json.RawMessage] "json:\"measured,omitzero\""
+	MeterProfileRef     Field[string]          "json:\"meter_profile_ref,omitzero\""
+	OperationId         Field[string]          "json:\"operation_id,omitzero\""
+	OwnerRef            Field[string]          "json:\"owner_ref,omitzero\""
+	PolicyAddress       Field[string]          "json:\"policy_address,omitzero\""
+	PoolRef             Field[string]          "json:\"pool_ref,omitzero\""
+	PredecessorEventRef Field[json.RawMessage] "json:\"predecessor_event_ref,omitzero\""
+	Requested           Field[json.Number]     "json:\"requested,omitzero\""
+	ResourceKind        Field[json.RawMessage] "json:\"resource_kind,omitzero\""
+	SchemaVersion       Field[string]          "json:\"schema_version,omitzero\""
+	Transition          Field[string]          "json:\"transition,omitzero\""
+	Unit                Field[string]          "json:\"unit,omitzero\""
+}
+
 type d466844cf00aa63c14bd5c8 struct {
 	AllowedActionFamilies Field[[]string] "json:\"allowed_action_families,omitzero\""
 	AssertionTruthRefs    Field[[]string] "json:\"assertion_truth_refs,omitzero\""
@@ -998,27 +1020,6 @@ type d466844cf00e4e78c494742 struct {
 type d466844cf00ebafdbbcba8a string
 
 type d466844cf00ed0bb04e2986 d466844cf00e2734279fe57
-
-type d466844cf00f09e1578ec20 struct {
-	BudgetId            Field[string]          "json:\"budget_id,omitzero\""
-	BudgetStateRef      Field[string]          "json:\"budget_state_ref,omitzero\""
-	Disposition         Field[string]          "json:\"disposition,omitzero\""
-	EventId             Field[string]          "json:\"event_id,omitzero\""
-	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""
-	ExecutionGeneration Field[json.Number]     "json:\"execution_generation,omitzero\""
-	Measured            Field[json.RawMessage] "json:\"measured,omitzero\""
-	MeterProfileRef     Field[string]          "json:\"meter_profile_ref,omitzero\""
-	OperationId         Field[string]          "json:\"operation_id,omitzero\""
-	OwnerRef            Field[string]          "json:\"owner_ref,omitzero\""
-	PolicyAddress       Field[string]          "json:\"policy_address,omitzero\""
-	PoolRef             Field[string]          "json:\"pool_ref,omitzero\""
-	PredecessorEventRef Field[json.RawMessage] "json:\"predecessor_event_ref,omitzero\""
-	Requested           Field[json.Number]     "json:\"requested,omitzero\""
-	ResourceKind        Field[json.RawMessage] "json:\"resource_kind,omitzero\""
-	SchemaVersion       Field[string]          "json:\"schema_version,omitzero\""
-	Transition          Field[string]          "json:\"transition,omitzero\""
-	Unit                Field[string]          "json:\"unit,omitzero\""
-}
 
 type d466844cf00f16cc809ebf6 struct {
 	ActionContractAddress      Field[string]                  "json:\"action_contract_address,omitzero\""
