@@ -67,13 +67,20 @@ func (a *resourceAttribution) operationActions() (map[ResourceBudgetUse]bool, er
 // action checks the records of the selected action with the participant history
 // rules. An unfinished action can hold a reservation but not a commit.
 func (a *resourceAttribution) action() error {
-	records, contracts, statuses := []behavior.Record{}, map[string]bool{}, a.episodeStatuses()
+	a.checkEpisode()
+	records, contracts, statuses := []behavior.Record{}, map[string]bool{}, a.episodeTerms
 	for _, value := range array(at(a.snapshot, "participant_behavior_history", a.use.ParticipantAddress)) {
 		if stringAt(value, fieldActionInstanceID) != a.use.ActionInstanceID {
 			continue
 		}
 		record, ok := behaviorRecord(value)
-		if !ok || !record.Consistent(statuses) || !a.sameUse(value) {
+		if !ok || !a.sameUse(value) {
+			return invalid()
+		}
+		if !record.Consistent(statuses) {
+			if a.episodeHasHist && a.episodeErr != nil {
+				return a.episodeErr
+			}
 			return invalid()
 		}
 		records = append(records, record)
@@ -104,19 +111,6 @@ func behaviorRecord(value any) (behavior.Record, bool) {
 	return record, err == nil && json.Unmarshal(data, &record) == nil
 }
 
-// episodeStatuses returns the terminal statuses that the history records for
-// the selected episode.
-func (a *resourceAttribution) episodeStatuses() []string {
-	statuses := map[string]bool{}
-	for _, record := range array(at(a.snapshot, "participant_episode_history", a.use.ParticipantAddress)) {
-		event, ok := episodeEvent(record)
-		if ok && event.ParticipantAddress == a.use.ParticipantAddress && event.EpisodeID == a.use.EpisodeID && event.TerminalReason != "" {
-			statuses[event.TerminalReason] = true
-		}
-	}
-	return slices.Sorted(maps.Keys(statuses))
-}
-
 func (a *resourceAttribution) namesOperation(record any) bool {
 	return stringAt(record, "operation_ref") == a.use.OperationID || rowSet(array(at(record, "action_result", "resource_measurements")), fieldOperationID)[a.use.OperationID]
 }
@@ -145,34 +139,62 @@ func (a *resourceAttribution) measurements() error {
 // episode checks that the action belongs to the current episode. The episode
 // sequence is independent of the execution generation.
 func (a *resourceAttribution) episode() error {
+	a.checkEpisode()
+	return a.episodeErr
+}
+
+// checkEpisode decodes and validates the participant's episode history once
+// using the shared internal/contract/episode rules, preserving the distinction
+// between missing context (contextRequired) and invalid evidence (invalid).
+func (a *resourceAttribution) checkEpisode() {
+	if a.episodeChecked {
+		return
+	}
+	a.episodeChecked = true
 	history := array(at(a.snapshot, "participant_episode_history", a.use.ParticipantAddress))
 	if len(history) == 0 {
-		return contextRequired()
+		a.episodeErr = contextRequired()
+		return
 	}
+	a.episodeHasHist = true
 	events := make([]episode.Event, 0, len(history))
 	for _, record := range history {
 		event, ok := episodeEvent(record)
 		if !ok || event.ParticipantAddress != a.use.ParticipantAddress {
-			return invalid()
+			a.episodeErr = invalid()
+			return
 		}
 		events = append(events, event)
 	}
 	head := events[len(events)-1]
 	if len(episode.CheckSequence(events)) > 0 || head.EpisodeID != a.use.EpisodeID {
-		return invalid()
+		a.episodeErr = invalid()
+		return
 	}
 	if result := at(a.snapshot, "participant_episode_results", a.use.ParticipantAddress); result != nil {
 		state, ok := episodeState(result)
 		if !ok || state.ParticipantAddress != a.use.ParticipantAddress || episode.CheckResult(state, events) != "" {
-			return invalid()
+			a.episodeErr = invalid()
+			return
 		}
 	}
 	for _, event := range events {
 		if event.EpisodeID == head.EpisodeID && event.Sequence.Cmp(head.Sequence) != 0 {
-			return contextRequired()
+			a.episodeErr = contextRequired()
+			return
 		}
 	}
-	return nil
+	if len(episode.CheckLineage(events)) > 0 {
+		a.episodeErr = invalid()
+		return
+	}
+	statuses := map[string]bool{}
+	for _, event := range events {
+		if event.EpisodeID == a.use.EpisodeID && event.TerminalReason != "" {
+			statuses[event.TerminalReason] = true
+		}
+	}
+	a.episodeTerms = slices.Sorted(maps.Keys(statuses))
 }
 
 func episodeEvent(record any) (episode.Event, bool) {
@@ -183,6 +205,16 @@ func episodeEvent(record any) (episode.Event, bool) {
 	event := episode.Event{
 		Type: stringAt(record, "event_type"), Timestamp: stringAt(record, "timestamp"), ParticipantAddress: stringAt(record, fieldParticipantAddress),
 		EpisodeID: stringAt(record, fieldEpisodeID), Sequence: sequence, TerminalReason: stringAt(record, "terminal_reason"), ControlAction: stringAt(record, "control_action"),
+	}
+	if event.Type == "episode_reset" || event.Type == "episode_restarted" {
+		details := object(at(record, "details"))
+		if rawPrev, present := details["previous_episode_id"]; present && rawPrev != nil {
+			prev, isString := rawPrev.(string)
+			if !isString || prev == "" {
+				return episode.Event{}, false
+			}
+			event.PreviousEpisodeID = prev
+		}
 	}
 	return event, event.Valid()
 }

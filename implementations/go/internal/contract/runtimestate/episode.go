@@ -88,13 +88,22 @@ func CheckEpisodeEvent(data []byte) error {
 }
 
 func parseEpisodeEvent(data []byte) (episode.Event, error) {
+	event, _, _, err := parseEpisodeEventWithDetail(data)
+	return event, err
+}
+
+// parseEpisodeEventWithDetail parses one episode event and extracts the
+// optional details.previous_episode_id extension for reset and restart events.
+// badDetail is true only when details.previous_episode_id is present, non-null,
+// and not a nonempty string on a reset or restart event.
+func parseEpisodeEventWithDetail(data []byte) (episode.Event, string, bool, error) {
 	fields, ok := requiredFields(data, []string{"event_type", "timestamp", fieldParticipantAddress, fieldEpisodeID, fieldSequenceNumber})
 	if !ok {
-		return episode.Event{}, errState
+		return episode.Event{}, "", false, errState
 	}
 	sequence, ok := nonNegativeInteger(fields[fieldSequenceNumber])
 	if !ok {
-		return episode.Event{}, errState
+		return episode.Event{}, "", false, errState
 	}
 	event := episode.Event{
 		Timestamp: pyrepr.Str(fields["timestamp"]), ParticipantAddress: pyrepr.Str(fields[fieldParticipantAddress]),
@@ -102,7 +111,23 @@ func parseEpisodeEvent(data []byte) (episode.Event, error) {
 		TerminalReason: textOrEmpty(fields["terminal_reason"]), ControlAction: textOrEmpty(fields["control_action"]),
 	}
 	if emptyText(fields, "terminal_reason", "control_action") || !event.Valid() {
-		return episode.Event{}, errState
+		return episode.Event{}, "", false, errState
 	}
-	return event, nil
+	if event.Type != "episode_reset" && event.Type != "episode_restarted" {
+		return event, "", false, nil
+	}
+	details, ok := fields["details"].(map[string]any)
+	if !ok || details == nil {
+		return event, "", false, nil
+	}
+	rawPrev, present := details["previous_episode_id"]
+	if !present || rawPrev == nil {
+		return event, "", false, nil
+	}
+	prev, isString := rawPrev.(string)
+	if !isString || prev == "" {
+		return event, "", true, nil
+	}
+	event.PreviousEpisodeID = prev
+	return event, prev, false, nil
 }

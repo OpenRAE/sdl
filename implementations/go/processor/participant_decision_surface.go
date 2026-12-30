@@ -186,16 +186,23 @@ func (p decisionProjection) history(model *runtimeModel, snapshot binding.Runtim
 	if len(analysis.findings) != 0 || analysis.violations.err != nil {
 		return nil, invalidDecisionSurface()
 	}
-	if p.v2 && p.order >= 0 {
+	if p.v2 {
+		results, _ := snapshot.ParticipantEpisodeResults.Value()
 		lifecycle, _ := snapshot.ParticipantEpisodeHistory.Value()
-		episodes, err := parseParticipantEpisodeRaw(rawJSON(lifecycle[p.scope.ParticipantAddress]))
-		if err != nil {
+		var stateBytes []byte
+		if state, ok := results[p.scope.ParticipantAddress]; ok {
+			stateBytes = rawJSON(state)
+		}
+		episodes, validLineage, err := parseParticipantEpisodeForParticipant(p.scope.ParticipantAddress, stateBytes, rawJSON(lifecycle[p.scope.ParticipantAddress]))
+		if err != nil || !validLineage {
 			return nil, invalidDecisionSurface()
 		}
 		analysis.episodes = episodes
-		findings, err := analysis.checks()
-		if err != nil || len(findings) > 0 {
-			return nil, invalidDecisionSurface()
+		if p.order >= 0 {
+			findings, err := analysis.checks()
+			if err != nil || len(findings) > 0 {
+				return nil, invalidDecisionSurface()
+			}
 		}
 	}
 	return analysis, nil

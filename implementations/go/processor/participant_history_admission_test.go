@@ -3,6 +3,7 @@ package processor
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
@@ -166,5 +167,234 @@ func TestParticipantEpisodeEndAgreesWithAdmission(t *testing.T) {
 		if err != nil || (admitted == nil) != valid || (len(findings) == 0) != valid {
 			t.Errorf("sequence %s: valid = %v, admission %v, processor %v %v", sequence, valid, admitted, findings, err)
 		}
+	}
+
+	// Both admission and processor must reject conflicting terminal reasons and
+	// continuation after termination in the same sequence.
+	for name, conflict := range map[string][]any{
+		"conflicting-terminal-reasons": {
+			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+			usageFields{"event_type": "episode_timed_out", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "timed_out"},
+		},
+		"running-after-terminal": {
+			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+			usageFields{"event_type": "episode_running", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0")},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			records := readUsageRecords(t)
+			usageMember(records.Snapshot, "participant_episode_history")[participant] = conflict
+			delete(usageMember(records.Snapshot, "participant_episode_results"), participant)
+			histories := usageMember(records.Snapshot, "participant_behavior_history")
+			source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
+			source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
+
+			_, admitted := owner.Validate("participant-resource-budget-event-v1", rawJSON(records.Event), ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64}, records)
+			analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+			if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(conflict)); err != nil {
+				t.Fatal(err)
+			}
+			var history []json.RawMessage
+			if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
+				t.Fatal(err)
+			}
+			analysis.normalize(history, participant, false)
+			findings, err := analysis.checks()
+			if err != nil || admitted == nil || len(findings) == 0 {
+				t.Fatalf("%s: expected rejection by both owners, admission=%v processor=%v err=%v", name, admitted, findings, err)
+			}
+			if !strings.Contains(admitted.Error(), "contract-semantic-mismatch") {
+				t.Fatalf("%s: expected contract-semantic-mismatch from admission, got %v", name, admitted)
+			}
+		})
+	}
+
+	// Reused current episode ID must return contract-semantic-context-required from admission
+	// even when the action consumes participant_episode_status.
+	t.Run("reused-head-id-preserves-context-required", func(t *testing.T) {
+		records := readUsageRecords(t)
+		reused := []any{
+			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+			usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "control_action": "reset"},
+			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "terminal_reason": "completed"},
+		}
+		usageMember(records.Snapshot, "participant_episode_history")[participant] = reused
+		delete(usageMember(records.Snapshot, "participant_episode_results"), participant)
+		histories := usageMember(records.Snapshot, "participant_behavior_history")
+		source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
+		source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
+
+		_, admitted := owner.Validate("participant-resource-budget-event-v1", rawJSON(records.Event), ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64}, records)
+		if admitted == nil || !strings.Contains(admitted.Error(), "contract-semantic-context-required") {
+			t.Fatalf("expected contract-semantic-context-required for reused head ID, got %v", admitted)
+		}
+	})
+}
+
+func TestParticipantEpisodeGroundingLineage(t *testing.T) {
+	t.Parallel()
+	const participant = "participant.behavior.green"
+	records := readUsageRecords(t)
+	// Reuse green-2 across sequence 0 and sequence 1 -> conflicting lineage must NOT ground "completed".
+	episodes := []any{
+		usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "control_action": "reset"},
+		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "terminal_reason": "completed"},
+	}
+	histories := usageMember(records.Snapshot, "participant_behavior_history")
+	source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
+	source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
+
+	analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+	var err error
+	if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(episodes)); err != nil {
+		t.Fatalf("lineage conflict should not return resource-limit error: %v", err)
+	}
+	var history []json.RawMessage
+	if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
+		t.Fatal(err)
+	}
+	analysis.normalize(history, participant, false)
+	findings, err := analysis.checks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) == 0 {
+		t.Fatal("expected grounding violation for conflicting episode lineage")
+	}
+
+	// Empty participant mapping key must NOT ground terminal outcome through public ParticipantBehaviorHistoryViolations.
+	owner, err := processorAdmissionOwner()
+	if err != nil {
+		t.Fatal(err)
+	}
+	validEvents := []any{
+		usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+	}
+	validKeyFrag, err := admission.AdmitFragment(owner, admission.RealizationValue, map[string]any{participant: validEvents}, participantRelationLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	emptyKeyFrag, err := admission.AdmitFragment(owner, admission.RealizationValue, map[string]any{"": validEvents}, participantRelationLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	pubRecords := readUsageRecords(t)
+	pubHistories := usageMember(pubRecords.Snapshot, "participant_behavior_history")
+	obs := usageItem(pubHistories, participant, 2)
+	obs["temporal_contexts"] = []any{}
+	sb := usageItem(usageItem(obs, "outcome_interpretations", 0), "source_bindings", 0)
+	sb["source_layer"], sb["observed_value"] = "participant_episode_status", "completed"
+	historyFrag, err := admission.AdmitFragment(owner, admission.RealizationValue, pubHistories[participant], participantRelationLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	admittingModel := &runtimeModel{participants: compiledParticipants{
+		actions: map[string]participantAction{"participant.action-contract.query": {}},
+		boundaries: map[string]participantBoundary{"participant.observation-boundary.query": {
+			ViewRelationTimeline: []viewSnapshot{{
+				EffectiveOrder: "-1",
+				ViewRelation: map[string]string{
+					"visible":         "observable",
+					"evidence.detail": "evidence_only",
+					"evidence.answer": "evidence_only",
+					"evidence.edge":   "evidence_only",
+				},
+			}},
+		}},
+	}}
+	validFindings, err := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, validKeyFrag)
+	if err != nil || len(validFindings) != 0 {
+		t.Fatalf("expected correctly keyed mapping to pass ParticipantBehaviorHistoryViolations, findings=%v err=%v", validFindings, err)
+	}
+	emptyFindings, err := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, emptyKeyFrag)
+	if err != nil || len(emptyFindings) == 0 {
+		t.Fatalf("expected ParticipantBehaviorHistoryViolations to reject empty mapping key grounding, findings=%v err=%v", emptyFindings, err)
+	}
+	if !strings.Contains(emptyFindings[0].Message, "participant_episode_status") {
+		t.Fatalf("expected missing participant_episode_status grounding diagnostic, got %q", emptyFindings[0].Message)
+	}
+
+	// Foreign participant event inside participant's episode mapping must not ground terminal outcome.
+	foreignMap := map[string]any{
+		participant: []any{
+			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+		},
+	}
+	foreignAnalysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+	if foreignAnalysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(foreignMap)); err != nil {
+		t.Fatalf("foreign episode mapping returned unexpected error: %v", err)
+	}
+	foreignAnalysis.normalize(history, participant, false)
+	if foreignFindings, fErr := foreignAnalysis.checks(); fErr != nil || len(foreignFindings) == 0 {
+		t.Fatalf("expected grounding violation for foreign participant episode history, findings=%v err=%v", foreignFindings, fErr)
+	}
+
+	// Forward predecessor reference must not ground terminal outcome.
+	forwardEpisodes := []any{
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("1"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-2"}},
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-1"}},
+		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "terminal_reason": "completed"},
+	}
+	fwdAnalysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+	if fwdAnalysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(forwardEpisodes)); err != nil {
+		t.Fatalf("forward predecessor conflict returned unexpected error: %v", err)
+	}
+	fwdAnalysis.normalize(history, participant, false)
+	if fwdFindings, fErr := fwdAnalysis.checks(); fErr != nil || len(fwdFindings) == 0 {
+		t.Fatalf("expected grounding violation for forward predecessor conflict, findings=%v err=%v", fwdFindings, fErr)
+	}
+}
+
+func TestParticipantEpisodeGroundingReasons(t *testing.T) {
+	t.Parallel()
+	const participant = "participant.behavior.green"
+	for _, tc := range []struct {
+		eventType string
+		reason    string
+	}{
+		{"episode_completed", "completed"},
+		{"episode_timed_out", "timed_out"},
+		{"episode_truncated", "truncated"},
+		{"episode_interrupted", "interrupted"},
+	} {
+		t.Run(tc.reason, func(t *testing.T) {
+			records := readUsageRecords(t)
+			// Successive attempts: green-1 completed, then green-2 ends with tc.reason.
+			episodes := []any{
+				usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("0"), "control_action": "initialize"},
+				usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:00:30Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+				usageFields{"event_type": "episode_restarted", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "control_action": "restart", "details": map[string]any{"previous_episode_id": "green-1"}},
+				usageFields{"event_type": tc.eventType, "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "terminal_reason": tc.reason},
+			}
+			histories := usageMember(records.Snapshot, "participant_behavior_history")
+			source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
+			source["source_layer"], source["observed_value"] = "participant_episode_status", tc.reason
+
+			analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+			var err error
+			if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(episodes)); err != nil {
+				t.Fatal(err)
+			}
+			if !analysis.episodes.statuses[participantEpisodeKey{participant, "green-1"}]["completed"] {
+				t.Fatal("earlier attempt green-1 terminal outcome lost after replacement")
+			}
+			if !analysis.episodes.statuses[participantEpisodeKey{participant, "green-2"}][tc.reason] {
+				t.Fatalf("current attempt green-2 missing reason %q", tc.reason)
+			}
+			var history []json.RawMessage
+			if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
+				t.Fatal(err)
+			}
+			analysis.normalize(history, participant, false)
+			findings, err := analysis.checks()
+			if err != nil || len(findings) != 0 {
+				t.Fatalf("reason %s failed grounding: findings=%v err=%v", tc.reason, findings, err)
+			}
+		})
 	}
 }

@@ -111,6 +111,126 @@ func checkFixtureDecisionProjection(t *testing.T, owner *admission.Validator, mo
 	}
 }
 
+func TestParticipantDecisionRejectsConflictingEpisodeEvidence(t *testing.T) {
+	model := decisionFixtureModel("selection-shapes.scan.v1")
+	proj := decisionProjection{
+		v2:       true,
+		order:    0,
+		boundary: decisionFixtureBoundary,
+		scope: DecisionExposureScope{
+			ParticipantAddress: decisionFixtureParticipant,
+			EpisodeID:          "ep-1",
+		},
+	}
+	behaviorEvents := []any{
+		map[string]any{
+			"event_type":              "action_attempted",
+			"timestamp":               "2026-04-11T10:00:05Z",
+			"participant_address":     decisionFixtureParticipant,
+			"episode_id":              "ep-1",
+			"action_instance_id":      "attempt-1",
+			"action_contract_address": decisionFixtureAction,
+			"actor_provenance":        "operator",
+		},
+		map[string]any{
+			"event_type":                   "observation_emitted",
+			"timestamp":                    "2026-04-11T10:00:06Z",
+			"participant_address":          decisionFixtureParticipant,
+			"episode_id":                   "ep-1",
+			"action_instance_id":           "attempt-1",
+			"action_contract_address":      decisionFixtureAction,
+			"observation_boundary_address": decisionFixtureBoundary,
+			"observation_status":           "orphaned_action",
+			"details":                      map[string]any{},
+		},
+	}
+	validHist := []any{
+		map[string]any{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": "initialize", "terminal_reason": nil, "details": map[string]any{}},
+		map[string]any{"event_type": "episode_running", "timestamp": "2026-04-11T10:00:01Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": nil, "terminal_reason": nil, "details": map[string]any{}},
+	}
+	conflictHist := []any{
+		map[string]any{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": "initialize", "terminal_reason": nil, "details": map[string]any{}},
+		map[string]any{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": nil, "terminal_reason": "completed", "details": map[string]any{}},
+		map[string]any{"event_type": "episode_timed_out", "timestamp": "2026-04-11T10:02:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": nil, "terminal_reason": "timed_out", "details": map[string]any{}},
+	}
+	makeSnap := func(epHist []any) binding.RuntimeSnapshotV1 {
+		doc := map[string]any{
+			"entries":                      map[string]any{},
+			"participant_behavior_history": map[string]any{decisionFixtureParticipant: behaviorEvents},
+			"participant_episode_history":  map[string]any{decisionFixtureParticipant: epHist},
+		}
+		var snap binding.RuntimeSnapshotV1
+		if err := json.Unmarshal(rawJSON(doc), &snap); err != nil {
+			t.Fatal(err)
+		}
+		return snap
+	}
+
+	if _, err := proj.history(model, makeSnap(validHist)); err != nil {
+		t.Fatalf("valid V2 behavior-event episode history rejected: %v", err)
+	}
+	if _, err := proj.history(model, makeSnap(conflictHist)); err == nil {
+		t.Fatal("V2 behavior-event decision history accepted conflicting episode evidence")
+	}
+
+	// Readiness cut (epoch 0, order -1) must also reject an episode reopened after a terminal event.
+	reopenedHist := []any{
+		map[string]any{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": "initialize", "terminal_reason": nil, "details": map[string]any{}},
+		map[string]any{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": nil, "terminal_reason": "completed", "details": map[string]any{}},
+		map[string]any{"event_type": "episode_running", "timestamp": "2026-04-11T10:02:00Z", "participant_address": decisionFixtureParticipant, "episode_id": "ep-1", "sequence_number": json.Number("0"), "control_action": nil, "terminal_reason": nil, "details": map[string]any{}},
+	}
+	runningState := map[string]any{
+		"state_schema_version": "participant-episode-state/v1",
+		"participant_address":  decisionFixtureParticipant,
+		"episode_id":           "ep-1",
+		"previous_episode_id":  nil,
+		"sequence_number":      json.Number("0"),
+		"status":               "running",
+		"terminal_reason":      nil,
+		"initialized_at":       "2026-04-11T10:00:00Z",
+		"updated_at":           "2026-04-11T10:02:00Z",
+		"terminated_at":        nil,
+		"last_control_action":  "initialize",
+	}
+	makeReadinessSnap := func(epHist []any) binding.RuntimeSnapshotV1 {
+		doc := map[string]any{
+			"entries":                     map[string]any{},
+			"participant_episode_results": map[string]any{decisionFixtureParticipant: runningState},
+			"participant_episode_history": map[string]any{decisionFixtureParticipant: epHist},
+		}
+		var snap binding.RuntimeSnapshotV1
+		if err := json.Unmarshal(rawJSON(doc), &snap); err != nil {
+			t.Fatal(err)
+		}
+		return snap
+	}
+	anchorReq := DecisionAnchorRequest{
+		ParticipantAddress: decisionFixtureParticipant,
+		EpisodeID:          "ep-1",
+		DecisionEpoch:      0,
+		EvidenceRefs:       []string{"evidence.1"},
+		ProvenanceRefs:     []string{"provenance.1"},
+	}
+	if _, err := ResolveParticipantDecisionAnchor(model, makeReadinessSnap(validHist), anchorReq); err != nil {
+		t.Fatalf("valid readiness anchor rejected: %v", err)
+	}
+	if _, err := ResolveParticipantDecisionAnchor(model, makeReadinessSnap(reopenedHist), anchorReq); err == nil {
+		t.Fatal("readiness anchor accepted episode reopened after terminal event")
+	}
+	readinessProj := decisionProjection{
+		v2:       true,
+		order:    -1,
+		boundary: decisionFixtureBoundary,
+		scope: DecisionExposureScope{
+			ParticipantAddress: decisionFixtureParticipant,
+			EpisodeID:          "ep-1",
+		},
+	}
+	if _, err := readinessProj.history(model, makeReadinessSnap(reopenedHist)); err == nil {
+		t.Fatal("V2 readiness decision history accepted episode reopened after terminal event")
+	}
+}
+
 func decisionFixtureModel(shape string) *runtimeModel {
 	return &runtimeModel{participants: compiledParticipants{
 		behaviors:      map[string]participantBehavior{decisionFixtureParticipant: {ActionContractAddresses: []string{decisionFixtureAction}, ObservationBoundaryAddresses: []string{decisionFixtureBoundary}}},

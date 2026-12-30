@@ -9,25 +9,16 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/behavior"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/episode"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/runtimestate"
 )
 
-type participantEpisodeHistory struct {
-	Type        string      `json:"event_type"`
-	Participant string      `json:"participant_address"`
-	Episode     string      `json:"episode_id"`
-	Timestamp   string      `json:"timestamp"`
-	Sequence    json.Number `json:"sequence_number"`
-	Reason      *string     `json:"terminal_reason"`
-	Control     *string     `json:"control_action"`
-}
 type participantEpisodeKey struct{ participant, episode string }
 type participantEpisodeHistories struct {
 	statuses map[participantEpisodeKey]map[string]bool
 	list     bool
 }
 
-func parseParticipantEpisodeHistories(input admission.Fragment) (participantEpisodeHistories, error) {
+func parseParticipantEpisodeHistories(expectedParticipant string, input admission.Fragment) (participantEpisodeHistories, error) {
 	result := participantEpisodeHistories{statuses: map[participantEpisodeKey]map[string]bool{}}
 	if input == nil {
 		return result, nil
@@ -36,63 +27,121 @@ func parseParticipantEpisodeHistories(input admission.Fragment) (participantEpis
 	if err != nil {
 		return result, err
 	}
-	return parseParticipantEpisodeRaw(raw)
+	parsed, _, err := parseParticipantEpisodeForParticipant(expectedParticipant, nil, raw)
+	return parsed, err
 }
 
 // parseParticipantEpisodeRaw indexes the valid terminal events of a history
 // list or of a mapping of histories.
 func parseParticipantEpisodeRaw(raw []byte) (participantEpisodeHistories, error) {
+	parsed, _, err := parseParticipantEpisodeForParticipant("", nil, raw)
+	return parsed, err
+}
+
+// parseParticipantEpisodeForParticipant validates schema and episode lineage
+// per participant before indexing history-backed terminal reasons. Lineage
+// findings invalidate that participant's indexed outcomes without returning a
+// Go error so callers do not misclassify semantic conflicts as limit errors.
+func parseParticipantEpisodeForParticipant(expectedParticipant string, state []byte, raw []byte) (participantEpisodeHistories, bool, error) {
 	result := participantEpisodeHistories{statuses: map[participantEpisodeKey]map[string]bool{}}
-	groups, isList := participantEpisodeGroups(raw)
-	result.list = isList
 	owner, err := processorAdmissionOwner()
 	if err != nil {
-		return result, err
+		return result, false, err
 	}
+	groups, isList := participantEpisodeGroups(expectedParticipant, raw)
+	result.list = isList
+	allValid := true
 	for _, group := range groups {
 		var entries []json.RawMessage
-		if participantDecode(group, &entries) != nil {
+		if participantDecode(group.raw, &entries) != nil {
+			allValid = false
 			continue
 		}
-		for _, raw := range entries {
-			event, valid := participantValidTerminalEpisode(raw, owner)
-			if !valid {
-				continue
+		if !isList || group.participant != "" {
+			if !indexParticipantEpisodeGroup(owner, group.participant, state, entries, result.statuses) {
+				allValid = false
 			}
-			key := participantEpisodeKey{event.ParticipantAddress, event.EpisodeID}
-			if result.statuses[key] == nil {
-				result.statuses[key] = map[string]bool{}
+			continue
+		}
+		// Unscoped list: partition by each event's participant_address and
+		// validate each participant's history through the shared lineage check.
+		byParticipant, order, ok := groupEpisodeEntriesByParticipant(entries)
+		if !ok {
+			allValid = false
+		}
+		for _, participant := range order {
+			if !indexParticipantEpisodeGroup(owner, participant, nil, byParticipant[participant], result.statuses) {
+				allValid = false
 			}
-			result.statuses[key][event.TerminalReason] = true
 		}
 	}
-	return result, nil
+	return result, allValid, nil
 }
-func participantEpisodeGroups(raw []byte) ([]json.RawMessage, bool) {
+
+type participantEpisodeGroup struct {
+	participant string
+	raw         json.RawMessage
+}
+
+func participantEpisodeGroups(expectedParticipant string, raw []byte) ([]participantEpisodeGroup, bool) {
 	if len(raw) > 0 && raw[0] == '[' {
-		return []json.RawMessage{raw}, true
+		return []participantEpisodeGroup{{participant: expectedParticipant, raw: raw}}, true
 	}
 	var mapping map[string]json.RawMessage
 	valid := participantDecode(raw, &mapping) == nil
 	if !valid {
 		return nil, false
 	}
-	result := []json.RawMessage{}
+	result := []participantEpisodeGroup{}
 	for _, key := range sortedParticipantKeys(mapping) {
-		result = append(result, mapping[key])
+		result = append(result, participantEpisodeGroup{participant: key, raw: mapping[key]})
 	}
 	return result, false
 }
-func participantValidTerminalEpisode(raw json.RawMessage, owner *admission.Validator) (episode.Event, bool) {
-	var record participantEpisodeHistory
-	if owner.CheckModelFragment("runtime-snapshot-v1", "#/$defs/ParticipantEpisodeHistoryEventModel", raw, participantRelationLimits()) != nil || participantDecode(raw, &record) != nil || !pyrepr.IsNonNegativeInteger(record.Sequence) {
-		return episode.Event{}, false
+
+func groupEpisodeEntriesByParticipant(entries []json.RawMessage) (map[string][]json.RawMessage, []string, bool) {
+	byParticipant := map[string][]json.RawMessage{}
+	order := []string{}
+	ok := true
+	for _, raw := range entries {
+		var header struct {
+			Participant string `json:"participant_address"`
+		}
+		if participantDecode(raw, &header) != nil || header.Participant == "" {
+			ok = false
+			continue
+		}
+		if _, exists := byParticipant[header.Participant]; !exists {
+			order = append(order, header.Participant)
+		}
+		byParticipant[header.Participant] = append(byParticipant[header.Participant], raw)
 	}
-	event := episode.Event{
-		Type: record.Type, Timestamp: record.Timestamp, ParticipantAddress: record.Participant, EpisodeID: record.Episode,
-		TerminalReason: participantText(record.Reason), ControlAction: participantText(record.Control), Sequence: exactInteger(record.Sequence),
+	return byParticipant, order, ok
+}
+
+func indexParticipantEpisodeGroup(owner *admission.Validator, participant string, state []byte, entries []json.RawMessage, statuses map[participantEpisodeKey]map[string]bool) bool {
+	rawEntries := make([][]byte, 0, len(entries))
+	for _, raw := range entries {
+		if owner.CheckModelFragment("runtime-snapshot-v1", "#/$defs/ParticipantEpisodeHistoryEventModel", raw, participantRelationLimits()) != nil {
+			return false
+		}
+		rawEntries = append(rawEntries, raw)
 	}
-	return event, event.Valid() && event.Terminal()
+	known, findings := runtimestate.CheckEpisodeLineage(participant, state, rawEntries, false)
+	if len(findings) > 0 {
+		return false
+	}
+	for episodeID, reason := range known {
+		if reason == "" {
+			continue
+		}
+		key := participantEpisodeKey{participant, episodeID}
+		if statuses[key] == nil {
+			statuses[key] = map[string]bool{}
+		}
+		statuses[key][reason] = true
+	}
+	return true
 }
 func (episodes participantEpisodeHistories) closes(events []behavior.Record) bool {
 	if !episodes.list || len(events) == 0 {

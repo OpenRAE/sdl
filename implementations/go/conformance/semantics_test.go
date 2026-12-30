@@ -59,3 +59,39 @@ func semanticVectors(t *testing.T, file string) []semanticVector {
 	}
 	return vectors
 }
+
+func TestEpisodeContractConsumerLineage(t *testing.T) {
+	checker, err := testChecker()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const p = "participant.behavior.alpha"
+	conflictPayload := []byte(`{
+		"entries": {},
+		"participant_episode_results": {
+			"participant.behavior.alpha": {
+				"state_schema_version": "participant-episode-state/v1",
+				"participant_address": "participant.behavior.alpha",
+				"episode_id": "ep-1",
+				"previous_episode_id": "ep-2",
+				"sequence_number": 2,
+				"status": "running",
+				"terminal_reason": null,
+				"initialized_at": "2026-04-11T10:00:00Z",
+				"updated_at": "2026-04-11T10:02:00Z",
+				"terminated_at": null,
+				"last_control_action": "reset"
+			}
+		},
+		"participant_episode_history": {
+			"participant.behavior.alpha": [
+				{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": "participant.behavior.alpha", "episode_id": "ep-1", "sequence_number": 0, "terminal_reason": null, "control_action": "initialize", "details": {}},
+				{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": "participant.behavior.alpha", "episode_id": "ep-2", "sequence_number": 1, "terminal_reason": null, "control_action": "reset", "details": {"previous_episode_id": "ep-1"}},
+				{"event_type": "episode_reset", "timestamp": "2026-04-11T10:02:00Z", "participant_address": "participant.behavior.alpha", "episode_id": "ep-1", "sequence_number": 2, "terminal_reason": null, "control_action": "reset", "details": {"previous_episode_id": "ep-2"}}
+			]
+		}
+	}`)
+	if diags := checker.semanticDiagnostics(contractRuntimeSnapshot, conflictPayload); len(diags) == 0 {
+		t.Fatalf("expected semantic diagnostic for reused episode ID in %s", p)
+	}
+}

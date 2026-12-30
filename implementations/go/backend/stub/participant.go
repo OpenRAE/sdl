@@ -13,6 +13,7 @@ import (
 	runtimecontract "github.com/OpenRAE/rae/implementations/go/contract/runtime"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/pyrepr"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/timestamp"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/runtimestate"
 )
 
 type participant struct {
@@ -96,32 +97,85 @@ func (p *participant) episodeChange(command episodeCommand, snapshot map[string]
 	results := table(snapshot, "participant_episode_results")
 	history := table(snapshot, "participant_episode_history")
 	current := object(results, address)
-	if message := episodePrecondition(action, address, current); message != "" {
+	existingHistory := array(history[address])
+	if message := episodePrecondition(action, address, current, len(existingHistory)); message != "" {
 		return false, message, nil
+	}
+	currentStateBytes, err := marshalOptionalMap(current)
+	if err != nil {
+		return false, "", invalid()
+	}
+	existingHistoryRaw, err := marshalHistorySlice(existingHistory)
+	if err != nil {
+		return false, "", invalid()
+	}
+	if len(existingHistoryRaw) > 0 && !validEpisodeHistory(existingHistoryRaw) {
+		return false, "retained episode history is invalid", nil
+	}
+	replacing := action == termReset || action == termRestart
+	known, findings := runtimestate.CheckEpisodeLineage(address, currentStateBytes, existingHistoryRaw, replacing)
+	if len(findings) > 0 {
+		return false, findings[0].Message, nil
 	}
 	now := timestamp.Format(clock.Read(p.clock))
 	var state map[string]any
 	var events []any
-	var err error
+	var refusal string
 	if action == termTerminate {
 		state, events, err = terminatedEpisode(command, current, now)
 	} else {
-		state, events, err = runningEpisode(command, current, counters, now)
+		state, events, refusal, err = runningEpisode(command, current, counters, known, now)
 	}
 	if err != nil {
 		return false, "", err
+	}
+	if refusal != "" {
+		return false, refusal, nil
 	}
 
 	if !validEpisode(state) {
 		return false, "", invalid()
 	}
-	results[address] = state
-	if action == termInitialize {
-		history[address] = events
-	} else {
-		history[address] = append(array(history[address]), events...)
+	proposedHistory := events
+	if action != termInitialize {
+		proposedHistory = append(append([]any(nil), existingHistory...), events...)
 	}
+	proposedStateBytes, err := json.Marshal(state)
+	if err != nil {
+		return false, "", invalid()
+	}
+	proposedHistoryRaw, err := marshalHistorySlice(proposedHistory)
+	if err != nil {
+		return false, "", invalid()
+	}
+	if _, proposedFindings := runtimestate.CheckEpisodeLineage(address, proposedStateBytes, proposedHistoryRaw, false); len(proposedFindings) > 0 {
+		return false, proposedFindings[0].Message, nil
+	}
+	results[address] = state
+	history[address] = proposedHistory
 	return true, "", nil
+}
+
+func marshalOptionalMap(value map[string]any) ([]byte, error) {
+	if value == nil {
+		return nil, nil
+	}
+	return json.Marshal(value)
+}
+
+func marshalHistorySlice(items []any) ([][]byte, error) {
+	if len(items) == 0 {
+		return nil, nil
+	}
+	out := make([][]byte, 0, len(items))
+	for _, item := range items {
+		raw, err := json.Marshal(item)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, raw)
+	}
+	return out, nil
 }
 func validEpisode(state map[string]any) bool {
 	owner, err := schemas()
@@ -130,6 +184,20 @@ func validEpisode(state map[string]any) bool {
 	}
 	raw, err := json.Marshal(state)
 	return err == nil && owner.CheckPortable("participant-episode-state-envelope-v1", raw, ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}) == nil
+}
+
+func validEpisodeHistory(items [][]byte) bool {
+	owner, err := schemas()
+	if err != nil {
+		return false
+	}
+	limits := ingress.Limits{MaxBytes: 8 << 20, MaxDepth: 64}
+	for _, raw := range items {
+		if owner.CheckModelFragment("runtime-snapshot-v1", "#/$defs/ParticipantEpisodeHistoryEventModel", raw, limits) != nil {
+			return false
+		}
+	}
+	return true
 }
 func episodeEvent(kind string, state map[string]any, now string) map[string]any {
 	return map[string]any{termEventType: kind, termTimestamp: now, termParticipantAddress: state[termParticipantAddress], termEpisodeID: state[termEpisodeID], "sequence_number": state["sequence_number"], termTerminalReason: nil, "control_action": nil, termDetails: map[string]any{}}
@@ -149,12 +217,15 @@ func (p *participant) Status(ctx context.Context) (map[string]any, error) {
 	return map[string]any{"participants": len(p.results), termRunning: running}, nil
 }
 
-func episodePrecondition(action, address string, current map[string]any) string {
+func episodePrecondition(action, address string, current map[string]any, historyLen int) string {
 	quoted := pyrepr.Quote(address)
 	if action == termInitialize && current != nil {
 		return "participant " + quoted + " already has a live episode; use reset or restart"
 	}
 	if action == termInitialize {
+		if historyLen > 0 {
+			return "cannot initialize participant " + quoted + ": retained episode history already exists"
+		}
 		return ""
 	}
 
@@ -196,32 +267,43 @@ func terminatedEpisode(command episodeCommand, current map[string]any, now strin
 	events := []any{event}
 	return state, events, nil
 }
-func runningEpisode(command episodeCommand, current map[string]any, counters map[string]*big.Int, now string) (map[string]any, []any, error) {
+func runningEpisode(command episodeCommand, current map[string]any, counters map[string]*big.Int, known map[string]string, now string) (map[string]any, []any, string, error) {
 	address, action := command.address, command.action
 
 	id := ""
 	if command.episode != nil {
 		id = *command.episode
 	}
-	if id == "" {
+	if id != "" {
+		if _, occupied := known[id]; occupied {
+			return nil, nil, "episode_id is already used by a retained episode", nil
+		}
+	} else {
 		next := new(big.Int).SetInt64(1)
 		if old := counters[address]; old != nil {
 			next.Add(old, next)
 		}
+		for {
+			candidate := address + "-episode-" + next.String()
+			if _, occupied := known[candidate]; !occupied {
+				id = candidate
+				break
+			}
+			next = new(big.Int).Add(next, big.NewInt(1))
+		}
 		counters[address] = next
-		id = address + "-episode-" + next.String()
 	}
 	sequence := new(big.Int)
 	var predecessor any
 	if current != nil {
 		sequenceNumber, typed := current["sequence_number"].(json.Number)
 		if !typed {
-			return nil, nil, invalid()
+			return nil, nil, "", invalid()
 		}
 		sequenceText := string(sequenceNumber)
 		number, ok := new(big.Int).SetString(sequenceText, 10)
 		if !ok {
-			return nil, nil, invalid()
+			return nil, nil, "", invalid()
 		}
 		sequence.Add(number, big.NewInt(1))
 		predecessor = current[termEpisodeID]
@@ -234,5 +316,5 @@ func runningEpisode(command episodeCommand, current map[string]any, counters map
 		event[termDetails] = map[string]any{"previous_episode_id": predecessor, "reason": command.reason}
 	}
 	events := []any{event, episodeEvent("episode_running", state, now)}
-	return state, events, nil
+	return state, events, "", nil
 }

@@ -101,6 +101,9 @@ func deriveDecisionAnchor(snapshot binding.RuntimeSnapshotV1, participant string
 	if start != "episode_initialized" || lastEpisode != episode || lastSequence != sequence || lastOwner != participant {
 		return nil, 0, invalidDecisionSurface()
 	}
+	if _, validLineage, err := parseParticipantEpisodeForParticipant(participant, rawJSON(state), rawJSON(lifecycle)); err != nil || !validLineage {
+		return nil, 0, invalidDecisionSurface()
+	}
 	anchor := map[string]any{"participant_address": participant, "episode_id": episode, "decision_epoch": epoch}
 	if epoch > 0 {
 		order, err := deriveBehaviorAnchor(snapshot, participant, episode, epoch, anchor)

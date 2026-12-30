@@ -73,6 +73,90 @@ func checkResetBatchRefusals(t *testing.T, p *participant, snapshot binding.Runt
 	}
 }
 
+func TestParticipantResetManyLineageRollback(t *testing.T) {
+	role, err := NewParticipantRuntime()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, ok := role.(*participant)
+	if !ok {
+		t.Fatal("unexpected participant implementation")
+	}
+	ctx := context.Background()
+	snapshot := binding.RuntimeSnapshotV1{}
+	epA, epB := "ep-a-0", "ep-b-0"
+	rA, err := p.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: "participant.behavior.a", EpisodeID: &epA}, snapshot)
+	if err != nil || !rA.Success {
+		t.Fatal(rA, err)
+	}
+	rB, err := p.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: "participant.behavior.b", EpisodeID: &epB}, rA.Snapshot)
+	if err != nil || !rB.Success {
+		t.Fatal(rB, err)
+	}
+	// Second participant reuses ep-b-0; entire batch must roll back including participant a's state and counters.
+	freshA := "ep-a-1"
+	res, err := p.ResetMany(ctx, []runtimecontract.EpisodeResetRequest{
+		{ParticipantAddress: "participant.behavior.a", EpisodeID: &freshA},
+		{ParticipantAddress: "participant.behavior.b", EpisodeID: &epB},
+	}, rB.Snapshot)
+	if err != nil || res.Success || len(res.Diagnostics) != 1 {
+		t.Fatalf("expected coordinated reset refusal on lineage collision, got %+v %v", res, err)
+	}
+	if p.results["participant.behavior.a"]["episode_id"] != epA || p.results["participant.behavior.b"]["episode_id"] != epB {
+		t.Fatalf("failed ResetMany mutated committed state: %v", p.results)
+	}
+
+	// Malformed retained event (null timestamp) on participant b must roll back participant a in ResetMany.
+	malformedRaw := []byte(`{"entries":{},"participant_episode_results":{"participant.behavior.a":{"state_schema_version":"participant-episode-state/v1","participant_address":"participant.behavior.a","episode_id":"ep-a-0","previous_episode_id":null,"sequence_number":0,"status":"running","terminal_reason":null,"initialized_at":"2026-04-11T10:00:00Z","updated_at":"2026-04-11T10:00:00Z","terminated_at":null,"last_control_action":"initialize"},"participant.behavior.b":{"state_schema_version":"participant-episode-state/v1","participant_address":"participant.behavior.b","episode_id":"ep-b-0","previous_episode_id":null,"sequence_number":0,"status":"running","terminal_reason":null,"initialized_at":"2026-04-11T10:00:00Z","updated_at":"2026-04-11T10:00:00Z","terminated_at":null,"last_control_action":"initialize"}},"participant_episode_history":{"participant.behavior.a":[{"event_type":"episode_initialized","timestamp":"2026-04-11T10:00:00Z","participant_address":"participant.behavior.a","episode_id":"ep-a-0","sequence_number":0,"terminal_reason":null,"control_action":"initialize","details":{}}],"participant.behavior.b":[{"event_type":"episode_initialized","timestamp":"2026-04-11T10:00:00Z","participant_address":"participant.behavior.b","episode_id":"ep-b-0","sequence_number":0,"terminal_reason":null,"control_action":"initialize","details":{}},{"event_type":"episode_running","timestamp":null,"participant_address":"participant.behavior.b","episode_id":"ep-b-0","sequence_number":0,"terminal_reason":null,"control_action":null,"details":{}}]}}`)
+	var malformedSnap binding.RuntimeSnapshotV1
+	if json.Unmarshal(malformedRaw, &malformedSnap) != nil {
+		t.Fatal("malformed batch fixture")
+	}
+	freshB := "ep-b-1"
+	malformedRes, err := p.ResetMany(ctx, []runtimecontract.EpisodeResetRequest{
+		{ParticipantAddress: "participant.behavior.a", EpisodeID: &freshA},
+		{ParticipantAddress: "participant.behavior.b", EpisodeID: &freshB},
+	}, malformedSnap)
+	if err != nil || malformedRes.Success || len(malformedRes.Diagnostics) != 1 {
+		t.Fatalf("expected coordinated reset refusal for malformed retained event, got %+v %v", malformedRes, err)
+	}
+	if p.results["participant.behavior.a"]["episode_id"] != epA || p.results["participant.behavior.b"]["episode_id"] != epB {
+		t.Fatalf("failed ResetMany on malformed event mutated committed state: %v", p.results)
+	}
+}
+
+func TestParticipantEpisodeCancellationRetry(t *testing.T) {
+	role, err := NewParticipantRuntime()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, ok := role.(*participant)
+	if !ok {
+		t.Fatal("unexpected participant implementation")
+	}
+	const addr = "participant.behavior.retry"
+	r0, err := p.Initialize(context.Background(), runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr}, binding.RuntimeSnapshotV1{})
+	if err != nil || !r0.Success {
+		t.Fatal(r0, err)
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, cancelErr := p.Reset(cancelled, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr}, r0.Snapshot); cancelErr == nil {
+		t.Fatal("cancelled reset succeeded")
+	}
+	if p.counters[addr].Cmp(big.NewInt(1)) != 0 || p.results[addr]["episode_id"] != addr+"-episode-1" {
+		t.Fatalf("cancelled reset mutated counters or state: %v %v", p.counters, p.results)
+	}
+	// Retry with valid context gets expected episode-2.
+	r1, err := p.Reset(context.Background(), runtimecontract.EpisodeResetRequest{ParticipantAddress: addr}, r0.Snapshot)
+	if err != nil || !r1.Success {
+		t.Fatal(r1, err)
+	}
+	if p.counters[addr].Cmp(big.NewInt(2)) != 0 || p.results[addr]["episode_id"] != addr+"-episode-2" {
+		t.Fatalf("retry did not advance cleanly: %v %v", p.counters, p.results)
+	}
+}
+
 func TestParticipantGenerationFenceAndNativeOutcome(t *testing.T) {
 	raw, err := os.ReadFile("../../../../contracts/fixtures/participant-runtime/participant-execution-service-state-v1/valid/running-ready.json")
 	if err != nil {
@@ -115,7 +199,7 @@ func TestParticipantGenerationFenceAndNativeOutcome(t *testing.T) {
 func checkNativeActionPreconditions(t *testing.T, input runtimecontract.ParticipantActionInput) {
 	t.Helper()
 	p := &participant{component: newComponent("participant_episode", nil)}
-	state, _, err := runningEpisode(episodeCommand{action: termInitialize, address: input.ParticipantAddress}, nil, map[string]*big.Int{}, "2026-01-02T03:04:05Z")
+	state, _, _, err := runningEpisode(episodeCommand{action: termInitialize, address: input.ParticipantAddress}, nil, map[string]*big.Int{}, nil, "2026-01-02T03:04:05Z")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +419,7 @@ func TestStubBoundaryRefusalsLeaveRetainedStateUntouched(t *testing.T) {
 		t.Fatal("invalid terminal reason accepted")
 	}
 	for _, sequence := range []any{true, json.Number("1.5")} {
-		if _, _, err := runningEpisode(episodeCommand{address: "participant.behavior.agent"}, map[string]any{"sequence_number": sequence}, map[string]*big.Int{}, "now"); err == nil {
+		if _, _, _, err := runningEpisode(episodeCommand{address: "participant.behavior.agent"}, map[string]any{"sequence_number": sequence}, map[string]*big.Int{}, nil, "now"); err == nil {
 			t.Fatal("invalid sequence accepted")
 		}
 	}
