@@ -3,6 +3,7 @@ package admission
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"testing"
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
@@ -53,9 +54,7 @@ func (r *budgetRecords) addBudget(t *testing.T, id, kind, owner string) {
 	other.state["budget_id"], other.state["state_ref"] = id, stringAt(r.state, "policy_address")+".resource-budget-state."+id
 	other.own(t, kind, owner)
 	for _, field := range []string{"participant_resource_budget_states", "participant_resource_pool_states"} {
-		for key, value := range object(other.snapshot[field]) {
-			object(r.snapshot[field])[key] = value
-		}
+		maps.Copy(object(r.snapshot[field]), object(other.snapshot[field]))
 	}
 }
 

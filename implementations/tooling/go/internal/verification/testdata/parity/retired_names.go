@@ -24,6 +24,11 @@ func currentNames(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil {
 		return nil, err
 	}
+	return replaceRecorded(raw, names)
+}
+
+// replaceRecorded replaces each complete recorded string that the table names.
+func replaceRecorded(raw json.RawMessage, names map[string]string) (json.RawMessage, error) {
 	value, err := decodeResult(raw)
 	if err != nil {
 		return nil, err

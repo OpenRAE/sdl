@@ -30,6 +30,11 @@ type budgetViewCase struct {
 	field string
 }
 
+func viewList(value any) []any {
+	list, _ := value.([]any)
+	return list
+}
+
 func viewMember(value any, path ...any) map[string]any {
 	for _, step := range path {
 		switch key := step.(type) {
@@ -150,8 +155,8 @@ func (v *budgetView) compiled(t *testing.T) []string {
 func (v *budgetView) snapshot(t *testing.T) []string {
 	t.Helper()
 	// A snapshot has no aliases, so the history names the canonical reference.
-	if details := viewMember(v.history, 2, "details"); len(details["visible_refs"].([]any)) > 0 {
-		details["visible_refs"].([]any)[0] = "provision.node.web"
+	if refs := viewList(viewMember(v.history, 2, "details")["visible_refs"]); len(refs) > 0 {
+		refs[0] = "provision.node.web"
 	}
 	findings, err := processor.ParticipantSnapshotHistoryViolations(requireJSON(t, map[string]any{
 		"entries": v.entries, "participant_behavior_history": map[string]any{v.fixture.Participant: v.history},
@@ -227,7 +232,7 @@ func TestParticipantBudgetSnapshotViewNeedsAuthoredRule(t *testing.T) {
 	for name, change := range map[string]func(entries, payload map[string]any){
 		"missing-boundary": func(entries, _ map[string]any) { delete(entries, budgetViewBoundary) },
 		"added-relation": func(_, payload map[string]any) {
-			for index := range payload["view_relation_timeline"].([]any) {
+			for index := range viewList(payload["view_relation_timeline"]) {
 				viewMember(payload["view_relation_timeline"], index, "view_relation")[budgetStateReference] = "disclosed"
 			}
 		},
@@ -298,7 +303,7 @@ func TestParticipantBudgetSnapshotReplaysAuthoredView(t *testing.T) {
 	disclose := func(view *budgetView) {
 		payload := viewMember(view.entries, budgetViewBoundary, "payload")
 		payload["view_transitions"] = []any{}
-		timeline := payload["view_relation_timeline"].([]any)[:1]
+		timeline := viewList(payload["view_relation_timeline"])[:1]
 		viewMember(timeline, 0, "view_relation")[budgetStateReference] = "disclosed"
 		payload["view_relation_timeline"] = timeline
 	}
@@ -346,7 +351,7 @@ func TestParticipantBudgetSnapshotReplaysAuthoredView(t *testing.T) {
 			spec["view_rules"] = []any{map[string]any{"information_ref": budgetStateReference, "disposition": "disclosed"}}
 		},
 		"undisclosed-rule": func(spec map[string]any) {
-			rules := spec["view_rules"].([]any)
+			rules := viewList(spec["view_rules"])
 			rule := viewMember(rules, len(rules)-1)
 			rule["disposition"] = "disclosed"
 			delete(rule, "disclosure_rule")

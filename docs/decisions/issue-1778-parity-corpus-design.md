@@ -53,6 +53,12 @@ Some values change in each run.
 The comparison checks the form of a receipt identity or a publication nonce, and then replaces it.
 All other values must be equal.
 
+A conformance report names the digest of each published schema.
+A recorded report names the digest that the schema had at the time of the recording.
+`amended-schemas.json` gives the current digest of each such schema that later changed.
+The comparison replaces only these recorded digests, and only in the conformance reports.
+Issue #2280 changed the runtime snapshot schema.
+
 Three groups of cases have an approved difference between Python and Go.
 Each case keeps both results and names the decision of the maintainer.
 The groups are `primitive ingress-exception`, `shared carrier` and governed MCP prose refusals.

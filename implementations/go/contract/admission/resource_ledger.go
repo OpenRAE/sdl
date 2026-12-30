@@ -9,6 +9,9 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/episode"
 )
 
+// resetReconciled is the reset rule of a budget that only a reconciliation resets.
+const resetReconciled = "reconciled"
+
 // budgetLedger joins the budget states of a snapshot to their retained events.
 type budgetLedger struct {
 	snapshot       any
@@ -53,9 +56,7 @@ func (l *budgetLedger) index() {
 			l.reserved[[2]string{ref, stringAt(event, fieldOperationID)}] = true
 		}
 	}
-	for ref, state := range l.states {
-		l.budgets[ref] = state
-	}
+	maps.Copy(l.budgets, l.states)
 }
 
 // allocationsAgree checks that each allocation is the share of its budget state
@@ -161,11 +162,11 @@ func (l *budgetLedger) ownerCleared(state, commit any) bool {
 	if !l.cleared[stringAt(commit, "event_id")] {
 		return false
 	}
-	switch stringAt(state, "reset") {
+	switch stringAt(state, retryReset) {
 	case "episode":
 		current := l.currentOperations(stringAt(state, fieldBudgetOwnerRef))
 		return stringAt(state, fieldBudgetOwnerKind) == termParticipant && current != nil && !current[stringAt(commit, fieldOperationID)]
-	case "time_segment", "reconciled":
+	case "time_segment", resetReconciled:
 		return true
 	default:
 		return false
@@ -197,5 +198,5 @@ func (l *budgetLedger) currentOperations(participant string) map[string]bool {
 
 // startsLaterEpisode reports whether the event is a reset or a restart.
 func startsLaterEpisode(event episode.Event) bool {
-	return event.ControlAction == "reset" || event.ControlAction == "restart"
+	return event.ControlAction == retryReset || event.ControlAction == "restart"
 }

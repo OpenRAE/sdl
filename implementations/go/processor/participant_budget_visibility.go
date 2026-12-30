@@ -49,12 +49,16 @@ func (analysis *participantHistoryAnalysis) budgetVisibilityViolations(anchors p
 		relation, _ := analysis.replayRelation(maps.Clone(view.rules), view.replay, address, index, anchors)
 		for _, mention := range mentions {
 			ref, resolved := participantResolvedRef(boundary, mention.ref)
-			shown := participantVisible(relation[ref]) || mention.evidence && relation[ref] == "evidence_only"
-			if !resolved || !shown || view.unresolved[ref] {
+			if !resolved || view.unresolved[ref] || !mention.shown(relation[ref]) {
 				analysis.add(participantEventLocator(index), fmt.Sprintf("observation field %s names a resource budget state without a view rule", mention.path))
 			}
 		}
 	}
+}
+
+// shown reports whether the disposition of the reference permits the mention.
+func (mention budgetMention) shown(disposition string) bool {
+	return participantVisible(disposition) || mention.evidence && disposition == "evidence_only"
 }
 
 // authoredView reads the view rules and the view transitions of the boundary
@@ -130,7 +134,7 @@ func appendBudgetMentions(mentions []budgetMention, path string, value any, evid
 				mentions = append(mentions, budgetMention{path: path + ".*", ref: name})
 				continue
 			}
-			authorized := name == eventFieldEvidenceRefs || name == "ref" && value["candidate_kind"] == "evidence"
+			authorized := name == eventFieldEvidenceRefs || name == "ref" && value["candidate_kind"] == eventFieldEvidence
 			mentions = appendBudgetMentions(mentions, strings.TrimPrefix(path+"."+name, "."), value[name], authorized)
 		}
 	}
