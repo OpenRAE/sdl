@@ -1,9 +1,11 @@
 package admission
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
-	"github.com/OpenRAE/rae/implementations/go/internal/base/graph"
 )
 
 const (
@@ -12,6 +14,7 @@ const (
 	fieldExecutionGeneration    = "execution_generation"
 	fieldOperationID            = "operation_id"
 	fieldTransition             = "transition"
+	fieldClearedEventRefs       = "cleared_event_refs"
 	fieldBudgetOwnerRef         = "owner_ref"
 	fieldBudgetOwnerKind        = "owner_kind"
 	fieldMeterProfileRef        = "meter_profile_ref"
@@ -108,17 +111,17 @@ func sameBudget(a, b any) bool {
 	return matchingFields(a, b, "policy_address", "budget_id", fieldBudgetOwnerRef, "pool_ref", "resource_kind", "unit", fieldMeterProfileRef)
 }
 
-// allocation binds the event to its share of the physical pool.
+// allocation requires the share of the event in the physical pool. The
+// snapshot check compares the share with the budget state.
 func (a *resourceAttribution) allocation() error {
 	identity, err := resourcePoolIdentity(a.state)
 	if err != nil {
 		return err
 	}
-	allocation := at(a.snapshot, "participant_resource_pool_states", identity, "allocations", stringAt(a.event, fieldBudgetStateRef))
-	if allocation == nil {
+	if at(a.snapshot, "participant_resource_pool_states", identity, "allocations", stringAt(a.event, fieldBudgetStateRef)) == nil {
 		return contextRequired()
 	}
-	return require(matchingFields(a.state, allocation, "policy_address", "budget_id", "generation"))
+	return nil
 }
 
 // services checks each execution service that draws on the budget state.
@@ -147,36 +150,74 @@ func (a *resourceAttribution) retained(eventID string) any {
 func sameResourceEvent(a, b any) bool {
 	return sameBudget(a, b) &&
 		matchingFields(a, b, fieldOperationID, fieldExecutionGeneration, fieldTransition, fieldRequested, "measured", "predecessor_event_ref") &&
-		equalSet(set(at(a, "evidence_refs")), set(at(b, "evidence_refs")))
+		equalSet(set(at(a, "evidence_refs")), set(at(b, "evidence_refs"))) &&
+		equalSet(set(at(a, fieldClearedEventRefs)), set(at(b, fieldClearedEventRefs)))
 }
 
-// predecessor checks the link to earlier accounting. A commit or a release
-// names its reservation. Another transition names the previous budget event.
+// predecessor checks the event together with the retained events. A commit or a
+// release needs its reservation. Another transition needs the previous event of
+// the budget.
 func (a *resourceAttribution) predecessor() error {
-	reference := stringAt(a.event, "predecessor_event_ref")
-	if a.cyclic(reference) {
+	events := maps.Clone(object(at(a.snapshot, "participant_resource_budget_events")))
+	if events == nil {
+		events = map[string]any{}
+	}
+	events[stringAt(a.event, "event_id")] = a.event
+	if !newBudgetLedger(a.snapshot, events).historyAgrees() {
 		return invalid()
 	}
-	transition := stringAt(a.event, fieldTransition)
-	if transition == transitionCommit || transition == transitionRelease {
-		return a.reservation(reference)
+	missing := a.earlierEvent
+	if settlement(a.event) {
+		missing = a.retainsBudget
 	}
-	previous := a.retained(reference)
-	if previous == nil && a.earlierEvent() {
+	if a.retained(stringAt(a.event, "predecessor_event_ref")) == nil && missing() {
 		return contextRequired()
 	}
-	return require(previous == nil || sameBudget(a.event, previous) && !numericGreater(at(previous, fieldExecutionGeneration), at(a.event, fieldExecutionGeneration)))
+	return nil
 }
 
-// cyclic reports whether the event and the retained events contain a cycle of
-// predecessors.
-func (a *resourceAttribution) cyclic(reference string) bool {
-	links := map[string][]string{}
-	for id, event := range object(at(a.snapshot, "participant_resource_budget_events")) {
-		links[id] = []string{stringAt(event, "predecessor_event_ref")}
+// settlement reports whether the event settles a reservation.
+func settlement(event any) bool {
+	return slices.Contains([]string{transitionCommit, transitionRelease}, stringAt(event, fieldTransition))
+}
+
+// followsEvent reports whether the previous event of the budget can come before
+// the event. A reconciliation that clears use starts a new generation.
+func followsEvent(event, previous any) bool {
+	generation, earlier := at(event, fieldExecutionGeneration), at(previous, fieldExecutionGeneration)
+	if len(array(at(event, fieldClearedEventRefs))) > 0 && !numericGreater(generation, earlier) {
+		return false
 	}
-	links[stringAt(a.event, "event_id")] = []string{reference}
-	return graph.HasCycle(links)
+	return sameBudget(event, previous) && !numericGreater(earlier, generation)
+}
+
+// settlesReservation reports whether the commit or release settles the event.
+func settlesReservation(event, reservation any) bool {
+	return stringAt(reservation, fieldTransition) == transitionReserve && sameBudget(event, reservation) &&
+		matchingFields(event, reservation, fieldOperationID, fieldExecutionGeneration, fieldRequested) &&
+		!numericGreater(at(event, "measured"), at(reservation, fieldRequested))
+}
+
+// clearsCommit reports whether the reconciliation can clear the event. The event
+// must be a commit of the same budget in an earlier generation.
+func clearsCommit(reconciliation, event any) bool {
+	return stringAt(event, fieldTransition) == transitionCommit && sameBudget(reconciliation, event) &&
+		numericGreater(at(reconciliation, fieldExecutionGeneration), at(event, fieldExecutionGeneration))
+}
+
+// earlierEvents returns the events that the event names. Each of them must come
+// before the event.
+func earlierEvents(event any) []string {
+	return append(stringsOf(at(event, fieldClearedEventRefs)), stringAt(event, "predecessor_event_ref"))
+}
+
+// eventLinks maps each event to the events before it.
+func eventLinks(events map[string]any) map[string][]string {
+	links := map[string][]string{}
+	for id, event := range events {
+		links[id] = earlierEvents(event)
+	}
+	return links
 }
 
 // earlierEvent finds another start of the budget history. An event that has no
@@ -192,25 +233,12 @@ func (a *resourceAttribution) earlierEvent() bool {
 	return false
 }
 
-func (a *resourceAttribution) reservation(reference string) error {
-	available, reserved := false, false
+// retainsBudget reports whether the snapshot retains an event of the budget.
+func (a *resourceAttribution) retainsBudget() bool {
 	for _, event := range object(at(a.snapshot, "participant_resource_budget_events")) {
 		if matchingFields(event, a.event, fieldBudgetStateRef) {
-			available = true
-			reserved = reserved || stringAt(event, fieldTransition) == transitionReserve && matchingFields(event, a.event, fieldOperationID)
+			return true
 		}
 	}
-	if reference == "" && reserved {
-		return invalid()
-	}
-	reservation := a.retained(reference)
-	if reservation == nil {
-		if available {
-			return contextRequired()
-		}
-		return nil
-	}
-	return require(stringAt(reservation, fieldTransition) == transitionReserve && sameBudget(a.event, reservation) &&
-		matchingFields(a.event, reservation, fieldOperationID, fieldExecutionGeneration, fieldRequested) &&
-		!numericGreater(at(a.event, "measured"), at(reservation, fieldRequested)))
+	return false
 }

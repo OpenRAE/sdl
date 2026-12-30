@@ -12312,6 +12312,15 @@
           "title": "Budget State Ref",
           "type": "string"
         },
+        "cleared_event_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Cleared Event Refs",
+          "type": "array"
+        },
         "disposition": {
           "enum": [
             "reserved",

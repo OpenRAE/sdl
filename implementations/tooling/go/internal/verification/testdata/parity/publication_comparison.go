@@ -21,6 +21,17 @@ func compareCaseResults(c Case, want, got json.RawMessage) (string, error) {
 		}
 		return compareResults(expected, got)
 	}
+	if namesSchemaDigests(c) {
+		digests, err := amendedSchemas()
+		if err != nil {
+			return "", err
+		}
+		expected, err := replaceRecorded(want, digests)
+		if err != nil {
+			return "", err
+		}
+		return compareResults(expected, got)
+	}
 	if c.Key() == keyIntendedUse {
 		return compareIntendedUse(want, got)
 	}

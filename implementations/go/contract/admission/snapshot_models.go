@@ -13,6 +13,9 @@ func (e *Validator) snapshotLocalModels(v any) error {
 	if err := snapshotKeys(v); err != nil {
 		return err
 	}
+	if err := resourceLedger(v); err != nil {
+		return err
+	}
 	for _, state := range object(at(v, "participant_execution_services")) {
 		data, err := json.Marshal(state)
 		if err != nil {

@@ -19,7 +19,7 @@ func resourceDemand(v any) error {
 	return resourceDemandQuantity(v, at(v, "quantity"))
 }
 func resourceDemandQuantity(v, quantity any) error {
-	return require(!numericGreater(at(v, "reservation"), at(v, "limit")) && (stringAt(quantity, "accounting_mode") == termWindowedCounter) == (at(v, "window_ticks") != nil) && fieldsUnique(v, "evidence_refs") && (stringAt(quantity, "resource_kind") != termStorageGrowth || stringAt(v, "reset") == "reconciled"))
+	return require(!numericGreater(at(v, "reservation"), at(v, "limit")) && (stringAt(quantity, "accounting_mode") == termWindowedCounter) == (at(v, "window_ticks") != nil) && fieldsUnique(v, "evidence_refs") && (stringAt(quantity, "resource_kind") != termStorageGrowth || stringAt(v, "reset") == resetReconciled))
 }
 
 func resourceCapacity(v any) error {
@@ -57,8 +57,14 @@ func resourceState(v any) error {
 }
 
 func resourceEvent(v any) error {
-	disposition := map[string]string{"reserve": "reserved", "commit": "committed", transitionRelease: "released", "throttle": "throttled", "reject": termRejected, termReconcile: "reconciled"}[stringAt(v, "transition")]
-	return require(stringAt(v, "budget_state_ref") == resourceStateReference(v) && stringAt(v, "disposition") == disposition && (stringAt(v, "transition") != "commit" || at(v, "measured") != nil) && fieldsUnique(v, "evidence_refs"))
+	disposition := map[string]string{"reserve": "reserved", "commit": "committed", transitionRelease: "released", "throttle": "throttled", "reject": termRejected, termReconcile: resetReconciled}[stringAt(v, "transition")]
+	return require(stringAt(v, "budget_state_ref") == resourceStateReference(v) && stringAt(v, "disposition") == disposition && (stringAt(v, "transition") != "commit" || at(v, "measured") != nil) && fieldsUnique(v, "evidence_refs", fieldClearedEventRefs) && resourceClearing(v))
+}
+
+// resourceClearing permits cleared events only in a reconciliation that has
+// evidence.
+func resourceClearing(v any) bool {
+	return len(array(at(v, fieldClearedEventRefs))) == 0 || stringAt(v, "transition") == termReconcile && len(array(at(v, "evidence_refs"))) > 0
 }
 
 func resourceMeasurement(v any) error {

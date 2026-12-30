@@ -198,6 +198,11 @@ Append the new episode generation and retain prior history. An episode or
 segment reset clears only allowances that name that reset owner. Preserve
 tenant, shared-service and fleet use.
 
+Record each cleared commit in `cleared_event_refs` of the `reconcile` event
+that starts the new generation. Name only commits of that budget from earlier
+generations. Give the evidence of the reset. Use that no event names as
+cleared stays in the total.
+
 Only the responsible owner can release
 a lease or reconcile an outstanding hold. Mark unresolved leases as such.
 Storage growth requires evidence of reclamation. Windowed allowances reset
@@ -217,6 +222,7 @@ The Go tests below use these names for their recorded cases.
 - [Processor](../../../implementations/go/processor/) tests exercise compilation
   and configured support. [Runtime state](../../../implementations/go/internal/contract/runtimestate/)
   uses `TestRecordedVectors` for episode and closure cases.
+- `TestResourceLedger` tests in the admission package check the budget records of a complete snapshot.
 - [Behavior](../../../implementations/go/internal/contract/behavior/) holds the record rules
   that admission and the processor share. It runs `TestResultRules`.
 
@@ -233,15 +239,20 @@ The Go tests below use these names for their recorded cases.
 | Observation and measurement request | `ParticipantActionInput` | `participantTemporalValid` checks the observation point and distinct budget references | `TestParticipantFragmentProfilesAndTemporalJoins` | Same test rejects a different observation point and a duplicate budget reference |
 | Measurement requirements | `FlowActionRequest` | `flowActionExecution` and `flowMeasurementRequirement` check identity, reservation bounds and units | `TestFlowActionAdmissionChecksManifestExposureAndExecution` accepts actions for action rate | Same test rejects tokens for action rate |
 | Result identity | `behavior.Result` | `Result.Valid` checks budget state references | `TestResultRules` accepts distinct references | Same test rejects empty and duplicate references |
-| Settlement record (EBM-08) | `participant-resource-budget-event-v1` | `resourceEvent` checks state reference, disposition and presence of a commit measurement | Event reference | `event-foreign-id`, `event-wrong-disposition`, `commit-without-measurement` |
+| Settlement record (EBM-08) | `participant-resource-budget-event-v1` | `resourceEvent` checks state reference, disposition, presence of a commit measurement and cleared events | Event reference | `event-foreign-id`, `event-wrong-disposition`, `commit-without-measurement`, `TestResourceEventClearedEvents` |
 | Event attribution (EBM-03, EBM-08) | Budget event with its policy, snapshot and selected action | `checkResourceAttribution` checks one event. It covers the budget, pool, operation, predecessor, generation, action and episode | `TestResourceEventSharedUse` accepts shared use by two participants | `TestResourceEventBudgetAttribution`, `TestResourceEventPredecessor`, `TestResourceEventGeneration`, `TestResourceEventEpisodeAttribution` |
+| Budget owners and pools (EBM-03, EBM-09) | Budget states and pool allocations of a snapshot | `resourceLedger` checks that each allocation is in the pool of the budget owner and has the balances of its state. An allocation without a state is not checked | `TestResourceLedgerOwners/control` accepts four owners | `TestResourceLedgerOwners/shared-counter-as-participant`, `second-pool`, `allocation-cumulative-use` |
+| Use across a reset (EBM-03) | Budget states, retained commits and episode history of a snapshot | `resourceLedger` refuses a loss of committed use without evidence that the owner cleared it. The evidence is the name of the commit in `cleared_event_refs` | `TestResourceLedgerReset/time_segment/reconciled-named`, `TestResourceLedgerEpisodeReset/control`, `TestResourceLedgerClearedEvents/control` | `TestResourceLedgerReset/episode-shared-service/reconciled-named`, `run/reconciled-named`, `TestResourceLedgerEpisodeReset/current-episode`, `TestResourceLedgerEpisodeReset/running-only`, `TestResourceLedgerClearedEvents/commit-after-reconciliation`, `concurrent-unnamed`, `TestResourceEventClearing/cleared-two-times` |
+| Stale and future events (EBM-08) | Retained budget events of a snapshot | `resourceLedger` checks the budget identity, the generation, the event links and the last event. The link checks do not need the budget state | `TestResourceLedgerEvents/control` accepts earlier history | `TestResourceLedgerEvents/future`, `backward-link`, `stale-commit`, `other-operation`, `stale-last-event`, `without-state/stale-commit` |
+| Backend limit (EBM-09) | `limit` and `configured_capacity` of the budget state | `checkResourceAttribution` compares `limit` with the policy. `resourceLedger` compares `configured_capacity` with the pool | `TestResourceLedgerBackendLimit/control` accepts a disclosed capacity below the policy limit | `TestResourceLedgerBackendLimit/backend-as-portable`, `undisclosed-capacity` |
 | Atomic reserve, measured commit, release and reconcile (EBM-08, EBM-09) | Budget events and pool allocations | None for the complete operation, including interrupted retries and native evidence | None | None |
 | Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability | None | None |
-| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history or preservation of shared use and leases across reset | None | None |
+| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history, or for preservation of reservations and leases across a reset | None | None |
 | Episode history (EBM-02, EBM-08) | Episode state and history | `EpisodeFindings` checks consistency | `episode/large-consistent` | `episode/large-head-mismatch`, `episode/large-backward` |
 | Signal mapping (EBM-10) | `participant-episode-closure-record/v1` | `ClosureFindings` checks evidence and terminal correspondence | None identified for a populated record | `family/closure-evidence-empty`, `family/closure-reason-mismatch` |
 | Exhaustion as a terminal condition (EBM-06) | Budget event and episode history | None for the causal link to termination | None | None |
-| Visibility (EBM-07) | Participant view and evidence | None for quota disclosure across all participant outputs | None | None |
+| Budget reference visibility (EBM-07) | Observation boundary and participant behavior history | `budgetVisibilityViolations` refuses a budget state reference in an observation unless the authored rules and transitions permit it at that time. A snapshot check uses the copy of the rules in the snapshot, and cannot show that the copy is authentic ([ADR-128](../../../docs/decisions/adrs/adr-128-runtime-and-backend-trust.md)) | `TestParticipantBudgetReferenceNeedsViewRule` and `TestParticipantBudgetReferenceFollowsViewTransition` accept an authored view | The same tests refuse a reference without a view rule. `TestParticipantBudgetSnapshotViewNeedsAuthoredRule` refuses a view that only the snapshot adds. `TestParticipantBudgetSnapshotReplaysAuthoredView` refuses an omitted concealment, an early disclosure and an invalid specification |
+| Balance visibility (EBM-07) | Free text in observations, errors and diagnostics | None for a balance in free text without a budget state reference | None | None |
 
 <!-- vale RAES.HeadingCase = NO -->
 ## Bounded action guarantees (ACT-614)
