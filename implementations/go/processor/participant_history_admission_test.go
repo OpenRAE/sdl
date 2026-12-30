@@ -131,7 +131,7 @@ func TestParticipantHistoryAgreesWithAdmission(t *testing.T) {
 	}
 }
 
-func runEpisodeGroundingCheck(t *testing.T, participant string, behaviorRaw any, episodesRaw any) (participantEpisodeHistories, int) {
+func runEpisodeGroundingCheck(t *testing.T, participant string, behaviorRaw, episodesRaw any) (participantEpisodeHistories, int) {
 	t.Helper()
 	analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
 	var parseErr error

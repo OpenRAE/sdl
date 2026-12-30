@@ -42,7 +42,7 @@ func parseParticipantEpisodeRaw(raw []byte) (participantEpisodeHistories, error)
 // per participant before indexing history-backed terminal reasons. Lineage
 // findings invalidate that participant's indexed outcomes without returning a
 // Go error so callers do not misclassify semantic conflicts as limit errors.
-func parseParticipantEpisodeForParticipant(expectedParticipant string, state []byte, raw []byte) (participantEpisodeHistories, bool, error) {
+func parseParticipantEpisodeForParticipant(expectedParticipant string, state, raw []byte) (participantEpisodeHistories, bool, error) {
 	result := participantEpisodeHistories{statuses: map[participantEpisodeKey]map[string]bool{}}
 	owner, err := processorAdmissionOwner()
 	if err != nil {

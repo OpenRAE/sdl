@@ -14,7 +14,7 @@ func mustMarshalJSON(t *testing.T, v any) []byte {
 	return raw
 }
 
-func makeEpisodeEvent(participant, eventType, episodeID string, seq string, controlAction, terminalReason any, details map[string]any) map[string]any {
+func makeEpisodeEvent(participant, eventType, episodeID, seq string, controlAction, terminalReason any, details map[string]any) map[string]any {
 	if details == nil {
 		details = map[string]any{}
 	}
@@ -30,7 +30,11 @@ func makeEpisodeEvent(participant, eventType, episodeID string, seq string, cont
 	}
 }
 
-func makeEpisodeState(participant, episodeID string, previous any, seq, status string, terminalReason, terminatedAt any, lastAction string) map[string]any {
+func makeEpisodeState(participant, episodeID string, previous any, seq, status string, terminalReason any, lastAction string) map[string]any {
+	var terminatedAt any
+	if status == "terminated" {
+		terminatedAt = "2026-04-11T10:02:00Z"
+	}
 	return map[string]any{
 		"state_schema_version": "participant-episode-state/v1",
 		"participant_address":  participant,
@@ -54,7 +58,7 @@ func TestEpisodeLineageIdentity(t *testing.T) {
 	t.Run("rejects episode ID reused across sequences", func(t *testing.T) {
 		doc := map[string]any{
 			"participant_episode_results": map[string]any{
-				p1: makeEpisodeState(p1, "ep-1", "ep-2", "2", "running", nil, nil, "reset"),
+				p1: makeEpisodeState(p1, "ep-1", "ep-2", "2", "running", nil, "reset"),
 			},
 			"participant_episode_history": map[string]any{
 				p1: []any{
@@ -76,8 +80,8 @@ func TestEpisodeLineageIdentity(t *testing.T) {
 	t.Run("allows same episode ID in distinct participants", func(t *testing.T) {
 		doc := map[string]any{
 			"participant_episode_results": map[string]any{
-				p1: makeEpisodeState(p1, "ep-1", nil, "0", "running", nil, nil, "initialize"),
-				p2: makeEpisodeState(p2, "ep-1", nil, "0", "running", nil, nil, "initialize"),
+				p1: makeEpisodeState(p1, "ep-1", nil, "0", "running", nil, "initialize"),
+				p2: makeEpisodeState(p2, "ep-1", nil, "0", "running", nil, "initialize"),
 			},
 			"participant_episode_history": map[string]any{
 				p1: []any{
@@ -168,7 +172,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 			name: "rejects conflicting terminal reasons in same sequence",
 			doc: map[string]any{
 				"participant_episode_results": map[string]any{
-					p1: makeEpisodeState(p1, "ep-1", nil, "0", "terminated", "timed_out", "2026-04-11T10:02:00Z", "initialize"),
+					p1: makeEpisodeState(p1, "ep-1", nil, "0", "terminated", "timed_out", "initialize"),
 				},
 				"participant_episode_history": map[string]any{
 					p1: []any{
@@ -183,7 +187,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 			name: "rejects running after terminal event in same sequence",
 			doc: map[string]any{
 				"participant_episode_results": map[string]any{
-					p1: makeEpisodeState(p1, "ep-1", nil, "0", "running", nil, nil, "initialize"),
+					p1: makeEpisodeState(p1, "ep-1", nil, "0", "running", nil, "initialize"),
 				},
 				"participant_episode_history": map[string]any{
 					p1: []any{
@@ -198,7 +202,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 			name: "rejects state last_control_action disagreeing with retained start event",
 			doc: map[string]any{
 				"participant_episode_results": map[string]any{
-					p1: makeEpisodeState(p1, "ep-2", "ep-1", "1", "running", nil, nil, "restart"),
+					p1: makeEpisodeState(p1, "ep-2", "ep-1", "1", "running", nil, "restart"),
 				},
 				"participant_episode_history": map[string]any{
 					p1: []any{
@@ -213,7 +217,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 			name: "rejects malformed details previous_episode_id on reset",
 			doc: map[string]any{
 				"participant_episode_results": map[string]any{
-					p1: makeEpisodeState(p1, "ep-2", "ep-1", "1", "running", nil, nil, "reset"),
+					p1: makeEpisodeState(p1, "ep-2", "ep-1", "1", "running", nil, "reset"),
 				},
 				"participant_episode_history": map[string]any{
 					p1: []any{
@@ -231,7 +235,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 	}
 
 	t.Run("state-only termination does not fabricate history terminal evidence", func(t *testing.T) {
-		state := mustMarshalJSON(t, makeEpisodeState(p1, "ep-1", nil, "0", "terminated", "completed", "2026-04-11T10:02:00Z", "initialize"))
+		state := mustMarshalJSON(t, makeEpisodeState(p1, "ep-1", nil, "0", "terminated", "completed", "initialize"))
 		known, findings := CheckEpisodeLineage(p1, state, nil, false)
 		assertLineageKnown(t, known, findings, "ep-1")
 		if known["ep-1"] != "" {
@@ -264,7 +268,7 @@ func TestEpisodeLineageTerminalConflicts(t *testing.T) {
 
 func checkSkippedInterveningPredecessor(t *testing.T, p1 string) {
 	t.Helper()
-	stateC := mustMarshalJSON(t, makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, nil, "reset"))
+	stateC := mustMarshalJSON(t, makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, "reset"))
 	histWithDetail := [][]byte{
 		mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_initialized", "ep-a", "0", "initialize", nil, nil)),
 		mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_reset", "ep-b", "1", "reset", nil, map[string]any{"previous_episode_id": "ep-a"})),
@@ -283,7 +287,7 @@ func checkSkippedInterveningPredecessor(t *testing.T, p1 string) {
 	}
 	assertSnapshotHasFindings(t, map[string]any{
 		"participant_episode_results": map[string]any{
-			p1: makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, nil, "reset"),
+			p1: makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, "reset"),
 		},
 		"participant_episode_history": map[string]any{
 			p1: []any{
@@ -297,7 +301,7 @@ func checkSkippedInterveningPredecessor(t *testing.T, p1 string) {
 
 func checkAbsentInterveningPredecessor(t *testing.T, p1 string) {
 	t.Helper()
-	stateC := mustMarshalJSON(t, makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, nil, "reset"))
+	stateC := mustMarshalJSON(t, makeEpisodeState(p1, "ep-c", "ep-a", "3", "running", nil, "reset"))
 	histDetail := [][]byte{
 		mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_reset", "ep-b", "1", "reset", nil, map[string]any{"previous_episode_id": "ep-a"})),
 		mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_reset", "ep-c", "3", "reset", nil, map[string]any{"previous_episode_id": "ep-a"})),
@@ -318,8 +322,8 @@ func TestEpisodeLineagePartialSnapshot(t *testing.T) {
 	t.Parallel()
 	const p1 = "participant.behavior.alpha"
 
-	stateSeq1 := mustMarshalJSON(t, makeEpisodeState(p1, "ep-1", "ep-0", "1", "running", nil, nil, "reset"))
-	stateSeq0 := mustMarshalJSON(t, makeEpisodeState(p1, "ep-0", nil, "0", "running", nil, nil, "initialize"))
+	stateSeq1 := mustMarshalJSON(t, makeEpisodeState(p1, "ep-1", "ep-0", "1", "running", nil, "reset"))
+	stateSeq0 := mustMarshalJSON(t, makeEpisodeState(p1, "ep-0", nil, "0", "running", nil, "initialize"))
 
 	t.Run("reading state-only snapshot at seq 1 succeeds and reserves ep-0 and ep-1", func(t *testing.T) {
 		known, findings := CheckEpisodeLineage(p1, stateSeq1, nil, false)
@@ -347,7 +351,7 @@ func TestEpisodeLineagePartialSnapshot(t *testing.T) {
 	})
 
 	t.Run("replacing snapshot with retained predecessor event and sequence gap is allowed", func(t *testing.T) {
-		stateGap := mustMarshalJSON(t, makeEpisodeState(p1, "ep-big", "ep-0", "9223372036854775809", "running", nil, nil, "reset"))
+		stateGap := mustMarshalJSON(t, makeEpisodeState(p1, "ep-big", "ep-0", "9223372036854775809", "running", nil, "reset"))
 		hist := [][]byte{
 			mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_initialized", "ep-0", "0", "initialize", nil, nil)),
 			mustMarshalJSON(t, makeEpisodeEvent(p1, "episode_reset", "ep-big", "9223372036854775809", "reset", nil, nil)),
