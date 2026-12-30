@@ -203,6 +203,58 @@ a lease or reconcile an outstanding hold. Mark unresolved leases as such.
 Storage growth requires evidence of reclamation. Windowed allowances reset
 only at their declared clock boundary.
 
+### Shortage policies
+
+A behavior specification with V3 can include `budget_shortage_policy`.
+The policy selects a response to a shortage of one dispatch.
+It changes no limit, reservation, measured use or result.
+Without a policy, the rules above apply without change.
+The [section contract](../../sdl/sections.md#budget-shortage-policies) defines its members.
+
+A policy has named definitions. Each definition selects one trigger:
+
+- `on_refusal` applies when admission refuses the vector before invocation.
+  It can apply while a balance is positive. A refusal changes no balance.
+- `on_exhaustion` applies when a measured commit moves committed use from below the limit to the limit.
+  A reservation that holds the last unit does not apply this trigger.
+  Gauges and leases have no committed total, so they do not have this trigger.
+
+Each candidate has at most one effective definition.
+A selection for the candidate replaces the selection for the autonomous execution or the default.
+The replacement is complete. The definitions do not merge.
+
+At one decision point, form the set of all dimensions that block the dispatch, with their ancestors.
+Then select one response:
+
+1. For one blocker, use its `single` response. If it has none, refuse.
+2. For two or more blockers, use the rule in `sets` with exactly the same members.
+3. If no rule has the same members, use `otherwise`.
+4. If there is no `otherwise`, refuse.
+
+A rule for a subset never applies. The order of the blockers has no effect.
+
+| Response | Effect |
+| --- | --- |
+| `refuse` | Stop the dispatch, or new admission of the affected work after exhaustion. The episode stays open. |
+| Wait | Delay for a finite number of ticks on the policy clock. At the deadline, apply the final response in `then`. On a stepped clock, the duration is a multiple of the step. |
+| Truncation request | Request evaluation of a named truncation condition of the episode policy. The request does not close the episode. |
+
+No response is a success. A response never supplies a failure class.
+An invoked action reports its actual SEM-211 result, and `resource_exhausted` only if its contract declares it.
+A refused dispatch has no result.
+
+One backend offer must cover the complete selected policy of a specification and its requested evidence contracts.
+Do not combine offers. No offer can claim a truncation request, so planning refuses a policy that selects one.
+
+The budget event of the first sorted blocker carries the decision in `shortage`.
+It records the policy digest, definition, candidate, trigger, blockers and response, but no balance.
+Use `reject` for a final response before invocation, `throttle` for a wait and `commit` for exhaustion.
+
+A check of this event needs the compiled plan, the allowance policy, the snapshot and the observed blockers from the consumer.
+It recomputes the response. The event cannot supply its own observation.
+A refused dispatch needs an observed refusal. Without one, the check has no result for the event.
+The requested amount equals the reservation, and each measured use of the operation cannot exceed its own reservation.
+
 ### Rule and test coverage
 
 The table distinguishes checks on individual records from checks across
@@ -238,6 +290,9 @@ The Go tests below use these names for their recorded cases.
 | Atomic reserve, measured commit, release and reconcile (EBM-08, EBM-09) | Budget events and pool allocations | None for the complete operation, including interrupted retries and native evidence | None | None |
 | Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability | None | None |
 | Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history or preservation of shared use and leases across reset | None | None |
+| Shortage policy (EBM-06) | `budget_shortage_policy` in the authoring input | `checkBudgetShortages` checks selections, dimensions, triggers, clock and truncation condition | `TestShortageAuthorAcceptsCompletePolicies` | `TestShortageAuthorRefusesInvalidPolicies` |
+| Joint shortage support (EBM-09) | `budget_shortage_policies` in `backend-manifest-v2` | `shortageOffers` checks each offer. `shortageCapabilityGaps` matches one offer | `TestShortageSupportNeedsOneCompleteOffer` | `TestShortageSupportNeverCombinesOffers`, `TestShortagePlanningMatchesTheCompletePolicy` |
+| Shortage decision and failure class (EBM-06, EBM-08) | Budget event with the compiled plan and the consumer's observation | `CheckBudgetShortage` checks one event. It does not check later delivery | `TestShortageEvidenceShowsTheCrossing` | `TestShortageEvidenceNeedsEveryProvenBlocker`, `TestShortageFailureFollowsTheActionContract` |
 | Episode history (EBM-02, EBM-08) | Episode state and history | `EpisodeFindings` checks consistency | `episode/large-consistent` | `episode/large-head-mismatch`, `episode/large-backward` |
 | Signal mapping (EBM-10) | `participant-episode-closure-record/v1` | `ClosureFindings` checks evidence and terminal correspondence | None identified for a populated record | `family/closure-evidence-empty`, `family/closure-reason-mismatch` |
 | Exhaustion as a terminal condition (EBM-06) | Budget event and episode history | None for the causal link to termination | None | None |

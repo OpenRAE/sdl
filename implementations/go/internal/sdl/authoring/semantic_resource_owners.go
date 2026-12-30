@@ -2,12 +2,23 @@ package authoring
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
 type semanticResourceBudget struct {
-	Owners map[string]semanticResourceOwner `json:"owners"`
+	Owners     map[string]semanticResourceOwner     `json:"owners"`
+	Dimensions map[string]semanticResourceDimension `json:"dimensions"`
 }
+type semanticResourceDimension struct {
+	AccountingMode string `json:"accounting_mode"`
+}
+
+// counter reports a mode whose committed use grows.
+func (d semanticResourceDimension) counter() bool {
+	return slices.Contains([]string{"windowed_counter", "cumulative_counter", "growth_counter"}, d.AccountingMode)
+}
+
 type semanticResourceOwner struct {
 	Kind string `json:"kind"`
 	Ref  string `json:"ref"`

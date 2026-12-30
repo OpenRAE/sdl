@@ -11,6 +11,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
 // Validation strengths of a registered contract.
@@ -51,6 +52,7 @@ func contractRegistry() map[string]contractKind {
 		"participant-control-occurrence-v1", "participant-crossing-occurrence-v1", contractMixedComposition,
 		contractFlowControlRelation, "experiment-capture-spec-v1", "experiment-evidence-record-v1",
 		"experiment-derived-measure-v1", contractExperimentRun, "experiment-binding-descriptors-v1", "participant-configuration-result-v1",
+		contractResourceBudgetEvent,
 	} {
 		registry[id] = kindModel
 	}
@@ -90,7 +92,7 @@ func contextRequiredContracts() []string {
 		"participant-outcome-report-v2", contractControlEvaluationV1, contractControlEvaluationV2,
 		"participant-control-occurrence-v2", "associated-artifact-manifest-v1", "external-concept-bindings-v1",
 		"semantic-projection-report-v1", contractInformationStateRecord, contractFlowControlRelation,
-		contractMixedComposition,
+		contractMixedComposition, contractResourceBudgetEvent,
 	}
 }
 
@@ -100,7 +102,7 @@ func contextualContracts() []string {
 	return []string{
 		contractControlContextAsset, contractControlContextChange, contractControlContextRecord,
 		contractControlEvaluationV1, contractControlEvaluationV2, contractInformationStateRecord,
-		contractFlowControlRelation, contractMixedComposition,
+		contractFlowControlRelation, contractMixedComposition, contractResourceBudgetEvent,
 	}
 }
 
@@ -148,7 +150,8 @@ func ValidationStrength(id string) string {
 // without it the check reports that the context is required; with it the
 // contextual rules of contract admission apply. The context must come from
 // the trusted caller, never from the payload. A control-context asset also
-// needs the content binding of its context.
+// needs the content binding of its context. A participant resource budget event
+// needs a processor.BudgetShortageContext.
 //
 // A refusal is a diagnostic. An operational fault of the trusted context is
 // a context-resolution diagnostic for the control-context contracts and an
@@ -166,6 +169,13 @@ func (c *Checker) CheckContract(id string, data []byte, context any) ([]diagnost
 	}
 	if _, content := context.(admission.ControlContextContentContext); id == contractControlContextAsset && !content {
 		return required, nil
+	}
+	if id == contractResourceBudgetEvent {
+		shortage, supplied := context.(processor.BudgetShortageContext)
+		if !supplied {
+			return required, nil
+		}
+		return contextualResult(id, processor.CheckBudgetShortage(c.admission, data, payloadLimits(), shortage))
 	}
 	_, err := c.admission.Validate(id, data, payloadLimits(), context)
 	return contextualResult(id, err)

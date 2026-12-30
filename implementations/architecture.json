@@ -764,9 +764,9 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/011a7ab290b851420ae38ef5cf6bfb542605b910ffd4af0c9128f32d023a12da.json",
-          "implementations/architecture-api/shared/02b7d22bdcb1b68f2046cdd847464aa9f2523a34b5dae0dc158bdcbea2476b61.json",
+          "implementations/architecture-api/shared/66c40cc43e3453e46425fbdf37dc214b771ec136d61f5189fb7f22c2e21fbecc.json",
           "implementations/architecture-api/shared/0cb6ec7d953fad6ac1d684436b3ef3bf85ac0256744ba46a3aaad438d33f6b9f.json",
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/16dbbc87a7c1b6253f7f859af3cff23140d59c7f3cebccdfe8b8ab13d4e4766d.json",
           "implementations/architecture-api/shared/19416c5f2f65332517fa33bd4785a0db7547d79ef73fdc9a4b27fc76555f63ca.json",
@@ -816,7 +816,9 @@
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
           "implementations/architecture-api/shared/ff139820da4f83e87f092ee4884604ea6db5ea4740ebc2604ef75cb92df9f41c.json",
-          "implementations/architecture-api/shared/ffc7bac8040dd3a9d521fe0d157bb3c86532a5d7d848edfde50878990d2865d3.json"
+          "implementations/architecture-api/shared/ffc7bac8040dd3a9d521fe0d157bb3c86532a5d7d848edfde50878990d2865d3.json",
+          "implementations/architecture-api/shared/fe2269cea1c13755982a7f6715ad3272265242e762580c80de1955bf1a4cf981.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1064,7 +1066,7 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/0cb6ec7d953fad6ac1d684436b3ef3bf85ac0256744ba46a3aaad438d33f6b9f.json",
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/19416c5f2f65332517fa33bd4785a0db7547d79ef73fdc9a4b27fc76555f63ca.json",
           "implementations/architecture-api/shared/1c18efa50b5c3a171cdcbcce80b23f8b10720fa8c06a49e56d3cced442332c23.json",
@@ -1097,7 +1099,7 @@
           "implementations/architecture-api/shared/a60e552953df0553b09f295a316b8d647a83fed3afb4e8ce552f03fc603854ef.json",
           "implementations/architecture-api/shared/afdd5dc2ffe3a934d0efbd63fe2057c4ba0d1b5c2bce2145830a1e94e24e8dfe.json",
           "implementations/architecture-api/shared/b04940511242196ac02f3b8096a3274c2f914cb4cd175da90333147bcb49cd38.json",
-          "implementations/architecture-api/shared/9e4db9fdb27f875446afc3b77eaa2a0f2d07b63e17fd3ba89cfef836fee692b8.json",
+          "implementations/architecture-api/shared/4b8ee70e6f7ddff405b1a9067164068d518bb95ea1370b74bc1952796e0dd7b8.json",
           "implementations/architecture-api/shared/ba50a70ff645da2dcb249b5c95921fcc9532d1d04b4afa789e92911edfa2c9d8.json",
           "implementations/architecture-api/shared/bb79f7bbe47b67aa58b5c6824794e6011713635f1e927322b92271b22475d67f.json",
           "implementations/architecture-api/shared/bfb3c5917e08ca24e38bf8f14fc3b5a3a6079a9b0df7e11727c02d87fac034a7.json",
@@ -1115,7 +1117,9 @@
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
           "implementations/architecture-api/shared/f9220fa8075ad2d10b6b04ebf5c8ed303638290cf216d9f72f002bf5e10b0973.json",
-          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json"
+          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json",
+          "implementations/architecture-api/shared/c994a584a2c80f42867e1cf162a5e011f56131a2f1266dd58990d25544e23b18.json"
         ]
       }
     },
@@ -1569,7 +1573,7 @@
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/16dbbc87a7c1b6253f7f859af3cff23140d59c7f3cebccdfe8b8ab13d4e4766d.json",
           "implementations/architecture-api/shared/1c18efa50b5c3a171cdcbcce80b23f8b10720fa8c06a49e56d3cced442332c23.json",
@@ -1608,7 +1612,10 @@
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f73d63c7fd5d369b06d44e7b7c40581730f6397dd4dcb8cebfab0ee4efafd615.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json"
+          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json",
+          "implementations/architecture-api/shared/07893926ef501d69bbe7234d2a8203a184e2c63120463a4f819ecb7005bfcc5f.json",
+          "implementations/architecture-api/shared/c994a584a2c80f42867e1cf162a5e011f56131a2f1266dd58990d25544e23b18.json"
         ]
       }
     },
@@ -1637,7 +1644,7 @@
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/41d2c53c18d6cbf773deccfb98c7752ac565b0703fe2419abaeca61921d70513.json",
           "implementations/architecture-api/shared/42f9bcac46b66bbd30acc3c9c2243efa140848807aa29bb6780fc842becf6e35.json",
@@ -1665,7 +1672,8 @@
           "implementations/architecture-api/shared/daec2543d4601e7a239a83fe96d953e8efe5fb5e2f54402e2e5d0d2c3c67f464.json",
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/fbb36d0c6774b384c314fa59363fd18a618faebe72f7a283bcb96181b3bc0aba.json"
+          "implementations/architecture-api/shared/fbb36d0c6774b384c314fa59363fd18a618faebe72f7a283bcb96181b3bc0aba.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1695,7 +1703,7 @@
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/1e9a58af8deec64e9bdf371a713b37fcd8a5d43acead3b2cb2321fc8f31cc518.json",
           "implementations/architecture-api/shared/20323e822b6ccd99a38a4ee9f9fe67c461f4c345963eac12c94e02889dde985e.json",
@@ -1729,7 +1737,8 @@
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
           "implementations/architecture-api/shared/69d79e2215ac72ffbe4e1a0f6a94d2707eb02b971f5d958f4d30e1d108b4f087.json",
-          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json"
+          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1805,7 +1814,7 @@
       "design": "docs/decisions/issue-1788-experiments-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/1adbe644c9ccab2deab55210459809b4032ee7f24d537b160076d250a477b656.json",
           "implementations/architecture-api/shared/20323e822b6ccd99a38a4ee9f9fe67c461f4c345963eac12c94e02889dde985e.json",
@@ -1849,7 +1858,8 @@
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
           "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
-          "implementations/architecture-api/shared/ffc7bac8040dd3a9d521fe0d157bb3c86532a5d7d848edfde50878990d2865d3.json"
+          "implementations/architecture-api/shared/ffc7bac8040dd3a9d521fe0d157bb3c86532a5d7d848edfde50878990d2865d3.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1872,7 +1882,7 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/0cb6ec7d953fad6ac1d684436b3ef3bf85ac0256744ba46a3aaad438d33f6b9f.json",
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/2016f2299ccc9ab36d19f33af965b0d6f3bad40a7c204d96bc5759b881f9b1e3.json",
           "implementations/architecture-api/shared/20323e822b6ccd99a38a4ee9f9fe67c461f4c345963eac12c94e02889dde985e.json",
@@ -1916,7 +1926,8 @@
           "implementations/architecture-api/shared/f73d63c7fd5d369b06d44e7b7c40581730f6397dd4dcb8cebfab0ee4efafd615.json",
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/ff139820da4f83e87f092ee4884604ea6db5ea4740ebc2604ef75cb92df9f41c.json"
+          "implementations/architecture-api/shared/ff139820da4f83e87f092ee4884604ea6db5ea4740ebc2604ef75cb92df9f41c.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1944,7 +1955,7 @@
       "design": "docs/decisions/issue-1790-backend-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/2016f2299ccc9ab36d19f33af965b0d6f3bad40a7c204d96bc5759b881f9b1e3.json",
           "implementations/architecture-api/shared/25db0bdf8879178df3c5b6f9dc94af68d86ae7e2561b19d4b9e157d0b0a33bd9.json",
@@ -1975,7 +1986,8 @@
           "implementations/architecture-api/shared/daec2543d4601e7a239a83fe96d953e8efe5fb5e2f54402e2e5d0d2c3c67f464.json",
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
-          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json"
+          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -1999,7 +2011,7 @@
       "design": "docs/decisions/issue-1790-backend-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/2672c2bc60cb8a6e33a02453d56d0f1fda67358e539af62ede0b20efc349f877.json",
           "implementations/architecture-api/shared/26a9c1e23ec8d17ffcf88b9a5000b9f3c174c922cb4c769e118629dc6b49ae56.json",
@@ -2027,7 +2039,8 @@
           "implementations/architecture-api/shared/d9b4f50d2795b0c40970c5d253cd7cbf50f6fe3784a04eea88ba9d3b10665747.json",
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f8dc6a748bd2ffa8923395a6ff08be552fc801b217b7b48242045693d5077d69.json",
-          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json"
+          "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -2214,7 +2227,7 @@
       "api_files": {
         "linux-amd64": [
           "implementations/architecture-api/shared/605af43b194682dac64a8e7aa1406624adaaec51a52087c4363ef47264209ef6.json",
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/1e9a58af8deec64e9bdf371a713b37fcd8a5d43acead3b2cb2321fc8f31cc518.json",
           "implementations/architecture-api/shared/39162939e018d29af205f6484b936df526f9cdb3a005d4d33dec8f16e41e3add.json",
@@ -2256,7 +2269,8 @@
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json"
+          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -2406,7 +2420,7 @@
       "design": "docs/decisions/issue-1796-public-api-proposal.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/1782759614f39028273eb0a320729181984b1a1d83714224f4a2a9352eb24e78.json",
           "implementations/architecture-api/shared/1b28081bb2509b28d3b3243f43ccf4849c3febb81b9d258653f05bcfa5d2287c.json",
@@ -2449,7 +2463,8 @@
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json"
+          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -2470,7 +2485,7 @@
       "design": "docs/decisions/issue-2079-portable-conformance-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/0ff4ace90dc5ef871e31c3415b6a2469d2cfab9ace1c26e5b9e22340d7f97827.json",
+          "implementations/architecture-api/shared/acf1ed643f0468906ccc2e1931a636ef259a175f09521c215f9d8ffb41a50537.json",
           "implementations/architecture-api/shared/154d89e5eaa7d707b0f648c73f9a6afe34405f4a362fa5cf9454404bd89fa768.json",
           "implementations/architecture-api/shared/1782759614f39028273eb0a320729181984b1a1d83714224f4a2a9352eb24e78.json",
           "implementations/architecture-api/shared/1b28081bb2509b28d3b3243f43ccf4849c3febb81b9d258653f05bcfa5d2287c.json",
@@ -2511,7 +2526,8 @@
           "implementations/architecture-api/shared/f296678ae17bc36122386aeb68e7b3a23bf7323c451df9c2640b9f14f9a406da.json",
           "implementations/architecture-api/shared/f45a2d9ebcb6535cc56ec32e0358a65b602e32c78115a443d1ac9fedffac71af.json",
           "implementations/architecture-api/shared/f9ff18e0a057834c5ba23c6c50579293e3132ee783cfe5a0d00694a95f8f529e.json",
-          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json"
+          "implementations/architecture-api/shared/fedd98da7a45ebc12efc1329901fc4f153408aa005b636ade616fe39ef4fed85.json",
+          "implementations/architecture-api/shared/cfae47f16c17efda8e7dfee619393d35b1301ad517df9621cb6fc57eaea7f27b.json"
         ]
       }
     },
@@ -3090,18 +3106,18 @@
     "docs/decisions/issue-1785-sdl-operations-design.md": "bff6349419cdd813b61c9179d40a9eef08f6ac2a805b85c22171212391cef6e5",
     "docs/decisions/issue-1784-runtime-inventory-design.md": "de85ca76b1c263f93f6d27b2883167e08ce0af8b01b2d7a6de90f300df8fe2e9",
     "docs/decisions/issue-2008-sdl-semantic-fixtures-design.md": "45af4be21e8b66f9db0005c5eba7fa0e97fcf48f8092a54df5191e173395b8be",
-    "docs/decisions/issue-1787-processor-design.md": "74ea3a14f4e3618afbf6a89a6036c75fc56236ff388e30b9c2da42d725a06168",
+    "docs/decisions/issue-1787-processor-design.md": "5ad3e30f2933f2c15e7f225c3b3cac43a325be396eb9f619338b06f165c28dd5",
     "docs/decisions/issue-1787-processor-semantics-preflight.md": "471fa33574478dfd84ae888ae9a11355227f72357dc31f63deb11ba6b303729a",
     "docs/decisions/issue-1781-concept-profile-design.md": "63e97f843e6651738e1f91945645b81961959b13a9dfeb2d378f262310feace3",
-    "docs/decisions/issue-1788-experiments-design.md": "60afdff00a97f4df0b3fcfb1802df8fb37cdba39064f7d08acd1940ba881966e",
+    "docs/decisions/issue-1788-experiments-design.md": "46c24552dbdd300e541313d3bdbe0de980d51cee19d605ef79a2d7baa18f783f",
     "docs/decisions/issue-1788-experiments-trials-preflight.md": "51f544453cc003b8ed438dfbce65c2970741c61e1e1cbded32db0f44fe2b4be6",
     "docs/decisions/issue-1788-validator-key-decision.md": "c781e3ca480df4429459b7ef51fc932ddbf14ee500b8ed8e5cae5b4c15f271af",
-    "docs/decisions/issue-1790-backend-design.md": "153df4aef19b9d42e3ca07ecc7b9a227acd975468b79f86c7c7d90c549f9dfdb",
-    "docs/decisions/issue-1789-processor-analysis-design.md": "60c7ed3e749bc2e15511572ed7b628e2201bdf79aedadbe3e7529e58d3de120a",
+    "docs/decisions/issue-1790-backend-design.md": "8be7f7fbfcabf59c370b9b41d9d5f1ecb328fc0fd70916e3247ce51fd0513b2d",
+    "docs/decisions/issue-1789-processor-analysis-design.md": "9da3da7e03158bf94bff65a362a455e9ce8a0f0338c62eb0542650eb9c794c45",
     "docs/decisions/issue-1800-research-instruments-design.md": "bed48ad3dd20ed30911f3a5d37d2662fc6edd4399354f29cbadb2daca5791736",
     "docs/decisions/issue-1794-participant-semantics-design.md": "121f14ef8bf007b47b034059d8b4fd460cddb95ebd9231c3818f09c47717a0ee",
     "docs/decisions/issue-1795-participant-runtime-design.md": "69ffde08c88b2532c60f2e2973c74073c8dd3256cac9f1eae25e9968e169f0c3",
-    "docs/decisions/issue-1796-public-api-proposal.md": "00932ee702514ae1c6a56ecc2fa4a3736f6f473c260ae71abd3f2156984fb0cf",
+    "docs/decisions/issue-1796-public-api-proposal.md": "56b99fea1e2dc545972ac04cc264721f38f20d07e16f634f844d08616c24f331",
     "docs/decisions/issue-2116-numeric-parameter-derivations-design.md": "548f2221e251d43a53c80d67504ea8ddbbc62a63a46ed8d72aae5e6f31ab2e86",
     "docs/decisions/issue-1797-runtime-transport-api-proposal.md": "cd0f9284a1633b84ab0ccbd3b00e4111af28dbfeac6d304538a6e54065cbd633",
     "docs/decisions/issue-1797-cli-completion-decision.md": "888a4f7cd7b2f77646fc2990408235bdd055a8ae823470bb127e09ba9dd331ea",
@@ -3277,7 +3293,7 @@
           "runtime"
         ],
         "existing": "implementations/go/contract/binding",
-        "existing_api_sha256": "98c8494306ff8dec9212b6ae07e34db75b94905c5e68a9757a66bcd2840da467"
+        "existing_api_sha256": "43684a4b21b52634c21bed8ca7c2d37d0625e660a6a6f7b09d8527ba4f2d427a"
       },
       {
         "owner": "rae",
@@ -3462,7 +3478,7 @@
           "runtime"
         ],
         "existing": "implementations/go/contract/admission",
-        "existing_api_sha256": "8ca6cb33fb49e30dfb243eb7f21d95b4797cbb31da04f8249f754d480e882ab0",
+        "existing_api_sha256": "b3f5325514b1664eb8b9cc4d64baf6b8f84e7e8794b73ea316943a411d0d9ad8",
         "declarations": "implementations/architecture-api/planned/rae/contract/admission.go.txt",
         "declarations_sha256": "c9309d029bc60eb7bd7bff9fb8b70027f1f89483c177fb3df467b5be36c2ca6a"
       },
@@ -3805,9 +3821,12 @@
           "ProjectParticipantDecisionSurfaceV2",
           "ParticipantDecisionAnchorOrder",
           "ParticipantActivityInteger",
-          "ParticipantInvocationTools"
+          "ParticipantInvocationTools",
+          "BudgetShortageContext",
+          "CheckBudgetShortage"
         ],
         "uses": [
+          "rae:base/ingress",
           "rae:contract/binding",
           "rae:contract/diagnostic",
           "rae:sdl",
@@ -3825,7 +3844,7 @@
           "runtime"
         ],
         "declarations": "implementations/architecture-api/planned/rae/processor.go.txt",
-        "declarations_sha256": "ea3579887090a82a8b99a3f9634ee1bbb1942bc6153655706ea86c3c05c9cef9"
+        "declarations_sha256": "a736b5ee709a663b33de0f0ab19a2413ebde6ebf0b81fd2c60a51ed15fe10703"
       },
       {
         "owner": "rae",

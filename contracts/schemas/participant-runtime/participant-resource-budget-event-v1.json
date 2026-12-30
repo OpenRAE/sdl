@@ -43,6 +43,178 @@
       ],
       "title": "DomainProfileCoordinateModel",
       "type": "object"
+    },
+    "ParticipantBudgetShortageDecision": {
+      "additionalProperties": false,
+      "description": "Policy decision that this budget event carries.",
+      "properties": {
+        "blockers": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "not": {
+              "pattern": "[^a-z0-9_-]"
+            },
+            "pattern": "^[a-z0-9]",
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Blockers",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "candidate_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "not": {
+            "pattern": "[^a-z0-9_-]"
+          },
+          "pattern": "^[a-z0-9]",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "not": {
+            "pattern": "[^a-z0-9_-]"
+          },
+          "pattern": "^[a-z0-9]",
+          "title": "Name",
+          "type": "string"
+        },
+        "policy_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "response": {
+          "$ref": "#/$defs/ParticipantBudgetShortageResponse"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "participant-budget-shortage/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "trigger": {
+          "enum": [
+            "on_refusal",
+            "on_exhaustion"
+          ],
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "name",
+        "revision",
+        "policy_digest",
+        "candidate_id",
+        "trigger",
+        "blockers",
+        "response"
+      ],
+      "title": "ParticipantBudgetShortageDecision",
+      "type": "object"
+    },
+    "ParticipantBudgetShortageFinalResponse": {
+      "anyOf": [
+        {
+          "const": "refuse",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ParticipantBudgetShortageTruncation"
+        }
+      ],
+      "description": "Response that ends the handling of one shortage.",
+      "title": "ParticipantBudgetShortageFinalResponse"
+    },
+    "ParticipantBudgetShortageResponse": {
+      "anyOf": [
+        {
+          "const": "refuse",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ParticipantBudgetShortageWait"
+        },
+        {
+          "$ref": "#/$defs/ParticipantBudgetShortageTruncation"
+        }
+      ],
+      "description": "Complete response to one blocker set.",
+      "title": "ParticipantBudgetShortageResponse"
+    },
+    "ParticipantBudgetShortageTruncation": {
+      "additionalProperties": false,
+      "description": "Request to evaluate a named truncation condition. It closes no episode.",
+      "properties": {
+        "assertion_ref": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\\s$]"
+          },
+          "title": "Assertion Ref",
+          "type": "string"
+        },
+        "truncate": {
+          "maxLength": 64,
+          "minLength": 1,
+          "not": {
+            "pattern": "[^a-z0-9_-]"
+          },
+          "pattern": "^[a-z0-9]",
+          "title": "Truncate",
+          "type": "string"
+        }
+      },
+      "required": [
+        "truncate",
+        "assertion_ref"
+      ],
+      "title": "ParticipantBudgetShortageTruncation",
+      "type": "object"
+    },
+    "ParticipantBudgetShortageWait": {
+      "additionalProperties": false,
+      "description": "Finite wait on the scenario clock with one final response.",
+      "properties": {
+        "clock": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\\s$]"
+          },
+          "title": "Clock",
+          "type": "string"
+        },
+        "then": {
+          "$ref": "#/$defs/ParticipantBudgetShortageFinalResponse"
+        },
+        "wait": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Wait",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wait",
+        "clock",
+        "then"
+      ],
+      "title": "ParticipantBudgetShortageWait",
+      "type": "object"
     }
   },
   "$id": "https://openrae.github.io/rae/schemas/participant-resource-budget-event-v1.json",
@@ -172,6 +344,9 @@
       "default": "participant-resource-budget-event/v1",
       "title": "Schema Version",
       "type": "string"
+    },
+    "shortage": {
+      "$ref": "#/$defs/ParticipantBudgetShortageDecision"
     },
     "transition": {
       "enum": [

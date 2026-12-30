@@ -116,8 +116,8 @@ func TestSDLCatalogObserverRuntimeReferenceFacts(t *testing.T) {
 
 func catalogTestCheckEdges(t *testing.T, edges []catalogTestEdge) {
 	t.Helper()
-	if len(edges) != 249 {
-		t.Errorf("got %d reference edges, want 249", len(edges))
+	if len(edges) != 258 {
+		t.Errorf("got %d reference edges, want 258", len(edges))
 	}
 	bySource := make(map[string]catalogTestEdge, len(edges))
 	for _, edge := range edges {

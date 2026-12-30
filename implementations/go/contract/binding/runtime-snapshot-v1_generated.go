@@ -41,6 +41,8 @@ type RuntimeSnapshotV1 struct {
 	TimeModelState                       Field[json.RawMessage]                         "json:\"time_model_state,omitzero\""
 }
 
+type d466844cf000107cd671b3b d466844cf009e59c76d66b7
+
 type d466844cf00011b5dc816dc struct {
 	ActorRef                Field[string]                    "json:\"actor_ref,omitzero\""
 	Attainment              Field[string]                    "json:\"attainment,omitzero\""
@@ -96,7 +98,7 @@ type d466844cf00011b5dc816dc struct {
 
 type d466844cf00028436264f8f string
 
-type d466844cf0004018f8cc6fb d466844cf00f09e1578ec20
+type d466844cf0004018f8cc6fb d466844cf00738316b77a58
 
 type d466844cf000427301e3aac string
 
@@ -467,6 +469,28 @@ type d466844cf006b381a59406b struct {
 
 type d466844cf00717cfbdf8e92 d466844cf006b381a59406b
 
+type d466844cf00738316b77a58 struct {
+	BudgetId            Field[string]                  "json:\"budget_id,omitzero\""
+	BudgetStateRef      Field[string]                  "json:\"budget_state_ref,omitzero\""
+	Disposition         Field[string]                  "json:\"disposition,omitzero\""
+	EventId             Field[string]                  "json:\"event_id,omitzero\""
+	EvidenceRefs        Field[[]string]                "json:\"evidence_refs,omitzero\""
+	ExecutionGeneration Field[json.Number]             "json:\"execution_generation,omitzero\""
+	Measured            Field[json.RawMessage]         "json:\"measured,omitzero\""
+	MeterProfileRef     Field[string]                  "json:\"meter_profile_ref,omitzero\""
+	OperationId         Field[string]                  "json:\"operation_id,omitzero\""
+	OwnerRef            Field[string]                  "json:\"owner_ref,omitzero\""
+	PolicyAddress       Field[string]                  "json:\"policy_address,omitzero\""
+	PoolRef             Field[string]                  "json:\"pool_ref,omitzero\""
+	PredecessorEventRef Field[json.RawMessage]         "json:\"predecessor_event_ref,omitzero\""
+	Requested           Field[json.Number]             "json:\"requested,omitzero\""
+	ResourceKind        Field[json.RawMessage]         "json:\"resource_kind,omitzero\""
+	SchemaVersion       Field[string]                  "json:\"schema_version,omitzero\""
+	Shortage            Field[d466844cf000107cd671b3b] "json:\"shortage,omitzero\""
+	Transition          Field[string]                  "json:\"transition,omitzero\""
+	Unit                Field[string]                  "json:\"unit,omitzero\""
+}
+
 type d466844cf007736fa102335 struct {
 	Detail       Field[json.RawMessage]            "json:\"detail,omitzero\""
 	Details      Field[map[string]json.RawMessage] "json:\"details,omitzero\""
@@ -634,6 +658,17 @@ type d466844cf0092dc75b49f0c d466844cf00d10629f8943d
 type d466844cf0096c67e465391 d466844cf002b067d74118a
 
 type d466844cf009b3e5e20b008 d466844cf003bff8b081705
+
+type d466844cf009e59c76d66b7 struct {
+	Blockers      Field[[]string]        "json:\"blockers,omitzero\""
+	CandidateId   Field[string]          "json:\"candidate_id,omitzero\""
+	Name          Field[string]          "json:\"name,omitzero\""
+	PolicyDigest  Field[string]          "json:\"policy_digest,omitzero\""
+	Response      Field[json.RawMessage] "json:\"response,omitzero\""
+	Revision      Field[json.Number]     "json:\"revision,omitzero\""
+	SchemaVersion Field[string]          "json:\"schema_version,omitzero\""
+	Trigger       Field[string]          "json:\"trigger,omitzero\""
+}
 
 type d466844cf009e7ea9e26652 struct {
 	ContractId Field[string] "json:\"contract_id,omitzero\""
@@ -952,114 +987,5 @@ type d466844cf00e0343f87dc68 struct {
 }
 
 type d466844cf00e145ee1819f7 string
-
-type d466844cf00e2734279fe57 struct {
-	ActiveAllocationIds Field[[]string]        "json:\"active_allocation_ids,omitzero\""
-	ActiveComponentIds  Field[[]string]        "json:\"active_component_ids,omitzero\""
-	ActiveEdgeIds       Field[[]string]        "json:\"active_edge_ids,omitzero\""
-	AllocationId        Field[json.RawMessage] "json:\"allocation_id,omitzero\""
-	ComponentId         Field[json.RawMessage] "json:\"component_id,omitzero\""
-	ControlEventRef     Field[json.RawMessage] "json:\"control_event_ref,omitzero\""
-	CrossingEventRef    Field[json.RawMessage] "json:\"crossing_event_ref,omitzero\""
-	Disposition         Field[string]          "json:\"disposition,omitzero\""
-	EdgeId              Field[json.RawMessage] "json:\"edge_id,omitzero\""
-	EventId             Field[string]          "json:\"event_id,omitzero\""
-	EventKind           Field[string]          "json:\"event_kind,omitzero\""
-	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""
-	MappingLossRefs     Field[[]string]        "json:\"mapping_loss_refs,omitzero\""
-	MappingRef          Field[json.RawMessage] "json:\"mapping_ref,omitzero\""
-	OrderRef            Field[string]          "json:\"order_ref,omitzero\""
-	PhaseId             Field[string]          "json:\"phase_id,omitzero\""
-	PhaseRevision       Field[json.Number]     "json:\"phase_revision,omitzero\""
-	PlanEntryId         Field[string]          "json:\"plan_entry_id,omitzero\""
-	PlanId              Field[string]          "json:\"plan_id,omitzero\""
-	PolicyDecisionRef   Field[json.RawMessage] "json:\"policy_decision_ref,omitzero\""
-	PredecessorEventId  Field[json.RawMessage] "json:\"predecessor_event_id,omitzero\""
-	ProfileDigest       Field[string]          "json:\"profile_digest,omitzero\""
-	ProfileId           Field[string]          "json:\"profile_id,omitzero\""
-	ProvenanceRefs      Field[[]string]        "json:\"provenance_refs,omitzero\""
-	RunId               Field[string]          "json:\"run_id,omitzero\""
-}
-
-type d466844cf00e4e78c494742 struct {
-	ActiveAllocationIds Field[[]string]    "json:\"active_allocation_ids,omitzero\""
-	ActiveComponentIds  Field[[]string]    "json:\"active_component_ids,omitzero\""
-	ActiveEdgeIds       Field[[]string]    "json:\"active_edge_ids,omitzero\""
-	HistoryHead         Field[string]      "json:\"history_head,omitzero\""
-	PhaseId             Field[string]      "json:\"phase_id,omitzero\""
-	PhaseRevision       Field[json.Number] "json:\"phase_revision,omitzero\""
-	PlanEntryId         Field[string]      "json:\"plan_entry_id,omitzero\""
-	PlanId              Field[string]      "json:\"plan_id,omitzero\""
-	ProfileDigest       Field[string]      "json:\"profile_digest,omitzero\""
-	ProfileId           Field[string]      "json:\"profile_id,omitzero\""
-	RunId               Field[string]      "json:\"run_id,omitzero\""
-}
-
-type d466844cf00ebafdbbcba8a string
-
-type d466844cf00ed0bb04e2986 d466844cf00e2734279fe57
-
-type d466844cf00f09e1578ec20 struct {
-	BudgetId            Field[string]          "json:\"budget_id,omitzero\""
-	BudgetStateRef      Field[string]          "json:\"budget_state_ref,omitzero\""
-	Disposition         Field[string]          "json:\"disposition,omitzero\""
-	EventId             Field[string]          "json:\"event_id,omitzero\""
-	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""
-	ExecutionGeneration Field[json.Number]     "json:\"execution_generation,omitzero\""
-	Measured            Field[json.RawMessage] "json:\"measured,omitzero\""
-	MeterProfileRef     Field[string]          "json:\"meter_profile_ref,omitzero\""
-	OperationId         Field[string]          "json:\"operation_id,omitzero\""
-	OwnerRef            Field[string]          "json:\"owner_ref,omitzero\""
-	PolicyAddress       Field[string]          "json:\"policy_address,omitzero\""
-	PoolRef             Field[string]          "json:\"pool_ref,omitzero\""
-	PredecessorEventRef Field[json.RawMessage] "json:\"predecessor_event_ref,omitzero\""
-	Requested           Field[json.Number]     "json:\"requested,omitzero\""
-	ResourceKind        Field[json.RawMessage] "json:\"resource_kind,omitzero\""
-	SchemaVersion       Field[string]          "json:\"schema_version,omitzero\""
-	Transition          Field[string]          "json:\"transition,omitzero\""
-	Unit                Field[string]          "json:\"unit,omitzero\""
-}
-
-type d466844cf00f16cc809ebf6 struct {
-	ActionContractAddress      Field[string]                  "json:\"action_contract_address,omitzero\""
-	BackendDisclosureRefs      Field[[]string]                "json:\"backend_disclosure_refs,omitzero\""
-	ClockAddress               Field[string]                  "json:\"clock_address,omitzero\""
-	ClockAuthority             Field[string]                  "json:\"clock_authority,omitzero\""
-	ConditionPreconditionId    Field[json.RawMessage]         "json:\"condition_precondition_id,omitzero\""
-	ConstraintAddress          Field[string]                  "json:\"constraint_address,omitzero\""
-	ContractDigest             Field[string]                  "json:\"contract_digest,omitzero\""
-	End                        Field[d466844cf00cc03053f8fda] "json:\"end,omitzero\""
-	EventPoint                 Field[string]                  "json:\"event_point,omitzero\""
-	EventPoints                Field[[]string]                "json:\"event_points,omitzero\""
-	EvidenceMode               Field[string]                  "json:\"evidence_mode,omitzero\""
-	ObservationBoundaryAddress Field[json.RawMessage]         "json:\"observation_boundary_address,omitzero\""
-	Profile                    Field[string]                  "json:\"profile,omitzero\""
-	ReplayBoundary             Field[string]                  "json:\"replay_boundary,omitzero\""
-	ResetBoundary              Field[string]                  "json:\"reset_boundary,omitzero\""
-	Start                      Field[json.RawMessage]         "json:\"start,omitzero\""
-	TemporalId                 Field[string]                  "json:\"temporal_id,omitzero\""
-	TemporalKind               Field[string]                  "json:\"temporal_kind,omitzero\""
-	TimeDomain                 Field[string]                  "json:\"time_domain,omitzero\""
-}
-
-type d466844cf00f4cd3b632247 struct {
-	BackendDisclosureRefs Field[[]string]                  "json:\"backend_disclosure_refs,omitzero\""
-	ClockAuthority        Field[string]                    "json:\"clock_authority,omitzero\""
-	EventPoints           Field[[]d466844cf00ebafdbbcba8a] "json:\"event_points,omitzero\""
-	ObservationPoint      Field[string]                    "json:\"observation_point,omitzero\""
-	ReplayBoundary        Field[json.RawMessage]           "json:\"replay_boundary,omitzero\""
-	ResetBoundary         Field[json.RawMessage]           "json:\"reset_boundary,omitzero\""
-	SharedTime            Field[json.RawMessage]           "json:\"shared_time,omitzero\""
-	TemporalContractId    Field[string]                    "json:\"temporal_contract_id,omitzero\""
-	TimeDomain            Field[d466844cf008efc254e3826]   "json:\"time_domain,omitzero\""
-}
-
-type d466844cf00f83da3280ffa struct {
-	Microstep Field[json.Number] "json:\"microstep,omitzero\""
-	Segment   Field[json.Number] "json:\"segment,omitzero\""
-	Tick      Field[json.Number] "json:\"tick,omitzero\""
-}
-
-type d466844cf00fef02dfcc812 string
 
 var _ json.RawMessage

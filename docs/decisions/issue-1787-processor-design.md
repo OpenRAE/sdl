@@ -520,11 +520,19 @@ Issue #2079 adds the behavior-history entry points that the conformance fixture 
 `ParticipantSnapshotHistoryViolations` reads action contracts and observation boundaries from snapshot entries.
 `ParticipantHistoryViolations` and `CheckParticipantHistoryEvent` check a history stream and one event.
 
-<!-- go-api implementations/go/processor a76905596badff65961312a1d887832efad76add1ef55a46aa4faf318769b5a2 -->
+<!-- go-api implementations/go/processor cb9f43a1de678fcbfe307d492bb06f9c0e85dc40558468b23794f76e5704d5be -->
 
-<!-- go-api implementations/go/processor/realization 5e872f0190527eb07f118304c55fceea3b0269a0bc183106c4916672a4f0c3b3 -->
+<!-- go-api implementations/go/processor/realization bba1994df4cf209f8cf785f5c10b4a4cc827961a02b09ee958f41e1c8b2efd48 -->
 
-<!-- go-api implementations/go/processor/planning 5fad48ec89846f652e4aeece828476d81c3aca2ffe9b3f117edb4a8b45d16e51 -->
+<!-- go-api implementations/go/processor/planning e1902568f7a8c8ec68ec93d3e3ba01d4146cb6a0ebd8513d375d110d4890ae17 -->
+
+### Budget shortage evidence
+
+Issue #1524 adds `CheckBudgetShortage` and `BudgetShortageContext`.
+The function checks one budget event against the compiled policy and the consumer's records.
+It calls contract admission first. `ResourceBudgetPools` then checks each budget state of the allowance.
+The function recomputes the decision and compares the action result.
+The [budget shortage design](issue-1524-budget-shortage-design.md) defines the rules.
 
 ### Participant resource measures
 

@@ -37,6 +37,5 @@ oversized_source_files:
     - implementations/tooling/go
   excluded_path_prefixes:
     - implementations/go/contract/binding/registry_generated.go
-    - implementations/go/contract/binding/runtime-snapshot-v1_generated.go
   file_extensions:
     - .go

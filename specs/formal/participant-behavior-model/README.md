@@ -279,6 +279,7 @@ BehaviorSpecification =
   tool_affordance*
   participant_inject_delivery*
   episode_policy?
+  budget_shortage_policy?
   extension_policy
   extension*
 ```
@@ -308,6 +309,9 @@ Rules:
   [DSL-120](../../sdl/sections.md#participant-episode-structure).
   It does not assert observed episode state or history.
   It is a first-class member for every behavior mode (ACT-623).
+- `budget_shortage_policy` selects responses to budget shortages under
+  [SEM-223](../participant-semantics/autonomous-execution.md#shortage-policies).
+  It requires `autonomous_execution` with the V3 profile.
 - Offensive (ACT-609) and defensive (ACT-610) behavior classifications are not
   aggregate fields. They use generic concept bindings against the exact
   behavior specification. SDL parsing rejects the retired

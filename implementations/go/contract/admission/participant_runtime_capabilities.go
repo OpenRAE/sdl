@@ -14,6 +14,9 @@ func (e *Validator) runtimeCapabilities(v any) error {
 	if err := runtimeAutonomy(v); err != nil {
 		return err
 	}
+	if err := shortageOffers(v); err != nil {
+		return err
+	}
 	if err := toolSupport(at(v, "tool_profiles"), array(at(v, "feature_support")), set(at(v, "supported_behavior_features"))); err != nil {
 		return err
 	}
@@ -81,7 +84,7 @@ func runtimeAutonomy(v any) error {
 	if (profiles["participant-autonomous-execution/v2"] || profiles["participant-autonomous-execution/v3"]) && (len(array(at(v, "supported_autonomous_activity_features"))) == 0 || len(array(at(v, "supported_autonomous_random_stream_profiles"))) == 0) {
 		return invalid()
 	}
-	if profiles["participant-autonomous-execution/v3"] && at(v, "resource_budgets") == nil {
+	if profiles["participant-autonomous-execution/v3"] && at(v, fieldResourceBudgets) == nil {
 		return invalid()
 	}
 	return runtimeExecutionBindings(v)
@@ -96,7 +99,7 @@ func runtimeDisabledAutonomy(v any) error {
 			return invalid()
 		}
 	}
-	for _, field := range append(autonomousLimitFields(), "max_execution_services", "max_concurrent_actions", "resource_budgets") {
+	for _, field := range append(autonomousLimitFields(), "max_execution_services", "max_concurrent_actions", fieldResourceBudgets) {
 		if at(v, field) != nil {
 			return invalid()
 		}

@@ -1834,6 +1834,194 @@
       "title": "OrchestratorCapabilitiesModel",
       "type": "object"
     },
+    "ParticipantBudgetShortageOfferModel": {
+      "additionalProperties": false,
+      "description": "Joint support for one complete budget shortage policy.",
+      "properties": {
+        "admission": {
+          "const": "per_dispatch",
+          "title": "Admission",
+          "type": "string"
+        },
+        "clock_address": {
+          "minLength": 1,
+          "title": "Clock Address",
+          "type": "string"
+        },
+        "evidence_contract_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Evidence Contract Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "max_wait_ticks": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Max Wait Ticks",
+          "type": "integer"
+        },
+        "pools": {
+          "items": {
+            "$ref": "#/$defs/ParticipantBudgetShortagePoolModel"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Pools",
+          "type": "array"
+        },
+        "responses": {
+          "items": {
+            "enum": [
+              "refuse",
+              "wait"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Responses",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "const": "participant-budget-shortage/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "span": {
+          "const": "dispatch",
+          "title": "Span",
+          "type": "string"
+        },
+        "triggers": {
+          "items": {
+            "enum": [
+              "on_refusal",
+              "on_exhaustion"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Triggers",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "span",
+        "admission",
+        "pools",
+        "triggers",
+        "responses",
+        "clock_address",
+        "evidence_contract_ids"
+      ],
+      "title": "ParticipantBudgetShortageOfferModel",
+      "type": "object"
+    },
+    "ParticipantBudgetShortagePoolModel": {
+      "additionalProperties": false,
+      "description": "Configured pool in the topology of one joint offer.",
+      "properties": {
+        "meter_profile_ref": {
+          "minLength": 1,
+          "title": "Meter Profile Ref",
+          "type": "string"
+        },
+        "parent": {
+          "$ref": "#/$defs/ParticipantBudgetShortagePoolRefModel"
+        },
+        "pool_ref": {
+          "minLength": 1,
+          "title": "Pool Ref",
+          "type": "string"
+        },
+        "reset": {
+          "enum": [
+            "episode",
+            "time_segment",
+            "run",
+            "reconciled"
+          ],
+          "type": "string",
+          "title": "Reset"
+        },
+        "resource_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "action_rate",
+                "concurrent_actions",
+                "storage_growth",
+                "inference_tokens",
+                "image_generations",
+                "accelerator"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/DomainProfileCoordinateModel"
+            }
+          ],
+          "title": "Resource Kind"
+        }
+      },
+      "required": [
+        "pool_ref",
+        "resource_kind",
+        "meter_profile_ref",
+        "reset"
+      ],
+      "title": "ParticipantBudgetShortagePoolModel",
+      "type": "object"
+    },
+    "ParticipantBudgetShortagePoolRefModel": {
+      "additionalProperties": false,
+      "description": "Identity of one configured pool.",
+      "properties": {
+        "meter_profile_ref": {
+          "minLength": 1,
+          "title": "Meter Profile Ref",
+          "type": "string"
+        },
+        "pool_ref": {
+          "minLength": 1,
+          "title": "Pool Ref",
+          "type": "string"
+        },
+        "resource_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "action_rate",
+                "concurrent_actions",
+                "storage_growth",
+                "inference_tokens",
+                "image_generations",
+                "accelerator"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/DomainProfileCoordinateModel"
+            }
+          ],
+          "title": "Resource Kind"
+        }
+      },
+      "required": [
+        "pool_ref",
+        "resource_kind",
+        "meter_profile_ref"
+      ],
+      "title": "ParticipantBudgetShortagePoolRefModel",
+      "type": "object"
+    },
     "ParticipantControlContextAssetReferenceModel": {
       "additionalProperties": false,
       "properties": {
@@ -2593,6 +2781,15 @@
       "additionalProperties": false,
       "description": "Participant-episode lifecycle capability block (RUN-311).\n\nThis block declares the full ``ParticipantRuntime`` lifecycle surface:\ninitialize, reset, restart, terminate, status, results, and history.\nIt selects the ``FULL_REMOTE_CONTROL_PLANE`` conformance profile.\n\nAPI-405 support dimensions live here because they are backend apparatus\nclaims: which participant roles, behavior features, and interaction\nfeatures this participant runtime can actually realize.",
       "properties": {
+        "budget_shortage_policies": {
+          "items": {
+            "$ref": "#/$defs/ParticipantBudgetShortageOfferModel"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Budget Shortage Policies",
+          "type": "array"
+        },
         "constraints": {
           "additionalProperties": {
             "type": "string"

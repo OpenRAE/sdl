@@ -3,6 +3,7 @@ package contractgen
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"strings"
 	"testing"
@@ -181,5 +182,42 @@ func TestGeneratedDestinationsKeepTheCorpusInternal(t *testing.T) {
 	output[extra] = &fstest.MapFile{Data: []byte("stale")}
 	if err := Check(output, got); err == nil {
 		t.Error("Check(extra corpus piece) = nil, want refusal")
+	}
+}
+
+// A binding over the source-file cap continues in more files with the same declarations.
+func TestGeneratedBindingsStayBelowTheSourceFileCap(t *testing.T) {
+	source := generatorSource()
+	properties, definitions := map[string]any{}, map[string]any{}
+	for i := range 300 {
+		name := fmt.Sprintf("record%03d", i)
+		properties[name] = map[string]any{"$ref": "#/$defs/" + name}
+		definitions[name] = map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{"first": map[string]any{"type": "string"}, name: map[string]any{"type": "string"}}}
+	}
+	schema, err := json.Marshal(map[string]any{"type": "object", "additionalProperties": false, "properties": properties, "$defs": definitions})
+	if err != nil {
+		t.Fatal(err)
+	}
+	source["contracts/schemas/example-v1.json"] = &fstest.MapFile{Data: schema}
+	output, err := Generate(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, declarations := 0, 0
+	for name, data := range output {
+		if !strings.HasPrefix(name, bindingRoot+"example-v1_") {
+			continue
+		}
+		files++
+		declarations += bytes.Count(data, []byte("\ntype "))
+		if lines := bytes.Count(data, []byte("\n")); lines > bindingLineLimit {
+			t.Errorf("%s has %d lines", name, lines)
+		}
+		if !bytes.HasPrefix(data, []byte(generatedHeader)) || !strings.HasSuffix(name, "_generated.go") {
+			t.Errorf("%s is not marked as generated", name)
+		}
+	}
+	if files < 2 || declarations != 601 {
+		t.Fatalf("files=%d declarations=%d", files, declarations)
 	}
 }

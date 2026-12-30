@@ -3,6 +3,7 @@ package processor
 import (
 	"context"
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
@@ -244,3 +245,16 @@ type ParticipantActivityDraw struct {
  Coordinate int64
 }
 func ParticipantActivityInteger(control admission.Fragment, at ParticipantActivityDraw, minimum, maximum json.Number) (json.Number, error)
+
+// BudgetShortageContext holds the trusted records of one budget shortage check.
+type BudgetShortageContext struct {
+	Model RuntimeModel
+	Budget admission.ResourceBudgetContext
+	CandidateID string
+	Trigger string
+	Blockers []string
+	ObservedFailureClass string
+}
+// CheckBudgetShortage checks one budget event against the compiled policy, the
+// budget state and the SEM-211 failure rules.
+func CheckBudgetShortage(validator *admission.Validator, event []byte, limits ingress.Limits, context BudgetShortageContext) error

@@ -59,6 +59,9 @@ type ResourceBudgetUse struct {
 	ParticipantAddress string
 	EpisodeID          string
 	ActionInstanceID   string
+	// Refused states that the consumer observed a refused or delayed dispatch.
+	// Such a dispatch has a participant and an episode but no action.
+	Refused bool
 }
 
 func contextRequired() error {

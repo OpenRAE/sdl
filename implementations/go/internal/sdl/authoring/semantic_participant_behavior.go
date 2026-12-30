@@ -13,6 +13,7 @@ func (m *semanticModel) checkParticipantBehavior(c *semanticCollector) {
 	m.checkAffordanceTools(c)
 	m.checkDeliveries(c)
 	m.checkEpisodePolicies(c)
+	m.checkBudgetShortages(c)
 	m.checkParticipantInteractions(c)
 	m.checkBehaviorAuthority(c)
 	m.checkMixedControl(c)
