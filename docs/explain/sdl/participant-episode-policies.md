@@ -98,6 +98,13 @@ Compilation records these conditions as intent.
 It does not evaluate them or implement their selection rule.
 See the [normative closure rules](../../../specs/sdl/sections.md#participant-episode-structure) for evidence, assertion-role, and time boundaries.
 
+## Relate a budget shortage to truncation
+
+A [budget shortage policy](../../../specs/sdl/sections.md#budget-shortage-policies) can request evaluation of a truncation condition.
+It names the condition and one of its assertions.
+The request does not close the episode.
+Planning refuses a policy that selects this request, because no contract defines its evidence yet.
+
 ## Declare reset intent
 
 The example names `persistent_across_episodes` memory scope, so it claims no reset authority.

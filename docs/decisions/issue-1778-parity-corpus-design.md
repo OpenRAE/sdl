@@ -58,6 +58,7 @@ A recorded report names the digest that the schema had at the time of the record
 `amended-schemas.json` gives the current digest of each such schema that later changed.
 The comparison replaces only these recorded digests, and only in the conformance reports.
 Issue #2280 changed the runtime snapshot schema.
+Issue #1524 changed the runtime snapshot and backend manifest schemas.
 
 Three groups of cases have an approved difference between Python and Go.
 Each case keeps both results and names the decision of the maintainer.

@@ -244,6 +244,11 @@ type dda50c1269e34805e6b9f15 struct {
 
 type dda50c1269e38ae7f3f5fa1 dda50c1269e8124f61ae32c
 
+type dda50c1269e39d4a9666981 struct {
+	Name     Field[string]      "json:\"name,omitzero\""
+	Revision Field[json.Number] "json:\"revision,omitzero\""
+}
+
 type dda50c1269e3b325762c12c dda50c1269edec2ed0851a6
 
 type dda50c1269e3bae1938ad65 dda50c1269ee0847fd91bec
@@ -285,6 +290,8 @@ type dda50c1269e40e348addf7a struct {
 
 type dda50c1269e42557a4a91aa string
 
+type dda50c1269e429573970f79 dda50c1269ef7b441c47662
+
 type dda50c1269e4416f3caedec string
 
 type dda50c1269e4584e85e24d2 dda50c1269ecf017fecea9e
@@ -300,7 +307,7 @@ type dda50c1269e4c467811a140 struct {
 	Protocol    Field[string]          "json:\"protocol,omitzero\""
 }
 
-type dda50c1269e4c4b8b26b3c4 dda50c1269e8d657753f7e7
+type dda50c1269e4c4b8b26b3c4 dda50c1269ea4d58fca5f8f
 
 type dda50c1269e53f4d6e7afac dda50c1269eedf3f05af4ac
 
@@ -469,30 +476,9 @@ type dda50c1269e8c06a8a22a49 struct {
 	SignerId         Field[string]                    "json:\"signer_id,omitzero\""
 }
 
-type dda50c1269e8d657753f7e7 struct {
-	ActionContractRefs            Field[[]string]                   "json:\"action_contract_refs,omitzero\""
-	AuthorityScopeRefs            Field[[]string]                   "json:\"authority_scope_refs,omitzero\""
-	AutonomousExecution           Field[json.RawMessage]            "json:\"autonomous_execution,omitzero\""
-	BackendFeatureSupportRefs     Field[[]string]                   "json:\"backend_feature_support_refs,omitzero\""
-	BehaviorMode                  Field[json.RawMessage]            "json:\"behavior_mode,omitzero\""
-	ControlContext                Field[map[string]json.RawMessage] "json:\"control_context,omitzero\""
-	EpisodePolicy                 Field[json.RawMessage]            "json:\"episode_policy,omitzero\""
-	EvidenceContractRefs          Field[[]string]                   "json:\"evidence_contract_refs,omitzero\""
-	ExtensionPolicy               Field[string]                     "json:\"extension_policy,omitzero\""
-	Extensions                    Field[map[string]json.RawMessage] "json:\"extensions,omitzero\""
-	LifecycleState                Field[dda50c1269e0dddc7463d37]    "json:\"lifecycle_state,omitzero\""
-	MixedControl                  Field[json.RawMessage]            "json:\"mixed_control,omitzero\""
-	ObservationBoundaryRefs       Field[[]string]                   "json:\"observation_boundary_refs,omitzero\""
-	OutcomeInterpretationRuleRefs Field[[]string]                   "json:\"outcome_interpretation_rule_refs,omitzero\""
-	ParticipantInjectDeliveries   Field[map[string]json.RawMessage] "json:\"participant_inject_deliveries,omitzero\""
-	ParticipantRefs               Field[[]string]                   "json:\"participant_refs,omitzero\""
-	ParticipantRoleRefs           Field[[]string]                   "json:\"participant_role_refs,omitzero\""
-	RealizationProfileRef         Field[json.RawMessage]            "json:\"realization_profile_ref,omitzero\""
-	SemanticVersion               Field[string]                     "json:\"semantic_version,omitzero\""
-	ToolAffordances               Field[map[string]json.RawMessage] "json:\"tool_affordances,omitzero\""
-}
-
 type dda50c1269e8e7c50e0bebe dda50c1269ed690eabac9d3
+
+type dda50c1269e8ec2c87a87cc dda50c1269efc4716546d77
 
 type dda50c1269e8efc254e3826 string
 
@@ -529,6 +515,30 @@ type dda50c1269e9b3e5e20b008 dda50c1269ecd4f11eb5613
 type dda50c1269e9e76458c9c86 string
 
 type dda50c1269e9f83b9643ce9 string
+
+type dda50c1269ea4d58fca5f8f struct {
+	ActionContractRefs            Field[[]string]                   "json:\"action_contract_refs,omitzero\""
+	AuthorityScopeRefs            Field[[]string]                   "json:\"authority_scope_refs,omitzero\""
+	AutonomousExecution           Field[json.RawMessage]            "json:\"autonomous_execution,omitzero\""
+	BackendFeatureSupportRefs     Field[[]string]                   "json:\"backend_feature_support_refs,omitzero\""
+	BehaviorMode                  Field[json.RawMessage]            "json:\"behavior_mode,omitzero\""
+	BudgetShortagePolicy          Field[dda50c1269e8ec2c87a87cc]    "json:\"budget_shortage_policy,omitzero\""
+	ControlContext                Field[map[string]json.RawMessage] "json:\"control_context,omitzero\""
+	EpisodePolicy                 Field[json.RawMessage]            "json:\"episode_policy,omitzero\""
+	EvidenceContractRefs          Field[[]string]                   "json:\"evidence_contract_refs,omitzero\""
+	ExtensionPolicy               Field[string]                     "json:\"extension_policy,omitzero\""
+	Extensions                    Field[map[string]json.RawMessage] "json:\"extensions,omitzero\""
+	LifecycleState                Field[dda50c1269e0dddc7463d37]    "json:\"lifecycle_state,omitzero\""
+	MixedControl                  Field[json.RawMessage]            "json:\"mixed_control,omitzero\""
+	ObservationBoundaryRefs       Field[[]string]                   "json:\"observation_boundary_refs,omitzero\""
+	OutcomeInterpretationRuleRefs Field[[]string]                   "json:\"outcome_interpretation_rule_refs,omitzero\""
+	ParticipantInjectDeliveries   Field[map[string]json.RawMessage] "json:\"participant_inject_deliveries,omitzero\""
+	ParticipantRefs               Field[[]string]                   "json:\"participant_refs,omitzero\""
+	ParticipantRoleRefs           Field[[]string]                   "json:\"participant_role_refs,omitzero\""
+	RealizationProfileRef         Field[json.RawMessage]            "json:\"realization_profile_ref,omitzero\""
+	SemanticVersion               Field[string]                     "json:\"semantic_version,omitzero\""
+	ToolAffordances               Field[map[string]json.RawMessage] "json:\"tool_affordances,omitzero\""
+}
 
 type dda50c1269ea5c3b5271565 dda50c1269ef9f670438498
 
@@ -618,6 +628,8 @@ type dda50c1269eafeb89e7b9af string
 type dda50c1269eb2e51d1e69da string
 
 type dda50c1269eb39436d14cc0 string
+
+type dda50c1269eb893135e6870 dda50c1269e39d4a9666981
 
 type dda50c1269eba58db03eb5a struct {
 	Diagnostics        Field[[]string]                "json:\"diagnostics,omitzero\""
@@ -846,6 +858,11 @@ type dda50c1269ef6cffc2bb219 struct {
 	Provenance   Field[string]                  "json:\"provenance,omitzero\""
 }
 
+type dda50c1269ef7b441c47662 struct {
+	Policy Field[dda50c1269eb893135e6870] "json:\"policy,omitzero\""
+	Scope  Field[string]                  "json:\"scope,omitzero\""
+}
+
 type dda50c1269ef81f7c416197 string
 
 type dda50c1269ef828123feb9f struct {
@@ -903,6 +920,13 @@ type dda50c1269efbf7ed7d4e6c struct {
 	SemanticVersion       Field[string]                    "json:\"semantic_version,omitzero\""
 	SourceBindings        Field[[]dda50c1269e49f5a619ad3c] "json:\"source_bindings,omitzero\""
 	TargetBindings        Field[[]dda50c1269e9b3e5e20b008] "json:\"target_bindings,omitzero\""
+}
+
+type dda50c1269efc4716546d77 struct {
+	Default       Field[dda50c1269eb893135e6870]    "json:\"default,omitzero\""
+	Definitions   Field[map[string]json.RawMessage] "json:\"definitions,omitzero\""
+	SchemaVersion Field[string]                     "json:\"schema_version,omitzero\""
+	Scopes        Field[[]dda50c1269e429573970f79]  "json:\"scopes,omitzero\""
 }
 
 type dda50c1269efd1f56ecb7c2 string

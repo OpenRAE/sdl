@@ -216,6 +216,7 @@
       "tool_affordances",
       "participant_inject_deliveries",
       "episode_policy",
+      "budget_shortage_policy",
       "extension_policy",
       "extensions"
     ],

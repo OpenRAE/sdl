@@ -114,6 +114,15 @@ behavior_specifications/*/episode_policy/truncation_conditions/*/assertion_refs 
 behavior_specifications/*/episode_policy/truncation_conditions/*/evidence_requirement_refs evidence_requirements
 behavior_specifications/*/episode_policy/reset_policy/memory_reset_authority_ref named
 behavior_specifications/*/episode_policy/reset_policy/evidence_requirement_refs evidence_requirements
+behavior_specifications/*/budget_shortage_policy/definitions/*/single/*/clock =clocks
+behavior_specifications/*/budget_shortage_policy/definitions/*/single/*/then/assertion_ref assertions
+behavior_specifications/*/budget_shortage_policy/definitions/*/single/*/assertion_ref assertions
+behavior_specifications/*/budget_shortage_policy/definitions/*/sets/*/response/clock =clocks
+behavior_specifications/*/budget_shortage_policy/definitions/*/sets/*/response/then/assertion_ref assertions
+behavior_specifications/*/budget_shortage_policy/definitions/*/sets/*/response/assertion_ref assertions
+behavior_specifications/*/budget_shortage_policy/definitions/*/otherwise/clock =clocks
+behavior_specifications/*/budget_shortage_policy/definitions/*/otherwise/then/assertion_ref assertions
+behavior_specifications/*/budget_shortage_policy/definitions/*/otherwise/assertion_ref assertions
 behavior_specifications/*/tool_affordances/*/tool_ref !tool
 behavior_specifications/*/tool_affordances/*/action_contract_refs action_contracts
 behavior_specifications/*/tool_affordances/*/observation_boundary_refs observation_boundaries

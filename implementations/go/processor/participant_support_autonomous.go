@@ -27,6 +27,7 @@ type autonomousCapabilities struct {
 	RandomStreamProfiles       []string                   `json:"supported_autonomous_random_stream_profiles"`
 	ExecutionBindings          []autonomousExecutionOffer `json:"execution_bindings"`
 	ResourceBudgets            json.RawMessage            `json:"resource_budgets"`
+	BudgetShortagePolicies     []shortageOffer            `json:"budget_shortage_policies"`
 }
 
 type autonomousExecutionOffer struct {
@@ -99,6 +100,7 @@ func autonomousCapabilityGaps(model *runtimeModel, manifest binding.BackendManif
 		return nil, err
 	}
 	gaps = append(gaps, budgets...)
+	gaps = append(gaps, shortageCapabilityGaps(model, caps.BudgetShortagePolicies, policies)...)
 	reset, err := autonomousResetGaps(model, manifest, policies)
 	if err != nil {
 		return nil, err

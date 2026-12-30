@@ -1,0 +1,3 @@
+[
+  "method *github.com/OpenRAE/rae/implementations/go/contract/admission.Validator func (*github.com/OpenRAE/rae/implementations/go/contract/admission.Validator).ResourceBudgetPools(policy []byte, snapshot []byte) (pools map[string]string, err error) selected=func(policy []byte, snapshot []byte) (pools map[string]string, err error)"
+]

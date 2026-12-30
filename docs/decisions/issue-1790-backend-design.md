@@ -243,11 +243,11 @@ The delivery still runs the commit checks and CI.
 
 The verification record is [issue-1790-backend-verification.md](issue-1790-backend-verification.md).
 
-<!-- go-api implementations/go/backend 53cb36a65714f792672fabd97e7f3ce6a6efc700054b7bb63b89f175ba75eab3 -->
+<!-- go-api implementations/go/backend 3a33caa429e8b06a7087c1e5e7c2cb01c76723c7d75c51b347b25b35494322fe -->
 
-<!-- go-api implementations/go/backend/stub beecf717272dd7a38005d78e381a0c72b3743ea1cb7e2ccdaaf566a55db48806 -->
+<!-- go-api implementations/go/backend/stub 670c0c330bec1c5dc2fc776fcc485cc5b6aa63bc77c46ab104bfd7e63b25fbbc -->
 
 `CheckSnapshotResults` checks workflow and evaluation results in a schema-checked snapshot.
 It uses the shared runtime-state rules before the runtime admits a backend result.
 
-<!-- go-api implementations/go/contract/runtime b43804d2a8bb6ff7b2e555812bd0b2581421674a0f779b22292d4e3141251fa9 -->
+<!-- go-api implementations/go/contract/runtime 3d9318fa67356918ad1d042558cf0c19439e676801e617f61a3ad21cba01959e -->

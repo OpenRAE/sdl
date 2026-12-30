@@ -80,6 +80,7 @@ type participantAutonomous struct {
 	ResourceFairness                   participantResourceFairness   `json:"resource_fairness"`
 	TemporalBindings                   []participantTemporalBinding  `json:"temporal_bindings"`
 	InvocationToolBindings             []participantInvocationTool   `json:"invocation_tool_bindings"`
+	BudgetShortagePolicy               *participantShortagePolicy    `json:"budget_shortage_policy,omitempty"`
 }
 
 type participantResourceOwner struct {

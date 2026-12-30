@@ -94,6 +94,7 @@ func definitionRules() map[string]func(any) error {
 		"ParticipantAutonomousExecutionPolicyV3": sdlResourceActivityPolicy,
 		"ParticipantResourceBudgetDimension":     sdlResourceDimension,
 		"ParticipantResourceBudgetPolicy":        sdlResourcePolicy,
+		"ParticipantBudgetShortagePolicy":        sdlBudgetShortagePolicy,
 		"ParticipantSharedTimeBinding":           sdlSharedTimeBinding,
 		"ParticipantTemporalContract":            sdlParticipantTemporal,
 		"ParticipantBackendTimingDisclosure":     sdlTimingDisclosure,

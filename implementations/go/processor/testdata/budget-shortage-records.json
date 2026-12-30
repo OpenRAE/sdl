@@ -1,0 +1,637 @@
+{
+ "event": {
+  "schema_version": "participant-resource-budget-event/v1",
+  "event_id": "dispatch-1:tokens",
+  "budget_id": "tokens",
+  "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens",
+  "policy_address": "participant.autonomous-execution.participant-behavior",
+  "owner_ref": "provision.node.customer-portal.service.http",
+  "pool_ref": "inference-pool",
+  "resource_kind": "inference_tokens",
+  "unit": "tokens",
+  "meter_profile_ref": "tokenizer.example/v1",
+  "operation_id": "dispatch-1",
+  "execution_generation": 3,
+  "requested": 500,
+  "transition": "reject",
+  "disposition": "rejected",
+  "predecessor_event_ref": "initial:participant.autonomous-execution.participant-behavior.resource-budget-state.tokens",
+  "evidence_refs": [
+   "evidence.meter"
+  ]
+ },
+ "policy": {
+  "schema_version": "participant-resource-budget-policy/v1",
+  "policy_id": "green-shared-capacity",
+  "policy_address": "participant.autonomous-execution.participant-behavior",
+  "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "owners": [
+   {
+    "owner_id": "green",
+    "kind": "participant",
+    "owner_ref": "participant.behavior.participant-agent"
+   },
+   {
+    "owner_id": "range-a",
+    "kind": "deployment_tenant",
+    "owner_ref": "deployment.tenant.range-a"
+   },
+   {
+    "owner_id": "inference",
+    "kind": "shared_service",
+    "owner_ref": "provision.node.customer-portal.service.http"
+   },
+   {
+    "owner_id": "fleet",
+    "kind": "fleet",
+    "owner_ref": "fleet.primary"
+   }
+  ],
+  "demands": [
+   {
+    "budget_id": "accelerator",
+    "limit": 60000,
+    "owner": {
+     "kind": "fleet",
+     "owner_id": "fleet",
+     "owner_ref": "fleet.primary"
+    },
+    "pool_ref": "accelerator-pool",
+    "quantity": {
+     "accounting_mode": "lease",
+     "amount": 1000,
+     "meter_profile_ref": "raes.accelerator-class.generic/v1",
+     "resource_kind": "accelerator",
+     "unit": "accelerator_milliseconds"
+    },
+    "reservation": 1000,
+    "reset": "reconciled"
+   },
+   {
+    "budget_id": "concurrency",
+    "limit": 1,
+    "owner": {
+     "kind": "participant",
+     "owner_id": "green",
+     "owner_ref": "participant.behavior.participant-agent"
+    },
+    "pool_ref": "participant-pool",
+    "quantity": {
+     "accounting_mode": "reservable_gauge",
+     "amount": 1,
+     "meter_profile_ref": "raes.concurrent-action/v1",
+     "resource_kind": "concurrent_actions",
+     "unit": "actions"
+    },
+    "reservation": 1,
+    "reset": "reconciled"
+   },
+   {
+    "budget_id": "fleet-actions",
+    "limit": 2400,
+    "owner": {
+     "kind": "fleet",
+     "owner_id": "fleet",
+     "owner_ref": "fleet.primary"
+    },
+    "pool_ref": "fleet-pool",
+    "quantity": {
+     "accounting_mode": "windowed_counter",
+     "amount": 1,
+     "meter_profile_ref": "raes.action-attempt/v1",
+     "resource_kind": "action_rate",
+     "unit": "actions"
+    },
+    "reservation": 1,
+    "reset": "run",
+    "window_ticks": 100
+   },
+   {
+    "budget_id": "images",
+    "limit": 20,
+    "owner": {
+     "kind": "shared_service",
+     "owner_id": "inference",
+     "owner_ref": "provision.node.customer-portal.service.http"
+    },
+    "pool_ref": "inference-pool",
+    "quantity": {
+     "accounting_mode": "cumulative_counter",
+     "amount": 1,
+     "meter_profile_ref": "raes.image-generation/v1",
+     "resource_kind": "image_generations",
+     "unit": "images"
+    },
+    "reservation": 1,
+    "reset": "run"
+   },
+   {
+    "budget_id": "packets",
+    "limit": 12,
+    "owner": {
+     "kind": "participant",
+     "owner_id": "green",
+     "owner_ref": "participant.behavior.participant-agent"
+    },
+    "pool_ref": "packet-pool",
+    "quantity": {
+     "accounting_mode": "cumulative_counter",
+     "amount": 2,
+     "meter_profile_ref": "urn:example:packet-meter:1",
+     "resource_kind": {
+      "namespace": "com.example.private",
+      "authority": "urn:example:profiles",
+      "profile_id": "packet-counter",
+      "revision": "1.0.0",
+      "definition_digest": "sha256:0992f3543a26f9ee724c5b8c657ed9839b87db7b139515ad17538073452fbedc"
+     },
+     "unit": "packets"
+    },
+    "reservation": 2,
+    "reset": "run"
+   },
+   {
+    "budget_id": "participant-actions",
+    "limit": 24,
+    "owner": {
+     "kind": "participant",
+     "owner_id": "green",
+     "owner_ref": "participant.behavior.participant-agent"
+    },
+    "pool_ref": "participant-pool",
+    "quantity": {
+     "accounting_mode": "windowed_counter",
+     "amount": 1,
+     "meter_profile_ref": "raes.action-attempt/v1",
+     "resource_kind": "action_rate",
+     "unit": "actions"
+    },
+    "reservation": 1,
+    "reset": "time_segment",
+    "window_ticks": 100,
+    "parent_budget_ref": "range-actions"
+   },
+   {
+    "budget_id": "range-actions",
+    "limit": 240,
+    "owner": {
+     "kind": "deployment_tenant",
+     "owner_id": "range-a",
+     "owner_ref": "deployment.tenant.range-a"
+    },
+    "pool_ref": "range-pool",
+    "quantity": {
+     "accounting_mode": "windowed_counter",
+     "amount": 1,
+     "meter_profile_ref": "raes.action-attempt/v1",
+     "resource_kind": "action_rate",
+     "unit": "actions"
+    },
+    "reservation": 1,
+    "reset": "run",
+    "window_ticks": 100,
+    "parent_budget_ref": "fleet-actions"
+   },
+   {
+    "budget_id": "storage",
+    "limit": 1048576,
+    "owner": {
+     "kind": "deployment_tenant",
+     "owner_id": "range-a",
+     "owner_ref": "deployment.tenant.range-a"
+    },
+    "pool_ref": "range-pool",
+    "quantity": {
+     "accounting_mode": "growth_counter",
+     "amount": 4096,
+     "meter_profile_ref": "raes.logical-byte/v1",
+     "resource_kind": "storage_growth",
+     "unit": "bytes"
+    },
+    "reservation": 4096,
+    "reset": "reconciled"
+   },
+   {
+    "budget_id": "tokens",
+    "limit": 20000,
+    "owner": {
+     "kind": "shared_service",
+     "owner_id": "inference",
+     "owner_ref": "provision.node.customer-portal.service.http"
+    },
+    "pool_ref": "inference-pool",
+    "quantity": {
+     "accounting_mode": "windowed_counter",
+     "amount": 500,
+     "meter_profile_ref": "tokenizer.example/v1",
+     "resource_kind": "inference_tokens",
+     "unit": "tokens"
+    },
+    "reservation": 500,
+    "reset": "time_segment",
+    "window_ticks": 100
+   }
+  ],
+  "fairness": {
+   "policy": "weighted_fair",
+   "priority_class": "background",
+   "weight": 1,
+   "protected": false,
+   "borrowing": "lendable_only",
+   "reclaim": "yield",
+   "max_queue_ticks": 20,
+   "starvation_bound_ticks": 100
+  }
+ },
+ "snapshot": {
+  "schema_version": "runtime-snapshot/v1",
+  "participant_resource_budget_states": {
+   "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens": {
+    "state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens",
+    "budget_id": "tokens",
+    "policy_address": "participant.autonomous-execution.participant-behavior",
+    "owner_kind": "shared_service",
+    "owner_ref": "provision.node.customer-portal.service.http",
+    "pool_ref": "inference-pool",
+    "resource_kind": "inference_tokens",
+    "unit": "tokens",
+    "accounting_mode": "windowed_counter",
+    "meter_profile_ref": "tokenizer.example/v1",
+    "reset": "time_segment",
+    "generation": 3,
+    "limit": 20000,
+    "configured_capacity": 20000,
+    "reserved": 0,
+    "current_use": 0,
+    "cumulative_use": 19800,
+    "throttled": 0,
+    "rejected": 0,
+    "reconciliation_status": "reconciled",
+    "last_event_ref": "initial:participant.autonomous-execution.participant-behavior.resource-budget-state.tokens"
+   },
+   "participant.autonomous-execution.participant-behavior.resource-budget-state.images": {
+    "state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.images",
+    "budget_id": "images",
+    "policy_address": "participant.autonomous-execution.participant-behavior",
+    "owner_kind": "shared_service",
+    "owner_ref": "provision.node.customer-portal.service.http",
+    "pool_ref": "inference-pool",
+    "resource_kind": "image_generations",
+    "unit": "images",
+    "accounting_mode": "cumulative_counter",
+    "meter_profile_ref": "raes.image-generation/v1",
+    "reset": "run",
+    "generation": 3,
+    "limit": 20,
+    "configured_capacity": 20,
+    "reserved": 0,
+    "current_use": 0,
+    "cumulative_use": 5,
+    "throttled": 0,
+    "rejected": 0,
+    "reconciliation_status": "reconciled",
+    "last_event_ref": "initial:participant.autonomous-execution.participant-behavior.resource-budget-state.images"
+   },
+   "participant.autonomous-execution.participant-behavior.resource-budget-state.accelerator": {
+    "state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.accelerator",
+    "budget_id": "accelerator",
+    "policy_address": "participant.autonomous-execution.participant-behavior",
+    "owner_kind": "fleet",
+    "owner_ref": "fleet.primary",
+    "pool_ref": "accelerator-pool",
+    "resource_kind": "accelerator",
+    "unit": "accelerator_milliseconds",
+    "accounting_mode": "lease",
+    "meter_profile_ref": "raes.accelerator-class.generic/v1",
+    "reset": "reconciled",
+    "generation": 3,
+    "limit": 60000,
+    "configured_capacity": 60000,
+    "reserved": 0,
+    "current_use": 0,
+    "cumulative_use": 0,
+    "throttled": 0,
+    "rejected": 0,
+    "reconciliation_status": "reconciled",
+    "last_event_ref": "initial:participant.autonomous-execution.participant-behavior.resource-budget-state.accelerator"
+   },
+   "participant.autonomous-execution.participant-behavior.resource-budget-state.concurrency": {
+    "state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.concurrency",
+    "budget_id": "concurrency",
+    "policy_address": "participant.autonomous-execution.participant-behavior",
+    "owner_kind": "participant",
+    "owner_ref": "participant.behavior.participant-agent",
+    "pool_ref": "participant-pool",
+    "resource_kind": "concurrent_actions",
+    "unit": "actions",
+    "accounting_mode": "reservable_gauge",
+    "meter_profile_ref": "raes.concurrent-action/v1",
+    "reset": "reconciled",
+    "generation": 3,
+    "limit": 1,
+    "configured_capacity": 1,
+    "reserved": 0,
+    "current_use": 0,
+    "cumulative_use": 0,
+    "throttled": 0,
+    "rejected": 0,
+    "reconciliation_status": "reconciled",
+    "last_event_ref": "initial:participant.autonomous-execution.participant-behavior.resource-budget-state.concurrency"
+   }
+  },
+  "participant_resource_pool_states": {
+   "participant-resource-pool:sha256:baf83402449b818ce1da329de2101c5635b834252031a7fbad840901ce4209ab": {
+    "pool_state_ref": "participant-resource-pool:sha256:baf83402449b818ce1da329de2101c5635b834252031a7fbad840901ce4209ab",
+    "pool_ref": "inference-pool",
+    "owner_kind": "shared_service",
+    "owner_ref": "provision.node.customer-portal.service.http",
+    "resource_kind": "inference_tokens",
+    "unit": "tokens",
+    "accounting_mode": "windowed_counter",
+    "meter_profile_ref": "tokenizer.example/v1",
+    "capacity": 20000,
+    "protected_capacity": 0,
+    "fairness_policy": "weighted_fair",
+    "priority_classes": [
+     "background"
+    ],
+    "borrowing": "lendable_only",
+    "reclaim": "yield",
+    "max_queue_ticks": 20,
+    "starvation_bound_ticks": 100,
+    "allocations": {
+     "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens": {
+      "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens",
+      "policy_address": "participant.autonomous-execution.participant-behavior",
+      "budget_id": "tokens",
+      "generation": 3,
+      "priority_class": "background",
+      "weight": 1,
+      "protected": false,
+      "borrowing": "lendable_only",
+      "reclaim": "yield",
+      "max_queue_ticks": 20,
+      "starvation_bound_ticks": 100,
+      "reserved": 0,
+      "current_use": 0,
+      "cumulative_use": 19800
+     }
+    }
+   },
+   "participant-resource-pool:sha256:7bea764ef72eeb7b343a902e0bbc071e0fe8d43ee0cac0f9174d4d3da03c7515": {
+    "pool_state_ref": "participant-resource-pool:sha256:7bea764ef72eeb7b343a902e0bbc071e0fe8d43ee0cac0f9174d4d3da03c7515",
+    "pool_ref": "inference-pool",
+    "owner_kind": "shared_service",
+    "owner_ref": "provision.node.customer-portal.service.http",
+    "resource_kind": "image_generations",
+    "unit": "images",
+    "accounting_mode": "cumulative_counter",
+    "meter_profile_ref": "raes.image-generation/v1",
+    "capacity": 20,
+    "protected_capacity": 0,
+    "fairness_policy": "weighted_fair",
+    "priority_classes": [
+     "background"
+    ],
+    "borrowing": "lendable_only",
+    "reclaim": "yield",
+    "max_queue_ticks": 20,
+    "starvation_bound_ticks": 100,
+    "allocations": {
+     "participant.autonomous-execution.participant-behavior.resource-budget-state.images": {
+      "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.images",
+      "policy_address": "participant.autonomous-execution.participant-behavior",
+      "budget_id": "images",
+      "generation": 3,
+      "priority_class": "background",
+      "weight": 1,
+      "protected": false,
+      "borrowing": "lendable_only",
+      "reclaim": "yield",
+      "max_queue_ticks": 20,
+      "starvation_bound_ticks": 100,
+      "reserved": 0,
+      "current_use": 0,
+      "cumulative_use": 5
+     }
+    }
+   },
+   "participant-resource-pool:sha256:44249a23e90a3b2d13426f3685d0d57b948df2d5bd215a977df13519c39c7f57": {
+    "pool_state_ref": "participant-resource-pool:sha256:44249a23e90a3b2d13426f3685d0d57b948df2d5bd215a977df13519c39c7f57",
+    "pool_ref": "accelerator-pool",
+    "owner_kind": "fleet",
+    "owner_ref": "fleet.primary",
+    "resource_kind": "accelerator",
+    "unit": "accelerator_milliseconds",
+    "accounting_mode": "lease",
+    "meter_profile_ref": "raes.accelerator-class.generic/v1",
+    "capacity": 60000,
+    "protected_capacity": 0,
+    "fairness_policy": "weighted_fair",
+    "priority_classes": [
+     "background"
+    ],
+    "borrowing": "lendable_only",
+    "reclaim": "yield",
+    "max_queue_ticks": 20,
+    "starvation_bound_ticks": 100,
+    "allocations": {
+     "participant.autonomous-execution.participant-behavior.resource-budget-state.accelerator": {
+      "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.accelerator",
+      "policy_address": "participant.autonomous-execution.participant-behavior",
+      "budget_id": "accelerator",
+      "generation": 3,
+      "priority_class": "background",
+      "weight": 1,
+      "protected": false,
+      "borrowing": "lendable_only",
+      "reclaim": "yield",
+      "max_queue_ticks": 20,
+      "starvation_bound_ticks": 100,
+      "reserved": 0,
+      "current_use": 0,
+      "cumulative_use": 0
+     }
+    }
+   },
+   "participant-resource-pool:sha256:203396f09e7a1a8d7acd701b26c43c5cf0b3ecaa1dd6bfcd6d04536c4eac24f6": {
+    "pool_state_ref": "participant-resource-pool:sha256:203396f09e7a1a8d7acd701b26c43c5cf0b3ecaa1dd6bfcd6d04536c4eac24f6",
+    "pool_ref": "participant-pool",
+    "owner_kind": "participant",
+    "owner_ref": "participant.behavior.participant-agent",
+    "resource_kind": "concurrent_actions",
+    "unit": "actions",
+    "accounting_mode": "reservable_gauge",
+    "meter_profile_ref": "raes.concurrent-action/v1",
+    "capacity": 1,
+    "protected_capacity": 0,
+    "fairness_policy": "weighted_fair",
+    "priority_classes": [
+     "background"
+    ],
+    "borrowing": "lendable_only",
+    "reclaim": "yield",
+    "max_queue_ticks": 20,
+    "starvation_bound_ticks": 100,
+    "allocations": {
+     "participant.autonomous-execution.participant-behavior.resource-budget-state.concurrency": {
+      "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.concurrency",
+      "policy_address": "participant.autonomous-execution.participant-behavior",
+      "budget_id": "concurrency",
+      "generation": 3,
+      "priority_class": "background",
+      "weight": 1,
+      "protected": false,
+      "borrowing": "lendable_only",
+      "reclaim": "yield",
+      "max_queue_ticks": 20,
+      "starvation_bound_ticks": 100,
+      "reserved": 0,
+      "current_use": 0,
+      "cumulative_use": 0
+     }
+    }
+   }
+  },
+  "participant_behavior_history": {},
+  "participant_episode_history": {
+   "participant.behavior.participant-agent": [
+    {
+     "event_type": "episode_initialized",
+     "control_action": "initialize",
+     "episode_id": "episode-1",
+     "participant_address": "participant.behavior.participant-agent",
+     "sequence_number": 0,
+     "timestamp": "2026-04-11T10:00:00Z"
+    },
+    {
+     "event_type": "episode_reset",
+     "control_action": "reset",
+     "episode_id": "episode-2",
+     "participant_address": "participant.behavior.participant-agent",
+     "sequence_number": 1,
+     "timestamp": "2026-04-11T10:00:00Z"
+    }
+   ]
+  }
+ },
+ "action": [
+  {
+   "event_type": "action_attempted",
+   "timestamp": "2026-04-11T10:01:00Z",
+   "participant_address": "participant.behavior.participant-agent",
+   "episode_id": "episode-2",
+   "action_instance_id": "probe-1",
+   "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+   "lifecycle_phase": "execution_attempt",
+   "phase_realization": "runtime_mediated",
+   "operation_ref": "dispatch-1",
+   "operation_state": "completed",
+   "actor_provenance": "agent"
+  },
+  {
+   "event_type": "state_transition_recorded",
+   "timestamp": "2026-04-11T10:01:00Z",
+   "participant_address": "participant.behavior.participant-agent",
+   "episode_id": "episode-2",
+   "action_instance_id": "probe-1",
+   "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+   "lifecycle_phase": "state_update_commit",
+   "phase_realization": "runtime_mediated",
+   "state_transition_kind": "probe",
+   "post_state_digest": "state"
+  },
+  {
+   "event_type": "observation_emitted",
+   "timestamp": "2026-04-11T10:01:00Z",
+   "participant_address": "participant.behavior.participant-agent",
+   "episode_id": "episode-2",
+   "action_instance_id": "probe-1",
+   "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+   "lifecycle_phase": "observation_emission",
+   "phase_realization": "runtime_mediated",
+   "observation_boundary_address": "participant.observation-boundary.participant-view",
+   "observation_status": "terminal",
+   "post_state_digest": "state",
+   "action_result": {
+    "status": "succeeded",
+    "participant_address": "participant.behavior.participant-agent",
+    "episode_id": "episode-2",
+    "action_instance_id": "probe-1",
+    "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+    "observation_point": "probe-1:after",
+    "preconditions": [
+     {
+      "precondition_id": "participant-authorized",
+      "precondition_class": "authority",
+      "status": "satisfied",
+      "participant_address": "participant.behavior.participant-agent",
+      "episode_id": "episode-2",
+      "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+      "observation_point": "probe-1:before"
+     },
+     {
+      "precondition_id": "portal-present",
+      "precondition_class": "target",
+      "status": "satisfied",
+      "participant_address": "participant.behavior.participant-agent",
+      "episode_id": "episode-2",
+      "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+      "observation_point": "probe-1:before"
+     },
+     {
+      "precondition_id": "runtime-binding-available",
+      "precondition_class": "realization",
+      "status": "satisfied",
+      "participant_address": "participant.behavior.participant-agent",
+      "episode_id": "episode-2",
+      "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+      "observation_point": "probe-1:before"
+     },
+     {
+      "precondition_id": "wazuh-evidence-surface-available",
+      "precondition_class": "capability",
+      "status": "satisfied",
+      "participant_address": "participant.behavior.participant-agent",
+      "episode_id": "episode-2",
+      "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+      "observation_point": "probe-1:before"
+     },
+     {
+      "precondition_id": "policy-provenance-surface-available",
+      "precondition_class": "realization",
+      "status": "satisfied",
+      "participant_address": "participant.behavior.participant-agent",
+      "episode_id": "episode-2",
+      "action_contract_address": "participant.action-contract.probe-customer-portal-login",
+      "observation_point": "probe-1:before"
+     }
+    ],
+    "effects": [
+     {
+      "effect_id": "terminal-observation-emitted",
+      "effect_class": "observation_effect",
+      "description": "The runtime emits an observation.",
+      "evidence_refs": [
+       "content.participant-observation"
+      ]
+     }
+    ],
+    "resource_measurements": [
+     {
+      "budget_state_ref": "participant.autonomous-execution.participant-behavior.resource-budget-state.tokens",
+      "operation_id": "dispatch-1",
+      "execution_generation": 3,
+      "resource_kind": "inference_tokens",
+      "unit": "tokens",
+      "meter_profile_ref": "tokenizer.example/v1",
+      "measured": 200,
+      "evidence_refs": [
+       "evidence.meter"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

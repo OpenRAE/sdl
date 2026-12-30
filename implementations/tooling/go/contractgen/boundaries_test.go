@@ -36,11 +36,11 @@ func TestGeneratorTransportTypeIdentity(t *testing.T) {
 			}
 			source := generatorSource()
 			source["contracts/schemas/example-v1.json"] = &fstest.MapFile{Data: []byte(schema)}
-			generated, _, err := generateBinding(source, publication{ID: "example-v1", SchemaPath: "contracts/schemas/example-v1.json"})
+			files, _, err := generateBinding(source, publication{ID: "example-v1", SchemaPath: "contracts/schemas/example-v1.json"})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(generated), c.want) {
+			if generated := string(bytes.Join(files, nil)); !strings.Contains(generated, c.want) {
 				t.Fatalf("generated transport lost type identity %q:\n%s", c.want, generated)
 			}
 		})

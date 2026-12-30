@@ -22,6 +22,7 @@ type ResourceBudgetContext interface {
 
 type ResourceBudgetUse struct {
     OperationID, ParticipantAddress, EpisodeID, ActionInstanceID string
+    Refused bool
 }
 ```
 
@@ -32,6 +33,11 @@ The operation is mandatory.
 Participant use requires the participant address, episode ID and action instance ID together.
 An operation without participant use omits all three.
 That result establishes only the budget owner.
+
+`Refused` states that the consumer observed a refused or delayed dispatch.
+Such a use has a participant address and an episode ID, but no action instance ID.
+It accepts only a `reject` or `throttle` event without measured use, and the snapshot must have no action for the operation.
+Without this observation, participant use needs an action.
 
 The validator reports missing evidence when the snapshot binds that operation to an action.
 It also does so when a participant owns the budget, unless the event is a reconciliation.

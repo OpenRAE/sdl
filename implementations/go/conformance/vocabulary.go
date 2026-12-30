@@ -6,6 +6,7 @@ const (
 	contractRuntimeSnapshot        = "runtime-snapshot-v1"
 	contractMixedComposition       = "mixed-participant-composition-profile-v1"
 	contractControlContextAsset    = "participant-control-context-asset-v1"
+	contractResourceBudgetEvent    = "participant-resource-budget-event-v1"
 	contractControlEvaluationV1    = "participant-control-evaluation-v1"
 	contractControlEvaluationV2    = "participant-control-evaluation-v2"
 	contractFlowControlRelation    = "participant-flow-control-relation-v1"

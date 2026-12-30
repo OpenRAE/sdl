@@ -1,0 +1,91 @@
+{
+  "schema_version": "participant-budget-shortage/v1",
+  "span": "dispatch",
+  "admission": "per_dispatch",
+  "pools": [
+    {
+      "pool_ref": "accelerator-pool",
+      "resource_kind": "accelerator",
+      "meter_profile_ref": "raes.accelerator-class.generic/v1",
+      "reset": "reconciled"
+    },
+    {
+      "pool_ref": "participant-pool",
+      "resource_kind": "concurrent_actions",
+      "meter_profile_ref": "raes.concurrent-action/v1",
+      "reset": "reconciled"
+    },
+    {
+      "pool_ref": "fleet-pool",
+      "resource_kind": "action_rate",
+      "meter_profile_ref": "raes.action-attempt/v1",
+      "reset": "run"
+    },
+    {
+      "pool_ref": "inference-pool",
+      "resource_kind": "image_generations",
+      "meter_profile_ref": "raes.image-generation/v1",
+      "reset": "run"
+    },
+    {
+      "pool_ref": "packet-pool",
+      "resource_kind": {
+        "namespace": "com.example.private",
+        "authority": "urn:example:profiles",
+        "profile_id": "packet-counter",
+        "revision": "1.0.0",
+        "definition_digest": "sha256:0992f3543a26f9ee724c5b8c657ed9839b87db7b139515ad17538073452fbedc"
+      },
+      "meter_profile_ref": "urn:example:packet-meter:1",
+      "reset": "run"
+    },
+    {
+      "pool_ref": "participant-pool",
+      "resource_kind": "action_rate",
+      "meter_profile_ref": "raes.action-attempt/v1",
+      "reset": "time_segment",
+      "parent": {
+        "pool_ref": "range-pool",
+        "resource_kind": "action_rate",
+        "meter_profile_ref": "raes.action-attempt/v1"
+      }
+    },
+    {
+      "pool_ref": "range-pool",
+      "resource_kind": "action_rate",
+      "meter_profile_ref": "raes.action-attempt/v1",
+      "reset": "run",
+      "parent": {
+        "pool_ref": "fleet-pool",
+        "resource_kind": "action_rate",
+        "meter_profile_ref": "raes.action-attempt/v1"
+      }
+    },
+    {
+      "pool_ref": "range-pool",
+      "resource_kind": "storage_growth",
+      "meter_profile_ref": "raes.logical-byte/v1",
+      "reset": "reconciled"
+    },
+    {
+      "pool_ref": "inference-pool",
+      "resource_kind": "inference_tokens",
+      "meter_profile_ref": "tokenizer.example/v1",
+      "reset": "time_segment"
+    }
+  ],
+  "triggers": [
+    "on_refusal",
+    "on_exhaustion"
+  ],
+  "responses": [
+    "refuse",
+    "wait"
+  ],
+  "clock_address": "time.clock.scenario-clock",
+  "max_wait_ticks": 20,
+  "evidence_contract_ids": [
+    "participant-behavior-history-event-stream-v1",
+    "participant-resource-budget-event-v1"
+  ]
+}

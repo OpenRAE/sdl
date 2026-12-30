@@ -22,6 +22,9 @@ func (a *resourceAttribution) participantUse() error {
 	if a.use == selected {
 		return a.ownerUse(len(actions))
 	}
+	if a.use.Refused {
+		return a.refusedUse(len(actions))
+	}
 	if a.use.ParticipantAddress == "" || a.use.EpisodeID == "" || a.use.ActionInstanceID == "" || len(actions) != 1 {
 		return contextRequired()
 	}

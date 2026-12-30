@@ -57,8 +57,11 @@ func resourceState(v any) error {
 }
 
 func resourceEvent(v any) error {
-	disposition := map[string]string{"reserve": "reserved", "commit": "committed", transitionRelease: "released", "throttle": "throttled", "reject": termRejected, termReconcile: resetReconciled}[stringAt(v, "transition")]
-	return require(stringAt(v, "budget_state_ref") == resourceStateReference(v) && stringAt(v, "disposition") == disposition && (stringAt(v, "transition") != "commit" || at(v, "measured") != nil) && fieldsUnique(v, "evidence_refs", fieldClearedEventRefs) && resourceClearing(v))
+	disposition := map[string]string{"reserve": "reserved", "commit": "committed", transitionRelease: "released", transitionThrottle: "throttled", transitionReject: termRejected, termReconcile: resetReconciled}[stringAt(v, "transition")]
+	if stringAt(v, "budget_state_ref") != resourceStateReference(v) || stringAt(v, "disposition") != disposition || stringAt(v, "transition") == transitionCommit && at(v, fieldMeasured) == nil || !fieldsUnique(v, "evidence_refs", fieldClearedEventRefs) || !resourceClearing(v) {
+		return invalid()
+	}
+	return resourceShortage(v)
 }
 
 // resourceClearing permits cleared events only in a reconciliation that has

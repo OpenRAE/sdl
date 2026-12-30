@@ -1,0 +1,9 @@
+{
+ "reference": "docs/decisions/issue-1524-budget-shortage-design.md, for rules without a Python reference model",
+ "cases": [
+  {"model":"ParticipantBudgetShortagePolicy","contract":"sdl-authoring-input-v1","name":"default","valid":true,"document":{"schema_version":"participant-budget-shortage/v1","definitions":{"stop":{"revision":1,"span":"dispatch","admission":"per_dispatch","trigger":"on_refusal","otherwise":"refuse"}},"default":{"name":"stop","revision":1}}},
+  {"model":"ParticipantBudgetShortagePolicy","contract":"sdl-authoring-input-v1","name":"scopes","valid":true,"document":{"schema_version":"participant-budget-shortage/v1","definitions":{"stop":{"revision":1,"span":"dispatch","admission":"per_dispatch","trigger":"on_refusal","otherwise":"refuse"}},"scopes":[{"scope":"/autonomous_execution","policy":{"name":"stop","revision":1}}]}},
+  {"model":"ParticipantBudgetShortagePolicy","contract":"sdl-authoring-input-v1","name":"no-selection","valid":false,"document":{"schema_version":"participant-budget-shortage/v1","definitions":{"stop":{"revision":1,"span":"dispatch","admission":"per_dispatch","trigger":"on_refusal","otherwise":"refuse"}}}},
+  {"model":"ParticipantBudgetShortagePolicy","contract":"sdl-authoring-input-v1","name":"empty-scopes","valid":false,"document":{"schema_version":"participant-budget-shortage/v1","definitions":{"stop":{"revision":1,"span":"dispatch","admission":"per_dispatch","trigger":"on_refusal","otherwise":"refuse"}},"scopes":[]}}
+ ]
+}

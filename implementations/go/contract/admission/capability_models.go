@@ -6,6 +6,8 @@ func (e *Validator) capabilityModel(name string, v any) (bool, error) {
 		return true, resourceCapabilities(v)
 	case "ParticipantRuntimeCapabilitiesModel":
 		return true, e.runtimeCapabilities(v)
+	case "ParticipantBudgetShortageOfferModel":
+		return true, shortageOffer(v)
 	case "ProcessorCapabilitiesV2Model":
 		return true, require(declaredManifestContracts(at(v, "supported_sdl_versions"), "sdl"))
 	case "ProcessorParticipantToolsModel":

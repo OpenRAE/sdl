@@ -6,25 +6,39 @@ import "encoding/json"
 
 // ParticipantResourceBudgetEventV1 is the transport representation of participant-resource-budget-event-v1.
 type ParticipantResourceBudgetEventV1 struct {
-	BudgetId            Field[string]          "json:\"budget_id,omitzero\""
-	BudgetStateRef      Field[string]          "json:\"budget_state_ref,omitzero\""
-	ClearedEventRefs    Field[[]string]        "json:\"cleared_event_refs,omitzero\""
-	Disposition         Field[string]          "json:\"disposition,omitzero\""
-	EventId             Field[string]          "json:\"event_id,omitzero\""
-	EvidenceRefs        Field[[]string]        "json:\"evidence_refs,omitzero\""
-	ExecutionGeneration Field[json.Number]     "json:\"execution_generation,omitzero\""
-	Measured            Field[json.RawMessage] "json:\"measured,omitzero\""
-	MeterProfileRef     Field[string]          "json:\"meter_profile_ref,omitzero\""
-	OperationId         Field[string]          "json:\"operation_id,omitzero\""
-	OwnerRef            Field[string]          "json:\"owner_ref,omitzero\""
-	PolicyAddress       Field[string]          "json:\"policy_address,omitzero\""
-	PoolRef             Field[string]          "json:\"pool_ref,omitzero\""
-	PredecessorEventRef Field[json.RawMessage] "json:\"predecessor_event_ref,omitzero\""
-	Requested           Field[json.Number]     "json:\"requested,omitzero\""
-	ResourceKind        Field[json.RawMessage] "json:\"resource_kind,omitzero\""
-	SchemaVersion       Field[string]          "json:\"schema_version,omitzero\""
-	Transition          Field[string]          "json:\"transition,omitzero\""
-	Unit                Field[string]          "json:\"unit,omitzero\""
+	BudgetId            Field[string]                  "json:\"budget_id,omitzero\""
+	BudgetStateRef      Field[string]                  "json:\"budget_state_ref,omitzero\""
+	ClearedEventRefs    Field[[]string]                "json:\"cleared_event_refs,omitzero\""
+	Disposition         Field[string]                  "json:\"disposition,omitzero\""
+	EventId             Field[string]                  "json:\"event_id,omitzero\""
+	EvidenceRefs        Field[[]string]                "json:\"evidence_refs,omitzero\""
+	ExecutionGeneration Field[json.Number]             "json:\"execution_generation,omitzero\""
+	Measured            Field[json.RawMessage]         "json:\"measured,omitzero\""
+	MeterProfileRef     Field[string]                  "json:\"meter_profile_ref,omitzero\""
+	OperationId         Field[string]                  "json:\"operation_id,omitzero\""
+	OwnerRef            Field[string]                  "json:\"owner_ref,omitzero\""
+	PolicyAddress       Field[string]                  "json:\"policy_address,omitzero\""
+	PoolRef             Field[string]                  "json:\"pool_ref,omitzero\""
+	PredecessorEventRef Field[json.RawMessage]         "json:\"predecessor_event_ref,omitzero\""
+	Requested           Field[json.Number]             "json:\"requested,omitzero\""
+	ResourceKind        Field[json.RawMessage]         "json:\"resource_kind,omitzero\""
+	SchemaVersion       Field[string]                  "json:\"schema_version,omitzero\""
+	Shortage            Field[d3ec1f066e50107cd671b3b] "json:\"shortage,omitzero\""
+	Transition          Field[string]                  "json:\"transition,omitzero\""
+	Unit                Field[string]                  "json:\"unit,omitzero\""
+}
+
+type d3ec1f066e50107cd671b3b d3ec1f066e59e59c76d66b7
+
+type d3ec1f066e59e59c76d66b7 struct {
+	Blockers      Field[[]string]        "json:\"blockers,omitzero\""
+	CandidateId   Field[string]          "json:\"candidate_id,omitzero\""
+	Name          Field[string]          "json:\"name,omitzero\""
+	PolicyDigest  Field[string]          "json:\"policy_digest,omitzero\""
+	Response      Field[json.RawMessage] "json:\"response,omitzero\""
+	Revision      Field[json.Number]     "json:\"revision,omitzero\""
+	SchemaVersion Field[string]          "json:\"schema_version,omitzero\""
+	Trigger       Field[string]          "json:\"trigger,omitzero\""
 }
 
 var _ json.RawMessage

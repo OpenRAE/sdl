@@ -29,16 +29,27 @@ func (a semanticAutonomousCheck) time() {
 	if cadence.count == 1 && (cadence.start == nil || cadence.start.Sign() < 0) {
 		a.reportf("cadence points are unreachable by stepped progression '%s'", p.Progression)
 	}
-	if string(fieldValue(progression.AdvancementMode)) != "stepped" {
+	step, stepped := a.step()
+	if !stepped {
 		return
 	}
-	step, _ := modelInteger(json.Number(fieldValue(progression.StepTicks)))
 	if a.activity() {
 		a.activityTiming(step)
 	} else if cadence.count == 1 && !cadence.reachable(step) {
 		a.reportf("cadence points are unreachable by stepped progression '%s'", p.Progression)
 	}
 }
+
+// step gives the tick step of a stepped progression. It is nil without an exact value.
+func (a semanticAutonomousCheck) step() (*big.Int, bool) {
+	progression := fieldValue(a.model.transport.TimeProgressionPolicies)[a.policy.Progression]
+	if string(fieldValue(progression.AdvancementMode)) != "stepped" {
+		return nil, false
+	}
+	step, _ := modelInteger(json.Number(fieldValue(progression.StepTicks)))
+	return step, true
+}
+
 func (cadence semanticCadence) reachable(step *big.Int) bool {
 	return step != nil && cadence.start != nil && cadence.period != nil && cadence.start.Sign() >= 0 && divisible(cadence.start, step) && divisible(cadence.period, step)
 }

@@ -24,6 +24,9 @@ import (
 const rawType = "json.RawMessage"
 const numberType = "json.Number"
 
+// bindingLineLimit is the source-file cap of the repository policy (ADR-015).
+const bindingLineLimit = 1000
+
 // The public binding package and the internal embedded corpus are the two generated destinations.
 const (
 	bindingRoot = "implementations/go/contract/binding/"
@@ -43,11 +46,13 @@ func Generate(source fs.FS) (map[string][]byte, error) {
 	output := map[string][]byte{}
 	roots := map[string]string{}
 	for _, entry := range entries {
-		formatted, rootName, err := generateBinding(source, entry)
+		files, rootName, err := generateBinding(source, entry)
 		if err != nil {
 			return nil, err
 		}
-		output[bindingRoot+entry.ID+"_generated.go"] = formatted
+		for index, formatted := range files {
+			output[bindingRoot+bindingFile(entry.ID, index)] = formatted
+		}
 		roots[entry.ID] = rootName
 	}
 	formatted, err := registrySource(roots)
@@ -85,7 +90,15 @@ func registrySource(roots map[string]string) ([]byte, error) {
 	return format.Source([]byte(registry.String()))
 }
 
-func generateBinding(source fs.FS, entry publication) ([]byte, string, error) {
+// bindingFile names each file of a binding. The first keeps the contract ID alone.
+func bindingFile(id string, index int) string {
+	if index > 0 {
+		id += "_part" + strconv.Itoa(index+1)
+	}
+	return id + "_generated.go"
+}
+
+func generateBinding(source fs.FS, entry publication) ([][]byte, string, error) {
 	data, err := fs.ReadFile(source, entry.SchemaPath)
 	if err != nil {
 		return nil, "", err
@@ -104,19 +117,35 @@ func generateBinding(source fs.FS, entry publication) ([]byte, string, error) {
 		body = "= " + body
 	}
 	g.declarations[rootName] = "// " + rootName + " is the transport representation of " + entry.ID + ".\ntype " + rootName + " " + body + "\n"
-	var file strings.Builder
-	file.WriteString(generatedHeader)
-	for _, name := range slices.Sorted(maps.Keys(g.declarations)) {
-		file.WriteString(g.declarations[name])
-		file.WriteByte('\n')
+	files := [][]byte{}
+	for _, body := range g.files() {
+		formatted, err := format.Source([]byte(body))
+		if err != nil {
+			return nil, "", fmt.Errorf("format %s: %w", entry.ID, err)
+		}
+		files = append(files, formatted)
 	}
+	return files, rootName, nil
+}
+
+// files divides the sorted declarations so that each file stays below the cap.
+func (g *generator) files() []string {
 	// Keep the import in files whose schemas do not contain numbers or unions.
-	file.WriteString("var _ json.RawMessage\n")
-	formatted, err := format.Source([]byte(file.String()))
-	if err != nil {
-		return nil, "", fmt.Errorf("format %s: %w", entry.ID, err)
+	const footer = "var _ json.RawMessage\n"
+	available := bindingLineLimit - strings.Count(generatedHeader+footer, "\n")
+	files, file, lines := []string{}, strings.Builder{}, 0
+	for _, name := range slices.Sorted(maps.Keys(g.declarations)) {
+		declaration := g.declarations[name] + "\n"
+		count := strings.Count(declaration, "\n")
+		if lines > 0 && lines+count > available {
+			files = append(files, generatedHeader+file.String()+footer)
+			file.Reset()
+			lines = 0
+		}
+		file.WriteString(declaration)
+		lines += count
 	}
-	return formatted, rootName, nil
+	return append(files, generatedHeader+file.String()+footer)
 }
 
 type publication struct {

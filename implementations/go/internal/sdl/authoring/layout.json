@@ -3793,6 +3793,7 @@
         "tool_affordances",
         "participant_inject_deliveries",
         "episode_policy",
+        "budget_shortage_policy",
         "extension_policy",
         "extensions"
       ],
@@ -3810,6 +3811,91 @@
           "null"
         ]
       },
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageDefinition": {
+      "factory_defaults": {},
+      "fields": [
+        "revision",
+        "span",
+        "admission",
+        "trigger",
+        "single",
+        "sets",
+        "otherwise"
+      ],
+      "model_type": "ParticipantBudgetShortageDefinition",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortagePolicy": {
+      "factory_defaults": {},
+      "fields": [
+        "schema_version",
+        "definitions",
+        "default",
+        "scopes"
+      ],
+      "model_type": "ParticipantBudgetShortagePolicy",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageRule": {
+      "factory_defaults": {},
+      "fields": [
+        "blockers",
+        "response"
+      ],
+      "model_type": "ParticipantBudgetShortageRule",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageScope": {
+      "factory_defaults": {},
+      "fields": [
+        "scope",
+        "policy"
+      ],
+      "model_type": "ParticipantBudgetShortageScope",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageSelection": {
+      "factory_defaults": {},
+      "fields": [
+        "name",
+        "revision"
+      ],
+      "model_type": "ParticipantBudgetShortageSelection",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageTruncation": {
+      "factory_defaults": {},
+      "fields": [
+        "truncate",
+        "assertion_ref"
+      ],
+      "model_type": "ParticipantBudgetShortageTruncation",
+      "native_sdl": true,
+      "omit": {},
+      "scalar": {}
+    },
+    "#/$defs/ParticipantBudgetShortageWait": {
+      "factory_defaults": {},
+      "fields": [
+        "wait",
+        "clock",
+        "then"
+      ],
+      "model_type": "ParticipantBudgetShortageWait",
+      "native_sdl": true,
+      "omit": {},
       "scalar": {}
     },
     "#/$defs/ParticipantControlContextAssetModel": {

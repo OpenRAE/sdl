@@ -90,11 +90,15 @@ func (a *resourceAttribution) budget() error {
 	if a.state == nil {
 		return contextRequired()
 	}
-	return require(sameBudget(a.event, a.state) &&
-		numericEqual(at(a.event, fieldExecutionGeneration), at(a.state, "generation")) &&
-		equal(at(demand, "owner", termKind), at(a.state, fieldBudgetOwnerKind)) && equal(at(demand, "owner", fieldBudgetOwnerRef), at(a.state, fieldBudgetOwnerRef)) &&
-		matchingFields(demand, a.state, "pool_ref", "limit", "reset") &&
-		matchingFields(at(demand, "quantity"), a.state, "resource_kind", "unit", "accounting_mode", fieldMeterProfileRef))
+	return require(sameBudget(a.event, a.state) && sameDemand(demand, a.state) &&
+		numericEqual(at(a.event, fieldExecutionGeneration), at(a.state, "generation")))
+}
+
+// sameDemand compares a declared demand with a budget state.
+func sameDemand(demand, state any) bool {
+	return equal(at(demand, "owner", termKind), at(state, fieldBudgetOwnerKind)) && equal(at(demand, "owner", fieldBudgetOwnerRef), at(state, fieldBudgetOwnerRef)) &&
+		matchingFields(demand, state, "budget_id", "pool_ref", "limit", "reset") &&
+		matchingFields(at(demand, "quantity"), state, "resource_kind", "unit", "accounting_mode", fieldMeterProfileRef)
 }
 
 func (a *resourceAttribution) demand() any {
@@ -114,20 +118,80 @@ func sameBudget(a, b any) bool {
 // allocation requires the share of the event in the physical pool. The
 // snapshot check compares the share with the budget state.
 func (a *resourceAttribution) allocation() error {
+	_, err := a.pool()
+	return err
+}
+
+// pool returns the identity of the physical pool that holds the budget state.
+func (a *resourceAttribution) pool() (string, error) {
 	identity, err := resourcePoolIdentity(a.state)
 	if err != nil {
-		return err
+		return "", err
 	}
-	if at(a.snapshot, "participant_resource_pool_states", identity, "allocations", stringAt(a.event, fieldBudgetStateRef)) == nil {
-		return contextRequired()
+	if at(a.snapshot, "participant_resource_pool_states", identity, "allocations", stringAt(a.state, fieldStateRef)) == nil {
+		return "", contextRequired()
 	}
-	return nil
+	return identity, nil
+}
+
+// ResourceBudgetPools checks each budget state of an allowance with its demand,
+// its pool share and its services. It returns the pool identity for each budget
+// ID. A pool share without its budget state is missing evidence.
+func (e *Validator) ResourceBudgetPools(policy, snapshot []byte) (pools map[string]string, err error) {
+	defer func() {
+		if recover() != nil {
+			pools, err = nil, invalid()
+		}
+	}()
+	a := resourceAttribution{}
+	if a.policy, err = e.attributionDocument(termParticipantResourceBudgetPolicyV1, policy); err != nil {
+		return nil, err
+	}
+	if a.snapshot, err = e.attributionDocument(termRuntimeSnapshotV1, snapshot); err != nil {
+		return nil, err
+	}
+	pools = map[string]string{}
+	for _, demand := range array(at(a.policy, "demands")) {
+		budget := stringAt(demand, "budget_id")
+		reference := resourceStateReference(map[string]any{"policy_address": at(a.policy, "policy_address"), "budget_id": budget})
+		if pools[budget], err = a.demandState(demand, reference); err != nil {
+			return nil, err
+		}
+	}
+	return pools, nil
+}
+
+// demandState checks the budget state of a demand and returns its pool identity.
+func (a *resourceAttribution) demandState(demand any, reference string) (string, error) {
+	if a.state = at(a.snapshot, "participant_resource_budget_states", reference); a.state == nil {
+		identity, err := demandPool(demand)
+		if err == nil && at(a.snapshot, "participant_resource_pool_states", identity, "allocations", reference) != nil {
+			err = contextRequired()
+		}
+		return identity, err
+	}
+	if !matchingFields(a.policy, a.state, "policy_address") || !sameDemand(demand, a.state) {
+		return "", invalid()
+	}
+	identity, err := a.pool()
+	if err != nil {
+		return "", err
+	}
+	return identity, a.services()
+}
+
+// demandPool returns the identity of the pool that a declared demand uses.
+func demandPool(demand any) (string, error) {
+	identity := maps.Clone(object(at(demand, "quantity")))
+	identity["pool_ref"] = at(demand, "pool_ref")
+	identity[fieldBudgetOwnerKind], identity[fieldBudgetOwnerRef] = at(demand, "owner", termKind), at(demand, "owner", fieldBudgetOwnerRef)
+	return resourcePoolIdentity(identity)
 }
 
 // services checks each execution service that draws on the budget state.
 func (a *resourceAttribution) services() error {
 	for _, service := range object(at(a.snapshot, "participant_execution_services")) {
-		if set(at(service, "resource_budget_state_refs"))[stringAt(a.event, fieldBudgetStateRef)] && !matchingFields(service, a.state, "policy_address", "generation") {
+		if set(at(service, "resource_budget_state_refs"))[stringAt(a.state, fieldStateRef)] && !matchingFields(service, a.state, "policy_address", "generation") {
 			return invalid()
 		}
 	}
@@ -149,7 +213,7 @@ func (a *resourceAttribution) retained(eventID string) any {
 // sameResourceEvent ignores the wire difference between absent and default members.
 func sameResourceEvent(a, b any) bool {
 	return sameBudget(a, b) &&
-		matchingFields(a, b, fieldOperationID, fieldExecutionGeneration, fieldTransition, fieldRequested, "measured", "predecessor_event_ref") &&
+		matchingFields(a, b, fieldOperationID, fieldExecutionGeneration, fieldTransition, fieldRequested, fieldMeasured, "predecessor_event_ref", fieldShortage) &&
 		equalSet(set(at(a, "evidence_refs")), set(at(b, "evidence_refs"))) &&
 		equalSet(set(at(a, fieldClearedEventRefs)), set(at(b, fieldClearedEventRefs)))
 }

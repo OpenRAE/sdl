@@ -397,6 +397,60 @@ This inspection does not show condition evaluation, memory-reset realization, or
 The [episode runtime binding guide](../../docs/explain/sdl/participant-episode-runtime-binding.md)
 explains how to install the binding and read the conformance result.
 
+### Budget shortage policies
+
+`behavior_specifications.*.budget_shortage_policy` is an optional, closed record.
+It selects a response when a resource budget blocks one dispatch.
+It requires `autonomous_execution` with the `participant-autonomous-execution/v3` profile in the same specification.
+
+```yaml
+budget_shortage_policy:
+  schema_version: participant-budget-shortage/v1
+  definitions:
+    stop:
+      revision: 1
+      span: dispatch
+      admission: per_dispatch
+      trigger: on_refusal
+      otherwise: refuse
+    pause:
+      revision: 1
+      span: dispatch
+      admission: per_dispatch
+      trigger: on_refusal
+      single: {tokens: refuse}
+      sets:
+        - blockers: [tokens, images]
+          response: {wait: 20, clock: scenario-clock, then: refuse}
+  default: {name: stop, revision: 1}
+  scopes:
+    - scope: /autonomous_execution/action_candidates/portal_login
+      policy: {name: pause, revision: 1}
+```
+
+| Member | Rule |
+| --- | --- |
+| `definitions` | Each name identifies one complete definition with one `revision`. |
+| `default`, `scopes` | At least one is necessary. Each selection gives the name and the exact revision of a definition. |
+| `scope` | A JSON Pointer from the specification: `/autonomous_execution` or `/autonomous_execution/action_candidates/<id>`. The first covers the same work as `default`, so do not use both. |
+| `span`, `admission` | Only `dispatch` and `per_dispatch` are valid. |
+| `trigger` | `on_refusal` or `on_exhaustion`. An exhaustion rule cannot name a gauge or a lease. |
+| `single` | Maps a demand ID to the response for that blocker alone. |
+| `sets` | Each rule has two or more different demand IDs and a response. Two rules cannot have the same members. |
+| `otherwise` | The response for two or more blockers without an exact rule. |
+
+Demand IDs are keys of `resource_budget.dimensions`.
+A response is `refuse`, a wait or a truncation request.
+A wait has `wait` ticks, the `clock` of the autonomous execution and a final response in `then`.
+On a stepped clock, `wait` is a multiple of `step_ticks`.
+Each demand ID and governed candidate ID must start with a lowercase letter or a digit.
+
+A truncation request has a `truncate` condition of the `episode_policy` and an `assertion_ref` that the condition names.
+A policy accepts no variables.
+
+Composition moves the policy with its specification and rewrites its clock and assertion references.
+The [SEM-223 rules](../formal/participant-semantics/autonomous-execution.md#shortage-policies) define triggers, response selection, backend support and evidence.
+
 ## Extending the section set
 
 A new top-level authoring section requires its model, published schema field, and a row in this catalog.
