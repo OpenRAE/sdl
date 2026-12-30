@@ -257,6 +257,43 @@ func TestParticipantEpisodeInitializationIdentity(t *testing.T) {
 	}
 }
 
+func mustApplySuccess(t *testing.T, res runtimecontract.ApplyResult, err error, step string) binding.RuntimeSnapshotV1 {
+	t.Helper()
+	if err != nil || !res.Success {
+		t.Fatalf("%s failed: %+v %v", step, res, err)
+	}
+	return res.Snapshot
+}
+
+func assertApplyRefused(t *testing.T, res runtimecontract.ApplyResult, err error, step string) {
+	t.Helper()
+	if err != nil || res.Success || len(res.Diagnostics) != 1 {
+		t.Fatalf("expected refusal for %s, got %+v %v", step, res, err)
+	}
+}
+
+func assertSnapshotHasTerminalEvents(t *testing.T, snapshot binding.RuntimeSnapshotV1, addr string, want map[string][2]string) {
+	t.Helper()
+	snapHist, hasSnapHist := snapshot.ParticipantEpisodeHistory.Value()
+	if !hasSnapHist {
+		t.Fatal("returned snapshot missing participant_episode_history")
+	}
+	found := map[string]bool{}
+	for _, ev := range snapHist[addr] {
+		evID, _ := ev.EpisodeId.Value()
+		evType, _ := ev.EventType.Value()
+		evReason, _ := ev.TerminalReason.Value()
+		if pair, ok := want[evID]; ok && evType == pair[0] && string(evReason) == `"`+pair[1]+`"` {
+			found[evID] = true
+		}
+	}
+	for id := range want {
+		if !found[id] {
+			t.Fatalf("returned multi-attempt snapshot missing terminal outcome for %s", id)
+		}
+	}
+}
+
 func TestParticipantEpisodeReplacementIdentity(t *testing.T) {
 	producer, err := stub.NewParticipantRuntime()
 	if err != nil {
@@ -264,77 +301,46 @@ func TestParticipantEpisodeReplacementIdentity(t *testing.T) {
 	}
 	ctx := context.Background()
 	const addr = "participant.behavior.agent"
-	ep1 := "ep-1"
-	ep2 := "ep-2"
-	ep3 := "ep-3"
+	ep1, ep2, ep3 := "ep-1", "ep-2", "ep-3"
 
 	r0, err := producer.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr, EpisodeID: &ep1}, binding.RuntimeSnapshotV1{})
-	if err != nil || !r0.Success {
-		t.Fatal(r0, err)
-	}
-	// Terminate first attempt as completed.
-	r1, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: "completed", Detail: "done"}, r0.Snapshot)
-	if err != nil || !r1.Success {
-		t.Fatal(r1, err)
-	}
-	// Restart with same ID must be refused.
-	reuse1, err := producer.Restart(ctx, runtimecontract.EpisodeRestartRequest{ParticipantAddress: addr, EpisodeID: &ep1, Reason: "retry"}, r1.Snapshot)
-	if err != nil || reuse1.Success || len(reuse1.Diagnostics) != 1 {
-		t.Fatalf("expected refusal reusing ep-1 on restart, got %+v %v", reuse1, err)
-	}
-	// Restart with fresh ep-2 succeeds.
-	r2, err := producer.Restart(ctx, runtimecontract.EpisodeRestartRequest{ParticipantAddress: addr, EpisodeID: &ep2, Reason: "retry"}, r1.Snapshot)
-	if err != nil || !r2.Success {
-		t.Fatal(r2, err)
-	}
-	// Reset reusing earlier ep-1 must be refused.
-	reuseEarlier, err := producer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, EpisodeID: &ep1, Reason: "reset"}, r2.Snapshot)
-	if err != nil || reuseEarlier.Success || len(reuseEarlier.Diagnostics) != 1 {
-		t.Fatalf("expected refusal reusing earlier ep-1 on reset, got %+v %v", reuseEarlier, err)
-	}
-	// Reset with fresh ep-3 and terminate with timed_out so both earlier (ep-1 completed) and later (ep-3 timed_out) remain distinguishable.
-	r3, err := producer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, EpisodeID: &ep3, Reason: "reset"}, r2.Snapshot)
-	if err != nil || !r3.Success {
-		t.Fatal(r3, err)
-	}
-	r4, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: "timed_out", Detail: "budget"}, r3.Snapshot)
-	if err != nil || !r4.Success {
-		t.Fatal(r4, err)
-	}
-	// Inspect the returned multi-attempt snapshot directly to verify both earlier (ep-1 completed) and later (ep-3 timed_out) remain distinguishable.
-	snapHist, hasSnapHist := r4.Snapshot.ParticipantEpisodeHistory.Value()
-	if !hasSnapHist {
-		t.Fatal("returned snapshot missing participant_episode_history")
-	}
-	foundEp1Completed, foundEp3TimedOut := false, false
-	for _, ev := range snapHist[addr] {
-		evID, _ := ev.EpisodeId.Value()
-		evType, _ := ev.EventType.Value()
-		evReason, _ := ev.TerminalReason.Value()
-		if evID == ep1 && evType == "episode_completed" && string(evReason) == `"completed"` {
-			foundEp1Completed = true
-		}
-		if evID == ep3 && evType == "episode_timed_out" && string(evReason) == `"timed_out"` {
-			foundEp3TimedOut = true
-		}
-	}
-	if !foundEp1Completed || !foundEp3TimedOut {
-		t.Fatalf("returned multi-attempt snapshot missing distinguishable terminal outcomes: ep1=%v ep3=%v", foundEp1Completed, foundEp3TimedOut)
-	}
-	// Generated ID after restoring snapshot that already used default counter name must skip occupied ID.
+	s0 := mustApplySuccess(t, r0, err, "initialize ep-1")
+	r1, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: "completed", Detail: "done"}, s0)
+	s1 := mustApplySuccess(t, r1, err, "terminate ep-1")
+
+	reuse1, err := producer.Restart(ctx, runtimecontract.EpisodeRestartRequest{ParticipantAddress: addr, EpisodeID: &ep1, Reason: "retry"}, s1)
+	assertApplyRefused(t, reuse1, err, "reusing ep-1 on restart")
+
+	r2, err := producer.Restart(ctx, runtimecontract.EpisodeRestartRequest{ParticipantAddress: addr, EpisodeID: &ep2, Reason: "retry"}, s1)
+	s2 := mustApplySuccess(t, r2, err, "restart ep-2")
+
+	reuseEarlier, err := producer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, EpisodeID: &ep1, Reason: "reset"}, s2)
+	assertApplyRefused(t, reuseEarlier, err, "reusing earlier ep-1 on reset")
+
+	r3, err := producer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, EpisodeID: &ep3, Reason: "reset"}, s2)
+	s3 := mustApplySuccess(t, r3, err, "reset ep-3")
+	r4, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: "timed_out", Detail: "budget"}, s3)
+	s4 := mustApplySuccess(t, r4, err, "terminate ep-3")
+
+	assertSnapshotHasTerminalEvents(t, s4, addr, map[string][2]string{
+		ep1: {"episode_completed", "completed"},
+		ep3: {"episode_timed_out", "timed_out"},
+	})
+	checkGeneratedIDSkipsOccupied(t, addr)
+}
+
+func checkGeneratedIDSkipsOccupied(t *testing.T, addr string) {
+	t.Helper()
+	ctx := context.Background()
 	freshProducer, err := stub.NewParticipantRuntime()
 	if err != nil {
 		t.Fatal(err)
 	}
 	occupied := addr + "-episode-1"
-	s0, err := freshProducer.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr, EpisodeID: &occupied}, binding.RuntimeSnapshotV1{})
-	if err != nil || !s0.Success {
-		t.Fatal(s0, err)
-	}
-	s1, err := freshProducer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, Reason: "auto"}, s0.Snapshot)
-	if err != nil || !s1.Success {
-		t.Fatalf("auto-generated reset failed: %+v %v", s1, err)
-	}
+	s0Res, err := freshProducer.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr, EpisodeID: &occupied}, binding.RuntimeSnapshotV1{})
+	s0 := mustApplySuccess(t, s0Res, err, "init occupied")
+	s1Res, err := freshProducer.Reset(ctx, runtimecontract.EpisodeResetRequest{ParticipantAddress: addr, Reason: "auto"}, s0)
+	mustApplySuccess(t, s1Res, err, "auto-generated reset")
 	results, err := freshProducer.Results(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -345,7 +351,6 @@ func TestParticipantEpisodeReplacementIdentity(t *testing.T) {
 }
 
 func TestParticipantEpisodeTerminalEvidence(t *testing.T) {
-	ctx := context.Background()
 	const addr = "participant.behavior.agent"
 	for _, tc := range []struct {
 		name     string
@@ -360,34 +365,36 @@ func TestParticipantEpisodeTerminalEvidence(t *testing.T) {
 		{"default_interrupted", "", "interrupted", "episode_interrupted"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			producer, err := stub.NewParticipantRuntime()
-			if err != nil {
-				t.Fatal(err)
-			}
-			r0, err := producer.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr}, binding.RuntimeSnapshotV1{})
-			if err != nil || !r0.Success {
-				t.Fatal(r0, err)
-			}
-			r1, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: tc.input, Detail: "reason-detail"}, r0.Snapshot)
-			if err != nil || !r1.Success {
-				t.Fatal(r1, err)
-			}
-			results, err := producer.Results(ctx)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if results[addr]["status"] != "terminated" || results[addr]["terminal_reason"] != tc.want {
-				t.Fatalf("got state %v, want terminated/%s", results[addr], tc.want)
-			}
-			hist, err := producer.History(ctx)
-			if err != nil {
-				t.Fatal(err)
-			}
-			last := hist[addr][len(hist[addr])-1]
-			if last["event_type"] != tc.wantType || last["terminal_reason"] != tc.want {
-				t.Fatalf("got terminal event %v, want %s/%s", last, tc.wantType, tc.want)
-			}
+			checkSingleTerminalReason(t, addr, tc.input, tc.want, tc.wantType)
 		})
+	}
+}
+
+func checkSingleTerminalReason(t *testing.T, addr, input, want, wantType string) {
+	t.Helper()
+	ctx := context.Background()
+	producer, err := stub.NewParticipantRuntime()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r0, err := producer.Initialize(ctx, runtimecontract.EpisodeInitializeRequest{ParticipantAddress: addr}, binding.RuntimeSnapshotV1{})
+	s0 := mustApplySuccess(t, r0, err, "init")
+	r1, err := producer.Terminate(ctx, runtimecontract.EpisodeTerminateRequest{ParticipantAddress: addr, TerminalReason: input, Detail: "reason-detail"}, s0)
+	mustApplySuccess(t, r1, err, "terminate")
+	results, err := producer.Results(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if results[addr]["status"] != "terminated" || results[addr]["terminal_reason"] != want {
+		t.Fatalf("got state %v, want terminated/%s", results[addr], want)
+	}
+	hist, err := producer.History(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := hist[addr][len(hist[addr])-1]
+	if last["event_type"] != wantType || last["terminal_reason"] != want {
+		t.Fatalf("got terminal event %v, want %s/%s", last, wantType, want)
 	}
 }
 

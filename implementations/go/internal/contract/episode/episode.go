@@ -110,29 +110,80 @@ func CheckSequence(events []Event) []Violation {
 			violations = append(violations, Violation{index, "The participant episode ID changed within a sequence number."})
 		}
 		episodes[seq] = event.EpisodeID
-		if event.Terminal() {
-			if prevReason, already := terminatedSeq[seq]; already {
-				if prevReason != event.TerminalReason {
-					violations = append(violations, Violation{index, "The participant episode history has conflicting terminal reasons."})
-				} else {
-					violations = append(violations, Violation{index, "The participant episode history has duplicate terminal events."})
-				}
-			} else {
-				terminatedSeq[seq] = event.TerminalReason
-			}
-		} else if terminatedSeq[seq] != "" {
-			violations = append(violations, Violation{index, "The participant episode history cannot continue after a terminal event in the same sequence."})
+		if msg := checkSequenceTerminal(event, seq, terminatedSeq); msg != "" {
+			violations = append(violations, Violation{index, msg})
 		}
-		if event.ControlAction != "" {
-			if prevAction, exists := startActionSeq[seq]; exists && prevAction != event.ControlAction {
-				violations = append(violations, Violation{index, "The participant episode history has conflicting start actions in the same sequence."})
-			} else {
-				startActionSeq[seq] = event.ControlAction
-			}
+		if msg := checkSequenceStartAction(event, seq, startActionSeq); msg != "" {
+			violations = append(violations, Violation{index, msg})
 		}
 		last = event.Sequence
 	}
 	return violations
+}
+
+func checkSequenceTerminal(event Event, seq string, terminatedSeq map[string]string) string {
+	prevReason, already := terminatedSeq[seq]
+	switch {
+	case event.Terminal() && already && prevReason != event.TerminalReason:
+		return "The participant episode history has conflicting terminal reasons."
+	case event.Terminal() && already:
+		return "The participant episode history has duplicate terminal events."
+	case event.Terminal():
+		terminatedSeq[seq] = event.TerminalReason
+	case already:
+		return "The participant episode history cannot continue after a terminal event in the same sequence."
+	}
+	return ""
+}
+
+func checkSequenceStartAction(event Event, seq string, startActionSeq map[string]string) string {
+	if event.ControlAction == "" {
+		return ""
+	}
+	if prevAction, exists := startActionSeq[seq]; exists && prevAction != event.ControlAction {
+		return "The participant episode history has conflicting start actions in the same sequence."
+	}
+	startActionSeq[seq] = event.ControlAction
+	return ""
+}
+
+type lineageIndex struct {
+	seqOrd           map[string]int
+	seqToID          map[string]string
+	allIDToOrd       map[string]int
+	predFirstSuccOrd map[string]int
+}
+
+func buildLineageIndex(events []Event) lineageIndex {
+	idx := lineageIndex{
+		seqOrd:           map[string]int{},
+		seqToID:          map[string]string{},
+		allIDToOrd:       map[string]int{},
+		predFirstSuccOrd: map[string]int{},
+	}
+	var last *big.Int
+	ord := -1
+	for _, event := range events {
+		if last != nil && event.Sequence.Cmp(last) < 0 {
+			continue
+		}
+		seq := event.Sequence.String()
+		if last == nil || event.Sequence.Cmp(last) > 0 {
+			ord++
+			idx.seqOrd[seq] = ord
+			idx.seqToID[seq] = event.EpisodeID
+		}
+		last = event.Sequence
+		if _, exists := idx.allIDToOrd[event.EpisodeID]; !exists {
+			idx.allIDToOrd[event.EpisodeID] = ord
+		}
+		if event.starts() && event.PreviousEpisodeID != "" {
+			if _, exists := idx.predFirstSuccOrd[event.PreviousEpisodeID]; !exists {
+				idx.predFirstSuccOrd[event.PreviousEpisodeID] = ord
+			}
+		}
+	}
+	return idx
 }
 
 // CheckLineage checks cross-sequence episode identity and predecessor lineage
@@ -141,31 +192,10 @@ func CheckSequence(events []Event) []Violation {
 // predecessors that skip a retained intervening attempt (whether the
 // predecessor is known from its own event or from an earlier reset/restart).
 func CheckLineage(events []Event) []Violation {
+	idx := buildLineageIndex(events)
 	violations := []Violation{}
-	seqOrd := map[string]int{}
-	seqToID := map[string]string{}
-	allIDToOrd := map[string]int{}
-	var preLast *big.Int
-	ord := -1
-	for _, event := range events {
-		if preLast != nil && event.Sequence.Cmp(preLast) < 0 {
-			continue
-		}
-		if preLast == nil || event.Sequence.Cmp(preLast) > 0 {
-			ord++
-			seqOrd[event.Sequence.String()] = ord
-			seqToID[event.Sequence.String()] = event.EpisodeID
-		}
-		preLast = event.Sequence
-		if _, exists := allIDToOrd[event.EpisodeID]; !exists {
-			allIDToOrd[event.EpisodeID] = ord
-		}
-	}
-
 	seenIDToSeq := map[string]*big.Int{}
 	seenDetailPrev := map[string]string{}
-	// predFirstSuccOrd maps a predecessor ID (from details.previous_episode_id)
-	// to the earliest sequence ordinal that named it as its predecessor.
 	predFirstSuccOrd := map[string]int{}
 	var last *big.Int
 	for index, event := range events {
@@ -174,7 +204,7 @@ func CheckLineage(events []Event) []Violation {
 		}
 		last = event.Sequence
 		seq := event.Sequence.String()
-		curOrd := seqOrd[seq]
+		curOrd := idx.seqOrd[seq]
 		if prevSeq, reused := seenIDToSeq[event.EpisodeID]; reused && prevSeq.Cmp(event.Sequence) != 0 {
 			violations = append(violations, Violation{index, "The participant episode ID was reused across sequence numbers."})
 		} else if !reused {
@@ -183,36 +213,51 @@ func CheckLineage(events []Event) []Violation {
 		if firstSucc, knownPred := predFirstSuccOrd[event.EpisodeID]; knownPred && curOrd >= firstSucc {
 			violations = append(violations, Violation{index, "The participant episode ID conflicts with an earlier predecessor reference."})
 		}
-		if event.PreviousEpisodeID == "" || !event.starts() {
-			continue
-		}
-		prevID := event.PreviousEpisodeID
-		if prevID == event.EpisodeID {
-			violations = append(violations, Violation{index, "The participant episode history event cannot name itself as previous_episode_id."})
-		}
-		if prevDetail, exists := seenDetailPrev[seq]; exists && prevDetail != prevID {
-			violations = append(violations, Violation{index, "The participant episode history has conflicting previous_episode_id details in the same sequence."})
-		} else if !exists {
-			seenDetailPrev[seq] = prevID
-		}
-		prevSeqNum := new(big.Int).Sub(event.Sequence, big.NewInt(1))
-		if expectedPrev, ok := seqToID[prevSeqNum.String()]; ok && expectedPrev != prevID {
-			violations = append(violations, Violation{index, "The participant episode history event previous_episode_id does not match the preceding retained episode."})
-		}
-		if knownOrd, ok := allIDToOrd[prevID]; ok {
-			if knownOrd >= curOrd {
-				violations = append(violations, Violation{index, "The participant episode history event previous_episode_id conflicts with sequence order."})
-			} else if curOrd > knownOrd+1 {
-				violations = append(violations, Violation{index, "The participant episode history event previous_episode_id skips a retained intervening episode."})
-			}
-		} else if firstSucc, ok := predFirstSuccOrd[prevID]; ok && firstSucc < curOrd {
-			violations = append(violations, Violation{index, "The participant episode history event previous_episode_id skips a retained intervening episode."})
-		}
-		if _, exists := predFirstSuccOrd[prevID]; !exists {
-			predFirstSuccOrd[prevID] = curOrd
+		if event.PreviousEpisodeID != "" && event.starts() {
+			violations = append(violations, checkEventPredecessor(index, event, seq, curOrd, idx, seenDetailPrev, predFirstSuccOrd)...)
 		}
 	}
 	return violations
+}
+
+func checkEventPredecessor(index int, event Event, seq string, curOrd int, idx lineageIndex, seenDetailPrev map[string]string, predFirstSuccOrd map[string]int) []Violation {
+	violations := []Violation{}
+	prevID := event.PreviousEpisodeID
+	if prevID == event.EpisodeID {
+		violations = append(violations, Violation{index, "The participant episode history event cannot name itself as previous_episode_id."})
+	}
+	if prevDetail, exists := seenDetailPrev[seq]; exists && prevDetail != prevID {
+		violations = append(violations, Violation{index, "The participant episode history has conflicting previous_episode_id details in the same sequence."})
+	} else if !exists {
+		seenDetailPrev[seq] = prevID
+	}
+	prevSeqNum := new(big.Int).Sub(event.Sequence, big.NewInt(1))
+	if expectedPrev, ok := idx.seqToID[prevSeqNum.String()]; ok && expectedPrev != prevID {
+		violations = append(violations, Violation{index, "The participant episode history event previous_episode_id does not match the preceding retained episode."})
+	}
+	if msg := checkPredecessorOrder(prevID, curOrd, idx.allIDToOrd, predFirstSuccOrd); msg != "" {
+		violations = append(violations, Violation{index, msg})
+	}
+	if _, exists := predFirstSuccOrd[prevID]; !exists {
+		predFirstSuccOrd[prevID] = curOrd
+	}
+	return violations
+}
+
+func checkPredecessorOrder(prevID string, curOrd int, allIDToOrd, predFirstSuccOrd map[string]int) string {
+	if knownOrd, ok := allIDToOrd[prevID]; ok {
+		if knownOrd >= curOrd {
+			return "The participant episode history event previous_episode_id conflicts with sequence order."
+		}
+		if curOrd > knownOrd+1 {
+			return "The participant episode history event previous_episode_id skips a retained intervening episode."
+		}
+		return ""
+	}
+	if firstSucc, ok := predFirstSuccOrd[prevID]; ok && firstSucc < curOrd {
+		return "The participant episode history event previous_episode_id skips a retained intervening episode."
+	}
+	return ""
 }
 
 // CheckResult compares a state with its history, which has at least one event.
@@ -258,37 +303,15 @@ func follows(state State, history []Event) bool {
 	if state.PreviousEpisodeID == "" {
 		return true
 	}
-	seqOrd := map[string]int{}
-	idToOrd := map[string]int{}
-	predFirstSuccOrd := map[string]int{}
-	var last *big.Int
-	ord := -1
-	for _, event := range history {
-		if last != nil && event.Sequence.Cmp(last) < 0 {
-			continue
-		}
-		if last == nil || event.Sequence.Cmp(last) > 0 {
-			ord++
-			seqOrd[event.Sequence.String()] = ord
-		}
-		last = event.Sequence
-		if _, exists := idToOrd[event.EpisodeID]; !exists {
-			idToOrd[event.EpisodeID] = ord
-		}
-		if event.starts() && event.PreviousEpisodeID != "" {
-			if _, exists := predFirstSuccOrd[event.PreviousEpisodeID]; !exists {
-				predFirstSuccOrd[event.PreviousEpisodeID] = ord
-			}
-		}
-	}
-	stateOrd, hasStateOrd := seqOrd[state.Sequence.String()]
+	idx := buildLineageIndex(history)
+	stateOrd, hasStateOrd := idx.seqOrd[state.Sequence.String()]
 	if !hasStateOrd {
 		return true
 	}
-	if prevOrd, ok := idToOrd[state.PreviousEpisodeID]; ok {
+	if prevOrd, ok := idx.allIDToOrd[state.PreviousEpisodeID]; ok {
 		return prevOrd < stateOrd && stateOrd == prevOrd+1
 	}
-	if firstSucc, ok := predFirstSuccOrd[state.PreviousEpisodeID]; ok {
+	if firstSucc, ok := idx.predFirstSuccOrd[state.PreviousEpisodeID]; ok {
 		return firstSucc >= stateOrd
 	}
 	return true

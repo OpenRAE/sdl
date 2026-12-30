@@ -52,30 +52,30 @@ func parseParticipantEpisodeForParticipant(expectedParticipant string, state []b
 	result.list = isList
 	allValid := true
 	for _, group := range groups {
-		var entries []json.RawMessage
-		if participantDecode(group.raw, &entries) != nil {
+		if !indexDecodedEpisodeGroup(owner, group, isList, state, result.statuses) {
 			allValid = false
-			continue
-		}
-		if !isList || group.participant != "" {
-			if !indexParticipantEpisodeGroup(owner, group.participant, state, entries, result.statuses) {
-				allValid = false
-			}
-			continue
-		}
-		// Unscoped list: partition by each event's participant_address and
-		// validate each participant's history through the shared lineage check.
-		byParticipant, order, ok := groupEpisodeEntriesByParticipant(entries)
-		if !ok {
-			allValid = false
-		}
-		for _, participant := range order {
-			if !indexParticipantEpisodeGroup(owner, participant, nil, byParticipant[participant], result.statuses) {
-				allValid = false
-			}
 		}
 	}
 	return result, allValid, nil
+}
+
+func indexDecodedEpisodeGroup(owner *admission.Validator, group participantEpisodeGroup, isList bool, state []byte, statuses map[participantEpisodeKey]map[string]bool) bool {
+	var entries []json.RawMessage
+	if participantDecode(group.raw, &entries) != nil {
+		return false
+	}
+	if !isList || group.participant != "" {
+		return indexParticipantEpisodeGroup(owner, group.participant, state, entries, statuses)
+	}
+	// Unscoped list: partition by each event's participant_address and
+	// validate each participant's history through the shared lineage check.
+	byParticipant, order, ok := groupEpisodeEntriesByParticipant(entries)
+	for _, participant := range order {
+		if !indexParticipantEpisodeGroup(owner, participant, nil, byParticipant[participant], statuses) {
+			ok = false
+		}
+	}
+	return ok
 }
 
 type participantEpisodeGroup struct {

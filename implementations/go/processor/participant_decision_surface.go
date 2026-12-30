@@ -187,25 +187,33 @@ func (p decisionProjection) history(model *runtimeModel, snapshot binding.Runtim
 		return nil, invalidDecisionSurface()
 	}
 	if p.v2 {
-		results, _ := snapshot.ParticipantEpisodeResults.Value()
-		lifecycle, _ := snapshot.ParticipantEpisodeHistory.Value()
-		var stateBytes []byte
-		if state, ok := results[p.scope.ParticipantAddress]; ok {
-			stateBytes = rawJSON(state)
-		}
-		episodes, validLineage, err := parseParticipantEpisodeForParticipant(p.scope.ParticipantAddress, stateBytes, rawJSON(lifecycle[p.scope.ParticipantAddress]))
-		if err != nil || !validLineage {
-			return nil, invalidDecisionSurface()
-		}
-		analysis.episodes = episodes
-		if p.order >= 0 {
-			findings, err := analysis.checks()
-			if err != nil || len(findings) > 0 {
-				return nil, invalidDecisionSurface()
-			}
+		if err := p.checkV2EpisodeHistory(analysis, snapshot); err != nil {
+			return nil, err
 		}
 	}
 	return analysis, nil
+}
+
+func (p decisionProjection) checkV2EpisodeHistory(analysis *participantHistoryAnalysis, snapshot binding.RuntimeSnapshotV1) error {
+	results, _ := snapshot.ParticipantEpisodeResults.Value()
+	lifecycle, _ := snapshot.ParticipantEpisodeHistory.Value()
+	var stateBytes []byte
+	if state, ok := results[p.scope.ParticipantAddress]; ok {
+		stateBytes = rawJSON(state)
+	}
+	episodes, validLineage, err := parseParticipantEpisodeForParticipant(p.scope.ParticipantAddress, stateBytes, rawJSON(lifecycle[p.scope.ParticipantAddress]))
+	if err != nil || !validLineage {
+		return invalidDecisionSurface()
+	}
+	analysis.episodes = episodes
+	if p.order < 0 {
+		return nil
+	}
+	findings, err := analysis.checks()
+	if err != nil || len(findings) > 0 {
+		return invalidDecisionSurface()
+	}
+	return nil
 }
 
 func (p decisionProjection) project(ctx context.Context, authority decisionProjectionAuthority, resolver DecisionExposureResolver) error {

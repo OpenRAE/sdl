@@ -131,6 +131,25 @@ func TestParticipantHistoryAgreesWithAdmission(t *testing.T) {
 	}
 }
 
+func runEpisodeGroundingCheck(t *testing.T, participant string, behaviorRaw any, episodesRaw any) (participantEpisodeHistories, int) {
+	t.Helper()
+	analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
+	var parseErr error
+	if analysis.episodes, parseErr = parseParticipantEpisodeRaw(rawJSON(episodesRaw)); parseErr != nil {
+		t.Fatalf("parseParticipantEpisodeRaw returned unexpected error: %v", parseErr)
+	}
+	var history []json.RawMessage
+	if decodeErr := participantDecode(rawJSON(behaviorRaw), &history); decodeErr != nil {
+		t.Fatal(decodeErr)
+	}
+	analysis.normalize(history, participant, false)
+	findings, checkErr := analysis.checks()
+	if checkErr != nil {
+		t.Fatal(checkErr)
+	}
+	return analysis.episodes, len(findings)
+}
+
 // TestParticipantEpisodeEndAgreesWithAdmission gives the same episode history
 // to both owners as evidence for an outcome.
 func TestParticipantEpisodeEndAgreesWithAdmission(t *testing.T) {
@@ -141,36 +160,35 @@ func TestParticipantEpisodeEndAgreesWithAdmission(t *testing.T) {
 	}
 	const participant = "participant.behavior.green"
 	for sequence, valid := range map[json.Number]bool{"0": true, "-0": true, "-1": false, "0.0": false, "0e0": false} {
-		records := readUsageRecords(t)
-		event := func(kind string, number json.Number) usageFields {
-			return usageFields{"event_type": kind, "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": number}
-		}
-		start, end := event("episode_initialized", "0"), event("episode_completed", sequence)
-		start["control_action"], end["terminal_reason"] = "initialize", "completed"
-		episodes := []any{start, end}
-		usageMember(records.Snapshot, "participant_episode_history")[participant] = episodes
-		histories := usageMember(records.Snapshot, "participant_behavior_history")
-		source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
-		source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
-
-		_, admitted := owner.Validate("participant-resource-budget-event-v1", rawJSON(records.Event), ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64}, records)
-		analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-		if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(episodes)); err != nil {
-			t.Fatal(err)
-		}
-		var history []json.RawMessage
-		if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
-			t.Fatal(err)
-		}
-		analysis.normalize(history, participant, false)
-		findings, err := analysis.checks()
-		if err != nil || (admitted == nil) != valid || (len(findings) == 0) != valid {
-			t.Errorf("sequence %s: valid = %v, admission %v, processor %v %v", sequence, valid, admitted, findings, err)
-		}
+		checkEpisodeSequenceAgreement(t, owner, participant, sequence, valid)
 	}
+	checkEpisodeConflictAgreement(t, owner, participant)
+	checkEpisodeReusedHeadFault(t, owner, participant)
+}
 
-	// Both admission and processor must reject conflicting terminal reasons and
-	// continuation after termination in the same sequence.
+func checkEpisodeSequenceAgreement(t *testing.T, owner *admission.Validator, participant string, sequence json.Number, valid bool) {
+	t.Helper()
+	records := readUsageRecords(t)
+	event := func(kind string, number json.Number) usageFields {
+		return usageFields{"event_type": kind, "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": number}
+	}
+	start, end := event("episode_initialized", "0"), event("episode_completed", sequence)
+	start["control_action"], end["terminal_reason"] = "initialize", "completed"
+	episodes := []any{start, end}
+	usageMember(records.Snapshot, "participant_episode_history")[participant] = episodes
+	histories := usageMember(records.Snapshot, "participant_behavior_history")
+	source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
+	source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
+
+	_, admitted := owner.Validate("participant-resource-budget-event-v1", rawJSON(records.Event), ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64}, records)
+	_, findingCount := runEpisodeGroundingCheck(t, participant, histories[participant], episodes)
+	if (admitted == nil) != valid || (findingCount == 0) != valid {
+		t.Errorf("sequence %s: valid = %v, admission %v, processor findings=%d", sequence, valid, admitted, findingCount)
+	}
+}
+
+func checkEpisodeConflictAgreement(t *testing.T, owner *admission.Validator, participant string) {
+	t.Helper()
 	for name, conflict := range map[string][]any{
 		"conflicting-terminal-reasons": {
 			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
@@ -192,27 +210,19 @@ func TestParticipantEpisodeEndAgreesWithAdmission(t *testing.T) {
 			source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
 
 			_, admitted := owner.Validate("participant-resource-budget-event-v1", rawJSON(records.Event), ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64}, records)
-			analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-			if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(conflict)); err != nil {
-				t.Fatal(err)
-			}
-			var history []json.RawMessage
-			if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
-				t.Fatal(err)
-			}
-			analysis.normalize(history, participant, false)
-			findings, err := analysis.checks()
-			if err != nil || admitted == nil || len(findings) == 0 {
-				t.Fatalf("%s: expected rejection by both owners, admission=%v processor=%v err=%v", name, admitted, findings, err)
+			_, findingCount := runEpisodeGroundingCheck(t, participant, histories[participant], conflict)
+			if admitted == nil || findingCount == 0 {
+				t.Fatalf("%s: expected rejection by both owners, admission=%v processor findings=%d", name, admitted, findingCount)
 			}
 			if !strings.Contains(admitted.Error(), "contract-semantic-mismatch") {
 				t.Fatalf("%s: expected contract-semantic-mismatch from admission, got %v", name, admitted)
 			}
 		})
 	}
+}
 
-	// Reused current episode ID must return contract-semantic-context-required from admission
-	// even when the action consumes participant_episode_status.
+func checkEpisodeReusedHeadFault(t *testing.T, owner *admission.Validator, participant string) {
+	t.Helper()
 	t.Run("reused-head-id-preserves-context-required", func(t *testing.T) {
 		records := readUsageRecords(t)
 		reused := []any{
@@ -237,35 +247,43 @@ func TestParticipantEpisodeGroundingLineage(t *testing.T) {
 	t.Parallel()
 	const participant = "participant.behavior.green"
 	records := readUsageRecords(t)
-	// Reuse green-2 across sequence 0 and sequence 1 -> conflicting lineage must NOT ground "completed".
-	episodes := []any{
-		usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
-		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "control_action": "reset"},
-		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "terminal_reason": "completed"},
-	}
 	histories := usageMember(records.Snapshot, "participant_behavior_history")
 	source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
 	source["source_layer"], source["observed_value"] = "participant_episode_status", "completed"
 
-	analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-	var err error
-	if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(episodes)); err != nil {
-		t.Fatalf("lineage conflict should not return resource-limit error: %v", err)
+	reused := []any{
+		usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "control_action": "reset"},
+		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("1"), "terminal_reason": "completed"},
 	}
-	var history []json.RawMessage
-	if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
-		t.Fatal(err)
-	}
-	analysis.normalize(history, participant, false)
-	findings, err := analysis.checks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(findings) == 0 {
+	if _, count := runEpisodeGroundingCheck(t, participant, histories[participant], reused); count == 0 {
 		t.Fatal("expected grounding violation for conflicting episode lineage")
 	}
 
-	// Empty participant mapping key must NOT ground terminal outcome through public ParticipantBehaviorHistoryViolations.
+	foreignMap := map[string]any{
+		participant: []any{
+			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
+			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
+		},
+	}
+	if _, count := runEpisodeGroundingCheck(t, participant, histories[participant], foreignMap); count == 0 {
+		t.Fatal("expected grounding violation for foreign participant episode history")
+	}
+
+	forwardEpisodes := []any{
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("1"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-2"}},
+		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-1"}},
+		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "terminal_reason": "completed"},
+	}
+	if _, count := runEpisodeGroundingCheck(t, participant, histories[participant], forwardEpisodes); count == 0 {
+		t.Fatal("expected grounding violation for forward predecessor conflict")
+	}
+
+	checkEmptyMappingKeyGrounding(t, participant)
+}
+
+func checkEmptyMappingKeyGrounding(t *testing.T, participant string) {
+	t.Helper()
 	owner, err := processorAdmissionOwner()
 	if err != nil {
 		t.Fatal(err)
@@ -306,47 +324,15 @@ func TestParticipantEpisodeGroundingLineage(t *testing.T) {
 			}},
 		}},
 	}}
-	validFindings, err := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, validKeyFrag)
-	if err != nil || len(validFindings) != 0 {
-		t.Fatalf("expected correctly keyed mapping to pass ParticipantBehaviorHistoryViolations, findings=%v err=%v", validFindings, err)
+	if validFindings, vErr := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, validKeyFrag); vErr != nil || len(validFindings) != 0 {
+		t.Fatalf("expected correctly keyed mapping to pass ParticipantBehaviorHistoryViolations, findings=%v err=%v", validFindings, vErr)
 	}
-	emptyFindings, err := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, emptyKeyFrag)
-	if err != nil || len(emptyFindings) == 0 {
-		t.Fatalf("expected ParticipantBehaviorHistoryViolations to reject empty mapping key grounding, findings=%v err=%v", emptyFindings, err)
+	emptyFindings, eErr := ParticipantBehaviorHistoryViolations(admittingModel, participant, historyFrag, emptyKeyFrag)
+	if eErr != nil || len(emptyFindings) == 0 {
+		t.Fatalf("expected ParticipantBehaviorHistoryViolations to reject empty mapping key grounding, findings=%v err=%v", emptyFindings, eErr)
 	}
 	if !strings.Contains(emptyFindings[0].Message, "participant_episode_status") {
 		t.Fatalf("expected missing participant_episode_status grounding diagnostic, got %q", emptyFindings[0].Message)
-	}
-
-	// Foreign participant event inside participant's episode mapping must not ground terminal outcome.
-	foreignMap := map[string]any{
-		participant: []any{
-			usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "control_action": "initialize"},
-			usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:01:00Z", "participant_address": "participant.behavior.foreign", "episode_id": "green-2", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
-		},
-	}
-	foreignAnalysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-	if foreignAnalysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(foreignMap)); err != nil {
-		t.Fatalf("foreign episode mapping returned unexpected error: %v", err)
-	}
-	foreignAnalysis.normalize(history, participant, false)
-	if foreignFindings, fErr := foreignAnalysis.checks(); fErr != nil || len(foreignFindings) == 0 {
-		t.Fatalf("expected grounding violation for foreign participant episode history, findings=%v err=%v", foreignFindings, fErr)
-	}
-
-	// Forward predecessor reference must not ground terminal outcome.
-	forwardEpisodes := []any{
-		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("1"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-2"}},
-		usageFields{"event_type": "episode_reset", "timestamp": "2026-04-11T10:01:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "control_action": "reset", "details": map[string]any{"previous_episode_id": "green-1"}},
-		usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:02:00Z", "participant_address": participant, "episode_id": "green-2", "sequence_number": json.Number("2"), "terminal_reason": "completed"},
-	}
-	fwdAnalysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-	if fwdAnalysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(forwardEpisodes)); err != nil {
-		t.Fatalf("forward predecessor conflict returned unexpected error: %v", err)
-	}
-	fwdAnalysis.normalize(history, participant, false)
-	if fwdFindings, fErr := fwdAnalysis.checks(); fErr != nil || len(fwdFindings) == 0 {
-		t.Fatalf("expected grounding violation for forward predecessor conflict, findings=%v err=%v", fwdFindings, fErr)
 	}
 }
 
@@ -364,7 +350,6 @@ func TestParticipantEpisodeGroundingReasons(t *testing.T) {
 	} {
 		t.Run(tc.reason, func(t *testing.T) {
 			records := readUsageRecords(t)
-			// Successive attempts: green-1 completed, then green-2 ends with tc.reason.
 			episodes := []any{
 				usageFields{"event_type": "episode_initialized", "timestamp": "2026-04-11T10:00:00Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("0"), "control_action": "initialize"},
 				usageFields{"event_type": "episode_completed", "timestamp": "2026-04-11T10:00:30Z", "participant_address": participant, "episode_id": "green-1", "sequence_number": json.Number("0"), "terminal_reason": "completed"},
@@ -375,25 +360,15 @@ func TestParticipantEpisodeGroundingReasons(t *testing.T) {
 			source := usageItem(usageItem(usageItem(histories, participant, 2), "outcome_interpretations", 0), "source_bindings", 0)
 			source["source_layer"], source["observed_value"] = "participant_episode_status", tc.reason
 
-			analysis := newParticipantHistoryAnalysis(participantHistoryAuthority{})
-			var err error
-			if analysis.episodes, err = parseParticipantEpisodeRaw(rawJSON(episodes)); err != nil {
-				t.Fatal(err)
-			}
-			if !analysis.episodes.statuses[participantEpisodeKey{participant, "green-1"}]["completed"] {
+			parsed, count := runEpisodeGroundingCheck(t, participant, histories[participant], episodes)
+			if !parsed.statuses[participantEpisodeKey{participant, "green-1"}]["completed"] {
 				t.Fatal("earlier attempt green-1 terminal outcome lost after replacement")
 			}
-			if !analysis.episodes.statuses[participantEpisodeKey{participant, "green-2"}][tc.reason] {
+			if !parsed.statuses[participantEpisodeKey{participant, "green-2"}][tc.reason] {
 				t.Fatalf("current attempt green-2 missing reason %q", tc.reason)
 			}
-			var history []json.RawMessage
-			if err := participantDecode(rawJSON(histories[participant]), &history); err != nil {
-				t.Fatal(err)
-			}
-			analysis.normalize(history, participant, false)
-			findings, err := analysis.checks()
-			if err != nil || len(findings) != 0 {
-				t.Fatalf("reason %s failed grounding: findings=%v err=%v", tc.reason, findings, err)
+			if count != 0 {
+				t.Fatalf("reason %s failed grounding with %d findings", tc.reason, count)
 			}
 		})
 	}

@@ -22,78 +22,76 @@ func CheckEpisodeLineage(address string, state []byte, history [][]byte, replaci
 	if address == "" {
 		return nil, []Finding{{"runtime.snapshot.participant-episode-results", "Participant episode address must be nonempty."}}
 	}
-	findings := []Finding{}
-	var st episode.State
-	hasState := false
-	trimmedState := bytes.TrimSpace(state)
-	if len(trimmedState) > 0 && string(trimmedState) != "null" {
-		parsed, err := parseEpisodeState(trimmedState, true)
-		if err != nil {
-			findings = append(findings, Finding{address, "The participant episode result is invalid."})
-		} else if parsed.ParticipantAddress != address {
-			findings = append(findings, Finding{address, "The participant episode result key does not match its participant address."})
-		} else {
-			st = parsed
-			hasState = true
-		}
-	}
-
-	var events []episode.Event
-	if len(history) > 0 {
-		raw := make([]json.RawMessage, len(history))
-		for i, item := range history {
-			raw[i] = item
-		}
-		var histProblems []Finding
-		events, histProblems = parseParticipantHistory(address, raw)
-		findings = append(findings, histProblems...)
-		if len(histProblems) == 0 {
-			findings = append(findings, episodeViolations(address, episode.CheckSequence(events))...)
-			findings = append(findings, episodeViolations(address, episode.CheckLineage(events))...)
-		}
-	}
-
+	st, hasState, findings := parseOptionalParticipantState(address, state)
+	events, histFindings := checkHistorySliceLineage(address, history)
+	findings = append(findings, histFindings...)
 	if hasState && len(events) > 0 {
 		if message := episode.CheckResult(st, events); message != "" {
 			findings = append(findings, Finding{address, message})
 		}
 	}
-
-	if replacing && hasState && st.Sequence.Sign() > 0 && st.PreviousEpisodeID != "" {
-		if !predecessorPreserved(st, events) {
-			findings = append(findings, Finding{address, "Cannot replace a partial episode snapshot that would discard its only previous_episode_id reference."})
-		}
+	if replacing && hasState && st.Sequence.Sign() > 0 && st.PreviousEpisodeID != "" && !predecessorPreserved(st, events) {
+		findings = append(findings, Finding{address, "Cannot replace a partial episode snapshot that would discard its only previous_episode_id reference."})
 	}
-
 	if len(findings) > 0 {
 		return nil, findings
 	}
+	return buildKnownEpisodeIndex(st, hasState, events), nil
+}
 
+func parseOptionalParticipantState(address string, state []byte) (episode.State, bool, []Finding) {
+	trimmed := bytes.TrimSpace(state)
+	if len(trimmed) == 0 || string(trimmed) == "null" {
+		return episode.State{}, false, nil
+	}
+	parsed, err := parseEpisodeState(trimmed, true)
+	switch {
+	case err != nil:
+		return episode.State{}, false, []Finding{{address, "The participant episode result is invalid."}}
+	case parsed.ParticipantAddress != address:
+		return episode.State{}, false, []Finding{{address, "The participant episode result key does not match its participant address."}}
+	default:
+		return parsed, true, nil
+	}
+}
+
+func checkHistorySliceLineage(address string, history [][]byte) ([]episode.Event, []Finding) {
+	if len(history) == 0 {
+		return nil, nil
+	}
+	raw := make([]json.RawMessage, len(history))
+	for i, item := range history {
+		raw[i] = item
+	}
+	events, problems := parseParticipantHistory(address, raw)
+	if len(problems) > 0 {
+		return events, problems
+	}
+	findings := episodeViolations(address, episode.CheckSequence(events))
+	return events, append(findings, episodeViolations(address, episode.CheckLineage(events))...)
+}
+
+func buildKnownEpisodeIndex(st episode.State, hasState bool, events []episode.Event) map[string]string {
 	known := map[string]string{}
-	for _, event := range events {
-		if _, exists := known[event.EpisodeID]; !exists {
-			known[event.EpisodeID] = ""
+	recordKnown := func(id string) {
+		if id != "" {
+			if _, exists := known[id]; !exists {
+				known[id] = ""
+			}
 		}
+	}
+	for _, event := range events {
+		recordKnown(event.EpisodeID)
 		if event.Terminal() {
 			known[event.EpisodeID] = event.TerminalReason
 		}
-		if event.PreviousEpisodeID != "" {
-			if _, exists := known[event.PreviousEpisodeID]; !exists {
-				known[event.PreviousEpisodeID] = ""
-			}
-		}
+		recordKnown(event.PreviousEpisodeID)
 	}
 	if hasState {
-		if _, exists := known[st.EpisodeID]; !exists {
-			known[st.EpisodeID] = ""
-		}
-		if st.PreviousEpisodeID != "" {
-			if _, exists := known[st.PreviousEpisodeID]; !exists {
-				known[st.PreviousEpisodeID] = ""
-			}
-		}
+		recordKnown(st.EpisodeID)
+		recordKnown(st.PreviousEpisodeID)
 	}
-	return known, nil
+	return known
 }
 
 func predecessorPreserved(st episode.State, events []episode.Event) bool {
@@ -147,7 +145,7 @@ func parseParticipantHistory(address string, history []json.RawMessage) ([]episo
 	findings := []Finding{}
 	for index, raw := range history {
 		locator := address + "[" + strconv.Itoa(index) + "]"
-		event, _, badDetail, err := parseEpisodeEventWithDetail(raw)
+		event, badDetail, err := parseEpisodeEventWithDetail(raw)
 		if err != nil {
 			findings = append(findings, Finding{locator, "The participant episode history event is invalid."})
 			continue
