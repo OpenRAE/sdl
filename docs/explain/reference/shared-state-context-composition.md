@@ -108,19 +108,20 @@ record can cite both carriers as sources: the shared-state record with relation
 `shared_state_projection` and the view with relation `derived`.
 `admission.InformationStateContext` then requires both sources to
 resolve to the record's participant, episode, visibility projection, and
-redaction policy. The shared-state record must also fall inside the record's
-sequence cut. Each cited ref must name the record it resolves to: a shared-state
-ref names the record's `event_id` or `state_address`, and a view ref names its
+redaction policy. Each reference must name its source. A shared-state reference
+names the record's `event_id` or `state_address`, and a view ref names its
 `view_id` or `view_ref`.
 
 The host supplies the source documents and their trusted coordinates.
 The coordinates must agree with the information state on the audience reference,
 policy revisions, participant, episode, projection, redaction policy and state cut.
-The sequence limit applies to the shared record. The view has no sequence number.
+For a `sequence_prefix` cut, the shared record's sequence number must not
+exceed `anchor_order`. The view has no sequence number.
 
 [The composition tests](../../../implementations/go/contract/admission/shared_state_context_test.go)
 pass the JSON above to `admission.Validator.Validate`.
-They also supply both documents to the information-state validator at sequence 18.
+They supply both documents for an `observation_only` information state with a
+`sequence_prefix` cut at order 18.
 A record at sequence 19 fails. The tests compare the revision citation and
 predecessor separately.
 
@@ -164,15 +165,14 @@ from the information-state source checks.
   checks that the example agrees.
 - Standalone validation of a shared-state record does not compare its accesses
   with the record. The schema and direct admission accept an access to another
-  address or a
-  `write_revision` that differs from `revision`. Only the snapshot validator
+  address or a `write_revision` that differs from `revision`.
+  Only the snapshot validator
   compares addresses, and no validator compares an access revision with the
   record's `revision`.
 - No validator resolves `predecessor_revision_refs` against
   `shared_state_history`.
-- The ACT-604 join admits any shared-state revision at or before the cut,
-  including a superseded one, and a bare state-address ref that pins no
-  revision. The host selects each source document through
+- The sequence check admits earlier revisions, including superseded ones.
+  A bare state address does not specify a revision. The host selects each source document through
   `InformationStateContext.InformationSources`.
 - No validator resolves an access's `atomic_group_ref` against the snapshot's
   joint-action records. The concurrency validator checks only the other

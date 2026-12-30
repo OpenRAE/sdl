@@ -47,7 +47,7 @@ Requirement inventory expansion. Shared state and derived context must be portab
   true:
   - Identity, relation, participant, episode, visibility projection, and
     redaction policy agree.
-  - The shared-state record falls inside the sequence cut.
+  - For a `sequence_prefix` cut, the shared-state sequence number does not exceed `anchor_order`.
 - SDL validation: `CheckPortable` checks the record and view separately.
   The information state requires `Validate` with trusted sources.
   Admission compares each source coordinate with the participant, episode,
