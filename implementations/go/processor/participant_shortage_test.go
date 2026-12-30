@@ -158,10 +158,10 @@ func TestShortageCompileIgnoresOrderAndCoversContent(t *testing.T) {
 		return shortageMember(shortagePayload(t, shortageModel(t, policy)), "budget_shortage_policy")["policy_digest"]
 	}
 	original := digestOf(shortageFull)
-	if permuted := digestOf(strings.Replace(shortageFull, `["tokens","images"]`, `["images","tokens"]`, 1)); permuted != original {
+	if digestOf(strings.Replace(shortageFull, `["tokens","images"]`, `["images","tokens"]`, 1)) != original {
 		t.Error("the blocker order changed the policy digest")
 	}
-	if changed := digestOf(strings.Replace(shortageFull, `"wait":20`, `"wait":10`, 1)); changed == original {
+	if digestOf(strings.Replace(shortageFull, `"wait":20`, `"wait":10`, 1)) == original {
 		t.Error("a changed rule with the same revision kept the policy digest")
 	}
 }
