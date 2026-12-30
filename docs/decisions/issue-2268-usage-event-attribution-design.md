@@ -165,6 +165,6 @@ and the [behavior history rules](adrs/adr-054-participant-runtime-observable-lif
 It follows the [proposed budget design](adrs/adr-097-scoped-participant-resource-budgets-and-shared-service-fairness.md).
 The existing V1 records supply the links for these checks.
 
-<!-- go-api implementations/go/internal/contract/episode a829af2f56cf348ea80f215754ef5bff12effc24d14b3916a3bdc9dcfd82e60b -->
+<!-- go-api implementations/go/internal/contract/episode 5d108e277c63776f1b473d8f4bf9e892fb843fb1c80443bac3d87a202d71b8ff -->
 
 <!-- go-api implementations/go/internal/contract/behavior a3a92ad35d2ad3893d32387d00cc2af0f05ae5eaf66aece76539e4942e9699f8 -->

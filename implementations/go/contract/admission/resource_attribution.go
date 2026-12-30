@@ -27,6 +27,10 @@ const (
 type resourceAttribution struct {
 	event, policy, snapshot, state any
 	use                            ResourceBudgetUse
+	episodeChecked                 bool
+	episodeHasHist                 bool
+	episodeErr                     error
+	episodeTerms                   []string
 }
 
 // checkResourceAttribution establishes whose allowance an admitted event used.

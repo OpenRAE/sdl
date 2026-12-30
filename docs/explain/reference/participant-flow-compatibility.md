@@ -153,3 +153,29 @@ Issue #802 adds shipped compatibility evidence, not a new normative external der
 The lineage ledger and source audit stay unchanged.
 The scientific-completeness assessment already cites RUN-319 and ASR-535 evidence.
 This migration does not promote that assessment.
+
+## Participant episode and reset contracts (API-417)
+
+The Go lifecycle requests in `implementations/go/contract/runtime/types.go` map to `participant-episode-state-envelope-v1` (`state_schema_version` equal to `participant-episode-state/v1`) and `participant-episode-history-event-stream-v1`.
+The `runtime-snapshot-v1` carrier stores participant results in `participant_episode_results` and event streams in `participant_episode_history`.
+
+| Go request | V1 state and history fields | Optional and default behavior | Verified tests |
+|---|---|---|---|
+| `EpisodeInitializeRequest` | `participant_address`, `episode_id`, `sequence_number` (`0`), `previous_episode_id` (`null`), `last_control_action` (`initialize`), `episode_initialized`, `episode_running` | Empty or nil `EpisodeID` generates `<participant>-episode-<n>` | `TestParticipantEpisodeInitializationIdentity`, `TestParticipantLifecycleMatchesPythonReference` |
+| `EpisodeResetRequest` | Increments `sequence_number`, sets `previous_episode_id`, `last_control_action` (`reset`), `episode_reset` with `details.previous_episode_id` and `details.reason`, `episode_running` | Empty or nil `EpisodeID` generates the next unused ID; `Reason` stays in `details` | `TestParticipantEpisodeReplacementIdentity`, `TestParticipantResetManyLineageRollback` |
+| `EpisodeRestartRequest` | Requires `terminated` state, increments `sequence_number`, sets `previous_episode_id`, `last_control_action` (`restart`), `episode_restarted` with `details.previous_episode_id` and `details.reason`, `episode_running` | Empty or nil `EpisodeID` generates the next unused ID; `Reason` stays in `details` | `TestParticipantEpisodeReplacementIdentity`, `TestParticipantLifecycleRefusalsAndExplicitEpisode` |
+| `EpisodeTerminateRequest` | Keeps `episode_id`, `sequence_number`, `previous_episode_id` and `last_control_action`; sets `status` (`terminated`), `terminal_reason`, `terminated_at` and one terminal event | Empty `TerminalReason` defaults to `interrupted`; `Detail` stays in `details.detail` | `TestParticipantEpisodeTerminalEvidence`, `TestParticipantEpisodeGroundingReasons` |
+
+The four terminal event and reason pairs are `episode_completed`/`completed`, `episode_timed_out`/`timed_out`, `episode_truncated`/`truncated`, and `episode_interrupted`/`interrupted`.
+
+### Identity, partial snapshots, and consumer checks
+
+`runtimestate.CheckEpisodeLineage` is the single validator for participant-scoped episode identity and lineage.
+Within one participant, each retained sequence maps to one episode ID and each retained episode ID maps to one sequence.
+Conflicting terminal events, continuing after termination in the same sequence, or state-versus-history disagreements invalidate the participant index.
+History-backed terminal reasons come only from retained terminal events, not from state-only termination.
+
+A reader can observe a valid partial snapshot that omits earlier events, and the stub can terminate that live attempt because termination keeps `previous_episode_id`.
+The stub refuses `Reset` or `Restart` on a partial snapshot when replacing the state would discard the only remaining `previous_episode_id` reference.
+A retained predecessor event or a matching `details.previous_episode_id` on the current start event preserves that reference.
+Structural schema validation, semantic lineage checks, and live runtime execution stay separate boundaries.

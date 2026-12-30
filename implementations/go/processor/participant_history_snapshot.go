@@ -22,6 +22,7 @@ type snapshotHistory struct {
 	entries  []snapshotHistoryEntry
 	behavior []snapshotHistoryGroup
 	episodes map[string]json.RawMessage
+	results  map[string]json.RawMessage
 }
 
 type snapshotHistoryEntry struct {
@@ -65,7 +66,7 @@ func ParticipantSnapshotHistoryViolations(snapshot []byte) ([]diagnostic.Diagnos
 		if len(group.events) > 0 && (references.participantActions[group.participant] == nil || references.participantBoundaries[group.participant] == nil) {
 			findings = append(findings, snapshotFinding(root, "participant behavior history requires a participant.behavior snapshot entry with action_contract_addresses and observation_boundary_addresses"))
 		}
-		groupFindings, groupErr := references.groupViolations(group, history.episodes[group.participant])
+		groupFindings, groupErr := references.groupViolations(group, history.results[group.participant], history.episodes[group.participant])
 		if groupErr != nil {
 			return nil, groupErr
 		}
@@ -100,11 +101,12 @@ func parseSnapshotHistory(data []byte) (snapshotHistory, error) {
 		Entries  json.RawMessage            `json:"entries"`
 		Behavior json.RawMessage            `json:"participant_behavior_history"`
 		Episodes map[string]json.RawMessage `json:"participant_episode_history"`
+		Results  map[string]json.RawMessage `json:"participant_episode_results"`
 	}
 	if participantDecode(data, &document) != nil {
 		return snapshotHistory{}, participantContractInput()
 	}
-	result := snapshotHistory{episodes: document.Episodes}
+	result := snapshotHistory{episodes: document.Episodes, results: document.Results}
 	entries, err := orderedMembers(document.Entries)
 	if err != nil {
 		return snapshotHistory{}, err
@@ -231,7 +233,7 @@ func addressSet(value any) map[string]bool {
 }
 
 // groupViolations checks one participant history with its scoped facts.
-func (r snapshotReferences) groupViolations(group snapshotHistoryGroup, episodes json.RawMessage) ([]diagnostic.Diagnostic, error) {
+func (r snapshotReferences) groupViolations(group snapshotHistoryGroup, state, episodes json.RawMessage) ([]diagnostic.Diagnostic, error) {
 	boundaryScope := r.boundaryAddresses
 	boundaries := r.participantBoundaries[group.participant]
 	if boundaries == nil {
@@ -253,7 +255,7 @@ func (r snapshotReferences) groupViolations(group snapshotHistoryGroup, episodes
 	analysis := newParticipantHistoryAnalysis(authority)
 	if len(episodes) > 0 && string(episodes) != termNull {
 		var err error
-		if analysis.episodes, err = parseParticipantEpisodeRaw(episodes); err != nil {
+		if analysis.episodes, _, err = parseParticipantEpisodeForParticipant(group.participant, state, episodes); err != nil {
 			return nil, err
 		}
 	}

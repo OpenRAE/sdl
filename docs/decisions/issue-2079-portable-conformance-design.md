@@ -153,6 +153,33 @@ The order of findings for such a payload can differ.
 #1791 consumes these rules for its apply path.
 It promotes the package to a public path when the runtime moves to its own repository.
 
+### Participant episode identity (API-417)
+
+The design for [ADR-013](adrs/adr-013-participant-episode-lifecycle-boundaries.md) uses one check for each participant.
+`runtimestate.CheckEpisodeLineage` checks the participant key, current state and retained events.
+Each sequence has one episode ID. A new sequence cannot reuse a retained episode ID.
+
+The check compares predecessor references with available evidence and rejects conflicting terminal events.
+It returns the known IDs and their history-backed terminal reasons. An empty reason gives no history evidence of termination.
+If the check finds a conflict, it returns findings without an index.
+
+A reader can receive state without earlier events.
+Termination keeps the predecessor in that state.
+Reset and restart replace the state. The stub must refuse replacement if it would discard the only reference to a predecessor.
+
+A retained predecessor event or a matching `details.previous_episode_id` on the current start event preserves that reference.
+The stub must keep the original snapshot and counters on refusal.
+The check cannot establish the identity of attempts absent from all supplied records.
+
+```text
+Caller -- V1 records --> | schema boundary | --> episode check
+Episode check -- findings --> snapshot reader
+Episode check -- validated terminal reasons --> processor --> outcome consumer
+Caller -- request --> stub -- current and proposed records --> episode check
+Stub -- accepted change --> in-memory state, history and counters
+Stub -- detached snapshot or refusal --> caller
+```
+
 ## Evidence checks
 
 `internal/conformance/evidence` has one implementation of the shared checks:
@@ -251,7 +278,7 @@ Each recorder script stays in its package `testdata` directory and records from 
 Local runs select explicit tests. CI runs full tests, coverage, mutation testing and fuzzing.
 A separate Go test group in CI runs `internal/conformance`.
 
-<!-- go-api implementations/go/internal/contract/runtimestate 9542f0edcd83ee90e163d17877f1c65583d50d8143d76fc06e189bdf8f774c0e -->
+<!-- go-api implementations/go/internal/contract/runtimestate e09ea45a23b6e96198926886e2991db8e48060e1b07346c5402f855c351ac712 -->
 
 <!-- go-api implementations/go/internal/conformance 813f6ddb079ced099cc9e02098c2688452855b9c89e1807fa9fc4286a26ef216 -->
 

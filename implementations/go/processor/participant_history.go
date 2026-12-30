@@ -220,7 +220,7 @@ func ParticipantBehaviorHistoryViolations(model RuntimeModel, participantAddress
 		return nil, participantContractInput()
 	}
 	analysis := newParticipantHistoryAnalysis(compiledHistoryAuthority(owned))
-	analysis.episodes, err = parseParticipantEpisodeHistories(episodeHistory)
+	analysis.episodes, err = parseParticipantEpisodeHistories(participantAddress, episodeHistory)
 	if err != nil {
 		return nil, err
 	}

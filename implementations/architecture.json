@@ -1564,7 +1564,7 @@
         "implementations/go/sdl",
         "implementations/go/internal/contract/capture",
         "implementations/go/internal/contract/behavior",
-        "implementations/go/internal/contract/episode"
+        "implementations/go/internal/contract/runtimestate"
       ],
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
@@ -1938,7 +1938,8 @@
         "implementations/go/internal/base/pyrepr",
         "implementations/go/internal/base/timestamp",
         "implementations/go/internal/base/value",
-        "implementations/go/internal/contract/corpus"
+        "implementations/go/internal/contract/corpus",
+        "implementations/go/internal/contract/runtimestate"
       ],
       "design": "docs/decisions/issue-1790-backend-design.md",
       "api_files": {
@@ -2348,7 +2349,7 @@
       "design": "docs/decisions/issue-2268-usage-event-attribution-design.md",
       "api_files": {
         "linux-amd64": [
-          "implementations/architecture-api/shared/87aca004c1fe56864cfbd683957b8290c72c1ad901a543dcf3612cfb277ea2f7.json"
+          "implementations/architecture-api/shared/5e8134a67241c6c7ee2a1b5b809e9aa428cff51c6b5907020d277d3f7c65934f.json"
         ]
       }
     },
@@ -2370,7 +2371,8 @@
         "linux-amd64": [
           "implementations/architecture-api/shared/5d069d9f773da33d0f5cf10f1d7a90f7209ad560ebddba6c031a9ef96b6de9c3.json",
           "implementations/architecture-api/shared/c0a582380b78cbb8e164bb6f7a6c064cdd86cceee960da7ae25bb12849cd1b65.json",
-          "implementations/architecture-api/shared/cf4a17ddbc2ee660065d7216edf781726b765652ad76b17a7d16d59a3128e766.json"
+          "implementations/architecture-api/shared/cf4a17ddbc2ee660065d7216edf781726b765652ad76b17a7d16d59a3128e766.json",
+          "implementations/architecture-api/shared/7c12ada5307ef421b4f8eea295d268cdc2b2c4467bd99b1eb2d1bc0adf276d28.json"
         ]
       }
     },
