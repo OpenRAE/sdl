@@ -242,17 +242,20 @@ func compositionRecord(t *testing.T, state, view map[string]any) (map[string]any
 	return record, coord
 }
 
+func checkPortableContextRequired(t *testing.T) {
+	t.Helper()
+	record, _ := compositionRecord(t, fixtureObject(t, sharedExample), exampleView(t))
+	if record["sequence_number"] != json.Number("18") || record["actor_ref"] != "participants.red.llm" {
+		t.Fatal("record does not represent the red participant at sequence 18")
+	}
+	err := boundTestOwner(t).CheckPortable(termParticipantInformationStateRecordV1, controlJSON(t, record), ingress.Limits{MaxBytes: 64 << 10, MaxDepth: 32})
+	if refusal, ok := errors.AsType[*fault.Error](err); !ok || refusal.Category() != fault.InvalidInput || refusal.Code() != "contract-semantic-context-required" {
+		t.Fatalf("expected context refusal, got %v", err)
+	}
+}
+
 func TestAPI410InformationSources(t *testing.T) {
-	t.Run("portable_context_required", func(t *testing.T) {
-		record, _ := compositionRecord(t, fixtureObject(t, sharedExample), exampleView(t))
-		if record["sequence_number"] != json.Number("18") || record["actor_ref"] != "participants.red.llm" {
-			t.Fatal("record does not represent the red participant at sequence 18")
-		}
-		err := boundTestOwner(t).CheckPortable(termParticipantInformationStateRecordV1, controlJSON(t, record), ingress.Limits{MaxBytes: 64 << 10, MaxDepth: 32})
-		if refusal, ok := errors.AsType[*fault.Error](err); !ok || refusal.Category() != fault.InvalidInput || refusal.Code() != "contract-semantic-context-required" {
-			t.Fatalf("expected context refusal, got %v", err)
-		}
-	})
+	t.Run("portable_context_required", checkPortableContextRequired)
 	for _, name := range []string{
 		"valid", "foreign_participant", "foreign_episode", "foreign_projection", "foreign_redaction",
 		"after_cut", "wrong_relation", "wrong_reference", "missing_source", "missing_context",
