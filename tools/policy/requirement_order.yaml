@@ -1193,6 +1193,31 @@ ownership:
     - docs/requirements/RUN-310/requirement.md
     - docs/requirements/RUN-319/requirement.md
   semantics-expansion:
+    # Issue #2280 design record and budget event contract for the budget checks (SEM-223).
+    - docs/decisions/issue-2280-budget-ownership-design.md
+    - docs/decisions/adrs/README.md
+    - docs/decisions/adrs/adr-128-runtime-and-backend-trust.md
+    - docs/decisions/adrs/adr-index.yaml
+    - contracts/schemas/participant-runtime/participant-resource-budget-event-v1.json
+    - contracts/schemas/snapshots/runtime-snapshot-v1.json
+    - contracts/schemas/control-plane/trial-outcome-v1.json
+    # Issue #2280 changes the snapshot schema, so the recorded conformance reports name its earlier digest.
+    - docs/decisions/issue-1778-parity-corpus-design.md
+    - implementations/tooling/go/internal/verification/testdata/parity/amended-schemas.json
+    - implementations/tooling/go/internal/verification/testdata/parity/amended_schemas.go
+    - implementations/tooling/go/internal/verification/testdata/parity/amended_schemas_test.go
+    - implementations/tooling/go/internal/verification/testdata/parity/publication_comparison.go
+    - implementations/tooling/go/internal/verification/testdata/parity/retired_names.go
+    # Issue #2280 changes the event binding, so these records commit to the new typed API.
+    - implementations/architecture-api/shared
+    - docs/decisions/issue-1786-authoring-services-design.md
+    - docs/decisions/issue-1787-processor-design.md
+    - docs/decisions/issue-1788-experiments-design.md
+    - docs/decisions/issue-1789-processor-analysis-design.md
+    - docs/decisions/issue-1790-backend-design.md
+    - docs/decisions/issue-1796-public-api-proposal.md
+    - docs/decisions/issue-1804-sdl-activation-design.md
+    - docs/decisions/issue-2079-portable-conformance-design.md
     # Issue #2118 binds closure validation and its architecture to the episode owners.
     - docs/decisions/issue-2118-episode-closure-design.md
     - docs/decisions/issue-2118-episode-closure-preflight.md

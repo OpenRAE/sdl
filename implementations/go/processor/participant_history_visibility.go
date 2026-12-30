@@ -105,7 +105,12 @@ func (analysis *participantHistoryAnalysis) effectiveRelation(boundary participa
 	if !ready {
 		return nil, ""
 	}
-	relation := analysis.initialRelation(boundary)
+	return analysis.replayRelation(analysis.initialRelation(boundary), replay, address, observationIndex, anchors)
+}
+
+// replayRelation applies to the relation each transition whose anchor is not
+// after the observation. It changes the relation that it receives.
+func (analysis *participantHistoryAnalysis) replayRelation(relation map[string]string, replay boundaryReplay, address string, observationIndex int, anchors participantHistoryAnchors) (map[string]string, string) {
 	effective := big.NewInt(-1)
 	for _, transition := range replay.transitions {
 		if !analysis.violations.work.spend(1) {
@@ -260,6 +265,7 @@ func participantDispositionSuffix(disposition string, present bool) string {
 func (analysis *participantHistoryAnalysis) visibilityViolations() {
 	anchors := analysis.anchors()
 	analysis.detailVisibilityViolations(anchors)
+	analysis.budgetVisibilityViolations(anchors)
 
 	for index, event := range analysis.events {
 		if event.Type != termObservationEmitted || event.Result == nil && len(event.Attributions)+len(event.Outcomes) == 0 {

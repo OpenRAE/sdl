@@ -98,7 +98,7 @@ type d466844cf00011b5dc816dc struct {
 
 type d466844cf00028436264f8f string
 
-type d466844cf0004018f8cc6fb d466844cf00738316b77a58
+type d466844cf0004018f8cc6fb d466844cf00c3b7fe674d9c
 
 type d466844cf000427301e3aac string
 
@@ -469,28 +469,6 @@ type d466844cf006b381a59406b struct {
 
 type d466844cf00717cfbdf8e92 d466844cf006b381a59406b
 
-type d466844cf00738316b77a58 struct {
-	BudgetId            Field[string]                  "json:\"budget_id,omitzero\""
-	BudgetStateRef      Field[string]                  "json:\"budget_state_ref,omitzero\""
-	Disposition         Field[string]                  "json:\"disposition,omitzero\""
-	EventId             Field[string]                  "json:\"event_id,omitzero\""
-	EvidenceRefs        Field[[]string]                "json:\"evidence_refs,omitzero\""
-	ExecutionGeneration Field[json.Number]             "json:\"execution_generation,omitzero\""
-	Measured            Field[json.RawMessage]         "json:\"measured,omitzero\""
-	MeterProfileRef     Field[string]                  "json:\"meter_profile_ref,omitzero\""
-	OperationId         Field[string]                  "json:\"operation_id,omitzero\""
-	OwnerRef            Field[string]                  "json:\"owner_ref,omitzero\""
-	PolicyAddress       Field[string]                  "json:\"policy_address,omitzero\""
-	PoolRef             Field[string]                  "json:\"pool_ref,omitzero\""
-	PredecessorEventRef Field[json.RawMessage]         "json:\"predecessor_event_ref,omitzero\""
-	Requested           Field[json.Number]             "json:\"requested,omitzero\""
-	ResourceKind        Field[json.RawMessage]         "json:\"resource_kind,omitzero\""
-	SchemaVersion       Field[string]                  "json:\"schema_version,omitzero\""
-	Shortage            Field[d466844cf000107cd671b3b] "json:\"shortage,omitzero\""
-	Transition          Field[string]                  "json:\"transition,omitzero\""
-	Unit                Field[string]                  "json:\"unit,omitzero\""
-}
-
 type d466844cf007736fa102335 struct {
 	Detail       Field[json.RawMessage]            "json:\"detail,omitzero\""
 	Details      Field[map[string]json.RawMessage] "json:\"details,omitzero\""
@@ -793,6 +771,29 @@ type d466844cf00b656b4aa718e struct {
 type d466844cf00b9ea885c73c7 d466844cf0041db9b866d96
 
 type d466844cf00c2904559a1b3 d466844cf00afad61d91f11
+
+type d466844cf00c3b7fe674d9c struct {
+	BudgetId            Field[string]                  "json:\"budget_id,omitzero\""
+	BudgetStateRef      Field[string]                  "json:\"budget_state_ref,omitzero\""
+	ClearedEventRefs    Field[[]string]                "json:\"cleared_event_refs,omitzero\""
+	Disposition         Field[string]                  "json:\"disposition,omitzero\""
+	EventId             Field[string]                  "json:\"event_id,omitzero\""
+	EvidenceRefs        Field[[]string]                "json:\"evidence_refs,omitzero\""
+	ExecutionGeneration Field[json.Number]             "json:\"execution_generation,omitzero\""
+	Measured            Field[json.RawMessage]         "json:\"measured,omitzero\""
+	MeterProfileRef     Field[string]                  "json:\"meter_profile_ref,omitzero\""
+	OperationId         Field[string]                  "json:\"operation_id,omitzero\""
+	OwnerRef            Field[string]                  "json:\"owner_ref,omitzero\""
+	PolicyAddress       Field[string]                  "json:\"policy_address,omitzero\""
+	PoolRef             Field[string]                  "json:\"pool_ref,omitzero\""
+	PredecessorEventRef Field[json.RawMessage]         "json:\"predecessor_event_ref,omitzero\""
+	Requested           Field[json.Number]             "json:\"requested,omitzero\""
+	ResourceKind        Field[json.RawMessage]         "json:\"resource_kind,omitzero\""
+	SchemaVersion       Field[string]                  "json:\"schema_version,omitzero\""
+	Shortage            Field[d466844cf000107cd671b3b] "json:\"shortage,omitzero\""
+	Transition          Field[string]                  "json:\"transition,omitzero\""
+	Unit                Field[string]                  "json:\"unit,omitzero\""
+}
 
 type d466844cf00c480916095b7 struct {
 	ActorRef                        Field[string]                    "json:\"actor_ref,omitzero\""

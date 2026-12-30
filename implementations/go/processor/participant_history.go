@@ -19,6 +19,7 @@ const participantHistoryLocator = "runtime.snapshot.participant-behavior-history
 type participantHistoryAnalysis struct {
 	authority  participantHistoryAuthority
 	events     []behavior.Record
+	raw        []json.RawMessage
 	findings   []diagnostic.Diagnostic
 	violations *participantViolations
 	episodes   participantEpisodeHistories
@@ -68,7 +69,7 @@ func (analysis *participantHistoryAnalysis) normalize(raw []json.RawMessage, par
 		if scoped {
 			analysis.addressViolations(event, pointer)
 		}
-		analysis.events = append(analysis.events, event)
+		analysis.events, analysis.raw = append(analysis.events, event), append(analysis.raw, input)
 	}
 }
 func (analysis *participantHistoryAnalysis) addressViolations(event behavior.Record, pointer string) {

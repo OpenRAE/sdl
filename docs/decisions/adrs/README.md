@@ -291,3 +291,4 @@ adr-116-shared-exceptions-and-operational-logging
 | [125](adr-125-go-engineering-standards.md) | Go Engineering Standards | accepted | 2026-10-31 |
 | [126](adr-126-go-architecture-model.md) | Go architecture model | accepted | 2026-10-31 |
 | [127](adr-127-go-native-verification-graph.md) | Go-native verification graph | accepted | 2026-12-08 |
+| [128](adr-128-runtime-and-backend-trust.md) | Trust in runtimes and backends | accepted | 2026-12-30 |

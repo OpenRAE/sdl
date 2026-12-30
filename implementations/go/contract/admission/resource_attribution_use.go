@@ -123,7 +123,16 @@ func behaviorRecord(value any) (behavior.Record, bool) {
 }
 
 func (a *resourceAttribution) namesOperation(record any) bool {
-	return stringAt(record, "operation_ref") == a.use.OperationID || rowSet(array(at(record, "action_result", "resource_measurements")), fieldOperationID)[a.use.OperationID]
+	return recordOperations(record)[a.use.OperationID]
+}
+
+// recordOperations returns the operations that a behavior record names.
+func recordOperations(record any) map[string]bool {
+	operations := rowSet(array(at(record, "action_result", "resource_measurements")), fieldOperationID)
+	if operation := stringAt(record, "operation_ref"); operation != "" {
+		operations[operation] = true
+	}
+	return operations
 }
 
 // measurements checks the measured use of the operation on this budget state.
@@ -168,7 +177,7 @@ func (a *resourceAttribution) checkEpisode() {
 		return
 	}
 	a.episodeHasHist = true
-	events, ok := a.parseEpisodeEvents(history)
+	events, ok := parseEpisodeEvents(history, a.use.ParticipantAddress)
 	if !ok {
 		a.episodeErr = invalid()
 		return
@@ -179,11 +188,13 @@ func (a *resourceAttribution) checkEpisode() {
 	}
 }
 
-func (a *resourceAttribution) parseEpisodeEvents(history []any) ([]episode.Event, bool) {
+// parseEpisodeEvents reads the episode history of one participant. It refuses an
+// event of another participant.
+func parseEpisodeEvents(history []any, participant string) ([]episode.Event, bool) {
 	events := make([]episode.Event, 0, len(history))
 	for _, record := range history {
 		event, ok := episodeEvent(record)
-		if !ok || event.ParticipantAddress != a.use.ParticipantAddress {
+		if !ok || event.ParticipantAddress != participant {
 			return nil, false
 		}
 		events = append(events, event)
@@ -196,11 +207,8 @@ func (a *resourceAttribution) validateEpisodeEvents(events []episode.Event) erro
 	if len(episode.CheckSequence(events)) > 0 || head.EpisodeID != a.use.EpisodeID {
 		return invalid()
 	}
-	if result := at(a.snapshot, "participant_episode_results", a.use.ParticipantAddress); result != nil {
-		state, ok := episodeState(result)
-		if !ok || state.ParticipantAddress != a.use.ParticipantAddress || episode.CheckResult(state, events) != "" {
-			return invalid()
-		}
+	if !episodeResultAgrees(a.snapshot, a.use.ParticipantAddress, events) {
+		return invalid()
 	}
 	for _, event := range events {
 		if event.EpisodeID == head.EpisodeID && event.Sequence.Cmp(head.Sequence) != 0 {
@@ -211,6 +219,17 @@ func (a *resourceAttribution) validateEpisodeEvents(events []episode.Event) erro
 		return invalid()
 	}
 	return nil
+}
+
+// episodeResultAgrees compares the episode result of the participant with the
+// history. An absent result is not a fault.
+func episodeResultAgrees(snapshot any, participant string, events []episode.Event) bool {
+	result := at(snapshot, "participant_episode_results", participant)
+	if result == nil {
+		return true
+	}
+	state, ok := episodeState(result)
+	return ok && state.ParticipantAddress == participant && episode.CheckResult(state, events) == ""
 }
 
 func collectEpisodeTerms(events []episode.Event, episodeID string) []string {
