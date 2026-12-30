@@ -6,8 +6,8 @@ derived, participant-relevant context. Two published contract families meet it:
 - [`participant-shared-state-record-v1`](../../../contracts/schemas/participant-runtime/participant-shared-state-record-v1.json)
   (RUN-307) reports one revision of a shared-state address.
   [`runtime-snapshot-v1`](../../../contracts/schemas/snapshots/runtime-snapshot-v1.json)
-  holds the current record for each address in `shared_state_records` and an
-  append-only `shared_state_history`.
+  holds the current record for each address in `shared_state_records` and
+  historical records in `shared_state_history`.
 - [`participant-context-view-v1`](../../../contracts/schemas/control-plane/participant-context-view-v1.json)
   (API-408, SEM-214) carries one participant-local view. It declares its
   source layers, transformation rule, freshness basis, comparability claim,
@@ -113,43 +113,58 @@ sequence cut. Each cited ref must name the record it resolves to: a shared-state
 ref names the record's `event_id` or `state_address`, and a view ref names its
 `view_id` or `view_ref`.
 
-[`OpenRAE/runtime/implementations/go/runtime/control`](https://github.com/OpenRAE/runtime/tree/dev/implementations/go/runtime/control)
-loads the JSON above through the model and the published schema. It joins the
-view with the published record in one information state. It also exercises the
-join, access-marker, freshness-basis, view-source, and retrieval rejections
-from the next section.
+The host supplies the source documents and their trusted coordinates.
+The coordinates must agree with the information state on the audience reference,
+policy revisions, participant, episode, projection, redaction policy and state cut.
+The sequence limit applies to the shared record. The view has no sequence number.
+
+[The composition tests](../../../implementations/go/contract/admission/shared_state_context_test.go)
+pass the JSON above to `admission.Validator.Validate`.
+They also supply both documents to the information-state validator at sequence 18.
+A record at sequence 19 fails. The tests compare the revision citation and
+predecessor separately.
 
 ## Where each binding is checked
 
+Direct admission of a context view does not establish registry membership.
+The public `conformance.Checker.CheckContract` registry includes shared-state records but excludes context views.
+`contract/runtime.CheckSnapshotResults` requires prior bounded schema validation.
+It checks shared-state findings. Snapshot conformance adds concurrency checks.
+
 | Binding | Checked by |
 | --- | --- |
-| A record has a revision or digest. Each access carries the revision markers its kind needs. | `ParticipantSharedStateRecordModel`, `ParticipantSharedStateAccessModel`, and the published schema |
-| A record matches its snapshot key, and each access names the record's address. Behavior and joint-action state references resolve. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate`, at backend apply and in snapshot conformance |
-| Shared-state history is append-only. | The shared-state history rule in the same package, at backend apply |
-| A joint-action conflict class matches the overlapping reads and writes. | `ParticipantJointActionRecordModel` and the snapshot concurrency validator |
-| View source ids are unique, transformation inputs name declared layers, and layer refs appear in `derived_from_refs` or `source_snapshot_ref`. | `ParticipantContextViewModel` only; the published schema does not express these rules |
-| A stale layer names its freshness basis. Weakened comparability names a backend disclosure. A participant-visible archival source needs a view rule and a redaction policy. | `ParticipantContextViewModel` and the published schema |
-| Shared-state and view sources agree with one information state. | `admission.InformationStateContext` |
-| A runtime view names the snapshot revision it came from. An unknown participant or episode gets no view. A governed view needs exactly one audience binding. | `control.ParticipantService.ReadContext` and `GET /participants/{participant_address}/context` |
+| A record has a revision or digest. Each access carries the revision markers its kind needs. | The published schema through `CheckPortable` and `Validate` |
+| A record matches its snapshot key, and each access names the record's address. Behavior and joint-action state references name known addresses. | The shared-state and concurrency rules in `implementations/go/internal/contract/runtimestate` |
+| Without an unsupported disclosure, the joint-action conflict class must match the overlapping reads and writes. | `admission.JointActionConflict` in the joint-action model and the snapshot concurrency validator |
+| View source ids are unique, transformation inputs name declared layers, and layer refs appear in `derived_from_refs` or `source_snapshot_ref`. | `contextSourceBindings` in Go admission |
+| A layer with bounded staleness names its freshness basis. Weakened comparability names a backend disclosure. A participant-visible archival source needs a view rule and a redaction policy. | The published schema and the admission rules `contextMediated` and `contextPayload` |
+| Shared-state and view sources agree with one information state. | `Validate` with a host-supplied `admission.InformationStateContext` |
+
+With `unsupported_disclosure` set to `true`, the class can differ.
+An exact concurrency claim then fails. For policies other than `unsupported`,
+the class cannot be `none` if the accesses conflict.
+
+The SDL participant history processor retains shared-state references.
+Control-context admission checks a participant-visible view against the decision
+surface, its markings and the bound transformation. These checks are separate
+from the information-state source checks.
 
 ## Limits
 
-- No validator reads a view together with the snapshot it cites. Nothing checks
-  that `source_snapshot_ref` or `derived_from_refs` resolve to a recorded
-  revision.
-- The view contract has no `source_layer` kind for a shared-state record. A
-  view cites a revision, as the example does, through a `source_snapshot` layer
-  plus an untyped `derived_from_refs` entry in the `address@revision` form. No
-  schema or grammar defines that form, and no validator reads it. This note
-  treats the missing check as a validator gap, not a contract gap. The
-  shared-state record already carries the `state_address` and `revision` that
-  such an entry names, so a check needs no new field.
+- SDL checks the supplied documents. One snapshot cannot show whether a
+  previous snapshot had different history.
+- The view has no shared-state source layer. The example uses a
+  `source_snapshot` layer and an untyped `address@revision` citation in
+  `derived_from_refs`. The schema defines no grammar for this citation.
+  Admission does not resolve the citation or `source_snapshot_ref` against
+  recorded revisions.
 - No validator compares a view's `observation_point`, `marking_definition_refs`,
   or `evidence_refs` with the `logical_order_ref`, `marking_definition_refs`, or
   `evidence_refs` of the shared-state record it derives from. Only the test
   checks that the example agrees.
 - Standalone validation of a shared-state record does not compare its accesses
-  with the record. Contract admission and the published schema accept an access to another address, or a
+  with the record. The schema and direct admission accept an access to another
+  address or a
   `write_revision` that differs from `revision`. Only the snapshot validator
   compares addresses, and no validator compares an access revision with the
   record's `revision`.
@@ -157,17 +172,14 @@ from the next section.
   `shared_state_history`.
 - The ACT-604 join admits any shared-state revision at or before the cut,
   including a superseded one, and a bare state-address ref that pins no
-  revision. The host supplies `information_state_context_resolver`, which
-  decides the record a ref resolves to; the runtime has no built-in resolver.
+  revision. The host selects each source document through
+  `InformationStateContext.InformationSources`.
 - No validator resolves an access's `atomic_group_ref` against the snapshot's
   joint-action records. The concurrency validator checks only the other
   direction: each state reference in a joint-action access set must name
-  recorded shared state.
-- The view model does not compare the `observation_point` of a
+  a known address. A history key with an empty list can establish address
+  membership without a recorded revision.
+- Admission does not compare the `observation_point` of a
   `same_observation_point` layer with the view's observation point.
-- The runtime retrieval path builds one `source_snapshot` layer. Over HTTP,
-  that layer is the current snapshot revision, so the runtime does not build
-  views like the example.
-- A published contract does not show that a backend can compute a given view.
-  No backend conformance profile requires `participant-context-view-v1`, and
-  the conformance validator registry has no entry for it.
+- Validation does not establish whether a consumer can compute a view,
+  retrieve it or authorize access to it.

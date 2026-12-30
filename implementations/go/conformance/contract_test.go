@@ -180,3 +180,18 @@ func TestContextualResultClassifiesFaults(t *testing.T) {
 		}
 	}
 }
+
+func TestAPI410ContractRegistry(t *testing.T) {
+	checker, err := testChecker()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, state := corpusDocument(t, "fixtures/participant-runtime/participant-shared-state-record-v1/valid/serialized-service-state-commit.json")
+	if got := codes(t, checker, "participant-shared-state-record-v1", state, nil); len(got) != 0 {
+		t.Errorf("shared record diagnostics = %v", got)
+	}
+	_, view := corpusDocument(t, "fixtures/control-plane/participant-context-view-v1/valid/network-posture-context.json")
+	if got := codes(t, checker, "participant-context-view-v1", view, nil); !slices.Equal(got, []string{CodeContractUnknown}) {
+		t.Errorf("unregistered view diagnostics = %v", got)
+	}
+}
