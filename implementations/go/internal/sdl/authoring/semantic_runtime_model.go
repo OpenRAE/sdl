@@ -2,10 +2,12 @@ package authoring
 
 import (
 	"encoding/json"
+
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
-	// Runtime facts are closed projections of the constructed SDL runtime inventory.
-	// Each family adds only the fields its native semantic rules consume.
 )
+
+// Runtime facts are closed projections of the constructed SDL runtime inventory.
+// Each family adds only the fields its native semantic rules consume.
 
 type semanticRuntime struct {
 	Mail          []semanticMailService       `json:"mail_services"`
