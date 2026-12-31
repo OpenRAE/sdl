@@ -2,10 +2,11 @@ package processor
 
 import (
 	"encoding/json"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // Authored episode conditions map only to these participant episode terminal reasons.

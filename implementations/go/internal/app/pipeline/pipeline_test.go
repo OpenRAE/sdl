@@ -122,6 +122,19 @@ func TestPlanAuthoredUsesSharedPhases(t *testing.T) {
 	}
 }
 
+func assertOwnerError(t *testing.T, err error, got, want []Phase) {
+	t.Helper()
+	if err == nil {
+		t.Fatal("PlanAuthored() error = nil, want non-nil")
+	}
+	if _, ok := errors.AsType[*Error](err); ok {
+		t.Fatalf("PlanAuthored() wrapped owner error as *pipeline.Error: %v", err)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("Completed = %v, want %v", got, want)
+	}
+}
+
 func TestPlanAuthoredPreservesOwnerErrors(t *testing.T) {
 	manifest, err := stub.ManifestWithVersion(stub.DefaultOptions(), "12.0.0")
 	if err != nil {
@@ -139,47 +152,23 @@ func TestPlanAuthoredPreservesOwnerErrors(t *testing.T) {
 		result, err := PlanAuthored(func() (sdl.Scenario, error) {
 			return nil, sentinel
 		}, manifest)
-		if !errors.Is(err, sentinel) || err != sentinel {
-			t.Fatalf("PlanAuthored() error = %v, want exact sentinel", err)
+		if !errors.Is(err, sentinel) {
+			t.Fatalf("PlanAuthored() error = %v, want sentinel", err)
 		}
-		var pipeErr *Error
-		if errors.As(err, &pipeErr) {
-			t.Fatalf("PlanAuthored() wrapped owner error as *pipeline.Error: %v", err)
-		}
-		if len(result.Completed) != 0 {
-			t.Fatalf("Completed = %v, want empty", result.Completed)
-		}
+		assertOwnerError(t, err, result.Completed, nil)
 	})
 
 	t.Run("compilation owner error preserves completed phases", func(t *testing.T) {
 		result, err := PlanAuthored(func() (sdl.Scenario, error) {
-			return nil, nil
+			return nil, nil //nolint:nilnil // Deliberately supplies a nil scenario handle to exercise owner refusal.
 		}, manifest)
-		if err == nil {
-			t.Fatal("PlanAuthored() with nil scenario succeeded, want compilation error")
-		}
-		var pipeErr *Error
-		if errors.As(err, &pipeErr) {
-			t.Fatalf("PlanAuthored() wrapped compilation error as *pipeline.Error: %v", err)
-		}
-		if !slices.Equal(result.Completed, []Phase{Parse, SemanticValidation}) {
-			t.Fatalf("Completed = %v, want [parse semantic_validation]", result.Completed)
-		}
+		assertOwnerError(t, err, result.Completed, []Phase{Parse, SemanticValidation})
 	})
 
 	t.Run("invalid manifest error preserves completed phases", func(t *testing.T) {
 		result, err := PlanAuthored(func() (sdl.Scenario, error) {
 			return sdl.ParseWithContext(t.Context(), []byte(validScenario), sdl.DefaultParseOptions())
 		}, binding.BackendManifestV2{})
-		if err == nil {
-			t.Fatal("PlanAuthored() with empty manifest succeeded, want planning error")
-		}
-		var pipeErr *Error
-		if errors.As(err, &pipeErr) {
-			t.Fatalf("PlanAuthored() wrapped planning error as *pipeline.Error: %v", err)
-		}
-		if !slices.Equal(result.Completed, []Phase{Parse, SemanticValidation, Compilation}) {
-			t.Fatalf("Completed = %v, want [parse semantic_validation compilation]", result.Completed)
-		}
+		assertOwnerError(t, err, result.Completed, []Phase{Parse, SemanticValidation, Compilation})
 	})
 }

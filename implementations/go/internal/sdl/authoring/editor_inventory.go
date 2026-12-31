@@ -1,9 +1,10 @@
 package authoring
 
 import (
-	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 const childInventorySlot = "nodes.runtime.network_detection_engines.rule_sources"

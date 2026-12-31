@@ -2,8 +2,9 @@ package authoring
 
 import (
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticConsumerSelector struct {

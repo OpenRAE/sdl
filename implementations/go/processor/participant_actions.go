@@ -2,10 +2,11 @@ package processor
 
 import (
 	"encoding/json"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type participantFailureMapping struct {

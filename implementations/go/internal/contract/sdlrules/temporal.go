@@ -2,8 +2,9 @@ package sdlrules
 
 import (
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // TemporalBindings reports the shared clock, constraint, dwell, and policy joins

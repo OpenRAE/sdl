@@ -3,9 +3,10 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticAgent struct {

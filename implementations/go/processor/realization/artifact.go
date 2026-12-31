@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
-
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/value"

@@ -3,10 +3,11 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // Constraint kinds that bound elapsed shared time, so their expiry can be a timeout.

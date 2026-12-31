@@ -3,8 +3,9 @@ package processor
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // Kind identifies the exact JSON scalar category retained by compilation.

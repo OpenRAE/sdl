@@ -9,6 +9,8 @@ import (
 )
 
 // FieldValue returns the value of field, or the zero value of T when field is missing or null.
+//
+//nolint:ireturn // Generic helper returns the caller's field value type T.
 func FieldValue[T any](field binding.Field[T]) T {
 	value, _ := field.Value()
 	return value

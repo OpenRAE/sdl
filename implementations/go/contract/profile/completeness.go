@@ -1,9 +1,10 @@
 package profile
 
 import (
-	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // codeCompletenessJoinMismatch is the fault code of an assessment that does

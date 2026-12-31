@@ -2,9 +2,10 @@ package authoring
 
 import (
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticResourceBudget struct {

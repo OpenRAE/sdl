@@ -2,9 +2,10 @@ package authoring
 
 import (
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"math/big"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func nodeLabel(name string) string {

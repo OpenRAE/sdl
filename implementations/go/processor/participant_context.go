@@ -2,8 +2,9 @@ package processor
 
 import (
 	"encoding/json"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // SDL owns pin, scope and slot-conflict checks. These indexes retain the

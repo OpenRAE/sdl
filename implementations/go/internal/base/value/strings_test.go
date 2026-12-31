@@ -3,8 +3,9 @@ package value
 import (
 	"encoding/json"
 	"maps"
-	"reflect"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestSetOf(t *testing.T) {
@@ -80,7 +81,7 @@ func TestStringValues(t *testing.T) {
 		got := StringValues(items)
 		items[0] = "mutated"
 		want := []any{"b", "a", "b"}
-		if !reflect.DeepEqual(got, want) {
+		if !cmp.Equal(got, want) {
 			t.Fatalf("StringValues(...) = %#v, want %#v", got, want)
 		}
 	})

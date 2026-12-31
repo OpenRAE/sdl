@@ -2,8 +2,9 @@ package authoring
 
 import (
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (r *semanticParticipantRelationCheck) uniqueNamed(field string, refs []string, operating bool) {

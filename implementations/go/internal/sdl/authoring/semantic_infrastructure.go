@@ -3,10 +3,11 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"math/big"
 	"slices"
 	"strconv"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticInfrastructure struct {

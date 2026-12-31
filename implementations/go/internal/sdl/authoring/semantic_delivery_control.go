@@ -1,9 +1,10 @@
 package authoring
 
 import (
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (d semanticDeliveryCheck) control() {

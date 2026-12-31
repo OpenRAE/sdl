@@ -3,8 +3,9 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticAutonomous struct {

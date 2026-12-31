@@ -2,9 +2,10 @@ package processor
 
 import (
 	"encoding/json"
-	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type generatedValueSource struct {
