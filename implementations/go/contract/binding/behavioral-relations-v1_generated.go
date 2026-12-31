@@ -6,8 +6,8 @@ import "encoding/json"
 
 // BehavioralRelationsV1 is the transport representation of behavioral-relations-v1.
 type BehavioralRelationsV1 struct {
-	Bibliography     Field[[]da3f7fec19a7dbe60d46329]  "json:\"bibliography,omitzero\""
-	ClaimSurfaces    Field[[]da3f7fec19aa5f1d543ba0b]  "json:\"claim_surfaces,omitzero\""
+	Bibliography     Field[[]d3da2d9396a0047a9e40c01]  "json:\"bibliography,omitzero\""
+	ClaimSurfaces    Field[[]d5ab4d8a163e4d3694d5a0e]  "json:\"claim_surfaces,omitzero\""
 	Relations        Field[map[string]json.RawMessage] "json:\"relations,omitzero\""
 	SchemaVersion    Field[string]                     "json:\"schema_version,omitzero\""
 	TaxonomyId       Field[string]                     "json:\"taxonomy_id,omitzero\""
@@ -15,33 +15,27 @@ type BehavioralRelationsV1 struct {
 	WorkedExamples   Field[map[string]json.RawMessage] "json:\"worked_examples,omitzero\""
 }
 
-type da3f7fec19a33f61ab89600 struct {
+type d3da2d9396a0047a9e40c01 struct {
 	Authors          Field[[]string]                "json:\"authors,omitzero\""
 	EditionOrVersion Field[string]                  "json:\"edition_or_version,omitzero\""
-	ImmutableLocator Field[da3f7fec19a837d6634dedf] "json:\"immutable_locator,omitzero\""
+	ImmutableLocator Field[ded4621ea80996ddee0d8fd] "json:\"immutable_locator,omitzero\""
 	PublicationVenue Field[string]                  "json:\"publication_venue,omitzero\""
 	PublicationYear  Field[json.Number]             "json:\"publication_year,omitzero\""
 	SourceId         Field[string]                  "json:\"source_id,omitzero\""
 	Title            Field[string]                  "json:\"title,omitzero\""
 }
 
-type da3f7fec19a7dbe60d46329 da3f7fec19a33f61ab89600
-
-type da3f7fec19a837d6634dedf da3f7fec19a999f2d1d9a24
-
-type da3f7fec19a999f2d1d9a24 struct {
-	Kind  Field[string] "json:\"kind,omitzero\""
-	Value Field[string] "json:\"value,omitzero\""
-}
-
-type da3f7fec19aa5f1d543ba0b da3f7fec19aa6281d9792ae
-
-type da3f7fec19aa6281d9792ae struct {
+type d5ab4d8a163e4d3694d5a0e struct {
 	EvidenceBoundary      Field[string]   "json:\"evidence_boundary,omitzero\""
 	ExplicitNonClaims     Field[[]string] "json:\"explicit_non_claims,omitzero\""
 	IntendedRelationIds   Field[[]string] "json:\"intended_relation_ids,omitzero\""
 	ProhibitedRelationIds Field[[]string] "json:\"prohibited_relation_ids,omitzero\""
 	SurfaceId             Field[string]   "json:\"surface_id,omitzero\""
+}
+
+type ded4621ea80996ddee0d8fd struct {
+	Kind  Field[string] "json:\"kind,omitzero\""
+	Value Field[string] "json:\"value,omitzero\""
 }
 
 var _ json.RawMessage

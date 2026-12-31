@@ -142,7 +142,7 @@ func assignPlanProfiles(resources map[string]plannedResource, snapshot map[strin
 func authoredProfileOwner(resource processor.Resource, selected binding.DomainProfileBindingV1) bool {
 	context, known := map[string]string{"account-placement": "account-materialization", termContentPlacement: "service-materialization", termGeneratedArtifact: "artifact-generation", "domain-controller-placement": "identity-domain"}[resource.Kind]
 	owner := fieldValue(selected.Owner)
-	return known && fieldValue(owner.CanonicalAddress) == "#/resources/"+resource.Address && fieldValue(owner.Context) == context && fieldValue(owner.OwningContractId) == "plan-realization-profiles-v1" && fieldValue(owner.ConceptFamily) == "resource-realization" && fieldValue(owner.LifecyclePhase) == "planning" && string(fieldValue(owner.Use)) == "constraint" && string(fieldValue(fieldValue(selected.Provenance).Basis)) == "author-supplied"
+	return known && fieldValue(owner.CanonicalAddress) == "#/resources/"+resource.Address && fieldValue(owner.Context) == context && fieldValue(owner.OwningContractId) == "plan-realization-profiles-v1" && fieldValue(owner.ConceptFamily) == "resource-realization" && fieldValue(owner.LifecyclePhase) == "planning" && fieldValue(owner.Use) == "constraint" && fieldValue(fieldValue(selected.Provenance).Basis) == "author-supplied"
 }
 
 func profileTargetAdmitted(context *binding.DomainProfileResolutionContextV1, digest, committed string, versions []string) bool {

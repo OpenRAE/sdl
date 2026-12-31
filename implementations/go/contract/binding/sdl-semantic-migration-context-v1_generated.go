@@ -10,19 +10,17 @@ type SdlSemanticMigrationContextV1 struct {
 	AdoptRecursiveConstraints Field[bool]                      "json:\"adopt_recursive_constraints,omitzero\""
 	ObservationContract       Field[string]                    "json:\"observation_contract,omitzero\""
 	Rationale                 Field[string]                    "json:\"rationale,omitzero\""
-	SentinelDecisions         Field[[]d168d1c5f5a5e5422680689] "json:\"sentinel_decisions,omitzero\""
+	SentinelDecisions         Field[[]d1622fa516c3ecfee3f5fd8] "json:\"sentinel_decisions,omitzero\""
 	SourceDigest              Field[string]                    "json:\"source_digest,omitzero\""
 	SourceRevision            Field[string]                    "json:\"source_revision,omitzero\""
 	TargetRevision            Field[string]                    "json:\"target_revision,omitzero\""
 }
 
-type d168d1c5f5a1320e1b7704c struct {
+type d1622fa516c3ecfee3f5fd8 struct {
 	Identity       Field[json.RawMessage] "json:\"identity,omitzero\""
 	Interpretation Field[string]          "json:\"interpretation,omitzero\""
 	Pointer        Field[string]          "json:\"pointer,omitzero\""
 	Rationale      Field[string]          "json:\"rationale,omitzero\""
 }
-
-type d168d1c5f5a5e5422680689 d168d1c5f5a1320e1b7704c
 
 var _ json.RawMessage

@@ -8,42 +8,24 @@ import "encoding/json"
 type ExperimentEvidenceRecordV1 struct {
 	ApparatusContextRef   Field[json.RawMessage]           "json:\"apparatus_context_ref,omitzero\""
 	CaptureRequirementRef Field[string]                    "json:\"capture_requirement_ref,omitzero\""
-	CaptureSpecRef        Field[d8e8bc266e5772e8ff1c093]   "json:\"capture_spec_ref,omitzero\""
+	CaptureSpecRef        Field[d7cd36203dc1925caeac7b6]   "json:\"capture_spec_ref,omitzero\""
 	CaptureWindowRef      Field[string]                    "json:\"capture_window_ref,omitzero\""
 	CapturedAt            Field[string]                    "json:\"captured_at,omitzero\""
 	CollectionCoverage    Field[json.RawMessage]           "json:\"collection_coverage,omitzero\""
 	EvidenceKind          Field[string]                    "json:\"evidence_kind,omitzero\""
 	EvidenceRecordId      Field[string]                    "json:\"evidence_record_id,omitzero\""
 	OutputContract        Field[string]                    "json:\"output_contract,omitzero\""
-	ProvenanceRefs        Field[[]d8e8bc266e57309c63d7f9b] "json:\"provenance_refs,omitzero\""
+	ProvenanceRefs        Field[[]dc5b5cb330336b85c518c86] "json:\"provenance_refs,omitzero\""
 	RawContent            Field[json.RawMessage]           "json:\"raw_content,omitzero\""
 	RecordVersion         Field[string]                    "json:\"record_version,omitzero\""
 	RedactionPolicy       Field[json.RawMessage]           "json:\"redaction_policy,omitzero\""
 	RedactionState        Field[string]                    "json:\"redaction_state,omitzero\""
-	RunRef                Field[d8e8bc266e57309c63d7f9b]   "json:\"run_ref,omitzero\""
+	RunRef                Field[dc5b5cb330336b85c518c86]   "json:\"run_ref,omitzero\""
 	SchemaVersion         Field[string]                    "json:\"schema_version,omitzero\""
 	Sensitivity           Field[string]                    "json:\"sensitivity,omitzero\""
-	SourceRefs            Field[[]d8e8bc266e57309c63d7f9b] "json:\"source_refs,omitzero\""
+	SourceRefs            Field[[]dc5b5cb330336b85c518c86] "json:\"source_refs,omitzero\""
 	TaskRef               Field[json.RawMessage]           "json:\"task_ref,omitzero\""
 	TypedDescription      Field[json.RawMessage]           "json:\"typed_description,omitzero\""
-}
-
-type d8e8bc266e51419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d8e8bc266e57309c63d7f9b d8e8bc266e51419e6f495f0
-
-type d8e8bc266e5772e8ff1c093 d8e8bc266e5b656335ed92d
-
-type d8e8bc266e5b656335ed92d struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
 }
 
 var _ json.RawMessage

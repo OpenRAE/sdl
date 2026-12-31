@@ -6,25 +6,11 @@ import "encoding/json"
 
 // ParticipantResourcePoolCapacityV1 is the transport representation of participant-resource-pool-capacity-v1.
 type ParticipantResourcePoolCapacityV1 struct {
-	AccountingMode       Field[string]          "json:\"accounting_mode,omitzero\""
-	Borrowing            Field[string]          "json:\"borrowing,omitzero\""
-	Capacity             Field[json.Number]     "json:\"capacity,omitzero\""
-	ConfigurationDigest  Field[string]          "json:\"configuration_digest,omitzero\""
-	EvidenceContractIds  Field[[]string]        "json:\"evidence_contract_ids,omitzero\""
-	FairnessPolicy       Field[string]          "json:\"fairness_policy,omitzero\""
-	MaxQueueTicks        Field[json.Number]     "json:\"max_queue_ticks,omitzero\""
-	MeterProfileRef      Field[string]          "json:\"meter_profile_ref,omitzero\""
-	OwnerKind            Field[string]          "json:\"owner_kind,omitzero\""
-	OwnerRef             Field[string]          "json:\"owner_ref,omitzero\""
-	PoolRef              Field[string]          "json:\"pool_ref,omitzero\""
-	PriorityClasses      Field[[]string]        "json:\"priority_classes,omitzero\""
-	ProtectedCapacity    Field[json.Number]     "json:\"protected_capacity,omitzero\""
-	Reclaim              Field[string]          "json:\"reclaim,omitzero\""
-	ResourceKind         Field[json.RawMessage] "json:\"resource_kind,omitzero\""
-	SchemaVersion        Field[string]          "json:\"schema_version,omitzero\""
-	StarvationBoundTicks Field[json.Number]     "json:\"starvation_bound_ticks,omitzero\""
-	TenantIsolation      Field[string]          "json:\"tenant_isolation,omitzero\""
-	Unit                 Field[string]          "json:\"unit,omitzero\""
+	d759d614667630cfd234a89
+	ConfigurationDigest Field[string]   "json:\"configuration_digest,omitzero\""
+	EvidenceContractIds Field[[]string] "json:\"evidence_contract_ids,omitzero\""
+	SchemaVersion       Field[string]   "json:\"schema_version,omitzero\""
+	TenantIsolation     Field[string]   "json:\"tenant_isolation,omitzero\""
 }
 
 var _ json.RawMessage

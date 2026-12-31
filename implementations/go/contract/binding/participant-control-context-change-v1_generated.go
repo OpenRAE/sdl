@@ -7,7 +7,7 @@ import "encoding/json"
 // ParticipantControlContextChangeV1 is the transport representation of participant-control-context-change-v1.
 type ParticipantControlContextChangeV1 struct {
 	ActorRef       Field[string]                  "json:\"actor_ref,omitzero\""
-	AssetRef       Field[d6b08eba8839944ce59a486] "json:\"asset_ref,omitzero\""
+	AssetRef       Field[d3380d4fae2244a988a916f] "json:\"asset_ref,omitzero\""
 	AuthorityRef   Field[string]                  "json:\"authority_ref,omitzero\""
 	ChangeId       Field[string]                  "json:\"change_id,omitzero\""
 	EffectiveCut   Field[json.RawMessage]         "json:\"effective_cut,omitzero\""
@@ -19,13 +19,5 @@ type ParticipantControlContextChangeV1 struct {
 	ScopeRef       Field[string]                  "json:\"scope_ref,omitzero\""
 	SuccessorRef   Field[json.RawMessage]         "json:\"successor_ref,omitzero\""
 }
-
-type d6b08eba883860e917a402b struct {
-	AssetDigest  Field[string] "json:\"asset_digest,omitzero\""
-	AssetId      Field[string] "json:\"asset_id,omitzero\""
-	AssetVersion Field[string] "json:\"asset_version,omitzero\""
-}
-
-type d6b08eba8839944ce59a486 d6b08eba883860e917a402b
 
 var _ json.RawMessage

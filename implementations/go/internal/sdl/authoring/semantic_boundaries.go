@@ -58,7 +58,7 @@ func (m *semanticModel) boundaryRuleFacts() error {
 			if err != nil {
 				return err
 			}
-			m.boundaryRules[name] = append(m.boundaryRules[name], semanticBoundaryRule{fieldValue(value.InformationRef), string(fieldValue(value.Disposition)), fieldValue(value.VisibilityBasis), disclosure})
+			m.boundaryRules[name] = append(m.boundaryRules[name], semanticBoundaryRule{fieldValue(value.InformationRef), fieldValue(value.Disposition), fieldValue(value.VisibilityBasis), disclosure})
 		}
 	}
 	return nil

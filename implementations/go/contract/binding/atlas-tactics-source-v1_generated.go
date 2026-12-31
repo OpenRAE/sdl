@@ -18,10 +18,10 @@ type AtlasTacticsSourceV1 struct {
 	SourceFormatVersion Field[string]                    "json:\"source_format_version,omitzero\""
 	SourceUrl           Field[string]                    "json:\"source_url,omitzero\""
 	SourceVersion       Field[string]                    "json:\"source_version,omitzero\""
-	Tactics             Field[[]d795020ea14db66eab06b1f] "json:\"tactics,omitzero\""
+	Tactics             Field[[]dcefe15410f44cd9379f482] "json:\"tactics,omitzero\""
 }
 
-type d795020ea14a199f5b9ddfb struct {
+type dcefe15410f44cd9379f482 struct {
 	AttackReferenceId  Field[json.RawMessage] "json:\"attack_reference_id,omitzero\""
 	AttackReferenceUrl Field[json.RawMessage] "json:\"attack_reference_url,omitzero\""
 	CreatedDate        Field[string]          "json:\"created_date,omitzero\""
@@ -34,7 +34,5 @@ type d795020ea14a199f5b9ddfb struct {
 	Url                Field[string]          "json:\"url,omitzero\""
 	Uuid               Field[string]          "json:\"uuid,omitzero\""
 }
-
-type d795020ea14db66eab06b1f d795020ea14a199f5b9ddfb
 
 var _ json.RawMessage

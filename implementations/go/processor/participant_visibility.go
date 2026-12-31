@@ -197,7 +197,7 @@ func (state *compilerState) compileViewRelations(name string, index map[string][
 	references := []string{}
 	for _, rule := range fieldValue(source.ViewRules) {
 		ref := state.visibilityReference(fieldValue(rule.InformationRef), index)
-		disposition := string(fieldValue(rule.Disposition))
+		disposition := fieldValue(rule.Disposition)
 		if previous, present := relation[ref]; present && previous != disposition {
 			state.err = invalidCompiled()
 			return nil, nil
@@ -225,7 +225,7 @@ func (state *compilerState) compiledViewTransitions(name string, index map[strin
 			return nil, nil
 		}
 		wire["information_ref"] = rawJSON(ref)
-		item := compiledViewTransition{raw: rawJSON(wire), informationRef: ref, from: string(fieldValue(transition.FromDisposition)), to: string(fieldValue(transition.ToDisposition)), id: fieldValue(transition.TransitionId), effectiveFrom: fieldValue(transition.EffectiveFrom), kind: string(fieldValue(transition.TransitionKind)), eventType: string(fieldValue(transition.HistoryEventType)), actionInstance: rawString(fieldValue(transition.ActionInstanceId)), order: order, integerOrder: integer}
+		item := compiledViewTransition{raw: rawJSON(wire), informationRef: ref, from: fieldValue(transition.FromDisposition), to: fieldValue(transition.ToDisposition), id: fieldValue(transition.TransitionId), effectiveFrom: fieldValue(transition.EffectiveFrom), kind: fieldValue(transition.TransitionKind), eventType: fieldValue(transition.HistoryEventType), actionInstance: rawString(fieldValue(transition.ActionInstanceId)), order: order, integerOrder: integer}
 		transitions = append(transitions, item)
 		references = append(references, ref)
 	}

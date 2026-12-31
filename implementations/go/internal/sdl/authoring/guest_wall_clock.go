@@ -70,13 +70,13 @@ func (m *semanticModel) guestWallClockProblem(binding guestWallClockBinding) (st
 	if known && fieldValue(domain.Epoch) != unixEpoch {
 		return clockRefField, fmt.Sprintf("'%s' must use a Unix time domain", binding.Clock)
 	}
-	if string(fieldValue(clock.AuthorityKind)) == runtimeField {
+	if fieldValue(clock.AuthorityKind) == runtimeField {
 		return clockRefField, fmt.Sprintf("'%s' has runtime authority, which is unavailable at guest boot", binding.Clock)
 	}
 	if binding.Mapping == nil {
 		return mappingRefField, ""
 	}
-	return mappingRefField, m.guestWallClockMappingProblem(*binding.Mapping, fieldValue(clock.TimeDomainRef), string(fieldValue(clock.AuthorityKind)))
+	return mappingRefField, m.guestWallClockMappingProblem(*binding.Mapping, fieldValue(clock.TimeDomainRef), fieldValue(clock.AuthorityKind))
 }
 
 func (m *semanticModel) guestWallClockMappingProblem(name, domain, authority string) string {
@@ -88,7 +88,7 @@ func (m *semanticModel) guestWallClockMappingProblem(name, domain, authority str
 		return fmt.Sprintf("'%s' requires a clock with backend authority", name)
 	}
 	source, known := fieldValue(m.transport.TimeDomains)[fieldValue(mapping.SourceDomainRef)]
-	if fieldValue(mapping.TargetDomainRef) != domain || known && string(fieldValue(source.Kind)) != wallClockKind {
+	if fieldValue(mapping.TargetDomainRef) != domain || known && fieldValue(source.Kind) != wallClockKind {
 		return fmt.Sprintf("'%s' must map from a Unix wall clock domain to the selected clock's domain", name)
 	}
 	return ""

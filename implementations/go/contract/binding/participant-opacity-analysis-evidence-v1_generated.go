@@ -9,14 +9,14 @@ type ParticipantOpacityAnalysisEvidenceV1 struct {
 	AnalysisProfile            Field[string]                    "json:\"analysis_profile,omitzero\""
 	CheckedPoints              Field[json.Number]               "json:\"checked_points,omitzero\""
 	CheckedSecretPoints        Field[json.Number]               "json:\"checked_secret_points,omitzero\""
-	CheckerConfiguration       Field[da57251def37cd1e090d672]   "json:\"checker_configuration,omitzero\""
+	CheckerConfiguration       Field[dc4d0a43cabf9ee68535f10]   "json:\"checker_configuration,omitzero\""
 	CheckerConfigurationDigest Field[string]                    "json:\"checker_configuration_digest,omitzero\""
-	Claim                      Field[da57251def343c76d9f4e6e]   "json:\"claim,omitzero\""
+	Claim                      Field[d72738e5c7651789cd790a1]   "json:\"claim,omitzero\""
 	Counterexample             Field[json.RawMessage]           "json:\"counterexample,omitzero\""
-	Diagnostics                Field[[]da57251def3089c0172b025] "json:\"diagnostics,omitzero\""
+	Diagnostics                Field[[]d901389a02c9653bc756a86] "json:\"diagnostics,omitzero\""
 	NormalizedModelDigest      Field[string]                    "json:\"normalized_model_digest,omitzero\""
 	NormalizedModelRef         Field[string]                    "json:\"normalized_model_ref,omitzero\""
-	Outcome                    Field[da57251def3ae7745dff447]   "json:\"outcome,omitzero\""
+	Outcome                    Field[string]                    "json:\"outcome,omitzero\""
 	ProfileDigest              Field[string]                    "json:\"profile_digest,omitzero\""
 	ProfileId                  Field[string]                    "json:\"profile_id,omitzero\""
 	ProfileRevision            Field[string]                    "json:\"profile_revision,omitzero\""
@@ -28,32 +28,7 @@ type ParticipantOpacityAnalysisEvidenceV1 struct {
 	Unsupported                Field[json.RawMessage]           "json:\"unsupported,omitzero\""
 }
 
-type da57251def3089c0172b025 da57251def3ab5da65f566f
-
-type da57251def3093478cbbb3b string
-
-type da57251def30de75cc1f835 struct {
-	AssuranceAxis                    Field[json.RawMessage] "json:\"assurance_axis,omitzero\""
-	AssuranceStatus                  Field[string]          "json:\"assurance_status,omitzero\""
-	EvidenceBoundary                 Field[string]          "json:\"evidence_boundary,omitzero\""
-	EvidenceRefs                     Field[[]string]        "json:\"evidence_refs,omitzero\""
-	EvidenceScope                    Field[string]          "json:\"evidence_scope,omitzero\""
-	ExplicitNonClaims                Field[[]string]        "json:\"explicit_non_claims,omitzero\""
-	LeftCarrierRef                   Field[json.RawMessage] "json:\"left_carrier_ref,omitzero\""
-	Limitations                      Field[[]string]        "json:\"limitations,omitzero\""
-	ObservationProjectionRef         Field[json.RawMessage] "json:\"observation_projection_ref,omitzero\""
-	ObservationProjectionRevision    Field[json.RawMessage] "json:\"observation_projection_revision,omitzero\""
-	QuantifierScope                  Field[string]          "json:\"quantifier_scope,omitzero\""
-	RelationId                       Field[string]          "json:\"relation_id,omitzero\""
-	RelationParameterProfileRef      Field[json.RawMessage] "json:\"relation_parameter_profile_ref,omitzero\""
-	RelationParameterProfileRevision Field[json.RawMessage] "json:\"relation_parameter_profile_revision,omitzero\""
-	RightCarrierRef                  Field[json.RawMessage] "json:\"right_carrier_ref,omitzero\""
-	Subject                          Field[string]          "json:\"subject,omitzero\""
-	TaxonomyId                       Field[string]          "json:\"taxonomy_id,omitzero\""
-	TaxonomyRevision                 Field[string]          "json:\"taxonomy_revision,omitzero\""
-}
-
-type da57251def31052f143f537 struct {
+type dc4d0a43cabf9ee68535f10 struct {
 	Algorithm               Field[string]      "json:\"algorithm,omitzero\""
 	CounterexampleSelection Field[string]      "json:\"counterexample_selection,omitzero\""
 	InformationCellKey      Field[string]      "json:\"information_cell_key,omitzero\""
@@ -62,19 +37,5 @@ type da57251def31052f143f537 struct {
 	ToolId                  Field[string]      "json:\"tool_id,omitzero\""
 	ToolVersion             Field[string]      "json:\"tool_version,omitzero\""
 }
-
-type da57251def343c76d9f4e6e da57251def30de75cc1f835
-
-type da57251def37cd1e090d672 da57251def31052f143f537
-
-type da57251def3ab5da65f566f struct {
-	Address  Field[string]                  "json:\"address,omitzero\""
-	Code     Field[string]                  "json:\"code,omitzero\""
-	Domain   Field[string]                  "json:\"domain,omitzero\""
-	Message  Field[string]                  "json:\"message,omitzero\""
-	Severity Field[da57251def3093478cbbb3b] "json:\"severity,omitzero\""
-}
-
-type da57251def3ae7745dff447 string
 
 var _ json.RawMessage

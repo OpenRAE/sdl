@@ -50,7 +50,7 @@ func (state *compilerState) compilePropositions() {
 			state.err = invalidCompiled()
 			return
 		}
-		basis := string(fieldValue(proposition.Basis))
+		basis := fieldValue(proposition.Basis)
 		timeDomain := ""
 		if basis == "observed_state" {
 			timeDomain = "scenario_time"
@@ -67,8 +67,8 @@ func (state *compilerState) compilePropositions() {
 			EvidenceChannels              []string        `json:"evidence_channels"`
 			UnresolvedEvidenceChannelRefs []string        `json:"unresolved_evidence_channel_refs"`
 			RequiredTimeDomain            string          `json:"required_time_domain"`
-		}{name, rawJSON(proposition), state.runtimeAddresses(fieldValue(proposition.Subjects)), predicate.Kind, string(fieldValue(proposition.Quantifier)), basis, nonNilStrings(fieldValue(proposition.EvidenceRequirements)), channels, unresolved, timeDomain}
-		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termEvaluation, Kind: termProposition, Payload: state.payload(payload), Evaluation: &EvaluationFacts{PredicateKind: predicate.Kind, Quantifier: string(fieldValue(proposition.Quantifier)), DeferredExpected: len(predicate.ExpectedFrom) > 0 && string(predicate.ExpectedFrom) != termNull, EvaluationBasis: basis, EvidenceChannels: channels, UnresolvedEvidenceChannelRefs: unresolved, RequiredTimeDomain: timeDomain}})
+		}{name, rawJSON(proposition), state.runtimeAddresses(fieldValue(proposition.Subjects)), predicate.Kind, fieldValue(proposition.Quantifier), basis, nonNilStrings(fieldValue(proposition.EvidenceRequirements)), channels, unresolved, timeDomain}
+		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termEvaluation, Kind: termProposition, Payload: state.payload(payload), Evaluation: &EvaluationFacts{PredicateKind: predicate.Kind, Quantifier: fieldValue(proposition.Quantifier), DeferredExpected: len(predicate.ExpectedFrom) > 0 && string(predicate.ExpectedFrom) != termNull, EvaluationBasis: basis, EvidenceChannels: channels, UnresolvedEvidenceChannelRefs: unresolved, RequiredTimeDomain: timeDomain}})
 	}
 }
 func (state *compilerState) compileAssertions() {
@@ -76,14 +76,14 @@ func (state *compilerState) compileAssertions() {
 	for _, name := range orderedNames(assertions, state.names(termAssertions)) {
 		assertion := assertions[name]
 		propositionAddress := state.address(termEvaluation, termProposition, fieldValue(assertion.Proposition))
-		role := string(fieldValue(assertion.Role))
+		role := fieldValue(assertion.Role)
 		payload := struct {
 			Name               string          `json:"name"`
 			Spec               json.RawMessage `json:"spec"`
 			PropositionAddress string          `json:"proposition_address"`
 			Role               string          `json:"role"`
 			Polarity           string          `json:"polarity"`
-		}{name, rawJSON(assertion), propositionAddress, role, string(fieldValue(assertion.Polarity))}
+		}{name, rawJSON(assertion), propositionAddress, role, fieldValue(assertion.Polarity)}
 		state.model.Resources = append(state.model.Resources, Resource{Address: state.address(termEvaluation, termAssertion, name), Name: name, Domain: termEvaluation, Kind: termAssertion, OrderingDependencies: []string{propositionAddress}, RefreshDependencies: []string{propositionAddress}, Payload: state.payload(payload), Evaluation: &EvaluationFacts{Role: role}})
 	}
 }
@@ -95,7 +95,7 @@ func (state *compilerState) compileConditionBindings() {
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if string(fieldValue(node.Type)) != termCompute {
+		if fieldValue(node.Type) != termCompute {
 			continue
 		}
 		bindings := fieldValue(node.Conditions)

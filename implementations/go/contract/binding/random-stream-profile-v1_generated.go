@@ -6,60 +6,48 @@ import "encoding/json"
 
 // RandomStreamProfileV1 is the transport representation of random-stream-profile-v1.
 type RandomStreamProfileV1 struct {
-	AddressEncoding Field[d8614f2dc808bf64d3ca846]            "json:\"address_encoding,omitzero\""
-	BlockEncoding   Field[d8614f2dc809089c16e5336]            "json:\"block_encoding,omitzero\""
-	Derivation      Field[d8614f2dc80210310c1c5c8]            "json:\"derivation,omitzero\""
+	AddressEncoding Field[d45b9f030013c6d20d957ea]            "json:\"address_encoding,omitzero\""
+	BlockEncoding   Field[d211e624559073009a1f86f]            "json:\"block_encoding,omitzero\""
+	Derivation      Field[d104e552cfd9412c020c396]            "json:\"derivation,omitzero\""
 	Description     Field[string]                             "json:\"description,omitzero\""
-	Generator       Field[d8614f2dc80d14dc09f6a58]            "json:\"generator,omitzero\""
+	Generator       Field[d6deb395b2843aacd51f92e]            "json:\"generator,omitzero\""
 	ProfileId       Field[string]                             "json:\"profile_id,omitzero\""
-	RootEntropy     Field[d8614f2dc803c0f5c830354]            "json:\"root_entropy,omitzero\""
+	RootEntropy     Field[d1b3f5e51f58a2e728a6770]            "json:\"root_entropy,omitzero\""
 	SchemaVersion   Field[string]                             "json:\"schema_version,omitzero\""
 	Title           Field[string]                             "json:\"title,omitzero\""
-	Transforms      Field[map[string]d8614f2dc80e4d15d3a5cf2] "json:\"transforms,omitzero\""
+	Transforms      Field[map[string]d7936f926d52dbb8f2c2eb1] "json:\"transforms,omitzero\""
 }
 
-type d8614f2dc801605dd10d3f2 struct {
+type d104e552cfd9412c020c396 struct {
+	ContextTemplate       Field[string] "json:\"context_template,omitzero\""
+	KeyDerivationFunction Field[string] "json:\"key_derivation_function,omitzero\""
+}
+
+type d1b3f5e51f58a2e728a6770 struct {
+	ByteLength Field[json.Number] "json:\"byte_length,omitzero\""
+	Encoding   Field[string]      "json:\"encoding,omitzero\""
+}
+
+type d211e624559073009a1f86f struct {
 	BlockBytes Field[json.Number] "json:\"block_bytes,omitzero\""
 	ByteOrder  Field[string]      "json:\"byte_order,omitzero\""
 }
 
-type d8614f2dc80210310c1c5c8 d8614f2dc80899874d0a675
+type d45b9f030013c6d20d957ea struct {
+	Canonicalization Field[string] "json:\"canonicalization,omitzero\""
+}
 
-type d8614f2dc803c0f5c830354 d8614f2dc806f48450728f5
-
-type d8614f2dc804ca7bd627101 struct {
+type d6deb395b2843aacd51f92e struct {
 	Family  Field[string] "json:\"family,omitzero\""
 	Mode    Field[string] "json:\"mode,omitzero\""
 	Version Field[string] "json:\"version,omitzero\""
 }
 
-type d8614f2dc805a0b6144b921 struct {
+type d7936f926d52dbb8f2c2eb1 struct {
 	Kind                 Field[string]      "json:\"kind,omitzero\""
 	MaxRejectionAttempts Field[json.Number] "json:\"max_rejection_attempts,omitzero\""
 	TransformId          Field[string]      "json:\"transform_id,omitzero\""
 	Version              Field[string]      "json:\"version,omitzero\""
 }
-
-type d8614f2dc806f48450728f5 struct {
-	ByteLength Field[json.Number] "json:\"byte_length,omitzero\""
-	Encoding   Field[string]      "json:\"encoding,omitzero\""
-}
-
-type d8614f2dc8071a0c927842c struct {
-	Canonicalization Field[string] "json:\"canonicalization,omitzero\""
-}
-
-type d8614f2dc80899874d0a675 struct {
-	ContextTemplate       Field[string] "json:\"context_template,omitzero\""
-	KeyDerivationFunction Field[string] "json:\"key_derivation_function,omitzero\""
-}
-
-type d8614f2dc808bf64d3ca846 d8614f2dc8071a0c927842c
-
-type d8614f2dc809089c16e5336 d8614f2dc801605dd10d3f2
-
-type d8614f2dc80d14dc09f6a58 d8614f2dc804ca7bd627101
-
-type d8614f2dc80e4d15d3a5cf2 d8614f2dc805a0b6144b921
 
 var _ json.RawMessage

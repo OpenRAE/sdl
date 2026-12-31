@@ -32,7 +32,7 @@ func (s *evaluationState) evaluateSubstrate(requirement Requirement, operation e
 }
 func (s *evaluationState) substrateMechanism() string {
 	for _, concern := range sourceValue(s.options.Envelope.Concerns) {
-		if string(sourceValue(concern.Concern)) == termComputeSubstrate {
+		if sourceValue(concern.Concern) == termComputeSubstrate {
 			var mechanism string
 			if json.Unmarshal(sourceValue(concern.Mechanism), &mechanism) != nil {
 				return ""

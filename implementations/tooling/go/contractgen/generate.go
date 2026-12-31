@@ -45,15 +45,20 @@ func Generate(source fs.FS) (map[string][]byte, error) {
 	}
 	output := map[string][]byte{}
 	roots := map[string]string{}
+	bindings := map[string]binding{}
 	for _, entry := range entries {
-		files, rootName, err := generateBinding(source, entry)
+		generated, err := generateBinding(source, entry)
 		if err != nil {
 			return nil, err
 		}
-		for index, formatted := range files {
-			output[bindingRoot+bindingFile(entry.ID, index)] = formatted
+		bindings[entry.ID], roots[entry.ID] = generated, generated.root
+	}
+	generated := shareDeclarations(bindings)
+	embedCommonFields(generated)
+	for id, declarations := range generated {
+		if err := addBinding(output, id, declarations); err != nil {
+			return nil, err
 		}
-		roots[entry.ID] = rootName
 	}
 	formatted, err := registrySource(roots)
 	if err != nil {
@@ -98,44 +103,48 @@ func bindingFile(id string, index int) string {
 	return id + "_generated.go"
 }
 
-func generateBinding(source fs.FS, entry publication) ([][]byte, string, error) {
+func generateBinding(source fs.FS, entry publication) (binding, error) {
 	data, err := fs.ReadFile(source, entry.SchemaPath)
 	if err != nil {
-		return nil, "", err
+		return binding{}, err
 	}
 	var schema map[string]any
 	if err = json.Unmarshal(data, &schema); err != nil {
-		return nil, "", err
+		return binding{}, err
 	}
-	g := generator{root: schema, names: map[string]string{}, declarations: map[string]string{}, prefix: "d" + sum([]byte(entry.ID))[:10]}
+	g := generator{root: schema, names: map[string]string{}, declarations: map[string]string{}, open: map[string]bool{}, recursive: map[string]bool{}, prefix: "d" + sum([]byte(entry.ID))[:10]}
 	rootName := identifier(entry.ID)
 	body, err := g.definition(schema, rootName)
 	if err != nil {
-		return nil, "", fmt.Errorf("generate %s: %w", entry.ID, err)
+		return binding{}, fmt.Errorf("generate %s: %w", entry.ID, err)
 	}
 	if body == rawType || body == numberType {
 		body = "= " + body
 	}
 	g.declarations[rootName] = "// " + rootName + " is the transport representation of " + entry.ID + ".\ntype " + rootName + " " + body + "\n"
-	files := [][]byte{}
-	for _, body := range g.files() {
-		formatted, err := format.Source([]byte(body))
-		if err != nil {
-			return nil, "", fmt.Errorf("format %s: %w", entry.ID, err)
-		}
-		files = append(files, formatted)
-	}
-	return files, rootName, nil
+	return binding{root: rootName, declarations: g.declarations}, nil
 }
 
-// files divides the sorted declarations so that each file stays below the cap.
-func (g *generator) files() []string {
+// addBinding formats the files of one binding and adds them to the output.
+func addBinding(output map[string][]byte, id string, declarations map[string]string) error {
+	for index, body := range bindingFiles(declarations) {
+		formatted, err := format.Source([]byte(body))
+		if err != nil {
+			return fmt.Errorf("format %s: %w", id, err)
+		}
+		output[bindingRoot+bindingFile(id, index)] = formatted
+	}
+	return nil
+}
+
+// bindingFiles divides the sorted declarations so that each file stays below the cap.
+func bindingFiles(declarations map[string]string) []string {
 	// Keep the import in files whose schemas do not contain numbers or unions.
 	const footer = "var _ json.RawMessage\n"
 	available := bindingLineLimit - strings.Count(generatedHeader+footer, "\n")
 	files, file, lines := []string{}, strings.Builder{}, 0
-	for _, name := range slices.Sorted(maps.Keys(g.declarations)) {
-		declaration := g.declarations[name] + "\n"
+	for _, name := range slices.Sorted(maps.Keys(declarations)) {
+		declaration := declarations[name] + "\n"
 		count := strings.Count(declaration, "\n")
 		if lines > 0 && lines+count > available {
 			files = append(files, generatedHeader+file.String()+footer)
@@ -331,6 +340,8 @@ type generator struct {
 	root         map[string]any
 	names        map[string]string
 	declarations map[string]string
+	open         map[string]bool // references whose type is not complete
+	recursive    map[string]bool // references that occur in their own type
 	prefix       string
 }
 
@@ -372,6 +383,7 @@ func (g *generator) reference(ref string) (string, error) {
 		return "", errors.New("unsupported non-definition reference")
 	}
 	if name, ok := g.names[ref]; ok {
+		g.recursive[ref] = g.recursive[ref] || g.open[ref]
 		return name, nil
 	}
 	key := strings.ReplaceAll(strings.ReplaceAll(strings.TrimPrefix(ref, "#/$defs/"), "~1", "/"), "~0", "~")
@@ -380,18 +392,18 @@ func (g *generator) reference(ref string) (string, error) {
 		return "", errors.New("missing definition")
 	}
 	name := g.prefix + sum([]byte(ref))[:12]
-	g.names[ref] = name
+	g.names[ref], g.open[ref] = name, true
 	body, err := g.typ(node)
+	delete(g.open, ref)
 	if err != nil {
 		return "", err
 	}
-	// A reference alias to a struct retains a named transport definition.
-	if body == rawType || body == numberType {
-		g.names[ref] = body
-		return body, nil
+	if g.recursive[ref] {
+		g.declarations[name] = "type " + name + " " + body + "\n"
+		return name, nil
 	}
-	g.declarations[name] = "type " + name + " " + body + "\n"
-	return name, nil
+	g.names[ref] = body
+	return body, nil
 }
 
 func (g *generator) definition(n map[string]any, _ string) (string, error) {

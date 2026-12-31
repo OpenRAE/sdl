@@ -6,32 +6,8 @@ import "encoding/json"
 
 // ExperimentBindingDescriptorsV1 is the transport representation of experiment-binding-descriptors-v1.
 type ExperimentBindingDescriptorsV1 struct {
-	Descriptors   Field[[]dcbefbe4e51c66123d82ccc] "json:\"descriptors,omitzero\""
+	Descriptors   Field[[]d193ef7587f4920aff3ab45] "json:\"descriptors,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 }
-
-type dcbefbe4e5118bda5299122 dcbefbe4e51afa86401c862
-
-type dcbefbe4e512cca71995d78 struct {
-	BindingId           Field[string]                  "json:\"binding_id,omitzero\""
-	Owner               Field[dcbefbe4e5118bda5299122] "json:\"owner,omitzero\""
-	SourceConditionId   Field[string]                  "json:\"source_condition_id,omitzero\""
-	SourceFactorId      Field[string]                  "json:\"source_factor_id,omitzero\""
-	SourceFactorLevelId Field[string]                  "json:\"source_factor_level_id,omitzero\""
-	Target              Field[json.RawMessage]         "json:\"target,omitzero\""
-	Value               Field[json.RawMessage]         "json:\"value,omitzero\""
-	ValueType           Field[dcbefbe4e51328cd633b368] "json:\"value_type,omitzero\""
-}
-
-type dcbefbe4e51328cd633b368 string
-
-type dcbefbe4e51afa86401c862 struct {
-	ContractId       Field[string] "json:\"contract_id,omitzero\""
-	ContractVersion  Field[string] "json:\"contract_version,omitzero\""
-	ValidatorId      Field[string] "json:\"validator_id,omitzero\""
-	ValidatorVersion Field[string] "json:\"validator_version,omitzero\""
-}
-
-type dcbefbe4e51c66123d82ccc dcbefbe4e512cca71995d78
 
 var _ json.RawMessage

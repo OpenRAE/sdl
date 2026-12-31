@@ -16,24 +16,24 @@ func (state *compilerState) compileTimeModel() {
 	for _, name := range orderedNames(domains, state.names("time_domains")) {
 		domain := domains[name]
 		ratio := fieldValue(domain.TickPeriodSeconds)
-		compiled.Domains = append(compiled.Domains, TimeDomain{Address: state.address("time", "domain", name), Kind: string(fieldValue(domain.Kind)), Epoch: string(fieldValue(domain.Epoch)), Visibility: string(fieldValue(domain.Visibility)), Description: fieldValue(domain.Description), TickNumerator: fieldValue(ratio.Numerator), TickDenominator: fieldValue(ratio.Denominator)})
+		compiled.Domains = append(compiled.Domains, TimeDomain{Address: state.address("time", "domain", name), Kind: fieldValue(domain.Kind), Epoch: fieldValue(domain.Epoch), Visibility: fieldValue(domain.Visibility), Description: fieldValue(domain.Description), TickNumerator: fieldValue(ratio.Numerator), TickDenominator: fieldValue(ratio.Denominator)})
 	}
 	clocks := fieldValue(model.Clocks)
 	for _, name := range orderedNames(clocks, state.names("clocks")) {
 		clock := clocks[name]
-		compiled.Clocks = append(compiled.Clocks, Clock{Address: state.address("time", "clock", name), TimeDomainAddress: state.address("time", "domain", fieldValue(clock.TimeDomainRef)), AuthorityKind: string(fieldValue(clock.AuthorityKind)), AuthorityRef: fieldValue(clock.AuthorityRef), Monotonicity: string(fieldValue(clock.Monotonicity)), SupportsPause: fieldValue(clock.SupportsPause), SupportsReset: fieldValue(clock.SupportsReset), SupportsJump: fieldValue(clock.SupportsJump), Description: fieldValue(clock.Description)})
+		compiled.Clocks = append(compiled.Clocks, Clock{Address: state.address("time", "clock", name), TimeDomainAddress: state.address("time", "domain", fieldValue(clock.TimeDomainRef)), AuthorityKind: fieldValue(clock.AuthorityKind), AuthorityRef: fieldValue(clock.AuthorityRef), Monotonicity: fieldValue(clock.Monotonicity), SupportsPause: fieldValue(clock.SupportsPause), SupportsReset: fieldValue(clock.SupportsReset), SupportsJump: fieldValue(clock.SupportsJump), Description: fieldValue(clock.Description)})
 	}
 	mappings := fieldValue(model.TimeDomainMappings)
 	for _, name := range orderedNames(mappings, state.names("time_domain_mappings")) {
 		mapping := mappings[name]
 		scale := fieldValue(mapping.Scale)
-		compiled.Mappings = append(compiled.Mappings, TimeMapping{Address: state.address("time", "mapping", name), SourceDomainAddress: state.address("time", "domain", fieldValue(mapping.SourceDomainRef)), TargetDomainAddress: state.address("time", "domain", fieldValue(mapping.TargetDomainRef)), Kind: string(fieldValue(mapping.MappingKind)), Description: fieldValue(mapping.Description), ScaleNumerator: fieldValue(scale.Numerator), ScaleDenominator: fieldValue(scale.Denominator), OffsetTicks: fieldValue(mapping.OffsetTicks)})
+		compiled.Mappings = append(compiled.Mappings, TimeMapping{Address: state.address("time", "mapping", name), SourceDomainAddress: state.address("time", "domain", fieldValue(mapping.SourceDomainRef)), TargetDomainAddress: state.address("time", "domain", fieldValue(mapping.TargetDomainRef)), Kind: fieldValue(mapping.MappingKind), Description: fieldValue(mapping.Description), ScaleNumerator: fieldValue(scale.Numerator), ScaleDenominator: fieldValue(scale.Denominator), OffsetTicks: fieldValue(mapping.OffsetTicks)})
 	}
 	policies := fieldValue(model.TimeProgressionPolicies)
 	for _, name := range orderedNames(policies, state.names("time_progression_policies")) {
 		policy := policies[name]
 		pacing := fieldValue(policy.PacingRatio)
-		compiled.ProgressionPolicies = append(compiled.ProgressionPolicies, TimePolicy{Address: state.address("time", "policy", name), ClockAddress: state.address("time", "clock", fieldValue(policy.ClockRef)), AdvancementMode: string(fieldValue(policy.AdvancementMode)), SynchronizationMode: string(fieldValue(policy.SynchronizationMode)), ResetBehavior: string(fieldValue(policy.ResetBehavior)), ReplayBehavior: string(fieldValue(policy.ReplayBehavior)), Description: fieldValue(policy.Description), PacingNumerator: fieldValue(pacing.Numerator), PacingDenominator: fieldValue(pacing.Denominator), StepTicks: optionalNumber(fieldValue(policy.StepTicks)), DriftBoundTicks: optionalNumber(fieldValue(policy.DriftBoundTicks))})
+		compiled.ProgressionPolicies = append(compiled.ProgressionPolicies, TimePolicy{Address: state.address("time", "policy", name), ClockAddress: state.address("time", "clock", fieldValue(policy.ClockRef)), AdvancementMode: fieldValue(policy.AdvancementMode), SynchronizationMode: fieldValue(policy.SynchronizationMode), ResetBehavior: fieldValue(policy.ResetBehavior), ReplayBehavior: fieldValue(policy.ReplayBehavior), Description: fieldValue(policy.Description), PacingNumerator: fieldValue(pacing.Numerator), PacingDenominator: fieldValue(pacing.Denominator), StepTicks: optionalNumber(fieldValue(policy.StepTicks)), DriftBoundTicks: optionalNumber(fieldValue(policy.DriftBoundTicks))})
 	}
 	constraints := fieldValue(model.TemporalConstraints)
 	for _, name := range orderedNames(constraints, state.names("temporal_constraints")) {
@@ -44,7 +44,7 @@ func (state *compilerState) compileTimeModel() {
 		}
 		startTick, startMicrostep := timeCoordinate(fieldValue(constraint.Start))
 		endTick, endMicrostep := timeCoordinate(fieldValue(constraint.End))
-		compiled.Constraints = append(compiled.Constraints, TemporalConstraint{Address: state.address("time", "constraint", name), Kind: string(fieldValue(constraint.ConstraintKind)), ClockAddress: state.address("time", "clock", fieldValue(constraint.ClockRef)), Description: fieldValue(constraint.Description), SubjectAddresses: subjectAddresses, StartTick: startTick, StartMicrostep: startMicrostep, EndTick: endTick, EndMicrostep: endMicrostep, DurationTicks: optionalNumber(fieldValue(constraint.DurationTicks)), CadenceTicks: optionalNumber(fieldValue(constraint.CadenceTicks))})
+		compiled.Constraints = append(compiled.Constraints, TemporalConstraint{Address: state.address("time", "constraint", name), Kind: fieldValue(constraint.ConstraintKind), ClockAddress: state.address("time", "clock", fieldValue(constraint.ClockRef)), Description: fieldValue(constraint.Description), SubjectAddresses: subjectAddresses, StartTick: startTick, StartMicrostep: startMicrostep, EndTick: endTick, EndMicrostep: endMicrostep, DurationTicks: optionalNumber(fieldValue(constraint.DurationTicks)), CadenceTicks: optionalNumber(fieldValue(constraint.CadenceTicks))})
 	}
 	state.model.TimeModel = compiled
 	state.model.HasTimeModel = len(compiled.Domains) > 0 || len(compiled.Clocks) > 0

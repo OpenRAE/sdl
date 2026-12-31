@@ -167,23 +167,18 @@ func augmentationPlanProjection(plan any, contract string) any {
 // entry dependency/profile tuples. Their published schemas omit factories;
 // the existing generated field/projector owner supplies each concrete kind.
 func augmentationSnapshotFactories(snapshot map[string]any, native binding.RuntimeSnapshotV1) error {
-	record := reflect.ValueOf(native)
-	for index := range record.NumField() {
-		name, stored, _, err := transportField(record, index)
-		if err != nil {
-			return err
-		}
+	err := visitTransportFields(reflect.ValueOf(native), func(name string, stored reflect.Value, _ bool) {
 		if _, present := snapshot[name]; present || stored.Type().Elem() == reflect.TypeFor[json.RawMessage]() {
-			continue
+			return
 		}
-		kind := stored.Type().Elem().Kind()
-		if kind == reflect.Map {
+		if kind := stored.Type().Elem().Kind(); kind == reflect.Map {
 			snapshot[name] = map[string]any{}
-			continue
-		}
-		if kind == reflect.Slice {
+		} else if kind == reflect.Slice {
 			snapshot[name] = []any{}
 		}
+	})
+	if err != nil {
+		return err
 	}
 	for _, entry := range object(snapshot["entries"]) {
 		factoryFields(object(entry), []string{termOrderingDependencies, termRefreshDependencies, "profile_bindings"}, nil)

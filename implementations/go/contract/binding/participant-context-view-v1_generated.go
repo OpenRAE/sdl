@@ -7,7 +7,7 @@ import "encoding/json"
 // ParticipantContextViewV1 is the transport representation of participant-context-view-v1.
 type ParticipantContextViewV1 struct {
 	AudienceScope           Field[string]                    "json:\"audience_scope,omitzero\""
-	Comparability           Field[d866012087f7fe90ae5a58f]   "json:\"comparability,omitzero\""
+	Comparability           Field[db23c7be523b9c49110dfbe]   "json:\"comparability,omitzero\""
 	DerivationBasisRef      Field[json.RawMessage]           "json:\"derivation_basis_ref,omitzero\""
 	DerivedFromRefs         Field[[]string]                  "json:\"derived_from_refs,omitzero\""
 	EpisodeId               Field[json.RawMessage]           "json:\"episode_id,omitzero\""
@@ -22,19 +22,29 @@ type ParticipantContextViewV1 struct {
 	ProvenanceRefs          Field[[]string]                  "json:\"provenance_refs,omitzero\""
 	RedactionPolicyRef      Field[json.RawMessage]           "json:\"redaction_policy_ref,omitzero\""
 	SemanticLimitations     Field[[]string]                  "json:\"semantic_limitations,omitzero\""
-	SourceLayers            Field[[]d866012087fcee6cac2808e] "json:\"source_layers,omitzero\""
+	SourceLayers            Field[[]dfb4320376584f4976529f8] "json:\"source_layers,omitzero\""
 	SourceSnapshotRef       Field[string]                    "json:\"source_snapshot_ref,omitzero\""
-	Transformation          Field[d866012087f541e44818fed]   "json:\"transformation,omitzero\""
+	Transformation          Field[ddc0ae9eb355f97134c7a86]   "json:\"transformation,omitzero\""
 	ViewId                  Field[string]                    "json:\"view_id,omitzero\""
 	ViewRef                 Field[string]                    "json:\"view_ref,omitzero\""
 	VisibilityProjectionRef Field[string]                    "json:\"visibility_projection_ref,omitzero\""
 }
 
-type d866012087f541e44818fed d866012087fdc67abb5d6a6
+type db23c7be523b9c49110dfbe struct {
+	BackendDisclosureRefs Field[[]string] "json:\"backend_disclosure_refs,omitzero\""
+	ComparabilityClass    Field[string]   "json:\"comparability_class,omitzero\""
+	ComparisonBasisRef    Field[string]   "json:\"comparison_basis_ref,omitzero\""
+	Limitations           Field[[]string] "json:\"limitations,omitzero\""
+}
 
-type d866012087f7fe90ae5a58f d866012087fc68547aebf6b
+type ddc0ae9eb355f97134c7a86 struct {
+	Description           Field[string]          "json:\"description,omitzero\""
+	InputSourceIds        Field[[]string]        "json:\"input_source_ids,omitzero\""
+	OutputSemanticsRef    Field[json.RawMessage] "json:\"output_semantics_ref,omitzero\""
+	TransformationRuleRef Field[string]          "json:\"transformation_rule_ref,omitzero\""
+}
 
-type d866012087fc612ba6a2d8b struct {
+type dfb4320376584f4976529f8 struct {
 	EvidenceRefs      Field[[]string]        "json:\"evidence_refs,omitzero\""
 	FreshnessBasisRef Field[json.RawMessage] "json:\"freshness_basis_ref,omitzero\""
 	ObservationPoint  Field[json.RawMessage] "json:\"observation_point,omitzero\""
@@ -43,22 +53,6 @@ type d866012087fc612ba6a2d8b struct {
 	SourceId          Field[string]          "json:\"source_id,omitzero\""
 	SourceLayer       Field[string]          "json:\"source_layer,omitzero\""
 	TemporalRelation  Field[string]          "json:\"temporal_relation,omitzero\""
-}
-
-type d866012087fc68547aebf6b struct {
-	BackendDisclosureRefs Field[[]string] "json:\"backend_disclosure_refs,omitzero\""
-	ComparabilityClass    Field[string]   "json:\"comparability_class,omitzero\""
-	ComparisonBasisRef    Field[string]   "json:\"comparison_basis_ref,omitzero\""
-	Limitations           Field[[]string] "json:\"limitations,omitzero\""
-}
-
-type d866012087fcee6cac2808e d866012087fc612ba6a2d8b
-
-type d866012087fdc67abb5d6a6 struct {
-	Description           Field[string]          "json:\"description,omitzero\""
-	InputSourceIds        Field[[]string]        "json:\"input_source_ids,omitzero\""
-	OutputSemanticsRef    Field[json.RawMessage] "json:\"output_semantics_ref,omitzero\""
-	TransformationRuleRef Field[string]          "json:\"transformation_rule_ref,omitzero\""
 }
 
 var _ json.RawMessage

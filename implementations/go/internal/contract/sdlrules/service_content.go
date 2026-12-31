@@ -129,14 +129,14 @@ func (m *serviceContentModel) readback(name, ref string, evidence []string) {
 		m.report(name, fmt.Sprintf("readback_assertion_ref '%s' not in assertions section", ref))
 		return
 	}
-	if string(fieldValue(assertion.Role)) != "postcondition" {
+	if fieldValue(assertion.Role) != "postcondition" {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must be a postcondition", ref))
 	}
 	proposition, present := fieldValue(m.input.Propositions)[fieldValue(assertion.Proposition)]
 	if !present {
 		return
 	}
-	if string(fieldValue(proposition.Basis)) != "observed_state" {
+	if fieldValue(proposition.Basis) != "observed_state" {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must use an observed-state proposition", ref))
 	}
 	if !contentSubject(fieldValue(proposition.Subjects), name) {
@@ -172,7 +172,7 @@ func (m *serviceContentModel) tenancy(name string, row serviceContent) error {
 		return nil
 	}
 	raw := fieldValue(relationship.SharedService)
-	if string(fieldValue(relationship.Type)) != "uses_shared_service" || len(raw) == 0 || string(raw) == jsonNull {
+	if fieldValue(relationship.Type) != "uses_shared_service" || len(raw) == 0 || string(raw) == jsonNull {
 		m.report(name, fmt.Sprintf("relationship '%s' must be a typed uses_shared_service relationship", ref))
 		return nil
 	}

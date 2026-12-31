@@ -43,7 +43,7 @@ func (a semanticAutonomousCheck) time() {
 // step gives the tick step of a stepped progression. It is nil without an exact value.
 func (a semanticAutonomousCheck) step() (*big.Int, bool) {
 	progression := fieldValue(a.model.transport.TimeProgressionPolicies)[a.policy.Progression]
-	if string(fieldValue(progression.AdvancementMode)) != "stepped" {
+	if fieldValue(progression.AdvancementMode) != "stepped" {
 		return nil, false
 	}
 	step, _ := modelInteger(json.Number(fieldValue(progression.StepTicks)))
@@ -77,7 +77,7 @@ func (a semanticAutonomousCheck) constraint(ref string, cadence *semanticCadence
 		return
 	}
 	row := fieldValue(a.model.transport.TemporalConstraints)[name]
-	kind := string(fieldValue(row.ConstraintKind))
+	kind := fieldValue(row.ConstraintKind)
 	if a.activity() {
 		a.windowSubject(ref, kind, fieldValue(row.SubjectRefs))
 	}

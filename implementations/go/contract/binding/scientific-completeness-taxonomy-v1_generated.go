@@ -6,42 +6,15 @@ import "encoding/json"
 
 // ScientificCompletenessTaxonomyV1 is the transport representation of scientific-completeness-taxonomy-v1.
 type ScientificCompletenessTaxonomyV1 struct {
-	Concerns      Field[[]d1589424d808392edbd5cd5] "json:\"concerns,omitzero\""
+	Concerns      Field[[]ddf9e6a0849f7d28730a1c6] "json:\"concerns,omitzero\""
 	ProfileFamily Field[string]                    "json:\"profile_family,omitzero\""
-	Profiles      Field[[]d1589424d8057beaad9b1ef] "json:\"profiles,omitzero\""
+	Profiles      Field[[]dc5023b16dcc7482ff3819a] "json:\"profiles,omitzero\""
 	Revision      Field[string]                    "json:\"revision,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 }
 
-type d1589424d800de75cc1f835 struct {
-	AssuranceAxis                    Field[json.RawMessage] "json:\"assurance_axis,omitzero\""
-	AssuranceStatus                  Field[string]          "json:\"assurance_status,omitzero\""
-	EvidenceBoundary                 Field[string]          "json:\"evidence_boundary,omitzero\""
-	EvidenceRefs                     Field[[]string]        "json:\"evidence_refs,omitzero\""
-	EvidenceScope                    Field[string]          "json:\"evidence_scope,omitzero\""
-	ExplicitNonClaims                Field[[]string]        "json:\"explicit_non_claims,omitzero\""
-	LeftCarrierRef                   Field[json.RawMessage] "json:\"left_carrier_ref,omitzero\""
-	Limitations                      Field[[]string]        "json:\"limitations,omitzero\""
-	ObservationProjectionRef         Field[json.RawMessage] "json:\"observation_projection_ref,omitzero\""
-	ObservationProjectionRevision    Field[json.RawMessage] "json:\"observation_projection_revision,omitzero\""
-	QuantifierScope                  Field[string]          "json:\"quantifier_scope,omitzero\""
-	RelationId                       Field[string]          "json:\"relation_id,omitzero\""
-	RelationParameterProfileRef      Field[json.RawMessage] "json:\"relation_parameter_profile_ref,omitzero\""
-	RelationParameterProfileRevision Field[json.RawMessage] "json:\"relation_parameter_profile_revision,omitzero\""
-	RightCarrierRef                  Field[json.RawMessage] "json:\"right_carrier_ref,omitzero\""
-	Subject                          Field[string]          "json:\"subject,omitzero\""
-	TaxonomyId                       Field[string]          "json:\"taxonomy_id,omitzero\""
-	TaxonomyRevision                 Field[string]          "json:\"taxonomy_revision,omitzero\""
-}
-
-type d1589424d8043c76d9f4e6e d1589424d800de75cc1f835
-
-type d1589424d8057beaad9b1ef d1589424d80f818751980d2
-
-type d1589424d808392edbd5cd5 d1589424d80f8d99d097c5b
-
-type d1589424d80f818751980d2 struct {
-	BehavioralClaims      Field[[]d1589424d8043c76d9f4e6e]  "json:\"behavioral_claims,omitzero\""
+type dc5023b16dcc7482ff3819a struct {
+	BehavioralClaims      Field[[]d72738e5c7651789cd790a1]  "json:\"behavioral_claims,omitzero\""
 	Dispositions          Field[map[string]json.RawMessage] "json:\"dispositions,omitzero\""
 	ExampleRefs           Field[[]string]                   "json:\"example_refs,omitzero\""
 	ExplicitNonClaims     Field[[]string]                   "json:\"explicit_non_claims,omitzero\""
@@ -51,7 +24,7 @@ type d1589424d80f818751980d2 struct {
 	Title                 Field[string]                     "json:\"title,omitzero\""
 }
 
-type d1589424d80f8d99d097c5b struct {
+type ddf9e6a0849f7d28730a1c6 struct {
 	ConcernId     Field[string] "json:\"concern_id,omitzero\""
 	Definition    Field[string] "json:\"definition,omitzero\""
 	SemanticOwner Field[string] "json:\"semantic_owner,omitzero\""

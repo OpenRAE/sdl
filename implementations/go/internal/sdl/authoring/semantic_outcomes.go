@@ -35,10 +35,10 @@ func (m *semanticModel) checkOutcomes(c *semanticCollector) {
 		row := values[name]
 		m.checkLocalEffects(c, name, effects)
 		for _, source := range fieldValue(row.SourceBindings) {
-			m.outcomeReference(c, name, sourceField, string(fieldValue(source.SourceLayer)), fieldValue(source.Ref))
+			m.outcomeReference(c, name, sourceField, fieldValue(source.SourceLayer), fieldValue(source.Ref))
 		}
 		for _, target := range fieldValue(row.TargetBindings) {
-			m.outcomeReference(c, name, targetField, string(fieldValue(target.TargetLayer)), fieldValue(target.Ref))
+			m.outcomeReference(c, name, targetField, fieldValue(target.TargetLayer), fieldValue(target.Ref))
 		}
 	}
 }

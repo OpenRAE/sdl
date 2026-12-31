@@ -13,7 +13,7 @@ func (state *compilerState) computeTarget(name, owner, code, label string) (stri
 	if !exists {
 		return "", []diagnostic.Diagnostic{compileDiagnostic(code+"-unbound", termProvisioning, owner, "Reference '"+name+"' does not resolve to a defined "+label+".")}
 	}
-	if string(fieldValue(node.Type)) != termCompute {
+	if fieldValue(node.Type) != termCompute {
 		return "", []diagnostic.Diagnostic{compileDiagnostic(code+"-invalid-type", termProvisioning, owner, "Reference '"+name+"' must resolve to a compute node for "+label+".")}
 	}
 	return state.nodeAddress(name), nil
@@ -31,7 +31,7 @@ func (state *compilerState) compileContentPlacements() {
 		}
 		sourceWithoutService := declaration
 		sourceWithoutService.ServiceMaterialization = binding.Field[json.RawMessage]{}
-		service, serviceWire, dependencies, local := state.compileServiceMaterialization(fieldValue(declaration.ServiceMaterialization), fieldValue(declaration.Target), string(fieldValue(declaration.Type)), rawJSON(sourceWithoutService), addr)
+		service, serviceWire, dependencies, local := state.compileServiceMaterialization(fieldValue(declaration.ServiceMaterialization), fieldValue(declaration.Target), fieldValue(declaration.Type), rawJSON(sourceWithoutService), addr)
 		findings = append(findings, local...)
 		if len(local) > 0 {
 			continue
@@ -58,7 +58,7 @@ func (state *compilerState) compileContentPlacements() {
 			TargetAddress          string          `json:"target_address"`
 			ServiceMaterialization any             `json:"service_materialization"`
 		}{name, rawJSON(declaration), name, fieldValue(declaration.Target), target, serviceWire}
-		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termProvisioning, Kind: termContentPlacement, TargetAddress: target, ContentType: string(fieldValue(declaration.Type)), ServiceMaterialization: service, OrderingDependencies: dedupe(ordering), RefreshDependencies: dedupe(ordering), Payload: state.payload(payload)})
+		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termProvisioning, Kind: termContentPlacement, TargetAddress: target, ContentType: fieldValue(declaration.Type), ServiceMaterialization: service, OrderingDependencies: dedupe(ordering), RefreshDependencies: dedupe(ordering), Payload: state.payload(payload)})
 	}
 	state.addDiagnostics(findings)
 }

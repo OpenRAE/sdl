@@ -50,7 +50,7 @@ func (m *temporalModel) sharedClock(action temporalAction, row temporalContract,
 	domainName, known := sectionReference(fieldValue(clock.TimeDomainRef), "time_domains", fieldValue(m.input.TimeDomains))
 	if known {
 		domain := fieldValue(m.input.TimeDomains)[domainName]
-		expected := map[string]string{"simulated": "simulation_time", "wall_clock": "wall_clock_time", "logical": "scenario_time", "monotonic": "scenario_time", "external": "backend_time"}[string(fieldValue(domain.Kind))]
+		expected := map[string]string{"simulated": "simulation_time", "wall_clock": "wall_clock_time", "logical": "scenario_time", "monotonic": "scenario_time", "external": "backend_time"}[fieldValue(domain.Kind)]
 		if row.domain != expected {
 			m.report(action, row, "time domain contradicts its shared clock declaration")
 		}
@@ -59,7 +59,7 @@ func (m *temporalModel) sharedClock(action temporalAction, row temporalContract,
 	if row.kind == "deadline" {
 		kind = "deadline"
 	}
-	if string(fieldValue(constraint.ConstraintKind)) != kind {
+	if fieldValue(constraint.ConstraintKind) != kind {
 		m.report(action, row, "requires a "+kind+" constraint")
 	}
 	subjects := fieldValue(constraint.SubjectRefs)
@@ -112,7 +112,7 @@ func (m *temporalModel) dwellObservation(action temporalAction, row temporalCont
 	}
 	for _, rule := range fieldValue(boundary.ViewRules) {
 		ref := fieldValue(rule.InformationRef)
-		observable[ref] = slices.Contains([]string{"observable", "disclosed", "discovered", "inferred", "deceptive"}, string(fieldValue(rule.Disposition)))
+		observable[ref] = slices.Contains([]string{"observable", "disclosed", "discovered", "inferred", "deceptive"}, fieldValue(rule.Disposition))
 	}
 	for _, ref := range condition.support {
 		if !observable[ref] && !unresolved(ref) {

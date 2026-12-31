@@ -189,7 +189,7 @@ func (state *compilerState) generatedMountConsumers(name string, facts *Artifact
 			selected = &outputs
 		}
 		target := state.address(termProvision, termNode, node)
-		consumers = append(consumers, statefulMountConsumer{Node: node, MountDestination: fieldValue(consumer.MountDestination), AccessMode: string(fieldValue(consumer.AccessMode)), SelectedOutputs: selected, TargetAddress: target, DeliveryMode: "mount"})
+		consumers = append(consumers, statefulMountConsumer{Node: node, MountDestination: fieldValue(consumer.MountDestination), AccessMode: fieldValue(consumer.AccessMode), SelectedOutputs: selected, TargetAddress: target, DeliveryMode: "mount"})
 		facts.Consumers = append(facts.Consumers, ArtifactConsumer{Node: node, TargetAddress: target, DeliveryMode: "mount"})
 		facts.DeliveryModes = append(facts.DeliveryModes, "mount")
 	}
@@ -203,7 +203,7 @@ func (state *compilerState) compilePersistentVolumes() {
 		consumers := []statefulMountConsumer{}
 		for _, consumer := range fieldValue(volume.Consumers) {
 			node := state.sectionName(fieldValue(consumer.Node), termNodes)
-			consumers = append(consumers, statefulMountConsumer{Node: node, MountDestination: fieldValue(consumer.MountDestination), AccessMode: string(fieldValue(consumer.AccessMode)), TargetAddress: state.address(termProvision, termNode, node)})
+			consumers = append(consumers, statefulMountConsumer{Node: node, MountDestination: fieldValue(consumer.MountDestination), AccessMode: fieldValue(consumer.AccessMode), TargetAddress: state.address(termProvision, termNode, node)})
 		}
 		spec := statefulWireSpec(rawJSON(volume), consumers, nil, nil)
 		state.model.Resources = append(state.model.Resources, Resource{Address: state.address(termProvision, termPersistentVolume, name), Name: name, Domain: termProvisioning, Kind: termPersistentVolume, OrderingDependencies: state.statefulDependencies(fieldValue(volume.OrderingDependencies)), RefreshDependencies: state.statefulDependencies(fieldValue(volume.RefreshDependencies)), Payload: state.payload(struct {

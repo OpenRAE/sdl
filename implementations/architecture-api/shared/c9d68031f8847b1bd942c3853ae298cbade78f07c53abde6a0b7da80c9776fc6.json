@@ -1,0 +1,3 @@
+[
+  "type github.com/OpenRAE/rae/implementations/go/contract/binding.DomainProfileAdmissionPolicyV1 constraints[] struct{AllowOpaqueExchange github.com/OpenRAE/rae/implementations/go/contract/binding.Field[bool] \"json:\\\"allow_opaque_exchange,omitzero\\\"\" embedded=false; RequiredOperations github.com/OpenRAE/rae/implementations/go/contract/binding.Field[[]string] \"json:\\\"required_operations,omitzero\\\"\" embedded=false; SchemaVersion github.com/OpenRAE/rae/implementations/go/contract/binding.Field[string] \"json:\\\"schema_version,omitzero\\\"\" embedded=false} unexported-fields=false comparable=true"
+]

@@ -45,7 +45,7 @@ func (m *semanticModel) relationshipFacts() ([]semanticRelationship, error) {
 func (m *semanticModel) relationshipFact(name string) (semanticRelationship, error) {
 	values := fieldValue(m.transport.Relationships)
 	raw := values[name]
-	row := semanticRelationship{name: name, kind: string(fieldValue(raw.Type)), source: fieldValue(raw.Source), target: fieldValue(raw.Target), controller: raw.DomainController.Present() && !raw.DomainController.Null(), join: raw.DomainJoin.Present() && !raw.DomainJoin.Null()}
+	row := semanticRelationship{name: name, kind: fieldValue(raw.Type), source: fieldValue(raw.Source), target: fieldValue(raw.Target), controller: raw.DomainController.Present() && !raw.DomainController.Null(), join: raw.DomainJoin.Present() && !raw.DomainJoin.Null()}
 	if err := m.relationshipServices(name, &row.services); err != nil {
 		return semanticRelationship{}, err
 	}

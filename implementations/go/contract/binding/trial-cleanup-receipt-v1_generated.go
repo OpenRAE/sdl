@@ -10,7 +10,7 @@ type TrialCleanupReceiptV1 struct {
 	CleanupPlanRef     Field[string]                             "json:\"cleanup_plan_ref,omitzero\""
 	CleanupStatus      Field[string]                             "json:\"cleanup_status,omitzero\""
 	ExecutionAttemptId Field[string]                             "json:\"execution_attempt_id,omitzero\""
-	ObligationResults  Field[map[string]daf51e73f98f4c7822e7d2e] "json:\"obligation_results,omitzero\""
+	ObligationResults  Field[map[string]d99dea221489addf8f58a2f] "json:\"obligation_results,omitzero\""
 	PlanEntryId        Field[string]                             "json:\"plan_entry_id,omitzero\""
 	ReceiptId          Field[string]                             "json:\"receipt_id,omitzero\""
 	RunId              Field[string]                             "json:\"run_id,omitzero\""
@@ -18,13 +18,11 @@ type TrialCleanupReceiptV1 struct {
 	TrialOutcome       Field[string]                             "json:\"trial_outcome,omitzero\""
 }
 
-type daf51e73f9838e303c37330 struct {
+type d99dea221489addf8f58a2f struct {
 	EvidenceRefs      Field[[]string] "json:\"evidence_refs,omitzero\""
 	ObligationId      Field[string]   "json:\"obligation_id,omitzero\""
 	ResidualStateRefs Field[[]string] "json:\"residual_state_refs,omitzero\""
 	Status            Field[string]   "json:\"status,omitzero\""
 }
-
-type daf51e73f98f4c7822e7d2e daf51e73f9838e303c37330
 
 var _ json.RawMessage

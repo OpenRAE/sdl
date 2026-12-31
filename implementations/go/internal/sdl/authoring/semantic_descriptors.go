@@ -134,5 +134,5 @@ func descriptorOwned(row semanticDescriptor) bool {
 }
 func descriptorBindingOwner(value binding.DomainProfileBindingV1, row semanticDescriptor) bool {
 	owner := fieldValue(value.Owner)
-	return fieldValue(owner.OwningContractId) == authoringContract && fieldValue(owner.CanonicalAddress) == row.pointer && fieldValue(owner.ConceptFamily) == row.family && fieldValue(owner.LifecyclePhase) == "authoring" && fieldValue(owner.Context) == row.context && string(fieldValue(owner.Use)) == "constraint" && string(fieldValue(fieldValue(value.Provenance).Basis)) == "author-supplied"
+	return fieldValue(owner.OwningContractId) == authoringContract && fieldValue(owner.CanonicalAddress) == row.pointer && fieldValue(owner.ConceptFamily) == row.family && fieldValue(owner.LifecyclePhase) == "authoring" && fieldValue(owner.Context) == row.context && fieldValue(owner.Use) == "constraint" && fieldValue(fieldValue(value.Provenance).Basis) == "author-supplied"
 }

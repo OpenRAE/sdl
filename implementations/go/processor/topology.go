@@ -48,7 +48,7 @@ func (state *compilerState) topologyRelations() (map[string][]string, map[string
 	order := []string{}
 	for _, name := range orderedNames(relationships, state.names("relationships")) {
 		relation := relationships[name]
-		kind := string(fieldValue(relation.Type))
+		kind := fieldValue(relation.Type)
 		if kind != "domain_controller_for" && kind != "joins_domain" {
 			continue
 		}

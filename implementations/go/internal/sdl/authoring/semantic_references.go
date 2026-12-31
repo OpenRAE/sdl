@@ -217,7 +217,7 @@ func mergeEndpointPurposes(current [2][]semanticPurpose, pair [2]semanticPurpose
 }
 func (m *semanticModel) relationshipPurposes(name string) [2][]semanticPurpose {
 	r := fieldValue(m.transport.Relationships)[name]
-	purposes := mergeEndpointPurposes([2][]semanticPurpose{}, relationshipTypePurposes(string(fieldValue(r.Type))))
+	purposes := mergeEndpointPurposes([2][]semanticPurpose{}, relationshipTypePurposes(fieldValue(r.Type)))
 	for _, detail := range []struct {
 		active bool
 		kind   string

@@ -6,89 +6,57 @@ import "encoding/json"
 
 // MixedParticipantCompositionProfileV1 is the transport representation of mixed-participant-composition-profile-v1.
 type MixedParticipantCompositionProfileV1 struct {
-	Allocations          Field[map[string]d85e2e33983663348c6dbb7] "json:\"allocations,omitzero\""
-	Components           Field[map[string]d85e2e33983011ae76f8166] "json:\"components,omitzero\""
+	Allocations          Field[map[string]dede3ec1beee90cd6ca1078] "json:\"allocations,omitzero\""
+	Components           Field[map[string]dca735ec79c9d004dc77005] "json:\"components,omitzero\""
 	CompositionMode      Field[string]                             "json:\"composition_mode,omitzero\""
 	ContractId           Field[string]                             "json:\"contract_id,omitzero\""
 	ControlLoopPosture   Field[string]                             "json:\"control_loop_posture,omitzero\""
-	Edges                Field[map[string]d85e2e33983270a658b2fe8] "json:\"edges,omitzero\""
+	Edges                Field[map[string]d74af5c9d14e020531ce60f] "json:\"edges,omitzero\""
 	FederationMembership Field[string]                             "json:\"federation_membership,omitzero\""
 	InitialPhaseId       Field[string]                             "json:\"initial_phase_id,omitzero\""
 	NestedProfileRefs    Field[map[string]string]                  "json:\"nested_profile_refs,omitzero\""
 	PhaseOrder           Field[[]string]                           "json:\"phase_order,omitzero\""
-	Phases               Field[map[string]d85e2e33983ba79c6c66e8f] "json:\"phases,omitzero\""
+	Phases               Field[map[string]dcba5e87ae1a032a5e72497] "json:\"phases,omitzero\""
 	ProfileDigest        Field[string]                             "json:\"profile_digest,omitzero\""
 	ProfileId            Field[string]                             "json:\"profile_id,omitzero\""
 	ProfileRevision      Field[string]                             "json:\"profile_revision,omitzero\""
-	ScenarioSnapshotRef  Field[d85e2e339837309c63d7f9b]            "json:\"scenario_snapshot_ref,omitzero\""
+	ScenarioSnapshotRef  Field[dc5b5cb330336b85c518c86]            "json:\"scenario_snapshot_ref,omitzero\""
 	SchemaVersion        Field[string]                             "json:\"schema_version,omitzero\""
 	SemanticRevision     Field[string]                             "json:\"semantic_revision,omitzero\""
-	Transitions          Field[map[string]d85e2e33983e6622a4fb460] "json:\"transitions,omitzero\""
+	Transitions          Field[map[string]d1c9774ad693dfd11c4f5eb] "json:\"transitions,omitzero\""
 	WorldAssumption      Field[string]                             "json:\"world_assumption,omitzero\""
 }
 
-type d85e2e33983011ae76f8166 d85e2e33983231c38239d7f
-
-type d85e2e339831419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
+type d02c4991409eaf6874b89ac struct {
+	AllowedDowngradeLevel  Field[json.RawMessage] "json:\"allowed_downgrade_level,omitzero\""
+	DowngradePolicyRef     Field[json.RawMessage] "json:\"downgrade_policy_ref,omitzero\""
+	DowngradeProvenanceRef Field[json.RawMessage] "json:\"downgrade_provenance_ref,omitzero\""
+	Feature                Field[string]          "json:\"feature,omitzero\""
+	RequiredLevel          Field[string]          "json:\"required_level,omitzero\""
 }
 
-type d85e2e3398317187f0cb729 d85e2e339835a0200983877
-
-type d85e2e339831cf2384b6847 struct {
-	AffectedRef   Field[string] "json:\"affected_ref,omitzero\""
-	BasisRef      Field[string] "json:\"basis_ref,omitzero\""
-	Kind          Field[string] "json:\"kind,omitzero\""
-	LimitationRef Field[string] "json:\"limitation_ref,omitzero\""
+type d1c9774ad693dfd11c4f5eb struct {
+	EvaluatorRef       Field[string]                    "json:\"evaluator_ref,omitzero\""
+	EvidenceBindings   Field[[]d3c41d6112117e4f97e84dd] "json:\"evidence_bindings,omitzero\""
+	FailureDisposition Field[string]                    "json:\"failure_disposition,omitzero\""
+	ProgressBound      Field[json.Number]               "json:\"progress_bound,omitzero\""
+	SourcePhaseId      Field[string]                    "json:\"source_phase_id,omitzero\""
+	TargetPhaseId      Field[string]                    "json:\"target_phase_id,omitzero\""
+	TransitionId       Field[string]                    "json:\"transition_id,omitzero\""
+	TriggerRef         Field[string]                    "json:\"trigger_ref,omitzero\""
 }
 
-type d85e2e33983231c38239d7f struct {
-	ApparatusIdentityRef Field[string]                  "json:\"apparatus_identity_ref,omitzero\""
-	ComponentId          Field[string]                  "json:\"component_id,omitzero\""
-	ManifestRef          Field[d85e2e339836aae6d4e0eb0] "json:\"manifest_ref,omitzero\""
-	NativeOwnershipRef   Field[json.RawMessage]         "json:\"native_ownership_ref,omitzero\""
-	RealizationEnvelope  Field[d85e2e33983ab183018064e] "json:\"realization_envelope,omitzero\""
-	RealizationForm      Field[string]                  "json:\"realization_form,omitzero\""
-}
-
-type d85e2e33983270a658b2fe8 d85e2e33983553042132d95
-
-type d85e2e33983282296896329 struct {
-	ActionAuthorityRef     Field[string]                    "json:\"action_authority_ref,omitzero\""
-	AllocationId           Field[string]                    "json:\"allocation_id,omitzero\""
-	ControllerRef          Field[string]                    "json:\"controller_ref,omitzero\""
-	FeatureRequirements    Field[[]d85e2e339837a98f1bbccef] "json:\"feature_requirements,omitzero\""
-	ParticipantIdentityRef Field[string]                    "json:\"participant_identity_ref,omitzero\""
-	PhaseIds               Field[[]string]                  "json:\"phase_ids,omitzero\""
-	ProviderComponentId    Field[string]                    "json:\"provider_component_id,omitzero\""
-	RoutingRef             Field[string]                    "json:\"routing_ref,omitzero\""
-	TargetAddress          Field[string]                    "json:\"target_address,omitzero\""
-	TargetKind             Field[string]                    "json:\"target_kind,omitzero\""
-}
-
-type d85e2e3398329dae12588b0 struct {
-	ConfigurationDigest Field[string] "json:\"configuration_digest,omitzero\""
-	ContractId          Field[string] "json:\"contract_id,omitzero\""
-	Digest              Field[string] "json:\"digest,omitzero\""
-	EnvelopeId          Field[string] "json:\"envelope_id,omitzero\""
-	SchemaVersion       Field[string] "json:\"schema_version,omitzero\""
-}
-
-type d85e2e3398342e07fd18c34 struct {
+type d3c41d6112117e4f97e84dd struct {
 	EvidenceRef   Field[string] "json:\"evidence_ref,omitzero\""
 	ObligationRef Field[string] "json:\"obligation_ref,omitzero\""
 }
 
-type d85e2e3398352b870dfea9b struct {
+type d5b9506c2788de63fe33536 struct {
 	Disposition Field[string] "json:\"disposition,omitzero\""
 	FailureRef  Field[string] "json:\"failure_ref,omitzero\""
 }
 
-type d85e2e33983553042132d95 struct {
+type d74af5c9d14e020531ce60f struct {
 	AudienceScopeRef       Field[string]                    "json:\"audience_scope_ref,omitzero\""
 	AuthorityRef           Field[string]                    "json:\"authority_ref,omitzero\""
 	ControllerRef          Field[string]                    "json:\"controller_ref,omitzero\""
@@ -96,19 +64,26 @@ type d85e2e33983553042132d95 struct {
 	CrossingSubject        Field[json.RawMessage]           "json:\"crossing_subject,omitzero\""
 	DisclosureAuthorityRef Field[string]                    "json:\"disclosure_authority_ref,omitzero\""
 	EdgeId                 Field[string]                    "json:\"edge_id,omitzero\""
-	EvidenceBindings       Field[[]d85e2e33983a9eb2c19d50f] "json:\"evidence_bindings,omitzero\""
-	FailureBehavior        Field[d85e2e339836ca5405408c6]   "json:\"failure_behavior,omitzero\""
-	MappingLoss            Field[d85e2e3398389f61f4f6722]   "json:\"mapping_loss,omitzero\""
+	EvidenceBindings       Field[[]d3c41d6112117e4f97e84dd] "json:\"evidence_bindings,omitzero\""
+	FailureBehavior        Field[d5b9506c2788de63fe33536]   "json:\"failure_behavior,omitzero\""
+	MappingLoss            Field[d7fb79a6ed2b64f5e82ce87]   "json:\"mapping_loss,omitzero\""
 	NativeOwnershipRef     Field[json.RawMessage]           "json:\"native_ownership_ref,omitzero\""
 	PhaseIds               Field[[]string]                  "json:\"phase_ids,omitzero\""
-	Policy                 Field[d85e2e33983bc54007bbfff]   "json:\"policy,omitzero\""
+	Policy                 Field[d8c597ec180c58c6d6feaf6]   "json:\"policy,omitzero\""
 	RoutingRef             Field[string]                    "json:\"routing_ref,omitzero\""
 	SourceComponentId      Field[string]                    "json:\"source_component_id,omitzero\""
 	TargetComponentId      Field[string]                    "json:\"target_component_id,omitzero\""
-	TimeBinding            Field[d85e2e3398317187f0cb729]   "json:\"time_binding,omitzero\""
+	TimeBinding            Field[d9e7868c5612eefcc139e26]   "json:\"time_binding,omitzero\""
 }
 
-type d85e2e339835a0200983877 struct {
+type d7fb79a6ed2b64f5e82ce87 struct {
+	AffectedRef   Field[string] "json:\"affected_ref,omitzero\""
+	BasisRef      Field[string] "json:\"basis_ref,omitzero\""
+	Kind          Field[string] "json:\"kind,omitzero\""
+	LimitationRef Field[string] "json:\"limitation_ref,omitzero\""
+}
+
+type d9e7868c5612eefcc139e26 struct {
 	MappingAddress     Field[string] "json:\"mapping_address,omitzero\""
 	OrderingBasis      Field[string] "json:\"ordering_basis,omitzero\""
 	SourceClockAddress Field[string] "json:\"source_clock_address,omitzero\""
@@ -118,75 +93,42 @@ type d85e2e339835a0200983877 struct {
 	TimeModelRef       Field[string] "json:\"time_model_ref,omitzero\""
 }
 
-type d85e2e33983661354962d7e struct {
-	DecisionCutRef    Field[string]      "json:\"decision_cut_ref,omitzero\""
-	EffectiveOrder    Field[json.Number] "json:\"effective_order,omitzero\""
-	PolicyDecisionRef Field[string]      "json:\"policy_decision_ref,omitzero\""
-	PolicyDigest      Field[string]      "json:\"policy_digest,omitzero\""
-	PolicyId          Field[string]      "json:\"policy_id,omitzero\""
-	PolicyRevision    Field[string]      "json:\"policy_revision,omitzero\""
-	ValidFromOrder    Field[json.Number] "json:\"valid_from_order,omitzero\""
-	ValidUntilOrder   Field[json.Number] "json:\"valid_until_order,omitzero\""
+type dca735ec79c9d004dc77005 struct {
+	ApparatusIdentityRef Field[string]                  "json:\"apparatus_identity_ref,omitzero\""
+	ComponentId          Field[string]                  "json:\"component_id,omitzero\""
+	ManifestRef          Field[d71d1a435026a5279a05c1a] "json:\"manifest_ref,omitzero\""
+	NativeOwnershipRef   Field[json.RawMessage]         "json:\"native_ownership_ref,omitzero\""
+	RealizationEnvelope  Field[dd3a9d9efea111e6863027d] "json:\"realization_envelope,omitzero\""
+	RealizationForm      Field[string]                  "json:\"realization_form,omitzero\""
 }
 
-type d85e2e33983663348c6dbb7 d85e2e33983282296896329
-
-type d85e2e339836aae6d4e0eb0 d85e2e33983b33406830daf
-
-type d85e2e339836ca5405408c6 d85e2e3398352b870dfea9b
-
-type d85e2e339837309c63d7f9b d85e2e339831419e6f495f0
-
-type d85e2e339837a98f1bbccef d85e2e33983cb6d63c64146
-
-type d85e2e3398389f61f4f6722 d85e2e339831cf2384b6847
-
-type d85e2e33983a0d079cb9075 struct {
+type dcba5e87ae1a032a5e72497 struct {
 	ActiveAllocationIds Field[[]string]                  "json:\"active_allocation_ids,omitzero\""
 	ActiveComponentIds  Field[[]string]                  "json:\"active_component_ids,omitzero\""
 	ActiveEdgeIds       Field[[]string]                  "json:\"active_edge_ids,omitzero\""
-	EvidenceBindings    Field[[]d85e2e33983a9eb2c19d50f] "json:\"evidence_bindings,omitzero\""
+	EvidenceBindings    Field[[]d3c41d6112117e4f97e84dd] "json:\"evidence_bindings,omitzero\""
 	PhaseId             Field[string]                    "json:\"phase_id,omitzero\""
 }
 
-type d85e2e33983a9eb2c19d50f d85e2e3398342e07fd18c34
-
-type d85e2e33983ab183018064e d85e2e3398329dae12588b0
-
-type d85e2e33983b33406830daf struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-	SubjectRef Field[json.RawMessage] "json:\"subject_ref,omitzero\""
+type dd3a9d9efea111e6863027d struct {
+	ConfigurationDigest Field[string] "json:\"configuration_digest,omitzero\""
+	ContractId          Field[string] "json:\"contract_id,omitzero\""
+	Digest              Field[string] "json:\"digest,omitzero\""
+	EnvelopeId          Field[string] "json:\"envelope_id,omitzero\""
+	SchemaVersion       Field[string] "json:\"schema_version,omitzero\""
 }
 
-type d85e2e33983b725f7b57066 string
-
-type d85e2e33983ba79c6c66e8f d85e2e33983a0d079cb9075
-
-type d85e2e33983bc54007bbfff d85e2e33983661354962d7e
-
-type d85e2e33983cb6d63c64146 struct {
-	AllowedDowngradeLevel  Field[json.RawMessage]         "json:\"allowed_downgrade_level,omitzero\""
-	DowngradePolicyRef     Field[json.RawMessage]         "json:\"downgrade_policy_ref,omitzero\""
-	DowngradeProvenanceRef Field[json.RawMessage]         "json:\"downgrade_provenance_ref,omitzero\""
-	Feature                Field[string]                  "json:\"feature,omitzero\""
-	RequiredLevel          Field[d85e2e33983b725f7b57066] "json:\"required_level,omitzero\""
+type dede3ec1beee90cd6ca1078 struct {
+	ActionAuthorityRef     Field[string]                    "json:\"action_authority_ref,omitzero\""
+	AllocationId           Field[string]                    "json:\"allocation_id,omitzero\""
+	ControllerRef          Field[string]                    "json:\"controller_ref,omitzero\""
+	FeatureRequirements    Field[[]d02c4991409eaf6874b89ac] "json:\"feature_requirements,omitzero\""
+	ParticipantIdentityRef Field[string]                    "json:\"participant_identity_ref,omitzero\""
+	PhaseIds               Field[[]string]                  "json:\"phase_ids,omitzero\""
+	ProviderComponentId    Field[string]                    "json:\"provider_component_id,omitzero\""
+	RoutingRef             Field[string]                    "json:\"routing_ref,omitzero\""
+	TargetAddress          Field[string]                    "json:\"target_address,omitzero\""
+	TargetKind             Field[string]                    "json:\"target_kind,omitzero\""
 }
-
-type d85e2e33983e24086f4f282 struct {
-	EvaluatorRef       Field[string]                    "json:\"evaluator_ref,omitzero\""
-	EvidenceBindings   Field[[]d85e2e33983a9eb2c19d50f] "json:\"evidence_bindings,omitzero\""
-	FailureDisposition Field[string]                    "json:\"failure_disposition,omitzero\""
-	ProgressBound      Field[json.Number]               "json:\"progress_bound,omitzero\""
-	SourcePhaseId      Field[string]                    "json:\"source_phase_id,omitzero\""
-	TargetPhaseId      Field[string]                    "json:\"target_phase_id,omitzero\""
-	TransitionId       Field[string]                    "json:\"transition_id,omitzero\""
-	TriggerRef         Field[string]                    "json:\"trigger_ref,omitzero\""
-}
-
-type d85e2e33983e6622a4fb460 d85e2e33983e24086f4f282
 
 var _ json.RawMessage

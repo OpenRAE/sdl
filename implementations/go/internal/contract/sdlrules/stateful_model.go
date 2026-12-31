@@ -146,7 +146,7 @@ func (m *statefulModel) resourceFacts() {
 			row.consumers = append(row.consumers, resourceConsumer{fieldValue(consumer.Node), fieldValue(consumer.MountDestination)})
 		}
 		for _, output := range fieldValue(value.Outputs) {
-			row.outputs = append(row.outputs, artifactOutput{fieldValue(output.Name), string(fieldValue(output.Sensitivity)), string(fieldValue(output.Disposition))})
+			row.outputs = append(row.outputs, artifactOutput{fieldValue(output.Name), fieldValue(output.Sensitivity), fieldValue(output.Disposition)})
 		}
 		m.resources = append(m.resources, row)
 		// Each resource has separate stable storage for generated-output lookup.
@@ -193,7 +193,7 @@ func (m *statefulModel) propositionFacts() error {
 		if predicate.Kind != "string" || predicate.Source == nil {
 			continue
 		}
-		m.propositions = append(m.propositions, artifactBinding{owner: Owner{"propositions", name}, label: "proposition " + quoted(name) + " expected_from", source: *predicate.Source, wrongBasis: string(fieldValue(value.Basis)) != "observed_state"})
+		m.propositions = append(m.propositions, artifactBinding{owner: Owner{"propositions", name}, label: "proposition " + quoted(name) + " expected_from", source: *predicate.Source, wrongBasis: fieldValue(value.Basis) != "observed_state"})
 	}
 	return nil
 }

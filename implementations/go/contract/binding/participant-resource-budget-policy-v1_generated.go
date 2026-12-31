@@ -6,22 +6,44 @@ import "encoding/json"
 
 // ParticipantResourceBudgetPolicyV1 is the transport representation of participant-resource-budget-policy-v1.
 type ParticipantResourceBudgetPolicyV1 struct {
-	Demands       Field[[]de7201ed41093333f63e064] "json:\"demands,omitzero\""
-	Fairness      Field[de7201ed410dc00266589e9]   "json:\"fairness,omitzero\""
-	Owners        Field[[]de7201ed410900d8c87ffe4] "json:\"owners,omitzero\""
+	Demands       Field[[]d085e921bdbfa3ecbc5a346] "json:\"demands,omitzero\""
+	Fairness      Field[de1cadaecbec4d9898b85cd]   "json:\"fairness,omitzero\""
+	Owners        Field[[]d9a7db337a5e45545b85454] "json:\"owners,omitzero\""
 	PolicyAddress Field[string]                    "json:\"policy_address,omitzero\""
 	PolicyDigest  Field[string]                    "json:\"policy_digest,omitzero\""
 	PolicyId      Field[string]                    "json:\"policy_id,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 }
 
-type de7201ed410027353b52876 struct {
+type d085e921bdbfa3ecbc5a346 struct {
+	BudgetId        Field[string]                  "json:\"budget_id,omitzero\""
+	EvidenceRefs    Field[[]string]                "json:\"evidence_refs,omitzero\""
+	Limit           Field[json.Number]             "json:\"limit,omitzero\""
+	Owner           Field[d9a7db337a5e45545b85454] "json:\"owner,omitzero\""
+	ParentBudgetRef Field[json.RawMessage]         "json:\"parent_budget_ref,omitzero\""
+	PoolRef         Field[string]                  "json:\"pool_ref,omitzero\""
+	Provenance      Field[string]                  "json:\"provenance,omitzero\""
+	Quantity        Field[d141b0807cd206f52367fd8] "json:\"quantity,omitzero\""
+	Reservation     Field[json.Number]             "json:\"reservation,omitzero\""
+	Reset           Field[string]                  "json:\"reset,omitzero\""
+	WindowTicks     Field[json.RawMessage]         "json:\"window_ticks,omitzero\""
+}
+
+type d141b0807cd206f52367fd8 struct {
+	AccountingMode  Field[string]          "json:\"accounting_mode,omitzero\""
+	Amount          Field[json.Number]     "json:\"amount,omitzero\""
+	MeterProfileRef Field[string]          "json:\"meter_profile_ref,omitzero\""
+	ResourceKind    Field[json.RawMessage] "json:\"resource_kind,omitzero\""
+	Unit            Field[string]          "json:\"unit,omitzero\""
+}
+
+type d9a7db337a5e45545b85454 struct {
 	Kind     Field[string] "json:\"kind,omitzero\""
 	OwnerId  Field[string] "json:\"owner_id,omitzero\""
 	OwnerRef Field[string] "json:\"owner_ref,omitzero\""
 }
 
-type de7201ed4105026dad007a9 struct {
+type de1cadaecbec4d9898b85cd struct {
 	Borrowing            Field[string]      "json:\"borrowing,omitzero\""
 	MaxQueueTicks        Field[json.Number] "json:\"max_queue_ticks,omitzero\""
 	Policy               Field[string]      "json:\"policy,omitzero\""
@@ -30,36 +52,6 @@ type de7201ed4105026dad007a9 struct {
 	Reclaim              Field[string]      "json:\"reclaim,omitzero\""
 	StarvationBoundTicks Field[json.Number] "json:\"starvation_bound_ticks,omitzero\""
 	Weight               Field[json.Number] "json:\"weight,omitzero\""
-}
-
-type de7201ed410900d8c87ffe4 de7201ed410027353b52876
-
-type de7201ed41093333f63e064 de7201ed410abe1467c94b3
-
-type de7201ed4109b1fb7e379bb de7201ed410f3f496e82e0e
-
-type de7201ed410abe1467c94b3 struct {
-	BudgetId        Field[string]                  "json:\"budget_id,omitzero\""
-	EvidenceRefs    Field[[]string]                "json:\"evidence_refs,omitzero\""
-	Limit           Field[json.Number]             "json:\"limit,omitzero\""
-	Owner           Field[de7201ed410900d8c87ffe4] "json:\"owner,omitzero\""
-	ParentBudgetRef Field[json.RawMessage]         "json:\"parent_budget_ref,omitzero\""
-	PoolRef         Field[string]                  "json:\"pool_ref,omitzero\""
-	Provenance      Field[string]                  "json:\"provenance,omitzero\""
-	Quantity        Field[de7201ed4109b1fb7e379bb] "json:\"quantity,omitzero\""
-	Reservation     Field[json.Number]             "json:\"reservation,omitzero\""
-	Reset           Field[string]                  "json:\"reset,omitzero\""
-	WindowTicks     Field[json.RawMessage]         "json:\"window_ticks,omitzero\""
-}
-
-type de7201ed410dc00266589e9 de7201ed4105026dad007a9
-
-type de7201ed410f3f496e82e0e struct {
-	AccountingMode  Field[string]          "json:\"accounting_mode,omitzero\""
-	Amount          Field[json.Number]     "json:\"amount,omitzero\""
-	MeterProfileRef Field[string]          "json:\"meter_profile_ref,omitzero\""
-	ResourceKind    Field[json.RawMessage] "json:\"resource_kind,omitzero\""
-	Unit            Field[string]          "json:\"unit,omitzero\""
 }
 
 var _ json.RawMessage

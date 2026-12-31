@@ -16,12 +16,10 @@ type AttackEnterpriseTacticsSourceV1 struct {
 	SourceDomain    Field[string]                    "json:\"source_domain,omitzero\""
 	SourceUrl       Field[string]                    "json:\"source_url,omitzero\""
 	SourceVersion   Field[string]                    "json:\"source_version,omitzero\""
-	Tactics         Field[[]d84393f37bb31afad466653] "json:\"tactics,omitzero\""
+	Tactics         Field[[]dc3135dc4d6542fa0c4e775] "json:\"tactics,omitzero\""
 }
 
-type d84393f37bb31afad466653 d84393f37bb8bc58682ce18
-
-type d84393f37bb8bc58682ce18 struct {
+type dc3135dc4d6542fa0c4e775 struct {
 	Description Field[string] "json:\"description,omitzero\""
 	Name        Field[string] "json:\"name,omitzero\""
 	Shortname   Field[string] "json:\"shortname,omitzero\""

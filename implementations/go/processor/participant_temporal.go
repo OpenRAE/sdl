@@ -66,11 +66,8 @@ func (state *compilerState) participantTemporalBinding(name string, index int) *
 		state.err = invalidCompiled()
 		return nil
 	}
-	points := []string{}
-	for _, point := range fieldValue(temporal.EventPoints) {
-		points = append(points, string(point))
-	}
-	return &participantTemporalBinding{Profile: "participant-shared-time/v1", ActionContractAddress: actionAddress, TemporalID: fieldValue(temporal.TemporalId), TemporalKind: string(fieldValue(temporal.TemporalKind)), ClockAddress: state.address("time", "clock", clockName), ConstraintAddress: state.address("time", "constraint", constraintName), EventPoint: authored.EventPoint, EvidenceMode: authored.EvidenceMode, Start: state.participantCoordinate(fieldValue(constraint.Start)), End: *end, ConditionPreconditionID: authored.ConditionPreconditionID, ObservationBoundaryAddress: boundaryAddress, ContractDigest: state.canonicalDigest(rawJSON(digestInput)), TimeDomain: string(fieldValue(temporal.TimeDomain)), ClockAuthority: fieldValue(temporal.ClockAuthority), EventPoints: points, BackendDisclosureRefs: nonNilStrings(fieldValue(temporal.BackendDisclosureRefs)), ResetBoundary: rawString(fieldValue(temporal.ResetBoundary)), ReplayBoundary: rawString(fieldValue(temporal.ReplayBoundary))}
+	points := append([]string{}, fieldValue(temporal.EventPoints)...)
+	return &participantTemporalBinding{Profile: "participant-shared-time/v1", ActionContractAddress: actionAddress, TemporalID: fieldValue(temporal.TemporalId), TemporalKind: fieldValue(temporal.TemporalKind), ClockAddress: state.address("time", "clock", clockName), ConstraintAddress: state.address("time", "constraint", constraintName), EventPoint: authored.EventPoint, EvidenceMode: authored.EvidenceMode, Start: state.participantCoordinate(fieldValue(constraint.Start)), End: *end, ConditionPreconditionID: authored.ConditionPreconditionID, ObservationBoundaryAddress: boundaryAddress, ContractDigest: state.canonicalDigest(rawJSON(digestInput)), TimeDomain: fieldValue(temporal.TimeDomain), ClockAuthority: fieldValue(temporal.ClockAuthority), EventPoints: points, BackendDisclosureRefs: nonNilStrings(fieldValue(temporal.BackendDisclosureRefs)), ResetBoundary: rawString(fieldValue(temporal.ResetBoundary)), ReplayBoundary: rawString(fieldValue(temporal.ReplayBoundary))}
 }
 
 func (state *compilerState) participantTemporalBoundary(name string, authored participantTimeSource, digestInput map[string]any) *string {

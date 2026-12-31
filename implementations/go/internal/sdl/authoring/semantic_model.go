@@ -155,7 +155,7 @@ func (m *semanticModel) nodeFacts() error {
 func (m *semanticModel) nodeFact(name string) (semanticNode, error) {
 	raw := fieldValue(m.transport.Nodes)[name]
 	resources := fieldValue(raw.Resources)
-	node := semanticNode{name: name, kind: string(fieldValue(raw.Type)), resources: len(resources) != 0 && string(resources) != nullType, roles: map[string]bool{}}
+	node := semanticNode{name: name, kind: fieldValue(raw.Type), resources: len(resources) != 0 && string(resources) != nullType, roles: map[string]bool{}}
 	var err error
 	if loadErr := m.nodeRuntimeFacts(name, &node); loadErr != nil {
 		return semanticNode{}, loadErr

@@ -6,69 +6,43 @@ import "encoding/json"
 
 // BackendManifestV2 is the transport representation of backend-manifest-v2.
 type BackendManifestV2 struct {
-	Capabilities               Field[d40744b5494e55c9cfc82f1]   "json:\"capabilities,omitzero\""
-	Compatibility              Field[d40744b5494e294f721668e]   "json:\"compatibility,omitzero\""
-	ConceptBindings            Field[[]d40744b5494c924d4252fbc] "json:\"concept_bindings,omitzero\""
+	Capabilities               Field[dfefaf137599093a3beb835]   "json:\"capabilities,omitzero\""
+	Compatibility              Field[d2f5811ed8acc80567c6199]   "json:\"compatibility,omitzero\""
+	ConceptBindings            Field[[]d0cba485f31617b6e1301ca] "json:\"concept_bindings,omitzero\""
 	ConfigurationRegistry      Field[json.RawMessage]           "json:\"configuration_registry,omitzero\""
 	Constraints                Field[map[string]string]         "json:\"constraints,omitzero\""
 	DomainProfileContextDigest Field[json.RawMessage]           "json:\"domain_profile_context_digest,omitzero\""
 	ExecutionPolicy            Field[json.RawMessage]           "json:\"execution_policy,omitzero\""
-	Identity                   Field[d40744b5494dee303cce754]   "json:\"identity,omitzero\""
+	Identity                   Field[d7c11ac1f5cea74f35affa4]   "json:\"identity,omitzero\""
 	RealizationEnvelope        Field[json.RawMessage]           "json:\"realization_envelope,omitzero\""
-	RealizationSupport         Field[[]d40744b5494d54d347624f3] "json:\"realization_support,omitzero\""
+	RealizationSupport         Field[[]dbd750740b5cb54a4cd3468] "json:\"realization_support,omitzero\""
 	SchemaVersion              Field[string]                    "json:\"schema_version,omitzero\""
 	SupportedContractVersions  Field[[]string]                  "json:\"supported_contract_versions,omitzero\""
 }
 
-type d40744b549401c9cb762d12 struct {
-	Cleanup              Field[json.RawMessage]         "json:\"cleanup,omitzero\""
-	Evaluator            Field[json.RawMessage]         "json:\"evaluator,omitzero\""
-	Observation          Field[json.RawMessage]         "json:\"observation,omitzero\""
-	OperationSupervision Field[json.RawMessage]         "json:\"operation_supervision,omitzero\""
-	Orchestrator         Field[json.RawMessage]         "json:\"orchestrator,omitzero\""
-	ParticipantRuntime   Field[json.RawMessage]         "json:\"participant_runtime,omitzero\""
-	Provisioner          Field[d40744b5494e68827260bc0] "json:\"provisioner,omitzero\""
-	RecoveryObservation  Field[json.RawMessage]         "json:\"recovery_observation,omitzero\""
-	Time                 Field[json.RawMessage]         "json:\"time,omitzero\""
-}
-
-type d40744b5494173659e64965 struct {
-	Family Field[string] "json:\"family,omitzero\""
-	Scope  Field[string] "json:\"scope,omitzero\""
-}
-
-type d40744b54941d7e3d60891e string
-
-type d40744b549427b5f8a6d2fa struct {
+type d2f5811ed8acc80567c6199 struct {
 	Processors Field[[]string] "json:\"processors,omitzero\""
 }
 
-type d40744b54943d3854040975 string
-
-type d40744b54943fdd03f73fb5 struct {
-	Acquisition Field[string] "json:\"acquisition,omitzero\""
-	Timing      Field[string] "json:\"timing,omitzero\""
+type d4bd1520577576fd418e611 struct {
+	ObservationStrength Field[string] "json:\"observation_strength,omitzero\""
+	VerificationScope   Field[string] "json:\"verification_scope,omitzero\""
 }
 
-type d40744b549440c6c22db2fb struct {
-	ObservationStrength Field[d40744b5494a274c840e7b4] "json:\"observation_strength,omitzero\""
-	VerificationScope   Field[d40744b5494fef02dfcc812] "json:\"verification_scope,omitzero\""
-}
-
-type d40744b549443b6ca0cf823 struct {
+type d906725308171c6a78d6ecc struct {
 	Constraints                             Field[map[string]string]         "json:\"constraints,omitzero\""
 	MaxTotalNodes                           Field[json.RawMessage]           "json:\"max_total_nodes,omitzero\""
 	Name                                    Field[string]                    "json:\"name,omitzero\""
-	OperatingSystems                        Field[[]d40744b5494fca0e927f252] "json:\"operating_systems,omitzero\""
+	OperatingSystems                        Field[[]d4a900b25e9c85d651fe1cf] "json:\"operating_systems,omitzero\""
 	SupportedAccountFeatures                Field[[]string]                  "json:\"supported_account_features,omitzero\""
 	SupportedContentTypes                   Field[[]string]                  "json:\"supported_content_types,omitzero\""
 	SupportedDomainProfiles                 Field[[]json.RawMessage]         "json:\"supported_domain_profiles,omitzero\""
-	SupportedGeneratedArtifactDeliveryModes Field[[]d40744b54943d3854040975] "json:\"supported_generated_artifact_delivery_modes,omitzero\""
+	SupportedGeneratedArtifactDeliveryModes Field[[]string]                  "json:\"supported_generated_artifact_delivery_modes,omitzero\""
 	SupportedGeneratedArtifactKinds         Field[[]json.RawMessage]         "json:\"supported_generated_artifact_kinds,omitzero\""
 	SupportedNodeArchitectures              Field[[]string]                  "json:\"supported_node_architectures,omitzero\""
 	SupportedNodeTypes                      Field[[]string]                  "json:\"supported_node_types,omitzero\""
 	SupportedOsFamilies                     Field[[]string]                  "json:\"supported_os_families,omitzero\""
-	SupportedRegenerationScopes             Field[[]d40744b5494649ea24dbe9b] "json:\"supported_regeneration_scopes,omitzero\""
+	SupportedRegenerationScopes             Field[[]string]                  "json:\"supported_regeneration_scopes,omitzero\""
 	SupportedServiceMaterializationProfiles Field[[]json.RawMessage]         "json:\"supported_service_materialization_profiles,omitzero\""
 	SupportsAccounts                        Field[bool]                      "json:\"supports_accounts,omitzero\""
 	SupportsAcls                            Field[bool]                      "json:\"supports_acls,omitzero\""
@@ -77,82 +51,39 @@ type d40744b549443b6ca0cf823 struct {
 	SupportsPersistentVolumes               Field[bool]                      "json:\"supports_persistent_volumes,omitzero\""
 }
 
-type d40744b549446c2295dd3d4 struct {
-	Name    Field[string] "json:\"name,omitzero\""
-	Version Field[string] "json:\"version,omitzero\""
-}
-
-type d40744b54944a25a941136b d40744b54943fdd03f73fb5
-
-type d40744b5494556d8a19bb8d d40744b5494e080c247e617
-
-type d40744b5494570792d78b4d struct {
-	Distribution Field[string]   "json:\"distribution,omitzero\""
-	Family       Field[string]   "json:\"family,omitzero\""
-	Versions     Field[[]string] "json:\"versions,omitzero\""
-}
-
-type d40744b5494628404753500 string
-
-type d40744b5494649ea24dbe9b string
-
-type d40744b549478f8d7270e98 struct {
-	Mechanism                 Field[d40744b5494556d8a19bb8d]   "json:\"mechanism,omitzero\""
+type da0421b099eb1f127829774 struct {
+	Mechanism                 Field[ddf01d961ddfae7860bf819]   "json:\"mechanism,omitzero\""
 	SupportedRequirementKinds Field[[]string]                  "json:\"supported_requirement_kinds,omitzero\""
-	SupportedRoutes           Field[[]d40744b54944a25a941136b] "json:\"supported_routes,omitzero\""
+	SupportedRoutes           Field[[]dc2da7b9d1a29b09e76732f] "json:\"supported_routes,omitzero\""
 }
 
-type d40744b54947ade7c6c8146 d40744b549478f8d7270e98
-
-type d40744b5494a270769ac52d struct {
-	ArtifactMechanisms             Field[[]d40744b54947ade7c6c8146]          "json:\"artifact_mechanisms,omitzero\""
+type dbd750740b5cb54a4cd3468 struct {
+	ArtifactMechanisms             Field[[]da0421b099eb1f127829774]          "json:\"artifact_mechanisms,omitzero\""
 	Constraints                    Field[map[string]string]                  "json:\"constraints,omitzero\""
 	DisclosureKinds                Field[[]string]                           "json:\"disclosure_kinds,omitzero\""
 	Domain                         Field[string]                             "json:\"domain,omitzero\""
-	ObservationCapabilities        Field[map[string]d40744b5494a2f3f18a8a7c] "json:\"observation_capabilities,omitzero\""
-	ProcessResourceLimits          Field[[]d40744b5494db6aa54fac5c]          "json:\"process_resource_limits,omitzero\""
-	SupportMode                    Field[d40744b54941d7e3d60891e]            "json:\"support_mode,omitzero\""
+	ObservationCapabilities        Field[map[string]d4bd1520577576fd418e611] "json:\"observation_capabilities,omitzero\""
+	ProcessResourceLimits          Field[[]dcbd0951e822ec3b0a3be01]          "json:\"process_resource_limits,omitzero\""
+	SupportMode                    Field[string]                             "json:\"support_mode,omitzero\""
 	SupportedConstraintKinds       Field[[]string]                           "json:\"supported_constraint_kinds,omitzero\""
 	SupportedExactRequirementKinds Field[[]string]                           "json:\"supported_exact_requirement_kinds,omitzero\""
 }
 
-type d40744b5494a274c840e7b4 string
-
-type d40744b5494a2f3f18a8a7c d40744b549440c6c22db2fb
-
-type d40744b5494b08ceeef08d5 string
-
-type d40744b5494c924d4252fbc d40744b5494173659e64965
-
-type d40744b5494c98e1aa21893 struct {
-	Maximum           Field[json.RawMessage]           "json:\"maximum,omitzero\""
-	Minimum           Field[json.Number]               "json:\"minimum,omitzero\""
-	Resource          Field[d40744b5494628404753500]   "json:\"resource,omitzero\""
-	Scopes            Field[[]d40744b5494b08ceeef08d5] "json:\"scopes,omitzero\""
-	SupportsUnlimited Field[bool]                      "json:\"supports_unlimited,omitzero\""
+type dc2da7b9d1a29b09e76732f struct {
+	Acquisition Field[string] "json:\"acquisition,omitzero\""
+	Timing      Field[string] "json:\"timing,omitzero\""
 }
 
-type d40744b5494d54d347624f3 d40744b5494a270769ac52d
-
-type d40744b5494db6aa54fac5c d40744b5494c98e1aa21893
-
-type d40744b5494dee303cce754 d40744b549446c2295dd3d4
-
-type d40744b5494e080c247e617 struct {
-	Digest    Field[string]          "json:\"digest,omitzero\""
-	Mechanism Field[json.RawMessage] "json:\"mechanism,omitzero\""
-	Profile   Field[string]          "json:\"profile,omitzero\""
-	Version   Field[string]          "json:\"version,omitzero\""
+type dfefaf137599093a3beb835 struct {
+	Cleanup              Field[json.RawMessage]         "json:\"cleanup,omitzero\""
+	Evaluator            Field[json.RawMessage]         "json:\"evaluator,omitzero\""
+	Observation          Field[json.RawMessage]         "json:\"observation,omitzero\""
+	OperationSupervision Field[json.RawMessage]         "json:\"operation_supervision,omitzero\""
+	Orchestrator         Field[json.RawMessage]         "json:\"orchestrator,omitzero\""
+	ParticipantRuntime   Field[json.RawMessage]         "json:\"participant_runtime,omitzero\""
+	Provisioner          Field[d906725308171c6a78d6ecc] "json:\"provisioner,omitzero\""
+	RecoveryObservation  Field[json.RawMessage]         "json:\"recovery_observation,omitzero\""
+	Time                 Field[json.RawMessage]         "json:\"time,omitzero\""
 }
-
-type d40744b5494e294f721668e d40744b549427b5f8a6d2fa
-
-type d40744b5494e55c9cfc82f1 d40744b549401c9cb762d12
-
-type d40744b5494e68827260bc0 d40744b549443b6ca0cf823
-
-type d40744b5494fca0e927f252 d40744b5494570792d78b4d
-
-type d40744b5494fef02dfcc812 string
 
 var _ json.RawMessage
