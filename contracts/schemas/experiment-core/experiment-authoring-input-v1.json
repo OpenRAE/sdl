@@ -339,6 +339,7 @@
       "description": "One immutable fixed, adaptive, or scaffolded policy declaration.",
       "properties": {
         "actions": {
+          "additionalProperties": false,
           "maxProperties": 64,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -399,6 +400,7 @@
           "type": "array"
         },
         "observation_sources": {
+          "additionalProperties": false,
           "maxProperties": 64,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -437,6 +439,7 @@
           "type": "string"
         },
         "threshold_rules": {
+          "additionalProperties": false,
           "maxProperties": 128,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -487,6 +490,7 @@
           "type": "string"
         },
         "dimensions": {
+          "additionalProperties": false,
           "maxProperties": 32,
           "minProperties": 1,
           "patternProperties": {
@@ -505,6 +509,7 @@
           "type": "object"
         },
         "policies": {
+          "additionalProperties": false,
           "maxProperties": 64,
           "minProperties": 1,
           "patternProperties": {
@@ -523,6 +528,7 @@
           "type": "object"
         },
         "variants": {
+          "additionalProperties": false,
           "maxProperties": 128,
           "minProperties": 1,
           "patternProperties": {
@@ -2198,6 +2204,7 @@
         },
         "excluded_combinations": {
           "items": {
+            "additionalProperties": false,
             "patternProperties": {
               "^[a-z0-9]": {
                 "maxLength": 64,
@@ -2239,10 +2246,12 @@
           "uniqueItems": true
         },
         "level_bindings": {
+          "additionalProperties": false,
           "maxProperties": 16,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
+              "additionalProperties": false,
               "maxProperties": 64,
               "minProperties": 1,
               "patternProperties": {
@@ -2309,6 +2318,7 @@
         },
         "excluded_combinations": {
           "items": {
+            "additionalProperties": false,
             "patternProperties": {
               "^[a-z0-9]": {
                 "maxLength": 64,
@@ -2350,10 +2360,12 @@
           "uniqueItems": true
         },
         "level_effects": {
+          "additionalProperties": false,
           "maxProperties": 16,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
+              "additionalProperties": false,
               "maxProperties": 64,
               "minProperties": 1,
               "patternProperties": {
@@ -3946,6 +3958,7 @@
           "type": "string"
         },
         "outcomes": {
+          "additionalProperties": false,
           "maxProperties": 1024,
           "minProperties": 1,
           "patternProperties": {
@@ -4019,6 +4032,7 @@
           "type": "string"
         },
         "strata": {
+          "additionalProperties": false,
           "maxProperties": 1024,
           "minProperties": 1,
           "patternProperties": {

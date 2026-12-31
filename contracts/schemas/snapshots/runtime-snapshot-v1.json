@@ -16306,6 +16306,7 @@
       "description": "Typed observable state for all clocks governed by one declaration.",
       "properties": {
         "clocks": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {

@@ -101,6 +101,7 @@
           "type": "string"
         },
         "satisfiability_witness_refs": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9][a-z0-9-]*-v[1-9][0-9]*$": {
               "pattern": "^[^/\\s][^\\s]*$",

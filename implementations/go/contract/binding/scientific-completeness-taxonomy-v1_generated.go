@@ -36,11 +36,11 @@ type d1589424d800de75cc1f835 struct {
 
 type d1589424d8043c76d9f4e6e d1589424d800de75cc1f835
 
-type d1589424d8057beaad9b1ef d1589424d80928f75a1cd30
+type d1589424d8057beaad9b1ef d1589424d80f818751980d2
 
 type d1589424d808392edbd5cd5 d1589424d80f8d99d097c5b
 
-type d1589424d80928f75a1cd30 struct {
+type d1589424d80f818751980d2 struct {
 	BehavioralClaims      Field[[]d1589424d8043c76d9f4e6e]  "json:\"behavioral_claims,omitzero\""
 	Dispositions          Field[map[string]json.RawMessage] "json:\"dispositions,omitzero\""
 	ExampleRefs           Field[[]string]                   "json:\"example_refs,omitzero\""

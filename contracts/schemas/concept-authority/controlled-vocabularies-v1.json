@@ -57,6 +57,7 @@
           "default": null
         },
         "terms": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]+(?:[-_][a-z0-9]+)*$": {

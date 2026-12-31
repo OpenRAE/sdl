@@ -29,15 +29,6 @@ type d9bb905006a13e07947e504 struct {
 
 type d9bb905006a17ba17d2571d d9bb905006a7bd353cb83a6
 
-type d9bb905006a48398d18fdc6 struct {
-	Clocks              Field[map[string]json.RawMessage] "json:\"clocks,omitzero\""
-	Domains             Field[map[string]json.RawMessage] "json:\"domains,omitzero\""
-	Mappings            Field[map[string]json.RawMessage] "json:\"mappings,omitzero\""
-	ProgressionPolicies Field[map[string]json.RawMessage] "json:\"progression_policies,omitzero\""
-	SchemaVersion       Field[string]                     "json:\"schema_version,omitzero\""
-	TemporalConstraints Field[map[string]json.RawMessage] "json:\"temporal_constraints,omitzero\""
-}
-
 type d9bb905006a61603fd0b734 d9bb905006a13e07947e504
 
 type d9bb905006a7bd353cb83a6 struct {
@@ -45,6 +36,15 @@ type d9bb905006a7bd353cb83a6 struct {
 	Numerator   Field[json.Number] "json:\"numerator,omitzero\""
 }
 
-type d9bb905006af460a46a1af2 d9bb905006a48398d18fdc6
+type d9bb905006af460a46a1af2 d9bb905006afb8e47c3a6fa
+
+type d9bb905006afb8e47c3a6fa struct {
+	Clocks              Field[map[string]json.RawMessage] "json:\"clocks,omitzero\""
+	Domains             Field[map[string]json.RawMessage] "json:\"domains,omitzero\""
+	Mappings            Field[map[string]json.RawMessage] "json:\"mappings,omitzero\""
+	ProgressionPolicies Field[map[string]json.RawMessage] "json:\"progression_policies,omitzero\""
+	SchemaVersion       Field[string]                     "json:\"schema_version,omitzero\""
+	TemporalConstraints Field[map[string]json.RawMessage] "json:\"temporal_constraints,omitzero\""
+}
 
 var _ json.RawMessage

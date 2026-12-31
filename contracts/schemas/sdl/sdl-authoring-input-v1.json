@@ -604,6 +604,7 @@
       ],
       "properties": {
         "alternatives": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -4041,6 +4042,7 @@
           "type": "string"
         },
         "entities": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9]": {
               "$ref": "#/$defs/Entity"
@@ -6119,6 +6121,7 @@
           "type": "string"
         },
         "parameters": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9]": {}
           },
@@ -7594,6 +7597,7 @@
           "default": null
         },
         "roles": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9]": {
               "$ref": "#/$defs/Role"
@@ -8723,6 +8727,7 @@
           "type": "string"
         },
         "fixed_positions": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9]": {
               "type": "integer"
@@ -8745,6 +8750,7 @@
           "type": "string"
         },
         "members": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -9341,6 +9347,7 @@
       "description": "Governed semantic contract for one participant action name.",
       "properties": {
         "arguments": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9]": {
               "$ref": "#/$defs/ParticipantActionArgumentDefinition"
@@ -9814,6 +9821,7 @@
       "description": "Governed within-run activity policy for ordinary participants.",
       "properties": {
         "action_candidates": {
+          "additionalProperties": false,
           "maxProperties": 1024,
           "minProperties": 1,
           "patternProperties": {
@@ -10009,6 +10017,7 @@
       "description": "V2 activity plus scoped multi-resource governance.",
       "properties": {
         "action_candidates": {
+          "additionalProperties": false,
           "maxProperties": 1024,
           "minProperties": 1,
           "patternProperties": {
@@ -12478,6 +12487,7 @@
       "additionalProperties": false,
       "properties": {
         "dimensions": {
+          "additionalProperties": false,
           "maxProperties": 4096,
           "minProperties": 1,
           "patternProperties": {
@@ -12499,6 +12509,7 @@
           "$ref": "#/$defs/ParticipantResourceFairness"
         },
         "owners": {
+          "additionalProperties": false,
           "maxProperties": 1024,
           "minProperties": 1,
           "patternProperties": {
@@ -29011,6 +29022,7 @@
           "type": "string"
         },
         "field_semantics": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -29911,6 +29923,7 @@
           "title": "Maximum"
         },
         "members": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -30585,6 +30598,7 @@
           "type": "string"
         },
         "steps": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^[a-z0-9]": {

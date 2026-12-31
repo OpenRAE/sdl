@@ -69,14 +69,6 @@ type dc7b82ee48e053b9a1e5d6f string
 
 type dc7b82ee48e05a5738435b8 dc7b82ee48e851d78d70d80
 
-type dc7b82ee48e05e68ff49f73 struct {
-	Compensation Field[json.RawMessage]            "json:\"compensation,omitzero\""
-	Description  Field[string]                     "json:\"description,omitzero\""
-	Start        Field[string]                     "json:\"start,omitzero\""
-	Steps        Field[map[string]json.RawMessage] "json:\"steps,omitzero\""
-	Timeout      Field[json.RawMessage]            "json:\"timeout,omitzero\""
-}
-
 type dc7b82ee48e05e78884084f dc7b82ee48ef6cffc2bb219
 
 type dc7b82ee48e084c3c07d80b string
@@ -251,16 +243,6 @@ type dc7b82ee48e27a29dd0eb68 struct {
 
 type dc7b82ee48e27a99448a614 dc7b82ee48ef828123feb9f
 
-type dc7b82ee48e2804e102c1a0 struct {
-	Description Field[string]                     "json:\"description,omitzero\""
-	Entities    Field[map[string]json.RawMessage] "json:\"entities,omitzero\""
-	Events      Field[[]string]                   "json:\"events,omitzero\""
-	Facts       Field[map[string]string]          "json:\"facts,omitzero\""
-	Mission     Field[string]                     "json:\"mission,omitzero\""
-	Name        Field[string]                     "json:\"name,omitzero\""
-	Role        Field[json.RawMessage]            "json:\"role,omitzero\""
-}
-
 type dc7b82ee48e2bd8b02e99e9 dc7b82ee48e0e801002856c
 
 type dc7b82ee48e2c29a312ff67 string
@@ -309,9 +291,31 @@ type dc7b82ee48e3f59002ee214 dc7b82ee48ed8a194945aa0
 
 type dc7b82ee48e3fa08bebe1a1 dc7b82ee48e8c06a8a22a49
 
-type dc7b82ee48e3fb72dcec5be dc7b82ee48e05e68ff49f73
+type dc7b82ee48e3fb72dcec5be dc7b82ee48e6be73bd6f87a
 
-type dc7b82ee48e40e348addf7a struct {
+type dc7b82ee48e42557a4a91aa string
+
+type dc7b82ee48e429573970f79 dc7b82ee48ef7b441c47662
+
+type dc7b82ee48e4416f3caedec string
+
+type dc7b82ee48e4584e85e24d2 dc7b82ee48ecf017fecea9e
+
+type dc7b82ee48e4596772835f4 struct {
+	Description Field[string]                     "json:\"description,omitzero\""
+	Entities    Field[map[string]json.RawMessage] "json:\"entities,omitzero\""
+	Events      Field[[]string]                   "json:\"events,omitzero\""
+	Facts       Field[map[string]string]          "json:\"facts,omitzero\""
+	Mission     Field[string]                     "json:\"mission,omitzero\""
+	Name        Field[string]                     "json:\"name,omitzero\""
+	Role        Field[json.RawMessage]            "json:\"role,omitzero\""
+}
+
+type dc7b82ee48e476cd81762ad string
+
+type dc7b82ee48e49f5a619ad3c dc7b82ee48eba58db03eb5a
+
+type dc7b82ee48e4b3e2253ab2f struct {
 	Arguments                Field[map[string]json.RawMessage] "json:\"arguments,omitzero\""
 	BackendFailureMappings   Field[[]dc7b82ee48ee75455512926]  "json:\"backend_failure_mappings,omitzero\""
 	BackendTimingDisclosures Field[[]dc7b82ee48e7da356f9b263]  "json:\"backend_timing_disclosures,omitzero\""
@@ -330,18 +334,6 @@ type dc7b82ee48e40e348addf7a struct {
 	StateTransitionEffects   Field[[]string]                   "json:\"state_transition_effects,omitzero\""
 	TemporalContracts        Field[[]dc7b82ee48ec5e52c940fef]  "json:\"temporal_contracts,omitzero\""
 }
-
-type dc7b82ee48e42557a4a91aa string
-
-type dc7b82ee48e429573970f79 dc7b82ee48ef7b441c47662
-
-type dc7b82ee48e4416f3caedec string
-
-type dc7b82ee48e4584e85e24d2 dc7b82ee48ecf017fecea9e
-
-type dc7b82ee48e476cd81762ad string
-
-type dc7b82ee48e49f5a619ad3c dc7b82ee48eba58db03eb5a
 
 type dc7b82ee48e4c467811a140 struct {
 	Description Field[string]          "json:\"description,omitzero\""
@@ -394,6 +386,14 @@ type dc7b82ee48e68860ace705e string
 
 type dc7b82ee48e69dafb367d3f dc7b82ee48e232c1f9dd0ab
 
+type dc7b82ee48e6be73bd6f87a struct {
+	Compensation Field[json.RawMessage]            "json:\"compensation,omitzero\""
+	Description  Field[string]                     "json:\"description,omitzero\""
+	Start        Field[string]                     "json:\"start,omitzero\""
+	Steps        Field[map[string]json.RawMessage] "json:\"steps,omitzero\""
+	Timeout      Field[json.RawMessage]            "json:\"timeout,omitzero\""
+}
+
 type dc7b82ee48e6dfe2c7d2b42 string
 
 type dc7b82ee48e6e49a250fa2b struct {
@@ -431,7 +431,7 @@ type dc7b82ee48e7aff1fd52d1a struct {
 
 type dc7b82ee48e7c3226757c0c string
 
-type dc7b82ee48e7c58ce3f172e dc7b82ee48e2804e102c1a0
+type dc7b82ee48e7c58ce3f172e dc7b82ee48e4596772835f4
 
 type dc7b82ee48e7d43b94137aa string
 
@@ -444,26 +444,6 @@ type dc7b82ee48e7ed618067685 dc7b82ee48ebd00621656bb
 type dc7b82ee48e8124f61ae32c struct {
 	FieldPointer Field[string]            "json:\"field_pointer,omitzero\""
 	Segments     Field[[]json.RawMessage] "json:\"segments,omitzero\""
-}
-
-type dc7b82ee48e83708ed267bd struct {
-	Architecture    Field[json.RawMessage]            "json:\"architecture,omitzero\""
-	AssetValue      Field[json.RawMessage]            "json:\"asset_value,omitzero\""
-	Conditions      Field[map[string]string]          "json:\"conditions,omitzero\""
-	Description     Field[string]                     "json:\"description,omitzero\""
-	EndpointPersona Field[json.RawMessage]            "json:\"endpoint_persona,omitzero\""
-	Features        Field[map[string]string]          "json:\"features,omitzero\""
-	GuestWallClock  Field[json.RawMessage]            "json:\"guest_wall_clock,omitzero\""
-	Injects         Field[map[string]string]          "json:\"injects,omitzero\""
-	Os              Field[json.RawMessage]            "json:\"os,omitzero\""
-	OsDistribution  Field[json.RawMessage]            "json:\"os_distribution,omitzero\""
-	OsVersion       Field[string]                     "json:\"os_version,omitzero\""
-	Resources       Field[json.RawMessage]            "json:\"resources,omitzero\""
-	Roles           Field[map[string]json.RawMessage] "json:\"roles,omitzero\""
-	Runtime         Field[json.RawMessage]            "json:\"runtime,omitzero\""
-	Services        Field[[]dc7b82ee48e20184bd4f1b0]  "json:\"services,omitzero\""
-	Source          Field[json.RawMessage]            "json:\"source,omitzero\""
-	Type            Field[dc7b82ee48e77f995d5c509]    "json:\"type,omitzero\""
 }
 
 type dc7b82ee48e851d78d70d80 struct {
@@ -547,7 +527,7 @@ type dc7b82ee48e941d9f64a651 struct {
 	Parameter     Field[[]string]          "json:\"parameter,omitzero\""
 }
 
-type dc7b82ee48e9571f5167bdf dc7b82ee48e40e348addf7a
+type dc7b82ee48e9571f5167bdf dc7b82ee48e4b3e2253ab2f
 
 type dc7b82ee48e966333520807 dc7b82ee48e941d9f64a651
 
@@ -696,7 +676,7 @@ type dc7b82ee48ed3d2efa6cef1 dc7b82ee48e89624878dfc2
 
 type dc7b82ee48ed3ea273bbacb string
 
-type dc7b82ee48ed48f07368499 dc7b82ee48e83708ed267bd
+type dc7b82ee48ed48f07368499 dc7b82ee48ef1d78ff5c267
 
 type dc7b82ee48ed57053ce1e83 dc7b82ee48e087e280af003
 
@@ -827,6 +807,26 @@ type dc7b82ee48eedf3f05af4ac struct {
 }
 
 type dc7b82ee48eee3f9e370ec4 string
+
+type dc7b82ee48ef1d78ff5c267 struct {
+	Architecture    Field[json.RawMessage]            "json:\"architecture,omitzero\""
+	AssetValue      Field[json.RawMessage]            "json:\"asset_value,omitzero\""
+	Conditions      Field[map[string]string]          "json:\"conditions,omitzero\""
+	Description     Field[string]                     "json:\"description,omitzero\""
+	EndpointPersona Field[json.RawMessage]            "json:\"endpoint_persona,omitzero\""
+	Features        Field[map[string]string]          "json:\"features,omitzero\""
+	GuestWallClock  Field[json.RawMessage]            "json:\"guest_wall_clock,omitzero\""
+	Injects         Field[map[string]string]          "json:\"injects,omitzero\""
+	Os              Field[json.RawMessage]            "json:\"os,omitzero\""
+	OsDistribution  Field[json.RawMessage]            "json:\"os_distribution,omitzero\""
+	OsVersion       Field[string]                     "json:\"os_version,omitzero\""
+	Resources       Field[json.RawMessage]            "json:\"resources,omitzero\""
+	Roles           Field[map[string]json.RawMessage] "json:\"roles,omitzero\""
+	Runtime         Field[json.RawMessage]            "json:\"runtime,omitzero\""
+	Services        Field[[]dc7b82ee48e20184bd4f1b0]  "json:\"services,omitzero\""
+	Source          Field[json.RawMessage]            "json:\"source,omitzero\""
+	Type            Field[dc7b82ee48e77f995d5c509]    "json:\"type,omitzero\""
+}
 
 type dc7b82ee48ef1deab5907d2 struct {
 	Origin    Field[dc7b82ee48ef2a3be5f8d54] "json:\"origin,omitzero\""

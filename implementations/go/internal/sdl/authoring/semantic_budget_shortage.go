@@ -115,10 +115,6 @@ func (s semanticShortageCheck) selections() {
 			s.reportf("budget shortage scope '%s' names no action candidate", scope.Scope)
 		}
 	}
-	if !governed[shortageAutonomous] {
-		candidates = nil
-	}
-	s.identifiers(candidates)
 }
 
 func (s semanticShortageCheck) selection(selected semanticShortageSelection) {
@@ -127,16 +123,6 @@ func (s semanticShortageCheck) selection(selected semanticShortageSelection) {
 		s.reportf("budget shortage policy '%s' is not defined", selected.Name)
 	} else if !sameShortageRevision(definition.Revision, selected.Revision) {
 		s.reportf("budget shortage policy '%s' has no definition with the selected revision", selected.Name)
-	}
-}
-
-// identifiers requires IDs that a decision record can contain. The older maps
-// also accept other keys. A candidate scope already has the portable form.
-func (s semanticShortageCheck) identifiers(candidates []string) {
-	for _, id := range slices.Concat(candidates, slices.Sorted(maps.Keys(s.dimensions))) {
-		if !portableIdentifier(id) {
-			s.reportf("budget shortage policy cannot govern the identifier '%s'", id)
-		}
 	}
 }
 

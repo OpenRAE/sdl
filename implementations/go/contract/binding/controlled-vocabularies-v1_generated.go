@@ -10,9 +10,9 @@ type ControlledVocabulariesV1 struct {
 	Vocabularies  Field[map[string]d9fab142aea31431b83f30f] "json:\"vocabularies,omitzero\""
 }
 
-type d9fab142aea31431b83f30f d9fab142aea87869f2b50ea
+type d9fab142aea31431b83f30f d9fab142aea7efe91e9f81a
 
-type d9fab142aea87869f2b50ea struct {
+type d9fab142aea7efe91e9f81a struct {
 	Description      Field[string]                     "json:\"description,omitzero\""
 	ExtensionPattern Field[json.RawMessage]            "json:\"extension_pattern,omitzero\""
 	ExtensionPolicy  Field[string]                     "json:\"extension_policy,omitzero\""

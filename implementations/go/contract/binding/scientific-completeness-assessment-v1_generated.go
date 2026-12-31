@@ -14,7 +14,7 @@ type ScientificCompletenessAssessmentV1 struct {
 	TaxonomyRevision   Field[string]                    "json:\"taxonomy_revision,omitzero\""
 }
 
-type d80eeda15ec06f1e68c54d8 d80eeda15ec6e3ceda16fc6
+type d80eeda15ec06f1e68c54d8 d80eeda15ecb1d5fcc54564
 
 type d80eeda15ec1dfbf8263ddf d80eeda15ec310172555de8
 
@@ -29,7 +29,7 @@ type d80eeda15ec310172555de8 struct {
 
 type d80eeda15ec6af62b2b269c string
 
-type d80eeda15ec6e3ceda16fc6 struct {
+type d80eeda15ecb1d5fcc54564 struct {
 	BindingObligation         Field[json.RawMessage]            "json:\"binding_obligation,omitzero\""
 	ConcernId                 Field[string]                     "json:\"concern_id,omitzero\""
 	Evidence                  Field[[]d80eeda15ec1dfbf8263ddf]  "json:\"evidence,omitzero\""
