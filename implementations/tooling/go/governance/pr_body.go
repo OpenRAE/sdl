@@ -11,7 +11,6 @@ import (
 
 const issueTrackingRule = "issue-tracking"
 
-const prTrackingSection = "related issues"
 const prSummarySection = "summary"
 const prVerificationSection = "test plan"
 
@@ -116,62 +115,52 @@ func validatePRBody(ctx context.Context, body string, lookup prIssueLookup, repo
 		return nil, prConfigurationError("repository must have owner/repository form")
 	}
 	cleaned := prStripIgnored(body)
-	sections := prSections(cleaned)
-	findings := prRequiredFindings(sections)
-	if summary := sections[prSummarySection]; len(summary) == 1 && !prMeaningful(summary[0], 3) {
-		findings = append(findings, finding("substantive-summary", "Summary must describe the change in non-placeholder prose.", ""))
+	content := prReadContent(cleaned)
+	findings := prSectionFindings(content)
+	if len(content.summary) == 1 && !prMeaningful(content.summary[0], 3) {
+		findings = append(findings, finding("substantive-summary", "The body must start with a summary that describes the change in non-placeholder prose.", ""))
 	}
-	issues, err := prTrackingFindings(ctx, sections, lookup)
+	issues, err := prTrackingFindings(ctx, cleaned, lookup)
 	if err != nil {
 		return nil, err
 	}
 	findings = append(findings, issues...)
 	findings = append(findings, prClosingRoutes(cleaned, repository)...)
-	if verification := sections[prVerificationSection]; len(verification) == 1 {
-		text := regexp.MustCompile(`(?m)^[ \t]*[-*+][ \t]+\[[ xX]\].*$`).ReplaceAllString(verification[0], "")
-		text = strings.TrimFunc(text, pythonWhitespace)
-		if !prMeaningful(text, 2) || !prEvidence(text) {
-			findings = append(findings, finding("substantive-verification", "Test Plan must record substantive commands and outcomes, or a reason a check was not run, beyond its checklist.", ""))
-		}
+	if len(content.verification) == 1 && !prVerified(content.verification[0]) {
+		findings = append(findings, finding("substantive-verification", "The test notes must record substantive commands and outcomes, or a reason a check was not run. Checklists and the list of changes are not evidence.", ""))
 	}
 	return findings, nil
 }
 
-func prRequiredFindings(sections map[string][]string) []Finding {
+func prSectionFindings(content prContent) []Finding {
 	findings := []Finding{}
-	for _, heading := range prRequiredSections() {
-		name := strings.ToLower(heading)
-		contents := sections[name]
-		if len(contents) != 1 {
-			findings = append(findings, finding("required-section", fmt.Sprintf("PR body must contain exactly one '## %s' section; found %d.", heading, len(contents)), ""))
-		} else if contents[0] == "" && name != prSummarySection && name != prTrackingSection && name != prVerificationSection {
-			findings = append(findings, finding("required-section", "'## "+heading+"' must not be empty or placeholder-only.", ""))
+	for _, section := range []struct {
+		heading  string
+		contents []string
+	}{{"Summary", content.summary}, {"Test Plan", content.verification}} {
+		if len(section.contents) != 1 {
+			findings = append(findings, finding("required-section", fmt.Sprintf("PR body must contain exactly one '## %s' section; found %d.", section.heading, len(section.contents)), ""))
 		}
 	}
 	return findings
 }
 
-func prTrackingFindings(ctx context.Context, sections map[string][]string, lookup prIssueLookup) ([]Finding, error) {
-	tracking := sections[prTrackingSection]
-	if len(tracking) != 1 {
-		return []Finding{}, nil
-	}
-	content := tracking[0]
+func prTrackingFindings(ctx context.Context, body string, lookup prIssueLookup) ([]Finding, error) {
 	declarations := []prIssueReference{}
 	for _, keyword := range []string{"Closes", "Refs"} {
-		for _, number := range prIssueNumbers(content, keyword) {
+		for _, number := range prIssueNumbers(body, keyword) {
 			declarations = append(declarations, prIssueReference{keyword, number})
 		}
 	}
-	reasons := prNoIssueReasons(content)
+	reasons := prNoIssueReasons(body)
 	if len(declarations) > 0 && len(reasons) > 0 {
-		return []Finding{finding(issueTrackingRule, "Related Issues must use either issue references or one 'No issue: ...' declaration, not both.", "")}, nil
+		return []Finding{finding(issueTrackingRule, "The body must use either issue references or one 'No issue: ...' declaration, not both.", "")}, nil
 	}
 	if len(declarations) > 0 {
 		return prVerifyDeclarations(ctx, declarations, lookup)
 	}
 	if len(reasons) != 1 || !prMeaningful(reasons[0], 2) {
-		return []Finding{finding(issueTrackingRule, "Related Issues needs open same-repository 'Closes #N' or 'Refs #N' lines or one substantive 'No issue: ...' declaration.", "")}, nil
+		return []Finding{finding(issueTrackingRule, "The body needs open same-repository 'Closes #N' or 'Refs #N' lines or one substantive 'No issue: ...' declaration.", "")}, nil
 	}
 	return []Finding{}, nil
 }
@@ -192,17 +181,13 @@ func prVerifyDeclarations(ctx context.Context, declarations []prIssueReference, 
 
 func prClosingRoutes(body, repository string) []Finding {
 	findings := []Finding{}
-	section := ""
 	pattern := prClosingPattern()
 	for _, line := range pythonLines(body, false) {
-		if heading := prHeading(line); heading != "" {
-			section = heading
-		}
-		if section == prTrackingSection && len(prIssueNumbers(line, "Closes")) > 0 {
+		if len(prIssueNumbers(line, "Closes")) > 0 {
 			continue
 		}
 		for _, reference := range prClosingReferences(line, repository, pattern) {
-			findings = append(findings, finding(issueTrackingRule, "'"+reference+"' is a GitHub closing reference; declare closure only as a standalone 'Closes #N' line in Related Issues, or reword the mention.", ""))
+			findings = append(findings, finding(issueTrackingRule, "'"+reference+"' is a GitHub closing reference; declare closure only as a standalone 'Closes #N' line, or reword the mention.", ""))
 		}
 	}
 	return findings
