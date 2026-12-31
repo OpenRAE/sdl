@@ -427,7 +427,7 @@ func (g *generator) definition(n map[string]any, _ string) (string, error) {
 			return "map[string]" + item, err
 		}
 		var body strings.Builder
-		body.WriteString("struct {\n")
+		body.WriteString(structOpening)
 		names := map[string]bool{}
 		for _, key := range slices.Sorted(maps.Keys(properties)) {
 			name := identifier(key)

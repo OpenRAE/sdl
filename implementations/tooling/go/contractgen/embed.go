@@ -10,6 +10,9 @@ import (
 // through an embedded struct. A smaller set stays in each struct.
 const minCommonFields = 10
 
+// structOpening starts the body of each generated struct.
+const structOpening = "struct {\n"
+
 // embedCommonFields declares each large set of common struct fields once. The
 // structs embed that set, so their fields and JSON members do not change.
 func embedCommonFields(bindings map[string]map[string]string) {
@@ -26,14 +29,14 @@ func embedCommonFields(bindings map[string]map[string]string) {
 		if common == nil {
 			return
 		}
-		body := "struct {\n" + strings.Join(common, "\n") + "\n}\n"
+		body := structOpening + strings.Join(common, "\n") + "\n}\n"
 		name := "d" + sum([]byte(body))[:22]
 		for _, user := range users {
 			declaration := structs[user][user]
 			for _, field := range common {
 				declaration = strings.Replace(declaration, "\n"+field+"\n", "\n", 1)
 			}
-			structs[user][user] = strings.Replace(declaration, "struct {\n", "struct {\n"+name+"\n", 1)
+			structs[user][user] = strings.Replace(declaration, structOpening, structOpening+name+"\n", 1)
 		}
 		bindings[sharedBinding][name] = "type " + name + " " + body
 		structs[name] = bindings[sharedBinding]
@@ -68,7 +71,7 @@ func largestCommonFields(structs map[string]map[string]string) ([]string, []stri
 
 // structFields returns the field lines of a struct declaration.
 func structFields(declaration string) []string {
-	_, body, found := strings.Cut(declaration, " struct {\n")
+	_, body, found := strings.Cut(declaration, " "+structOpening)
 	if !found {
 		return nil
 	}
