@@ -22,7 +22,7 @@ func (state *compilerState) compileInjectBindings() {
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if string(fieldValue(node.Type)) != termCompute {
+		if fieldValue(node.Type) != termCompute {
 			continue
 		}
 		nodeAddr := state.nodeAddress(nodeName)

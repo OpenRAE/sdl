@@ -7,129 +7,19 @@ import "encoding/json"
 // ScenarioSatisfiabilityEvidenceV1 is the transport representation of scenario-satisfiability-evidence-v1.
 type ScenarioSatisfiabilityEvidenceV1 struct {
 	AnalysisProfile           Field[string]                    "json:\"analysis_profile,omitzero\""
-	AuthoredDigest            Field[d2ef6ac826b854a6802abc1]   "json:\"authored_digest,omitzero\""
-	Diagnostics               Field[[]d2ef6ac826b089c0172b025] "json:\"diagnostics,omitzero\""
-	Imports                   Field[[]d2ef6ac826b3fa08bebe1a1] "json:\"imports,omitzero\""
-	NormalizedModel           Field[d2ef6ac826b2a4552131f35]   "json:\"normalized_model,omitzero\""
+	AuthoredDigest            Field[d0cfa9a8eb953b28e24531a]   "json:\"authored_digest,omitzero\""
+	Diagnostics               Field[[]d901389a02c9653bc756a86] "json:\"diagnostics,omitzero\""
+	Imports                   Field[[]d3fc3163a92bbcc65715c1b] "json:\"imports,omitzero\""
+	NormalizedModel           Field[d3f93bdd9c1b3cbca8960f6]   "json:\"normalized_model,omitzero\""
 	NormalizedModelDigest     Field[string]                    "json:\"normalized_model_digest,omitzero\""
-	Outcome                   Field[d2ef6ac826bfb98c7f49a9b]   "json:\"outcome,omitzero\""
+	Outcome                   Field[string]                    "json:\"outcome,omitzero\""
 	Profile                   Field[string]                    "json:\"profile,omitzero\""
-	SolverConfiguration       Field[d2ef6ac826bbd3514f8da90]   "json:\"solver_configuration,omitzero\""
+	SolverConfiguration       Field[d3d6d4f433214e977365d8b]   "json:\"solver_configuration,omitzero\""
 	SolverConfigurationDigest Field[string]                    "json:\"solver_configuration_digest,omitzero\""
-	Source                    Field[d2ef6ac826b84d99ef167db]   "json:\"source,omitzero\""
+	Source                    Field[d8f62572f062b737ca69429]   "json:\"source,omitzero\""
 	UnsatCore                 Field[json.RawMessage]           "json:\"unsat_core,omitzero\""
 	Unsupported               Field[json.RawMessage]           "json:\"unsupported,omitzero\""
 	Witness                   Field[json.RawMessage]           "json:\"witness,omitzero\""
 }
-
-type d2ef6ac826b089c0172b025 d2ef6ac826b676760d8aadc
-
-type d2ef6ac826b093478cbbb3b string
-
-type d2ef6ac826b13fdd1ff0155 string
-
-type d2ef6ac826b187ce0b417c6 d2ef6ac826b92770f0ae3da
-
-type d2ef6ac826b18c75ecd3468 d2ef6ac826bf1deab5907d2
-
-type d2ef6ac826b2a4552131f35 d2ef6ac826bb3590d07a561
-
-type d2ef6ac826b3fa08bebe1a1 d2ef6ac826b8c06a8a22a49
-
-type d2ef6ac826b42b9f9db54cc d2ef6ac826b7afc7755dda2
-
-type d2ef6ac826b5e1993358492 struct {
-	ByteDigest Field[string] "json:\"byte_digest,omitzero\""
-	SourceId   Field[string] "json:\"source_id,omitzero\""
-}
-
-type d2ef6ac826b65b8a7899e81 struct {
-	Algorithm Field[string] "json:\"algorithm,omitzero\""
-	Profile   Field[string] "json:\"profile,omitzero\""
-	Value     Field[string] "json:\"value,omitzero\""
-}
-
-type d2ef6ac826b676760d8aadc struct {
-	Address  Field[string]                  "json:\"address,omitzero\""
-	Code     Field[string]                  "json:\"code,omitzero\""
-	Domain   Field[string]                  "json:\"domain,omitzero\""
-	Message  Field[string]                  "json:\"message,omitzero\""
-	Severity Field[d2ef6ac826b093478cbbb3b] "json:\"severity,omitzero\""
-}
-
-type d2ef6ac826b7afc7755dda2 struct {
-	Domain   Field[[]json.RawMessage]       "json:\"domain,omitzero\""
-	Sort     Field[d2ef6ac826be6ae1626473b] "json:\"sort,omitzero\""
-	SymbolId Field[string]                  "json:\"symbol_id,omitzero\""
-	Variable Field[string]                  "json:\"variable,omitzero\""
-}
-
-type d2ef6ac826b84d99ef167db d2ef6ac826b5e1993358492
-
-type d2ef6ac826b854a6802abc1 d2ef6ac826b65b8a7899e81
-
-type d2ef6ac826b8c06a8a22a49 struct {
-	Bindings         Field[[]d2ef6ac826b18c75ecd3468] "json:\"bindings,omitzero\""
-	ContentDigest    Field[string]                    "json:\"content_digest,omitzero\""
-	ExportHash       Field[string]                    "json:\"export_hash,omitzero\""
-	ManifestDigest   Field[string]                    "json:\"manifest_digest,omitzero\""
-	ModuleId         Field[string]                    "json:\"module_id,omitzero\""
-	ModuleVersion    Field[string]                    "json:\"module_version,omitzero\""
-	Namespace        Field[[]string]                  "json:\"namespace,omitzero\""
-	RequestedDigest  Field[string]                    "json:\"requested_digest,omitzero\""
-	RequestedSource  Field[string]                    "json:\"requested_source,omitzero\""
-	RequestedVersion Field[string]                    "json:\"requested_version,omitzero\""
-	ResolvedSource   Field[string]                    "json:\"resolved_source,omitzero\""
-	SignerId         Field[string]                    "json:\"signer_id,omitzero\""
-}
-
-type d2ef6ac826b92770f0ae3da struct {
-	AllowedValues Field[[]json.RawMessage]       "json:\"allowed_values,omitzero\""
-	ClauseId      Field[string]                  "json:\"clause_id,omitzero\""
-	Kind          Field[d2ef6ac826b13fdd1ff0155] "json:\"kind,omitzero\""
-	SourceAddress Field[string]                  "json:\"source_address,omitzero\""
-	SymbolId      Field[string]                  "json:\"symbol_id,omitzero\""
-}
-
-type d2ef6ac826bab45b117f11c struct {
-	AutoConfig       Field[bool]        "json:\"auto_config,omitzero\""
-	CoreReduction    Field[string]      "json:\"core_reduction,omitzero\""
-	Engine           Field[string]      "json:\"engine,omitzero\""
-	EngineVersion    Field[string]      "json:\"engine_version,omitzero\""
-	Logic            Field[string]      "json:\"logic,omitzero\""
-	Model            Field[bool]        "json:\"model,omitzero\""
-	Package          Field[string]      "json:\"package,omitzero\""
-	PackageVersion   Field[string]      "json:\"package_version,omitzero\""
-	Profile          Field[string]      "json:\"profile,omitzero\""
-	RandomSeed       Field[json.Number] "json:\"random_seed,omitzero\""
-	Threads          Field[json.Number] "json:\"threads,omitzero\""
-	TimeoutMs        Field[json.Number] "json:\"timeout_ms,omitzero\""
-	UnsatCore        Field[bool]        "json:\"unsat_core,omitzero\""
-	WitnessSelection Field[string]      "json:\"witness_selection,omitzero\""
-}
-
-type d2ef6ac826bb3590d07a561 struct {
-	AuthoredDigest     Field[d2ef6ac826b854a6802abc1]   "json:\"authored_digest,omitzero\""
-	Clauses            Field[[]d2ef6ac826b187ce0b417c6] "json:\"clauses,omitzero\""
-	Profile            Field[string]                    "json:\"profile,omitzero\""
-	SourceDigest       Field[string]                    "json:\"source_digest,omitzero\""
-	Symbols            Field[[]d2ef6ac826b42b9f9db54cc] "json:\"symbols,omitzero\""
-	TheoryProfile      Field[string]                    "json:\"theory_profile,omitzero\""
-	TranslationProfile Field[string]                    "json:\"translation_profile,omitzero\""
-}
-
-type d2ef6ac826bbd3514f8da90 d2ef6ac826bab45b117f11c
-
-type d2ef6ac826be6ae1626473b string
-
-type d2ef6ac826bf1deab5907d2 struct {
-	Origin    Field[d2ef6ac826bf2a3be5f8d54] "json:\"origin,omitzero\""
-	Parameter Field[[]string]                "json:\"parameter,omitzero\""
-	Value     Field[json.RawMessage]         "json:\"value,omitzero\""
-}
-
-type d2ef6ac826bf2a3be5f8d54 string
-
-type d2ef6ac826bfb98c7f49a9b string
 
 var _ json.RawMessage

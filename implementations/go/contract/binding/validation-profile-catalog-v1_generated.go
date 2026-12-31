@@ -7,36 +7,21 @@ import "encoding/json"
 // ValidationProfileCatalogV1 is the transport representation of validation-profile-catalog-v1.
 type ValidationProfileCatalogV1 struct {
 	CatalogVersion       Field[string]                    "json:\"catalog_version,omitzero\""
-	GateKinds            Field[[]d818b9c1c4c19b02f7108ea] "json:\"gate_kinds,omitzero\""
-	LimitationCategories Field[[]d818b9c1c4c06b54489ca55] "json:\"limitation_categories,omitzero\""
+	GateKinds            Field[[]d09cfed1ed0e2525928bb48] "json:\"gate_kinds,omitzero\""
+	LimitationCategories Field[[]da6b76bd0692a3de093d812] "json:\"limitation_categories,omitzero\""
 	ProfileFamily        Field[string]                    "json:\"profile_family,omitzero\""
-	Profiles             Field[[]d818b9c1c4c0e1187100754] "json:\"profiles,omitzero\""
+	Profiles             Field[[]d49a6d544b189397405845c] "json:\"profiles,omitzero\""
 	SchemaVersion        Field[string]                    "json:\"schema_version,omitzero\""
-	Strengths            Field[[]d818b9c1c4c18af9e83523a] "json:\"strengths,omitzero\""
-	SubjectKinds         Field[[]d818b9c1c4c0957c6be30cc] "json:\"subject_kinds,omitzero\""
+	Strengths            Field[[]d6aed91d46922e4dbfa17a3] "json:\"strengths,omitzero\""
+	SubjectKinds         Field[[]dedd9427139e235370fd280] "json:\"subject_kinds,omitzero\""
 }
 
-type d818b9c1c4c06b54489ca55 d818b9c1c4c7a46cccc74fa
-
-type d818b9c1c4c0957c6be30cc d818b9c1c4c2ade25d48d2e
-
-type d818b9c1c4c0e1187100754 d818b9c1c4c828a57e14af5
-
-type d818b9c1c4c18af9e83523a d818b9c1c4ca31e284b14cd
-
-type d818b9c1c4c19b02f7108ea d818b9c1c4cbcaf90e77cfc
-
-type d818b9c1c4c2ade25d48d2e struct {
-	Definition  Field[string] "json:\"definition,omitzero\""
-	SubjectKind Field[string] "json:\"subject_kind,omitzero\""
+type d09cfed1ed0e2525928bb48 struct {
+	Definition Field[string] "json:\"definition,omitzero\""
+	GateKind   Field[string] "json:\"gate_kind,omitzero\""
 }
 
-type d818b9c1c4c7a46cccc74fa struct {
-	Definition         Field[string] "json:\"definition,omitzero\""
-	LimitationCategory Field[string] "json:\"limitation_category,omitzero\""
-}
-
-type d818b9c1c4c828a57e14af5 struct {
+type d49a6d544b189397405845c struct {
 	DiagnosticExpectations Field[[]string] "json:\"diagnostic_expectations,omitzero\""
 	EvidenceExpectations   Field[[]string] "json:\"evidence_expectations,omitzero\""
 	ExtensionTermsAllowed  Field[bool]     "json:\"extension_terms_allowed,omitzero\""
@@ -50,15 +35,20 @@ type d818b9c1c4c828a57e14af5 struct {
 	Title                  Field[string]   "json:\"title,omitzero\""
 }
 
-type d818b9c1c4ca31e284b14cd struct {
+type d6aed91d46922e4dbfa17a3 struct {
 	Definition Field[string]      "json:\"definition,omitzero\""
 	Rank       Field[json.Number] "json:\"rank,omitzero\""
 	StrengthId Field[string]      "json:\"strength_id,omitzero\""
 }
 
-type d818b9c1c4cbcaf90e77cfc struct {
-	Definition Field[string] "json:\"definition,omitzero\""
-	GateKind   Field[string] "json:\"gate_kind,omitzero\""
+type da6b76bd0692a3de093d812 struct {
+	Definition         Field[string] "json:\"definition,omitzero\""
+	LimitationCategory Field[string] "json:\"limitation_category,omitzero\""
+}
+
+type dedd9427139e235370fd280 struct {
+	Definition  Field[string] "json:\"definition,omitzero\""
+	SubjectKind Field[string] "json:\"subject_kind,omitzero\""
 }
 
 var _ json.RawMessage

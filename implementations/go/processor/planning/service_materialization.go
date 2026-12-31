@@ -95,8 +95,8 @@ func independentServiceReadback(envelope *binding.RealizationEnvelopeV1) bool {
 		if !bytes.Equal(raw, []byte(`"content-placement"`)) {
 			continue
 		}
-		disposition := string(fieldValue(concern.Disposition))
-		strength := string(fieldValue(concern.ObservationStrength))
+		disposition := fieldValue(concern.Disposition)
+		strength := fieldValue(concern.ObservationStrength)
 		return disposition == "realized" && (strength == "daemon-observed" || strength == "guest-observed")
 	}
 	return false

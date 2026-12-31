@@ -46,7 +46,7 @@ func (state *compilerState) participantExecutionBindings(policy participantExecu
 func (state *compilerState) compileExecutionInteractions(name string, output *participantExecutionBinding) {
 	action := fieldValue(state.input.model.ActionContracts)[name]
 	for _, interaction := range fieldValue(action.Interactions) {
-		output.InteractionClasses = append(output.InteractionClasses, string(fieldValue(interaction.InteractionClass)))
+		output.InteractionClasses = append(output.InteractionClasses, fieldValue(interaction.InteractionClass))
 		shared := fieldValue(interaction.SharedStateRefs)
 		related := []string{}
 		for _, actionRef := range fieldValue(interaction.RelatedActions) {

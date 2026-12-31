@@ -7,31 +7,11 @@ import "encoding/json"
 // RecursiveRealizationConstraintV1 is the transport representation of recursive-realization-constraint-v1.
 type RecursiveRealizationConstraintV1 struct {
 	ContractId      Field[string]                     "json:\"contract_id,omitzero\""
-	DefaultClosure  Field[d97cb1790f23314ed68a86c]    "json:\"default_closure,omitzero\""
+	DefaultClosure  Field[def9f1ebe01de2b3c8d72c8]    "json:\"default_closure,omitzero\""
 	Definitions     Field[map[string]json.RawMessage] "json:\"definitions,omitzero\""
 	Root            Field[json.RawMessage]            "json:\"root,omitzero\""
-	Scopes          Field[[]d97cb1790f2cd20a219024f]  "json:\"scopes,omitzero\""
+	Scopes          Field[[]d6d9f57a24c8caf57d0eaa7]  "json:\"scopes,omitzero\""
 	SemanticProfile Field[string]                     "json:\"semantic_profile,omitzero\""
-}
-
-type d97cb1790f23314ed68a86c d97cb1790f2dd5cf12aed79
-
-type d97cb1790f24bd0c474c4c6 string
-
-type d97cb1790f2cd20a219024f d97cb1790f2f7939ee01ab1
-
-type d97cb1790f2dd5cf12aed79 struct {
-	Posture  Field[d97cb1790f24bd0c474c4c6] "json:\"posture,omitzero\""
-	Profile  Field[json.RawMessage]         "json:\"profile,omitzero\""
-	Universe Field[json.RawMessage]         "json:\"universe,omitzero\""
-}
-
-type d97cb1790f2f18149c381c8 string
-
-type d97cb1790f2f7939ee01ab1 struct {
-	Closure      Field[d97cb1790f23314ed68a86c] "json:\"closure,omitzero\""
-	FieldPointer Field[string]                  "json:\"field_pointer,omitzero\""
-	Origin       Field[d97cb1790f2f18149c381c8] "json:\"origin,omitzero\""
 }
 
 var _ json.RawMessage

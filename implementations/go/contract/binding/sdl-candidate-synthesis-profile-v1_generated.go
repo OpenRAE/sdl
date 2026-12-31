@@ -11,7 +11,7 @@ type SdlCandidateSynthesisProfileV1 struct {
 	DefaultIds                 Field[[]string]                "json:\"default_ids,omitzero\""
 	DeterministicOrder         Field[string]                  "json:\"deterministic_order,omitzero\""
 	ImportsAllowed             Field[bool]                    "json:\"imports_allowed,omitzero\""
-	Limits                     Field[d99b16f84a367eff730ddc7] "json:\"limits,omitzero\""
+	Limits                     Field[deeeb83d9cf792e7bc38c8a] "json:\"limits,omitzero\""
 	ProfileDigest              Field[string]                  "json:\"profile_digest,omitzero\""
 	ProfileId                  Field[string]                  "json:\"profile_id,omitzero\""
 	ProfileVersion             Field[string]                  "json:\"profile_version,omitzero\""
@@ -26,9 +26,7 @@ type SdlCandidateSynthesisProfileV1 struct {
 	TargetProfile              Field[string]                  "json:\"target_profile,omitzero\""
 }
 
-type d99b16f84a367eff730ddc7 d99b16f84a3bc18970c3bf1
-
-type d99b16f84a3bc18970c3bf1 struct {
+type deeeb83d9cf792e7bc38c8a struct {
 	MaxAssertions           Field[json.Number] "json:\"max_assertions,omitzero\""
 	MaxAssumptions          Field[json.Number] "json:\"max_assumptions,omitzero\""
 	MaxDecisions            Field[json.Number] "json:\"max_decisions,omitzero\""

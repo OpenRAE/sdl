@@ -23,22 +23,9 @@ type ParticipantResourceBudgetEventV1 struct {
 	Requested           Field[json.Number]             "json:\"requested,omitzero\""
 	ResourceKind        Field[json.RawMessage]         "json:\"resource_kind,omitzero\""
 	SchemaVersion       Field[string]                  "json:\"schema_version,omitzero\""
-	Shortage            Field[d3ec1f066e50107cd671b3b] "json:\"shortage,omitzero\""
+	Shortage            Field[d7d52ac4f7315d1635d5948] "json:\"shortage,omitzero\""
 	Transition          Field[string]                  "json:\"transition,omitzero\""
 	Unit                Field[string]                  "json:\"unit,omitzero\""
-}
-
-type d3ec1f066e50107cd671b3b d3ec1f066e59e59c76d66b7
-
-type d3ec1f066e59e59c76d66b7 struct {
-	Blockers      Field[[]string]        "json:\"blockers,omitzero\""
-	CandidateId   Field[string]          "json:\"candidate_id,omitzero\""
-	Name          Field[string]          "json:\"name,omitzero\""
-	PolicyDigest  Field[string]          "json:\"policy_digest,omitzero\""
-	Response      Field[json.RawMessage] "json:\"response,omitzero\""
-	Revision      Field[json.Number]     "json:\"revision,omitzero\""
-	SchemaVersion Field[string]          "json:\"schema_version,omitzero\""
-	Trigger       Field[string]          "json:\"trigger,omitzero\""
 }
 
 var _ json.RawMessage

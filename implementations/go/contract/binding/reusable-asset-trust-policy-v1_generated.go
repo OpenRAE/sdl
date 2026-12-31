@@ -6,27 +6,23 @@ import "encoding/json"
 
 // ReusableAssetTrustPolicyV1 is the transport representation of reusable-asset-trust-policy-v1.
 type ReusableAssetTrustPolicyV1 struct {
-	Families      Field[[]d07f579cc854d6d8e30038f] "json:\"families,omitzero\""
+	Families      Field[[]d27cd6d73e0f49c339cfa55] "json:\"families,omitzero\""
 	PolicyId      Field[string]                    "json:\"policy_id,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 }
 
-type d07f579cc850fcbaf1ad68a struct {
+type d27cd6d73e0f49c339cfa55 struct {
+	AssetFamily          Field[string]                    "json:\"asset_family,omitzero\""
+	AuthenticityPolicy   Field[json.RawMessage]           "json:\"authenticity_policy,omitzero\""
+	EvidenceRequirements Field[[]d4337c3966e9c67db646a13] "json:\"evidence_requirements,omitzero\""
+	IdentityBasis        Field[string]                    "json:\"identity_basis,omitzero\""
+}
+
+type d4337c3966e9c67db646a13 struct {
 	Description   Field[string] "json:\"description,omitzero\""
 	Enforcement   Field[string] "json:\"enforcement,omitzero\""
 	EvidenceClass Field[string] "json:\"evidence_class,omitzero\""
 	MechanismRef  Field[string] "json:\"mechanism_ref,omitzero\""
 }
-
-type d07f579cc854d6d8e30038f d07f579cc858c7b9dbf7705
-
-type d07f579cc858c7b9dbf7705 struct {
-	AssetFamily          Field[string]                    "json:\"asset_family,omitzero\""
-	AuthenticityPolicy   Field[json.RawMessage]           "json:\"authenticity_policy,omitzero\""
-	EvidenceRequirements Field[[]d07f579cc85c39678478d82] "json:\"evidence_requirements,omitzero\""
-	IdentityBasis        Field[string]                    "json:\"identity_basis,omitzero\""
-}
-
-type d07f579cc85c39678478d82 d07f579cc850fcbaf1ad68a
 
 var _ json.RawMessage

@@ -235,4 +235,4 @@ This work does not add custody/signature assurance, loss detection, automatic ex
 Backend qualification and trustworthy original collection assertions remain backend responsibilities.
 Keep the change within the existing contract/admission path and its runtime handoff. Include schemas, fixtures, and consumer guidance.
 
-<!-- go-api implementations/go/internal/contract/capture 28133e13ebcbabffe72527e587b1c38ffe31197488be165b707fbc80716fad50 -->
+<!-- go-api implementations/go/internal/contract/capture 750a6dae4d0d085b9e77d5b2a4c16d956adb786bf78dc08177ddfb2aa32748bb -->

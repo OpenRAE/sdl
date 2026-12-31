@@ -40,15 +40,15 @@ func (state *compilerState) compileOutcomeRules() {
 	state.outcomes = map[string]participantOutcomeRule{}
 	for _, name := range orderedNames(rules, state.names(termOutcomeInterpretationRules)) {
 		source := rules[name]
-		output := participantOutcomeRule{Name: name, Spec: rawJSON(source), RuleName: name, SemanticVersion: fieldValue(source.SemanticVersion), ParticipantScope: string(fieldValue(source.ParticipantScope)), ObservationPointBasis: fieldValue(source.ObservationPointBasis), InterpretationBasis: fieldValue(source.InterpretationBasis), SourceLayers: []string{}, SourceRefs: []string{}, TargetLayers: []string{}, TargetRefs: []string{}, EvidenceRefs: nonNilStrings(fieldValue(source.EvidenceRefs)), Limitations: nonNilStrings(fieldValue(source.Limitations))}
+		output := participantOutcomeRule{Name: name, Spec: rawJSON(source), RuleName: name, SemanticVersion: fieldValue(source.SemanticVersion), ParticipantScope: fieldValue(source.ParticipantScope), ObservationPointBasis: fieldValue(source.ObservationPointBasis), InterpretationBasis: fieldValue(source.InterpretationBasis), SourceLayers: []string{}, SourceRefs: []string{}, TargetLayers: []string{}, TargetRefs: []string{}, EvidenceRefs: nonNilStrings(fieldValue(source.EvidenceRefs)), Limitations: nonNilStrings(fieldValue(source.Limitations))}
 		for _, binding := range fieldValue(source.SourceBindings) {
-			layer := string(fieldValue(binding.SourceLayer))
+			layer := fieldValue(binding.SourceLayer)
 			output.SourceLayers = append(output.SourceLayers, layer)
 			output.SourceRefs = append(output.SourceRefs, state.outcomeReference(layer, fieldValue(binding.Ref), true))
 			output.sources = append(output.sources, participantOutcomeSourceDeclaration{ID: fieldValue(binding.SourceId), Layer: layer, Ref: output.SourceRefs[len(output.SourceRefs)-1], EvidenceRefs: fieldValue(binding.EvidenceRefs), ProvenanceRefs: fieldValue(binding.ProvenanceRefs)})
 		}
 		for _, binding := range fieldValue(source.TargetBindings) {
-			layer := string(fieldValue(binding.TargetLayer))
+			layer := fieldValue(binding.TargetLayer)
 			output.TargetLayers = append(output.TargetLayers, layer)
 			output.TargetRefs = append(output.TargetRefs, state.outcomeReference(layer, fieldValue(binding.Ref), false))
 			output.targets = append(output.targets, participantOutcomeTargetDeclaration{ID: fieldValue(binding.TargetId), Layer: layer, Ref: output.TargetRefs[len(output.TargetRefs)-1], EvidenceRefs: fieldValue(binding.EvidenceRefs), Limitations: fieldValue(binding.Limitations), Governance: participantOptionalString(fieldValue(binding.GovernanceRef))})

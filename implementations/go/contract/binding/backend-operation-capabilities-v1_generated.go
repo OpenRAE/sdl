@@ -6,14 +6,12 @@ import "encoding/json"
 
 // BackendOperationCapabilitiesV1 is the transport representation of backend-operation-capabilities-v1.
 type BackendOperationCapabilitiesV1 struct {
-	BackendId               Field[string]                    "json:\"backend_id,omitzero\""
-	ExecutionPolicy         Field[json.RawMessage]           "json:\"execution_policy,omitzero\""
-	Guarantees              Field[[]string]                  "json:\"guarantees,omitzero\""
-	Revision                Field[string]                    "json:\"revision,omitzero\""
-	SchemaVersion           Field[string]                    "json:\"schema_version,omitzero\""
-	SupportedOperationKinds Field[[]d43e60228e8692173b4c1a9] "json:\"supported_operation_kinds,omitzero\""
+	BackendId               Field[string]          "json:\"backend_id,omitzero\""
+	ExecutionPolicy         Field[json.RawMessage] "json:\"execution_policy,omitzero\""
+	Guarantees              Field[[]string]        "json:\"guarantees,omitzero\""
+	Revision                Field[string]          "json:\"revision,omitzero\""
+	SchemaVersion           Field[string]          "json:\"schema_version,omitzero\""
+	SupportedOperationKinds Field[[]string]        "json:\"supported_operation_kinds,omitzero\""
 }
-
-type d43e60228e8692173b4c1a9 string
 
 var _ json.RawMessage

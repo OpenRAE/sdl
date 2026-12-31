@@ -8,37 +8,29 @@ import "encoding/json"
 type ScientificCompletenessAssessmentV1 struct {
 	AssessedOn         Field[string]                    "json:\"assessed_on,omitzero\""
 	AssessmentRevision Field[string]                    "json:\"assessment_revision,omitzero\""
-	Concerns           Field[[]d80eeda15ec06f1e68c54d8] "json:\"concerns,omitzero\""
+	Concerns           Field[[]d07d2e27cdc4d3ca83cdd2a] "json:\"concerns,omitzero\""
 	ProfileFamily      Field[string]                    "json:\"profile_family,omitzero\""
 	SchemaVersion      Field[string]                    "json:\"schema_version,omitzero\""
 	TaxonomyRevision   Field[string]                    "json:\"taxonomy_revision,omitzero\""
 }
 
-type d80eeda15ec06f1e68c54d8 d80eeda15ec6e3ceda16fc6
-
-type d80eeda15ec1dfbf8263ddf d80eeda15ec310172555de8
-
-type d80eeda15ec226001d54797 string
-
-type d80eeda15ec310172555de8 struct {
-	Claim      Field[string]                  "json:\"claim,omitzero\""
-	ContractId Field[json.RawMessage]         "json:\"contract_id,omitzero\""
-	Kind       Field[d80eeda15ec226001d54797] "json:\"kind,omitzero\""
-	Path       Field[string]                  "json:\"path,omitzero\""
-}
-
-type d80eeda15ec6af62b2b269c string
-
-type d80eeda15ec6e3ceda16fc6 struct {
+type d07d2e27cdc4d3ca83cdd2a struct {
 	BindingObligation         Field[json.RawMessage]            "json:\"binding_obligation,omitzero\""
 	ConcernId                 Field[string]                     "json:\"concern_id,omitzero\""
-	Evidence                  Field[[]d80eeda15ec1dfbf8263ddf]  "json:\"evidence,omitzero\""
+	Evidence                  Field[[]d57583ea5d826c30ab180f0]  "json:\"evidence,omitzero\""
 	ExclusionRationale        Field[json.RawMessage]            "json:\"exclusion_rationale,omitzero\""
 	ExternalContractRefs      Field[[]string]                   "json:\"external_contract_refs,omitzero\""
 	IssueRefs                 Field[[]string]                   "json:\"issue_refs,omitzero\""
 	Limitation                Field[string]                     "json:\"limitation,omitzero\""
 	SatisfiabilityWitnessRefs Field[map[string]json.RawMessage] "json:\"satisfiability_witness_refs,omitzero\""
-	Status                    Field[d80eeda15ec6af62b2b269c]    "json:\"status,omitzero\""
+	Status                    Field[string]                     "json:\"status,omitzero\""
+}
+
+type d57583ea5d826c30ab180f0 struct {
+	Claim      Field[string]          "json:\"claim,omitzero\""
+	ContractId Field[json.RawMessage] "json:\"contract_id,omitzero\""
+	Kind       Field[string]          "json:\"kind,omitzero\""
+	Path       Field[string]          "json:\"path,omitzero\""
 }
 
 var _ json.RawMessage

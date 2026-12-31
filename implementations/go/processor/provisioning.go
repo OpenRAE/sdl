@@ -12,7 +12,7 @@ import (
 
 func (state *compilerState) nodeAddress(name string) string {
 	node, exists := fieldValue(state.input.model.Nodes)[name]
-	if exists && string(fieldValue(node.Type)) == termSwitch {
+	if exists && fieldValue(node.Type) == termSwitch {
 		return state.address(termProvision, termNetwork, name)
 	}
 	return state.address(termProvision, termNode, name)
@@ -65,7 +65,7 @@ func (state *compilerState) compileNode(name string, descriptors []realization.D
 	}
 	wire := nodeWireSpec{Node: state.nodeConcernProjection(name, descriptors), Infrastructure: infrastructure}
 	resource := Resource{Address: addr, Name: name, Domain: termProvisioning, Kind: termNode, OrderingDependencies: dedupe(dependencies), RefreshDependencies: dedupe(dependencies), Topology: topology, HasACLs: hasInfra && len(fieldValue(infra.Acls)) > 0}
-	if string(fieldValue(node.Type)) == termSwitch {
+	if fieldValue(node.Type) == termSwitch {
 		state.compileNetworkNode(&resource, wire)
 	} else {
 		state.compileComputeNode(&resource, wire, namespaceTarget)
@@ -116,7 +116,7 @@ func (state *compilerState) nodeInfrastructureReference(ref, address string, gro
 		finding := compileDiagnostic(group.code+"-unbound", termProvisioning, address, "Reference '"+ref+"' does not resolve to a defined "+group.label+".")
 		return "", &finding
 	}
-	if group.requireSwitch && string(fieldValue(target.Type)) != termSwitch {
+	if group.requireSwitch && fieldValue(target.Type) != termSwitch {
 		finding := compileDiagnostic(group.code+"-invalid-type", termProvisioning, address, "Reference '"+ref+"' must resolve to a switch/network node for "+group.label+".")
 		return "", &finding
 	}
@@ -189,7 +189,7 @@ func (state *compilerState) compileComputeNode(resource *Resource, wire nodeWire
 	if state.input.supplied[termNodesPrefix+name+".architecture"] {
 		architecture = rawString(fieldValue(node.Architecture))
 	}
-	kind := string(fieldValue(node.Type))
+	kind := fieldValue(node.Type)
 	count := state.nodeCount(name, true)
 	guestWallClock := state.guestWallClockRequest(fieldValue(node.GuestWallClock))
 	resource.Node = &NodeCapabilities{GuestWallClock: guestWallClock != nil, Kind: kind, OSFamily: osFamily, OSDistribution: distribution, OSVersion: version, Architecture: architecture, Count: count, NetworkNamespaceTarget: namespaceTarget}
@@ -255,7 +255,7 @@ func (state *compilerState) compileFeatureBindings() {
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if string(fieldValue(node.Type)) != termCompute {
+		if fieldValue(node.Type) != termCompute {
 			continue
 		}
 		bindings := fieldValue(node.Features)

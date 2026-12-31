@@ -178,11 +178,11 @@ func (e semanticEpisodeCheck) resolvedAssertions(refs []string) (string, bool) {
 	for _, ref := range refs {
 		assertion, present := assertions[ref]
 		proposition := fieldValue(assertion.Proposition)
-		role := string(fieldValue(assertion.Role))
+		role := fieldValue(assertion.Role)
 		if variable(ref) || !present || variable(proposition) || !e.model.definitions[propositionsField][proposition] || !slices.Contains([]string{roleInvariant, rolePostcondition}, role) {
 			return "", false
 		}
-		polarity := string(fieldValue(assertion.Polarity))
+		polarity := fieldValue(assertion.Polarity)
 		if polarity == "" {
 			polarity = "positive"
 		}
@@ -235,7 +235,7 @@ func (e semanticEpisodeCheck) assertionRoles(label string, refs, roles []string,
 		assertion, present := assertions[ref]
 		if !present {
 			e.report(fmt.Sprintf("%s assertion '%s' not in assertions section", label, ref))
-		} else if !slices.Contains(roles, string(fieldValue(assertion.Role))) {
+		} else if !slices.Contains(roles, fieldValue(assertion.Role)) {
 			e.report(fmt.Sprintf("%s assertion '%s' must be %s", label, ref, roleLabel))
 		}
 	}

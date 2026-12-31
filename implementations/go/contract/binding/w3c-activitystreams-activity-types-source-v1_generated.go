@@ -6,22 +6,11 @@ import "encoding/json"
 
 // W3cActivitystreamsActivityTypesSourceV1 is the transport representation of w3c-activitystreams-activity-types-source-v1.
 type W3cActivitystreamsActivityTypesSourceV1 struct {
-	ActivityTypes   Field[[]de404a40ebfb1cf6c502eec] "json:\"activity_types,omitzero\""
-	CitationUrls    Field[[]string]                  "json:\"citation_urls,omitzero\""
-	LicenseNotice   Field[string]                    "json:\"license_notice,omitzero\""
-	LicenseUrl      Field[string]                    "json:\"license_url,omitzero\""
-	RetrievedAt     Field[string]                    "json:\"retrieved_at,omitzero\""
-	SchemaVersion   Field[string]                    "json:\"schema_version,omitzero\""
-	SourceAuthority Field[string]                    "json:\"source_authority,omitzero\""
-	SourceDigest    Field[string]                    "json:\"source_digest,omitzero\""
-	SourceStatus    Field[string]                    "json:\"source_status,omitzero\""
-	SourceUrl       Field[string]                    "json:\"source_url,omitzero\""
-	SourceVersion   Field[string]                    "json:\"source_version,omitzero\""
+	d4cf118409dd65aa596ad5a
+	ActivityTypes Field[[]da38d7e63d780e42b8ef1a3] "json:\"activity_types,omitzero\""
 }
 
-type de404a40ebfb1cf6c502eec de404a40ebfb9f08a05d504
-
-type de404a40ebfb9f08a05d504 struct {
+type da38d7e63d780e42b8ef1a3 struct {
 	ConceptId Field[string]      "json:\"concept_id,omitzero\""
 	Position  Field[json.Number] "json:\"position,omitzero\""
 	TypeName  Field[string]      "json:\"type_name,omitzero\""

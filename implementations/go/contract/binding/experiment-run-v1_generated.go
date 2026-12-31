@@ -7,90 +7,63 @@ import "encoding/json"
 // ExperimentRunV1 is the transport representation of experiment-run-v1.
 type ExperimentRunV1 struct {
 	ApparatusContext                    Field[json.RawMessage]                    "json:\"apparatus_context,omitzero\""
-	AugmentationDisclosures             Field[[]d201d4390bcdcfab1c9aad2]          "json:\"augmentation_disclosures,omitzero\""
-	ClockContext                        Field[d201d4390bcf8467206a7a1]            "json:\"clock_context,omitzero\""
-	DerivedFromRefs                     Field[[]d201d4390bc7309c63d7f9b]          "json:\"derived_from_refs,omitzero\""
+	AugmentationDisclosures             Field[[]d67efe7cc09817d6b53c4ef]          "json:\"augmentation_disclosures,omitzero\""
+	ClockContext                        Field[db7dd378e0ce536a1c30b15]            "json:\"clock_context,omitzero\""
+	DerivedFromRefs                     Field[[]dc5b5cb330336b85c518c86]          "json:\"derived_from_refs,omitzero\""
 	Deviations                          Field[[]string]                           "json:\"deviations,omitzero\""
 	DifficultyProvenance                Field[json.RawMessage]                    "json:\"difficulty_provenance,omitzero\""
 	EndedAt                             Field[json.RawMessage]                    "json:\"ended_at,omitzero\""
-	EvidenceArtifacts                   Field[[]d201d4390bcdd69d260d7e6]          "json:\"evidence_artifacts,omitzero\""
-	EvidenceRequirementRelations        Field[[]d201d4390bcb33e157ba125]          "json:\"evidence_requirement_relations,omitzero\""
+	EvidenceArtifacts                   Field[[]da4650ad93d26f61f905867]          "json:\"evidence_artifacts,omitzero\""
+	EvidenceRequirementRelations        Field[[]dd2baf54ed89b8f51043112]          "json:\"evidence_requirement_relations,omitzero\""
 	ExecutionAccounting                 Field[json.RawMessage]                    "json:\"execution_accounting,omitzero\""
-	GeneratedRefs                       Field[[]d201d4390bc7309c63d7f9b]          "json:\"generated_refs,omitzero\""
+	GeneratedRefs                       Field[[]dc5b5cb330336b85c518c86]          "json:\"generated_refs,omitzero\""
 	Invalidation                        Field[json.RawMessage]                    "json:\"invalidation,omitzero\""
-	MaterializationAttestations         Field[[]d201d4390bcb9ea885c73c7]          "json:\"materialization_attestations,omitzero\""
+	MaterializationAttestations         Field[[]MaterializationArchiveRecordV1]   "json:\"materialization_attestations,omitzero\""
 	OutcomeStatus                       Field[string]                             "json:\"outcome_status,omitzero\""
-	ParameterSet                        Field[[]d201d4390bc8eced4b551bc]          "json:\"parameter_set,omitzero\""
+	ParameterSet                        Field[[]de1f65f4957f569cb8c217a]          "json:\"parameter_set,omitzero\""
 	ParticipantImplementationProvenance Field[json.RawMessage]                    "json:\"participant_implementation_provenance,omitzero\""
-	RealizedBindings                    Field[[]d201d4390bc2bcd0f972384]          "json:\"realized_bindings,omitzero\""
+	RealizedBindings                    Field[[]dfd3ee66cff2a4913f6d7cc]          "json:\"realized_bindings,omitzero\""
 	RealizedFormDisclosures             Field[[]json.RawMessage]                  "json:\"realized_form_disclosures,omitzero\""
-	RealizedSelections                  Field[[]d201d4390bc5343e9cf4771]          "json:\"realized_selections,omitzero\""
+	RealizedSelections                  Field[[]d27061b61c379bfb1968100]          "json:\"realized_selections,omitzero\""
 	RealizedTimeModel                   Field[json.RawMessage]                    "json:\"realized_time_model,omitzero\""
 	RecordState                         Field[string]                             "json:\"record_state,omitzero\""
-	ResultSummaries                     Field[map[string]d201d4390bcfc2c64728ded] "json:\"result_summaries,omitzero\""
+	ResultSummaries                     Field[map[string]dafca32c48b2b6cae0ec154] "json:\"result_summaries,omitzero\""
 	RunId                               Field[string]                             "json:\"run_id,omitzero\""
 	RunStatus                           Field[string]                             "json:\"run_status,omitzero\""
 	RunVersion                          Field[string]                             "json:\"run_version,omitzero\""
-	ScenarioSnapshotRef                 Field[d201d4390bc102c7f92c437]            "json:\"scenario_snapshot_ref,omitzero\""
+	ScenarioSnapshotRef                 Field[dc5b5cb330336b85c518c86]            "json:\"scenario_snapshot_ref,omitzero\""
 	SchemaVersion                       Field[string]                             "json:\"schema_version,omitzero\""
 	StartedAt                           Field[string]                             "json:\"started_at,omitzero\""
-	StochasticControls                  Field[[]d201d4390bcc1c341f8acbc]          "json:\"stochastic_controls,omitzero\""
-	StochasticDraws                     Field[[]d201d4390bcac4f320b66d2]          "json:\"stochastic_draws,omitzero\""
-	TaskRef                             Field[d201d4390bc1f581d7c68f3]            "json:\"task_ref,omitzero\""
+	StochasticControls                  Field[[]d1fe7ae15a59ea75b9aa4ad]          "json:\"stochastic_controls,omitzero\""
+	StochasticDraws                     Field[[]dae5c6b815b906c9fe0a8cb]          "json:\"stochastic_draws,omitzero\""
+	TaskRef                             Field[d7cd36203dc1925caeac7b6]            "json:\"task_ref,omitzero\""
 	Traceability                        Field[json.RawMessage]                    "json:\"traceability,omitzero\""
 	TrialProvenance                     Field[json.RawMessage]                    "json:\"trial_provenance,omitzero\""
-	UsedRefs                            Field[[]d201d4390bc7309c63d7f9b]          "json:\"used_refs,omitzero\""
-	ValidationBasisDisclosures          Field[[]d201d4390bc4c670345fb76]          "json:\"validation_basis_disclosures,omitzero\""
+	UsedRefs                            Field[[]dc5b5cb330336b85c518c86]          "json:\"used_refs,omitzero\""
+	ValidationBasisDisclosures          Field[[]df465421c1e37e8c47865db]          "json:\"validation_basis_disclosures,omitzero\""
 }
 
-type d201d4390bc0f67c527d930 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
+type d27061b61c379bfb1968100 struct {
+	Outcome              Field[json.RawMessage]         "json:\"outcome,omitzero\""
+	Owner                Field[db27bf1e9a0828b80dd4eed] "json:\"owner,omitzero\""
+	ScenarioFamilyDigest Field[string]                  "json:\"scenario_family_digest,omitzero\""
+	SelectionId          Field[string]                  "json:\"selection_id,omitzero\""
+	SourceConditionId    Field[string]                  "json:\"source_condition_id,omitzero\""
+	SourceFactorId       Field[string]                  "json:\"source_factor_id,omitzero\""
+	SourceFactorLevelId  Field[string]                  "json:\"source_factor_level_id,omitzero\""
+	Target               Field[d6d5d3fac5a586179cd1d1e] "json:\"target,omitzero\""
 }
 
-type d201d4390bc102c7f92c437 d201d4390bc958b9d639c04
-
-type d201d4390bc127329573c3d struct {
-	DrawPurpose       Field[string]                  "json:\"draw_purpose,omitzero\""
-	LocalCoordinate   Field[json.Number]             "json:\"local_coordinate,omitzero\""
-	Namespace         Field[string]                  "json:\"namespace,omitzero\""
-	SelectionPolicyId Field[string]                  "json:\"selection_policy_id,omitzero\""
-	TrialCoordinate   Field[d201d4390bcc833cbcc6e5d] "json:\"trial_coordinate,omitzero\""
-	VariationPointId  Field[string]                  "json:\"variation_point_id,omitzero\""
-}
-
-type d201d4390bc1419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bc184850ca314a struct {
-	Name      Field[string]          "json:\"name,omitzero\""
-	Redaction Field[string]          "json:\"redaction,omitzero\""
-	Value     Field[json.RawMessage] "json:\"value,omitzero\""
-	ValueKind Field[string]          "json:\"value_kind,omitzero\""
-}
-
-type d201d4390bc18bda5299122 d201d4390bcafa86401c862
-
-type d201d4390bc1f581d7c68f3 d201d4390bcdc1a1136dd22
-
-type d201d4390bc223f3fe5d357 struct {
-	AffectedRefs          Field[[]d201d4390bc7309c63d7f9b] "json:\"affected_refs,omitzero\""
+type d67efe7cc09817d6b53c4ef struct {
+	AffectedRefs          Field[[]dc5b5cb330336b85c518c86] "json:\"affected_refs,omitzero\""
 	AugmentationId        Field[string]                    "json:\"augmentation_id,omitzero\""
-	AugmentedByRef        Field[d201d4390bc7309c63d7f9b]   "json:\"augmented_by_ref,omitzero\""
-	CarrierRefs           Field[[]d201d4390bc7309c63d7f9b] "json:\"carrier_refs,omitzero\""
+	AugmentedByRef        Field[dc5b5cb330336b85c518c86]   "json:\"augmented_by_ref,omitzero\""
+	CarrierRefs           Field[[]dc5b5cb330336b85c518c86] "json:\"carrier_refs,omitzero\""
 	Classifications       Field[[]string]                  "json:\"classifications,omitzero\""
 	ComparabilityEffect   Field[json.RawMessage]           "json:\"comparability_effect,omitzero\""
 	DisclosurePolicy      Field[string]                    "json:\"disclosure_policy,omitzero\""
 	EnvironmentEffect     Field[json.RawMessage]           "json:\"environment_effect,omitzero\""
-	EvidenceRefs          Field[[]d201d4390bc78835c06a5cd] "json:\"evidence_refs,omitzero\""
+	EvidenceRefs          Field[[]d7cd36203dc1925caeac7b6] "json:\"evidence_refs,omitzero\""
 	Markings              Field[[]string]                  "json:\"markings,omitzero\""
 	Notes                 Field[[]string]                  "json:\"notes,omitzero\""
 	ObserverEffect        Field[json.RawMessage]           "json:\"observer_effect,omitzero\""
@@ -99,226 +72,20 @@ type d201d4390bc223f3fe5d357 struct {
 	RealizationLayer      Field[string]                    "json:\"realization_layer,omitzero\""
 }
 
-type d201d4390bc2b067d74118a struct {
-	RefDigest  Field[string] "json:\"ref_digest,omitzero\""
-	RefId      Field[string] "json:\"ref_id,omitzero\""
-	RefKind    Field[string] "json:\"ref_kind,omitzero\""
-	RefPath    Field[string] "json:\"ref_path,omitzero\""
-	RefVersion Field[string] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bc2bcd0f972384 d201d4390bcfb23ba543fcf
-
-type d201d4390bc2cca71995d78 struct {
-	BindingId           Field[string]                  "json:\"binding_id,omitzero\""
-	Owner               Field[d201d4390bc18bda5299122] "json:\"owner,omitzero\""
-	SourceConditionId   Field[string]                  "json:\"source_condition_id,omitzero\""
-	SourceFactorId      Field[string]                  "json:\"source_factor_id,omitzero\""
-	SourceFactorLevelId Field[string]                  "json:\"source_factor_level_id,omitzero\""
-	Target              Field[json.RawMessage]         "json:\"target,omitzero\""
-	Value               Field[json.RawMessage]         "json:\"value,omitzero\""
-	ValueType           Field[d201d4390bc328cd633b368] "json:\"value_type,omitzero\""
-}
-
-type d201d4390bc2f1666a3ff60 d201d4390bc84ce1123027e
-
-type d201d4390bc328cd633b368 string
-
-type d201d4390bc41db9b866d96 struct {
-	Artifact    Field[d201d4390bcdd69d260d7e6] "json:\"artifact,omitzero\""
-	Inventory   Field[json.RawMessage]         "json:\"inventory,omitzero\""
-	OperationId Field[string]                  "json:\"operation_id,omitzero\""
-	Reference   Field[d201d4390bc96c67e465391] "json:\"reference,omitzero\""
-	RunId       Field[string]                  "json:\"run_id,omitzero\""
-}
-
-type d201d4390bc4c670345fb76 d201d4390bcf756b5d7eb34
-
-type d201d4390bc5343e9cf4771 d201d4390bccfc51be5fc35
-
-type d201d4390bc555facb4683b d201d4390bc0f67c527d930
-
-type d201d4390bc596eb51a6523 d201d4390bca5c057000715
-
-type d201d4390bc6f79d9f43959 struct {
-	Authority       Field[string]          "json:\"authority,omitzero\""
-	ClockId         Field[string]          "json:\"clock_id,omitzero\""
-	Synchronization Field[json.RawMessage] "json:\"synchronization,omitzero\""
-	TimeDomain      Field[string]          "json:\"time_domain,omitzero\""
-}
-
-type d201d4390bc7309c63d7f9b d201d4390bc1419e6f495f0
-
-type d201d4390bc7428cfcdce6b struct {
-	BlockId     Field[json.RawMessage] "json:\"block_id,omitzero\""
-	ConditionId Field[json.RawMessage] "json:\"condition_id,omitzero\""
-	ReplicateId Field[json.RawMessage] "json:\"replicate_id,omitzero\""
-}
-
-type d201d4390bc772e8ff1c093 d201d4390bcb656335ed92d
-
-type d201d4390bc7792d8130065 struct {
+type d6d5d3fac5a586179cd1d1e struct {
 	Plane            Field[string] "json:\"plane,omitzero\""
 	ScenarioFamilyId Field[string] "json:\"scenario_family_id,omitzero\""
 	TargetId         Field[string] "json:\"target_id,omitzero\""
 	VariationPointId Field[string] "json:\"variation_point_id,omitzero\""
 }
 
-type d201d4390bc78835c06a5cd d201d4390bcd6aaf08fb1b4
-
-type d201d4390bc820c35dd5a30 d201d4390bc99958f076bb0
-
-type d201d4390bc84ce1123027e struct {
-	Algorithm Field[string] "json:\"algorithm,omitzero\""
-	Value     Field[string] "json:\"value,omitzero\""
-}
-
-type d201d4390bc8eced4b551bc d201d4390bc184850ca314a
-
-type d201d4390bc93caedbd2638 struct {
-	Address            Field[d201d4390bcccf4d82866db] "json:\"address,omitzero\""
-	ControlId          Field[string]                  "json:\"control_id,omitzero\""
-	LocalCoordinate    Field[json.Number]             "json:\"local_coordinate,omitzero\""
-	Outcome            Field[json.RawMessage]         "json:\"outcome,omitzero\""
-	RejectionAttempts  Field[json.Number]             "json:\"rejection_attempts,omitzero\""
-	RejectionExhausted Field[bool]                    "json:\"rejection_exhausted,omitzero\""
-	TransformId        Field[string]                  "json:\"transform_id,omitzero\""
-	TransformVersion   Field[string]                  "json:\"transform_version,omitzero\""
-}
-
-type d201d4390bc958b9d639c04 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bc96c67e465391 d201d4390bc2b067d74118a
-
-type d201d4390bc99958f076bb0 struct {
+type d95499d148118ecc0aa0eff struct {
 	RefId   Field[string] "json:\"ref_id,omitzero\""
 	RefKind Field[string] "json:\"ref_kind,omitzero\""
 }
 
-type d201d4390bca5c057000715 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bcac4f320b66d2 d201d4390bc93caedbd2638
-
-type d201d4390bcafa86401c862 struct {
-	ContractId       Field[string] "json:\"contract_id,omitzero\""
-	ContractVersion  Field[string] "json:\"contract_version,omitzero\""
-	ValidatorId      Field[string] "json:\"validator_id,omitzero\""
-	ValidatorVersion Field[string] "json:\"validator_version,omitzero\""
-}
-
-type d201d4390bcb33e157ba125 d201d4390bcbd244a71f346
-
-type d201d4390bcb656335ed92d struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bcb735049cdd47 d201d4390bc7792d8130065
-
-type d201d4390bcb94faec6821c struct {
-	Detail             Field[string] "json:\"detail,omitzero\""
-	LimitationCategory Field[string] "json:\"limitation_category,omitzero\""
-}
-
-type d201d4390bcb9ea885c73c7 d201d4390bc41db9b866d96
-
-type d201d4390bcbd244a71f346 struct {
-	AuthorityRef           Field[d201d4390bc7309c63d7f9b]   "json:\"authority_ref,omitzero\""
-	BaseRequirementAddress Field[string]                    "json:\"base_requirement_address,omitzero\""
-	BaseScenarioRef        Field[d201d4390bc102c7f92c437]   "json:\"base_scenario_ref,omitzero\""
-	CaptureRequirementRef  Field[string]                    "json:\"capture_requirement_ref,omitzero\""
-	CaptureSpecRef         Field[d201d4390bc772e8ff1c093]   "json:\"capture_spec_ref,omitzero\""
-	ProvenanceRefs         Field[[]d201d4390bc7309c63d7f9b] "json:\"provenance_refs,omitzero\""
-	Rationale              Field[string]                    "json:\"rationale,omitzero\""
-	RefinementDimensions   Field[[]string]                  "json:\"refinement_dimensions,omitzero\""
-	RelationId             Field[string]                    "json:\"relation_id,omitzero\""
-	RelationKind           Field[string]                    "json:\"relation_kind,omitzero\""
-	RelationVersion        Field[string]                    "json:\"relation_version,omitzero\""
-	Scope                  Field[string]                    "json:\"scope,omitzero\""
-}
-
-type d201d4390bcbff3c39011ee struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bcc1c341f8acbc d201d4390bcf0a4e56d0ef0
-
-type d201d4390bcc66123d82ccc d201d4390bc2cca71995d78
-
-type d201d4390bcc826464103ca d201d4390bcb94faec6821c
-
-type d201d4390bcc833cbcc6e5d d201d4390bc7428cfcdce6b
-
-type d201d4390bccbbfb08ccc0e struct {
-	ArtifactId    Field[string]                    "json:\"artifact_id,omitzero\""
-	Checksum      Field[d201d4390bc2f1666a3ff60]   "json:\"checksum,omitzero\""
-	CreatedAt     Field[string]                    "json:\"created_at,omitzero\""
-	Description   Field[json.RawMessage]           "json:\"description,omitzero\""
-	MediaType     Field[string]                    "json:\"media_type,omitzero\""
-	Role          Field[string]                    "json:\"role,omitzero\""
-	SatisfiesRefs Field[[]d201d4390bc596eb51a6523] "json:\"satisfies_refs,omitzero\""
-	Sensitivity   Field[string]                    "json:\"sensitivity,omitzero\""
-	SizeBytes     Field[json.Number]               "json:\"size_bytes,omitzero\""
-	Source        Field[string]                    "json:\"source,omitzero\""
-	Uri           Field[string]                    "json:\"uri,omitzero\""
-}
-
-type d201d4390bccc1f92bb4563 d201d4390bcf2ee5dfa5403
-
-type d201d4390bcccf4d82866db d201d4390bc127329573c3d
-
-type d201d4390bccfc51be5fc35 struct {
-	Outcome              Field[json.RawMessage]         "json:\"outcome,omitzero\""
-	Owner                Field[d201d4390bc18bda5299122] "json:\"owner,omitzero\""
-	ScenarioFamilyDigest Field[string]                  "json:\"scenario_family_digest,omitzero\""
-	SelectionId          Field[string]                  "json:\"selection_id,omitzero\""
-	SourceConditionId    Field[string]                  "json:\"source_condition_id,omitzero\""
-	SourceFactorId       Field[string]                  "json:\"source_factor_id,omitzero\""
-	SourceFactorLevelId  Field[string]                  "json:\"source_factor_level_id,omitzero\""
-	Target               Field[d201d4390bcb735049cdd47] "json:\"target,omitzero\""
-}
-
-type d201d4390bcd6aaf08fb1b4 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bcdc1a1136dd22 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d201d4390bcdcfab1c9aad2 d201d4390bc223f3fe5d357
-
-type d201d4390bcdd69d260d7e6 d201d4390bccbbfb08ccc0e
-
-type d201d4390bce2fd7314de3c d201d4390bcbff3c39011ee
-
-type d201d4390bcf0a4e56d0ef0 struct {
-	ControlId         Field[string]          "json:\"control_id,omitzero\""
-	Description       Field[json.RawMessage] "json:\"description,omitzero\""
-	ExecutableBinding Field[json.RawMessage] "json:\"executable_binding,omitzero\""
-	Role              Field[string]          "json:\"role,omitzero\""
-	Value             Field[json.RawMessage] "json:\"value,omitzero\""
-}
-
-type d201d4390bcf18c5ab9a531 struct {
-	EvidenceRefs Field[[]d201d4390bc820c35dd5a30] "json:\"evidence_refs,omitzero\""
+type dafca32c48b2b6cae0ec154 struct {
+	EvidenceRefs Field[[]d95499d148118ecc0aa0eff] "json:\"evidence_refs,omitzero\""
 	MetricId     Field[string]                    "json:\"metric_id,omitzero\""
 	Notes        Field[json.RawMessage]           "json:\"notes,omitzero\""
 	Uncertainty  Field[json.RawMessage]           "json:\"uncertainty,omitzero\""
@@ -326,37 +93,10 @@ type d201d4390bcf18c5ab9a531 struct {
 	ValueStatus  Field[string]                    "json:\"value_status,omitzero\""
 }
 
-type d201d4390bcf2ee5dfa5403 struct {
-	Detail         Field[json.RawMessage]           "json:\"detail,omitzero\""
-	DiagnosticRefs Field[[]string]                  "json:\"diagnostic_refs,omitzero\""
-	EvidenceRefs   Field[[]d201d4390bc78835c06a5cd] "json:\"evidence_refs,omitzero\""
-	GateKind       Field[string]                    "json:\"gate_kind,omitzero\""
-	Outcome        Field[string]                    "json:\"outcome,omitzero\""
-}
-
-type d201d4390bcf756b5d7eb34 struct {
-	AchievedStrength Field[string]                    "json:\"achieved_strength,omitzero\""
-	Audience         Field[json.RawMessage]           "json:\"audience,omitzero\""
-	DiagnosticRefs   Field[[]string]                  "json:\"diagnostic_refs,omitzero\""
-	EvidenceRefs     Field[[]d201d4390bc78835c06a5cd] "json:\"evidence_refs,omitzero\""
-	GateResults      Field[[]d201d4390bccc1f92bb4563] "json:\"gate_results,omitzero\""
-	Limitations      Field[[]d201d4390bcc826464103ca] "json:\"limitations,omitzero\""
-	ProducerRefs     Field[[]d201d4390bce2fd7314de3c] "json:\"producer_refs,omitzero\""
-	ProfileId        Field[string]                    "json:\"profile_id,omitzero\""
-	ProfileVersion   Field[string]                    "json:\"profile_version,omitzero\""
-	RecordedAt       Field[string]                    "json:\"recorded_at,omitzero\""
-	SubjectKind      Field[string]                    "json:\"subject_kind,omitzero\""
-	SubjectRef       Field[d201d4390bc555facb4683b]   "json:\"subject_ref,omitzero\""
-}
-
-type d201d4390bcf8467206a7a1 d201d4390bc6f79d9f43959
-
-type d201d4390bcfb23ba543fcf struct {
+type dfd3ee66cff2a4913f6d7cc struct {
 	ConfigurationDigest Field[json.RawMessage]         "json:\"configuration_digest,omitzero\""
-	Descriptor          Field[d201d4390bcc66123d82ccc] "json:\"descriptor,omitzero\""
+	Descriptor          Field[d193ef7587f4920aff3ab45] "json:\"descriptor,omitzero\""
 	Origin              Field[string]                  "json:\"origin,omitzero\""
 }
-
-type d201d4390bcfc2c64728ded d201d4390bcf18c5ab9a531
 
 var _ json.RawMessage

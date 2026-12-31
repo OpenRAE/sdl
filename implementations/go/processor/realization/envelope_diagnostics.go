@@ -62,11 +62,11 @@ func computeEnvelopeFinding(requirement Requirement, envelope *binding.Realizati
 
 func computeSubstrateClaimAdmits(requirement Requirement, envelope binding.RealizationEnvelopeV1) (bool, error) {
 	for _, concern := range sourceValue(envelope.Concerns) {
-		if string(sourceValue(concern.Concern)) != termComputeSubstrate {
+		if sourceValue(concern.Concern) != termComputeSubstrate {
 			continue
 		}
 		var mechanism string
-		if string(sourceValue(concern.Disposition)) == "unsupported" {
+		if sourceValue(concern.Disposition) == "unsupported" {
 			return false, nil
 		}
 		if json.Unmarshal(sourceValue(concern.Mechanism), &mechanism) != nil {
@@ -75,7 +75,7 @@ func computeSubstrateClaimAdmits(requirement Requirement, envelope binding.Reali
 		if mechanism == "" {
 			return false, nil
 		}
-		return computeClaimValueAdmits(requirement, mechanism, string(sourceValue(concern.ObservationStrength)))
+		return computeClaimValueAdmits(requirement, mechanism, sourceValue(concern.ObservationStrength))
 	}
 	return false, nil
 }

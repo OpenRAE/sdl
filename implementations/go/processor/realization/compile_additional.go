@@ -264,7 +264,7 @@ func (s *realizationSource) topologyRelationships() (map[string][]string, []node
 	relationships := sourceValue(s.model.Relationships)
 	for _, name := range s.sections["relationships"].names {
 		relation := relationships[name]
-		kind := string(sourceValue(relation.Type))
+		kind := sourceValue(relation.Type)
 		if kind != "domain_controller_for" && kind != "joins_domain" {
 			continue
 		}

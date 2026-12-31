@@ -31,7 +31,7 @@ func (w *semanticWorkflowCheck) actionReference(name, field, ref, granularity st
 	value, present := fieldValue(w.model.transport.ActionContracts)[ref]
 	if !present {
 		w.report(fmt.Sprintf("%s %s references undefined action contract '%s'", w.label(name), field, ref))
-	} else if string(fieldValue(value.BehavioralGranularity)) != granularity {
+	} else if fieldValue(value.BehavioralGranularity) != granularity {
 		w.report(fmt.Sprintf("%s %s action contract '%s' must have %s behavioral granularity", w.label(name), field, ref, granularity))
 	}
 }
@@ -58,7 +58,7 @@ func (w *semanticWorkflowCheck) scaffolds(name string, refs []string) {
 		}
 		found := false
 		for _, rule := range fieldValue(boundary.ViewRules) {
-			switch string(fieldValue(rule.BoundaryClass)) {
+			switch fieldValue(rule.BoundaryClass) {
 			case "instruction", "starter_file", "scaffold_instruction", "subtask_guidance":
 				found = true
 			}

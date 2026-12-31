@@ -7,24 +7,88 @@ import "encoding/json"
 // ParticipantFlowControlRelationV1 is the transport representation of participant-flow-control-relation-v1.
 type ParticipantFlowControlRelationV1 struct {
 	Bindings         Field[[]json.RawMessage]         "json:\"bindings,omitzero\""
-	Derivations      Field[[]d38eee7472d2d1ba601f63c] "json:\"derivations,omitzero\""
+	Derivations      Field[[]d74e7ad2905a6c3562a5b0d] "json:\"derivations,omitzero\""
 	DocumentId       Field[string]                    "json:\"document_id,omitzero\""
 	DocumentRevision Field[string]                    "json:\"document_revision,omitzero\""
-	Labels           Field[[]d38eee7472db57f83360a2b] "json:\"labels,omitzero\""
-	Profile          Field[d38eee7472d22a185fda761]   "json:\"profile,omitzero\""
+	Labels           Field[[]dd5b5ac8b68fe99c5857eeb] "json:\"labels,omitzero\""
+	Profile          Field[dfea20a3b12acc1316f5223]   "json:\"profile,omitzero\""
 	Releases         Field[[]json.RawMessage]         "json:\"releases,omitzero\""
 	SchemaVersion    Field[string]                    "json:\"schema_version,omitzero\""
-	SinkDecisions    Field[[]d38eee7472d4740eadf3da8] "json:\"sink_decisions,omitzero\""
+	SinkDecisions    Field[[]dd81b99b60deedbb84b2c71] "json:\"sink_decisions,omitzero\""
 }
 
-type d38eee7472d0668da3c3b69 struct {
-	AuthorityRevision Field[string] "json:\"authority_revision,omitzero\""
-	ProfileDigest     Field[string] "json:\"profile_digest,omitzero\""
-	ProfileId         Field[string] "json:\"profile_id,omitzero\""
-	ProfileRevision   Field[string] "json:\"profile_revision,omitzero\""
+type d310eff4d8860b3d0c19a62 struct {
+	EpisodeId          Field[string] "json:\"episode_id,omitzero\""
+	ParticipantAddress Field[string] "json:\"participant_address,omitzero\""
+	SubjectKind        Field[string] "json:\"subject_kind,omitzero\""
+	SubjectRef         Field[string] "json:\"subject_ref,omitzero\""
+	SubjectRevision    Field[string] "json:\"subject_revision,omitzero\""
 }
 
-type d38eee7472d1410e0081bdb struct {
+type d4aa31989cb380ec5c67fec struct {
+	LabelRef Field[string]                  "json:\"label_ref,omitzero\""
+	Subject  Field[d310eff4d8860b3d0c19a62] "json:\"subject,omitzero\""
+}
+
+type d74e7ad2905a6c3562a5b0d struct {
+	ApparatusRef          Field[string]                    "json:\"apparatus_ref,omitzero\""
+	ApparatusRevision     Field[string]                    "json:\"apparatus_revision,omitzero\""
+	DerivationId          Field[string]                    "json:\"derivation_id,omitzero\""
+	EvidenceRefs          Field[[]string]                  "json:\"evidence_refs,omitzero\""
+	InfluenceRefs         Field[[]string]                  "json:\"influence_refs,omitzero\""
+	Inputs                Field[[]d4aa31989cb380ec5c67fec] "json:\"inputs,omitzero\""
+	NonInfluenceAssertion Field[json.RawMessage]           "json:\"non_influence_assertion,omitzero\""
+	Policy                Field[df876c283b18bd664cfaea4]   "json:\"policy,omitzero\""
+	PredecessorRefs       Field[[]string]                  "json:\"predecessor_refs,omitzero\""
+	Profile               Field[dfea20a3b12acc1316f5223]   "json:\"profile,omitzero\""
+	ProvenanceRefs        Field[[]string]                  "json:\"provenance_refs,omitzero\""
+	ResultLabelRef        Field[string]                    "json:\"result_label_ref,omitzero\""
+	ResultSubject         Field[d310eff4d8860b3d0c19a62]   "json:\"result_subject,omitzero\""
+	RuleRef               Field[string]                    "json:\"rule_ref,omitzero\""
+	RuleRevision          Field[string]                    "json:\"rule_revision,omitzero\""
+}
+
+type d8c5911747ef0dab43dc495 struct {
+	AudienceScopeRef Field[string] "json:\"audience_scope_ref,omitzero\""
+	DestinationRef   Field[string] "json:\"destination_ref,omitzero\""
+	SinkKind         Field[string] "json:\"sink_kind,omitzero\""
+	SinkRef          Field[string] "json:\"sink_ref,omitzero\""
+}
+
+type dd5b5ac8b68fe99c5857eeb struct {
+	ConfidentialityObligationRefs Field[[]string]                "json:\"confidentiality_obligation_refs,omitzero\""
+	EvidenceRefs                  Field[[]string]                "json:\"evidence_refs,omitzero\""
+	InfluenceRefs                 Field[[]string]                "json:\"influence_refs,omitzero\""
+	IntegrityObligationRefs       Field[[]string]                "json:\"integrity_obligation_refs,omitzero\""
+	LabelId                       Field[string]                  "json:\"label_id,omitzero\""
+	Policy                        Field[df876c283b18bd664cfaea4] "json:\"policy,omitzero\""
+	Profile                       Field[dfea20a3b12acc1316f5223] "json:\"profile,omitzero\""
+	ProvenanceRefs                Field[[]string]                "json:\"provenance_refs,omitzero\""
+	ResolutionStatus              Field[string]                  "json:\"resolution_status,omitzero\""
+	Subject                       Field[d310eff4d8860b3d0c19a62] "json:\"subject,omitzero\""
+}
+
+type dd81b99b60deedbb84b2c71 struct {
+	ActionAdmissionRef      Field[string]                  "json:\"action_admission_ref,omitzero\""
+	Api423DecisionRef       Field[string]                  "json:\"api_423_decision_ref,omitzero\""
+	CapabilityResolutionRef Field[string]                  "json:\"capability_resolution_ref,omitzero\""
+	ConfidentialityResult   Field[string]                  "json:\"confidentiality_result,omitzero\""
+	DecisionId              Field[string]                  "json:\"decision_id,omitzero\""
+	EvidenceRefs            Field[[]string]                "json:\"evidence_refs,omitzero\""
+	ExpectedHistoryHeadRefs Field[[]string]                "json:\"expected_history_head_refs,omitzero\""
+	FinalDisposition        Field[string]                  "json:\"final_disposition,omitzero\""
+	IntegrityResult         Field[string]                  "json:\"integrity_result,omitzero\""
+	LabelRef                Field[string]                  "json:\"label_ref,omitzero\""
+	LimitationRefs          Field[[]string]                "json:\"limitation_refs,omitzero\""
+	Policy                  Field[df876c283b18bd664cfaea4] "json:\"policy,omitzero\""
+	Profile                 Field[dfea20a3b12acc1316f5223] "json:\"profile,omitzero\""
+	ReasonCode              Field[string]                  "json:\"reason_code,omitzero\""
+	ReleaseRefs             Field[[]string]                "json:\"release_refs,omitzero\""
+	Sink                    Field[d8c5911747ef0dab43dc495] "json:\"sink,omitzero\""
+	Subject                 Field[d310eff4d8860b3d0c19a62] "json:\"subject,omitzero\""
+}
+
+type df876c283b18bd664cfaea4 struct {
 	DecisionCutRef      Field[string]      "json:\"decision_cut_ref,omitzero\""
 	DecisionCutRevision Field[string]      "json:\"decision_cut_revision,omitzero\""
 	EffectiveOrder      Field[json.Number] "json:\"effective_order,omitzero\""
@@ -34,101 +98,11 @@ type d38eee7472d1410e0081bdb struct {
 	PolicyRevision      Field[string]      "json:\"policy_revision,omitzero\""
 }
 
-type d38eee7472d22a185fda761 d38eee7472d0668da3c3b69
-
-type d38eee7472d2b1cb7f810ed struct {
-	EpisodeId          Field[string]                  "json:\"episode_id,omitzero\""
-	ParticipantAddress Field[string]                  "json:\"participant_address,omitzero\""
-	SubjectKind        Field[d38eee7472ddbad7afa4670] "json:\"subject_kind,omitzero\""
-	SubjectRef         Field[string]                  "json:\"subject_ref,omitzero\""
-	SubjectRevision    Field[string]                  "json:\"subject_revision,omitzero\""
+type dfea20a3b12acc1316f5223 struct {
+	AuthorityRevision Field[string] "json:\"authority_revision,omitzero\""
+	ProfileDigest     Field[string] "json:\"profile_digest,omitzero\""
+	ProfileId         Field[string] "json:\"profile_id,omitzero\""
+	ProfileRevision   Field[string] "json:\"profile_revision,omitzero\""
 }
-
-type d38eee7472d2d1ba601f63c d38eee7472dd00d27069938
-
-type d38eee7472d321cf5b89f38 string
-
-type d38eee7472d3c8a857ef4a3 d38eee7472db9784f7569df
-
-type d38eee7472d4740eadf3da8 d38eee7472dac10489fefd7
-
-type d38eee7472d4b58bd8377ed string
-
-type d38eee7472d4b7f93ed95a7 struct {
-	AudienceScopeRef Field[string]                  "json:\"audience_scope_ref,omitzero\""
-	DestinationRef   Field[string]                  "json:\"destination_ref,omitzero\""
-	SinkKind         Field[d38eee7472d509132236aa1] "json:\"sink_kind,omitzero\""
-	SinkRef          Field[string]                  "json:\"sink_ref,omitzero\""
-}
-
-type d38eee7472d4fc06a166d85 d38eee7472d4b7f93ed95a7
-
-type d38eee7472d509132236aa1 string
-
-type d38eee7472d51f954bea7bb d38eee7472d1410e0081bdb
-
-type d38eee7472d9905c84fa5a9 string
-
-type d38eee7472d9c985d05a9ad struct {
-	ConfidentialityObligationRefs Field[[]string]                "json:\"confidentiality_obligation_refs,omitzero\""
-	EvidenceRefs                  Field[[]string]                "json:\"evidence_refs,omitzero\""
-	InfluenceRefs                 Field[[]string]                "json:\"influence_refs,omitzero\""
-	IntegrityObligationRefs       Field[[]string]                "json:\"integrity_obligation_refs,omitzero\""
-	LabelId                       Field[string]                  "json:\"label_id,omitzero\""
-	Policy                        Field[d38eee7472d51f954bea7bb] "json:\"policy,omitzero\""
-	Profile                       Field[d38eee7472d22a185fda761] "json:\"profile,omitzero\""
-	ProvenanceRefs                Field[[]string]                "json:\"provenance_refs,omitzero\""
-	ResolutionStatus              Field[d38eee7472d4b58bd8377ed] "json:\"resolution_status,omitzero\""
-	Subject                       Field[d38eee7472dc8cabeea9309] "json:\"subject,omitzero\""
-}
-
-type d38eee7472dac10489fefd7 struct {
-	ActionAdmissionRef      Field[string]                  "json:\"action_admission_ref,omitzero\""
-	Api423DecisionRef       Field[string]                  "json:\"api_423_decision_ref,omitzero\""
-	CapabilityResolutionRef Field[string]                  "json:\"capability_resolution_ref,omitzero\""
-	ConfidentialityResult   Field[d38eee7472d321cf5b89f38] "json:\"confidentiality_result,omitzero\""
-	DecisionId              Field[string]                  "json:\"decision_id,omitzero\""
-	EvidenceRefs            Field[[]string]                "json:\"evidence_refs,omitzero\""
-	ExpectedHistoryHeadRefs Field[[]string]                "json:\"expected_history_head_refs,omitzero\""
-	FinalDisposition        Field[d38eee7472d9905c84fa5a9] "json:\"final_disposition,omitzero\""
-	IntegrityResult         Field[d38eee7472d321cf5b89f38] "json:\"integrity_result,omitzero\""
-	LabelRef                Field[string]                  "json:\"label_ref,omitzero\""
-	LimitationRefs          Field[[]string]                "json:\"limitation_refs,omitzero\""
-	Policy                  Field[d38eee7472d51f954bea7bb] "json:\"policy,omitzero\""
-	Profile                 Field[d38eee7472d22a185fda761] "json:\"profile,omitzero\""
-	ReasonCode              Field[string]                  "json:\"reason_code,omitzero\""
-	ReleaseRefs             Field[[]string]                "json:\"release_refs,omitzero\""
-	Sink                    Field[d38eee7472d4fc06a166d85] "json:\"sink,omitzero\""
-	Subject                 Field[d38eee7472dc8cabeea9309] "json:\"subject,omitzero\""
-}
-
-type d38eee7472db57f83360a2b d38eee7472d9c985d05a9ad
-
-type d38eee7472db9784f7569df struct {
-	LabelRef Field[string]                  "json:\"label_ref,omitzero\""
-	Subject  Field[d38eee7472dc8cabeea9309] "json:\"subject,omitzero\""
-}
-
-type d38eee7472dc8cabeea9309 d38eee7472d2b1cb7f810ed
-
-type d38eee7472dd00d27069938 struct {
-	ApparatusRef          Field[string]                    "json:\"apparatus_ref,omitzero\""
-	ApparatusRevision     Field[string]                    "json:\"apparatus_revision,omitzero\""
-	DerivationId          Field[string]                    "json:\"derivation_id,omitzero\""
-	EvidenceRefs          Field[[]string]                  "json:\"evidence_refs,omitzero\""
-	InfluenceRefs         Field[[]string]                  "json:\"influence_refs,omitzero\""
-	Inputs                Field[[]d38eee7472d3c8a857ef4a3] "json:\"inputs,omitzero\""
-	NonInfluenceAssertion Field[json.RawMessage]           "json:\"non_influence_assertion,omitzero\""
-	Policy                Field[d38eee7472d51f954bea7bb]   "json:\"policy,omitzero\""
-	PredecessorRefs       Field[[]string]                  "json:\"predecessor_refs,omitzero\""
-	Profile               Field[d38eee7472d22a185fda761]   "json:\"profile,omitzero\""
-	ProvenanceRefs        Field[[]string]                  "json:\"provenance_refs,omitzero\""
-	ResultLabelRef        Field[string]                    "json:\"result_label_ref,omitzero\""
-	ResultSubject         Field[d38eee7472dc8cabeea9309]   "json:\"result_subject,omitzero\""
-	RuleRef               Field[string]                    "json:\"rule_ref,omitzero\""
-	RuleRevision          Field[string]                    "json:\"rule_revision,omitzero\""
-}
-
-type d38eee7472ddbad7afa4670 string
 
 var _ json.RawMessage

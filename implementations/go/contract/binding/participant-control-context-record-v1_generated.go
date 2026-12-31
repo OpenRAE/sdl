@@ -6,7 +6,7 @@ import "encoding/json"
 
 // ParticipantControlContextRecordV1 is the transport representation of participant-control-context-record-v1.
 type ParticipantControlContextRecordV1 struct {
-	AssetRef                Field[d2287e0a94a9944ce59a486] "json:\"asset_ref,omitzero\""
+	AssetRef                Field[d3380d4fae2244a988a916f] "json:\"asset_ref,omitzero\""
 	AudienceScopeRef        Field[string]                  "json:\"audience_scope_ref,omitzero\""
 	DeliveryRef             Field[json.RawMessage]         "json:\"delivery_ref,omitzero\""
 	Disposition             Field[string]                  "json:\"disposition,omitzero\""
@@ -28,13 +28,5 @@ type ParticipantControlContextRecordV1 struct {
 	SurfaceId               Field[json.RawMessage]         "json:\"surface_id,omitzero\""
 	WithholdingAuthorityRef Field[json.RawMessage]         "json:\"withholding_authority_ref,omitzero\""
 }
-
-type d2287e0a94a860e917a402b struct {
-	AssetDigest  Field[string] "json:\"asset_digest,omitzero\""
-	AssetId      Field[string] "json:\"asset_id,omitzero\""
-	AssetVersion Field[string] "json:\"asset_version,omitzero\""
-}
-
-type d2287e0a94a9944ce59a486 d2287e0a94a860e917a402b
 
 var _ json.RawMessage

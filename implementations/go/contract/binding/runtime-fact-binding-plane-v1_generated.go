@@ -6,131 +6,85 @@ import "encoding/json"
 
 // RuntimeFactBindingPlaneV1 is the transport representation of runtime-fact-binding-plane-v1.
 type RuntimeFactBindingPlaneV1 struct {
-	Declarations  Field[[]d3a2be70497e92792fb3ed3] "json:\"declarations,omitzero\""
-	Events        Field[[]d3a2be70497d14a35d8c5d4] "json:\"events,omitzero\""
-	Projections   Field[[]d3a2be70497b380b0f36b9a] "json:\"projections,omitzero\""
+	Declarations  Field[[]d61eb1fe0ebecae8f5cb01a] "json:\"declarations,omitzero\""
+	Events        Field[[]d38467fa8288554843c484c] "json:\"events,omitzero\""
+	Projections   Field[[]dcdfdf946fe1fc5b4814c11] "json:\"projections,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
-	Sinks         Field[[]d3a2be7049790cb54382dd3] "json:\"sinks,omitzero\""
-	Versions      Field[[]d3a2be70497fe6635c119bc] "json:\"versions,omitzero\""
+	Sinks         Field[[]de093237f7b0e9cbc2191c4] "json:\"sinks,omitzero\""
+	Versions      Field[[]dca0fd956904ea5bb4d6b4f] "json:\"versions,omitzero\""
 }
 
-type d3a2be70497018b3d57341a string
+type d38467fa8288554843c484c struct {
+	ActionContractAddress Field[string]          "json:\"action_contract_address,omitzero\""
+	ActionInstanceId      Field[string]          "json:\"action_instance_id,omitzero\""
+	AuthorizationRefs     Field[[]string]        "json:\"authorization_refs,omitzero\""
+	Disposition           Field[string]          "json:\"disposition,omitzero\""
+	EpisodeId             Field[string]          "json:\"episode_id,omitzero\""
+	EventId               Field[string]          "json:\"event_id,omitzero\""
+	EvidenceRefs          Field[[]string]        "json:\"evidence_refs,omitzero\""
+	FactId                Field[json.RawMessage] "json:\"fact_id,omitzero\""
+	FactVersionId         Field[json.RawMessage] "json:\"fact_version_id,omitzero\""
+	ParticipantAddress    Field[string]          "json:\"participant_address,omitzero\""
+	ProvenanceRefs        Field[[]string]        "json:\"provenance_refs,omitzero\""
+	ReasonCode            Field[json.RawMessage] "json:\"reason_code,omitzero\""
+	Redacted              Field[bool]            "json:\"redacted,omitzero\""
+	RunId                 Field[string]          "json:\"run_id,omitzero\""
+	Sensitivity           Field[json.RawMessage] "json:\"sensitivity,omitzero\""
+	SinkId                Field[string]          "json:\"sink_id,omitzero\""
+	TargetField           Field[string]          "json:\"target_field,omitzero\""
+	WorkflowAddress       Field[json.RawMessage] "json:\"workflow_address,omitzero\""
+}
 
-type d3a2be7049709f2476a5b04 struct {
+type d61eb1fe0ebecae8f5cb01a struct {
 	AuthorityRefs Field[[]string]                "json:\"authority_refs,omitzero\""
 	FactId        Field[string]                  "json:\"fact_id,omitzero\""
-	Sensitivity   Field[d3a2be704971e2fcafbc370] "json:\"sensitivity,omitzero\""
-	SourceKind    Field[d3a2be70497f9aed83bc5fa] "json:\"source_kind,omitzero\""
-	ValueType     Field[d3a2be704978c1b72eaea09] "json:\"value_type,omitzero\""
-	Visibility    Field[d3a2be70497c78ae7b80da1] "json:\"visibility,omitzero\""
+	Sensitivity   Field[string]                  "json:\"sensitivity,omitzero\""
+	SourceKind    Field[string]                  "json:\"source_kind,omitzero\""
+	ValueType     Field[string]                  "json:\"value_type,omitzero\""
+	Visibility    Field[d93f9d8540b71ae434393e8] "json:\"visibility,omitzero\""
 }
 
-type d3a2be704971e2fcafbc370 string
-
-type d3a2be704972af82d30598d struct {
-	Confidence     Field[json.RawMessage]         "json:\"confidence,omitzero\""
-	EvidenceRefs   Field[[]string]                "json:\"evidence_refs,omitzero\""
-	ExpiresAt      Field[json.RawMessage]         "json:\"expires_at,omitzero\""
-	FactId         Field[string]                  "json:\"fact_id,omitzero\""
-	ObservedAt     Field[string]                  "json:\"observed_at,omitzero\""
-	ProvenanceRefs Field[[]string]                "json:\"provenance_refs,omitzero\""
-	Scope          Field[d3a2be70497cf6423c8bf36] "json:\"scope,omitzero\""
-	SecretRef      Field[json.RawMessage]         "json:\"secret_ref,omitzero\""
-	Sensitivity    Field[d3a2be704971e2fcafbc370] "json:\"sensitivity,omitzero\""
-	Sequence       Field[json.Number]             "json:\"sequence,omitzero\""
-	SourceKind     Field[d3a2be70497f9aed83bc5fa] "json:\"source_kind,omitzero\""
-	Value          Field[json.RawMessage]         "json:\"value,omitzero\""
-	ValueType      Field[d3a2be704978c1b72eaea09] "json:\"value_type,omitzero\""
-	VersionId      Field[string]                  "json:\"version_id,omitzero\""
-}
-
-type d3a2be70497313a8c7c8fb2 string
-
-type d3a2be7049744b8d3a55de8 struct {
-	Confidence             Field[json.RawMessage]         "json:\"confidence,omitzero\""
-	EvidenceRefs           Field[[]string]                "json:\"evidence_refs,omitzero\""
-	FactId                 Field[string]                  "json:\"fact_id,omitzero\""
-	FactVersionId          Field[string]                  "json:\"fact_version_id,omitzero\""
-	ObservedAt             Field[string]                  "json:\"observed_at,omitzero\""
-	ProvenanceRefs         Field[[]string]                "json:\"provenance_refs,omitzero\""
-	Redacted               Field[bool]                    "json:\"redacted,omitzero\""
-	Scope                  Field[d3a2be70497cf6423c8bf36] "json:\"scope,omitzero\""
-	SecretReferencePresent Field[bool]                    "json:\"secret_reference_present,omitzero\""
-	Sensitivity            Field[d3a2be704971e2fcafbc370] "json:\"sensitivity,omitzero\""
-	SourceKind             Field[d3a2be70497f9aed83bc5fa] "json:\"source_kind,omitzero\""
-	Value                  Field[json.RawMessage]         "json:\"value,omitzero\""
-	ValueType              Field[d3a2be704978c1b72eaea09] "json:\"value_type,omitzero\""
-}
-
-type d3a2be704974b6b3ffa9ab7 struct {
+type d93f9d8540b71ae434393e8 struct {
 	OperatorVisible      Field[bool]     "json:\"operator_visible,omitzero\""
 	ParticipantAddresses Field[[]string] "json:\"participant_addresses,omitzero\""
 	WorkflowAddresses    Field[[]string] "json:\"workflow_addresses,omitzero\""
 }
 
-type d3a2be704975b846592eb8f struct {
-	EpisodeId          Field[json.RawMessage]         "json:\"episode_id,omitzero\""
-	Kind               Field[d3a2be70497018b3d57341a] "json:\"kind,omitzero\""
-	ParticipantAddress Field[json.RawMessage]         "json:\"participant_address,omitzero\""
-	RunId              Field[string]                  "json:\"run_id,omitzero\""
-	WorkflowAddress    Field[json.RawMessage]         "json:\"workflow_address,omitzero\""
+type dbcff477305fe346c3cfffe struct {
+	EpisodeId          Field[json.RawMessage] "json:\"episode_id,omitzero\""
+	Kind               Field[string]          "json:\"kind,omitzero\""
+	ParticipantAddress Field[json.RawMessage] "json:\"participant_address,omitzero\""
+	RunId              Field[string]          "json:\"run_id,omitzero\""
+	WorkflowAddress    Field[json.RawMessage] "json:\"workflow_address,omitzero\""
 }
 
-type d3a2be704978c1b72eaea09 string
-
-type d3a2be7049790cb54382dd3 d3a2be70497be3f5424be83
-
-type d3a2be70497b380b0f36b9a d3a2be7049744b8d3a55de8
-
-type d3a2be70497b440f5a4d99c string
-
-type d3a2be70497b672294c7cf4 string
-
-type d3a2be70497be3f5424be83 struct {
-	AbsenceDisposition    Field[d3a2be70497b440f5a4d99c]   "json:\"absence_disposition,omitzero\""
-	ActionContractAddress Field[string]                    "json:\"action_contract_address,omitzero\""
-	AllowedScopeKinds     Field[[]d3a2be70497018b3d57341a] "json:\"allowed_scope_kinds,omitzero\""
-	AllowedSensitivities  Field[[]d3a2be704971e2fcafbc370] "json:\"allowed_sensitivities,omitzero\""
-	AllowedSourceKinds    Field[[]d3a2be70497f9aed83bc5fa] "json:\"allowed_source_kinds,omitzero\""
-	Audience              Field[d3a2be70497313a8c7c8fb2]   "json:\"audience,omitzero\""
-	AuthorityRefs         Field[[]string]                  "json:\"authority_refs,omitzero\""
-	MaxAgeSeconds         Field[json.RawMessage]           "json:\"max_age_seconds,omitzero\""
-	SinkId                Field[string]                    "json:\"sink_id,omitzero\""
-	TargetField           Field[string]                    "json:\"target_field,omitzero\""
-	ValueType             Field[d3a2be704978c1b72eaea09]   "json:\"value_type,omitzero\""
+type dca0fd956904ea5bb4d6b4f struct {
+	d24ae90c277f086b1d08237
+	ExpiresAt Field[json.RawMessage] "json:\"expires_at,omitzero\""
+	SecretRef Field[json.RawMessage] "json:\"secret_ref,omitzero\""
+	Sequence  Field[json.Number]     "json:\"sequence,omitzero\""
+	VersionId Field[string]          "json:\"version_id,omitzero\""
 }
 
-type d3a2be70497c78ae7b80da1 d3a2be704974b6b3ffa9ab7
-
-type d3a2be70497cf6423c8bf36 d3a2be704975b846592eb8f
-
-type d3a2be70497d14a35d8c5d4 d3a2be70497fa3b493d1b5d
-
-type d3a2be70497e92792fb3ed3 d3a2be7049709f2476a5b04
-
-type d3a2be70497f9aed83bc5fa string
-
-type d3a2be70497fa3b493d1b5d struct {
-	ActionContractAddress Field[string]                  "json:\"action_contract_address,omitzero\""
-	ActionInstanceId      Field[string]                  "json:\"action_instance_id,omitzero\""
-	AuthorizationRefs     Field[[]string]                "json:\"authorization_refs,omitzero\""
-	Disposition           Field[d3a2be70497b672294c7cf4] "json:\"disposition,omitzero\""
-	EpisodeId             Field[string]                  "json:\"episode_id,omitzero\""
-	EventId               Field[string]                  "json:\"event_id,omitzero\""
-	EvidenceRefs          Field[[]string]                "json:\"evidence_refs,omitzero\""
-	FactId                Field[json.RawMessage]         "json:\"fact_id,omitzero\""
-	FactVersionId         Field[json.RawMessage]         "json:\"fact_version_id,omitzero\""
-	ParticipantAddress    Field[string]                  "json:\"participant_address,omitzero\""
-	ProvenanceRefs        Field[[]string]                "json:\"provenance_refs,omitzero\""
-	ReasonCode            Field[json.RawMessage]         "json:\"reason_code,omitzero\""
-	Redacted              Field[bool]                    "json:\"redacted,omitzero\""
-	RunId                 Field[string]                  "json:\"run_id,omitzero\""
-	Sensitivity           Field[json.RawMessage]         "json:\"sensitivity,omitzero\""
-	SinkId                Field[string]                  "json:\"sink_id,omitzero\""
-	TargetField           Field[string]                  "json:\"target_field,omitzero\""
-	WorkflowAddress       Field[json.RawMessage]         "json:\"workflow_address,omitzero\""
+type dcdfdf946fe1fc5b4814c11 struct {
+	d24ae90c277f086b1d08237
+	FactVersionId          Field[string] "json:\"fact_version_id,omitzero\""
+	Redacted               Field[bool]   "json:\"redacted,omitzero\""
+	SecretReferencePresent Field[bool]   "json:\"secret_reference_present,omitzero\""
 }
 
-type d3a2be70497fe6635c119bc d3a2be704972af82d30598d
+type de093237f7b0e9cbc2191c4 struct {
+	AbsenceDisposition    Field[string]          "json:\"absence_disposition,omitzero\""
+	ActionContractAddress Field[string]          "json:\"action_contract_address,omitzero\""
+	AllowedScopeKinds     Field[[]string]        "json:\"allowed_scope_kinds,omitzero\""
+	AllowedSensitivities  Field[[]string]        "json:\"allowed_sensitivities,omitzero\""
+	AllowedSourceKinds    Field[[]string]        "json:\"allowed_source_kinds,omitzero\""
+	Audience              Field[string]          "json:\"audience,omitzero\""
+	AuthorityRefs         Field[[]string]        "json:\"authority_refs,omitzero\""
+	MaxAgeSeconds         Field[json.RawMessage] "json:\"max_age_seconds,omitzero\""
+	SinkId                Field[string]          "json:\"sink_id,omitzero\""
+	TargetField           Field[string]          "json:\"target_field,omitzero\""
+	ValueType             Field[string]          "json:\"value_type,omitzero\""
+}
 
 var _ json.RawMessage

@@ -267,8 +267,8 @@ func (model *runtimeModel) processorToolSupport(processorManifest *binding.Proce
 	supported := profiles != nil && participantToolCapacity(model, profiles) && slices.Contains(profiles.SemanticVersions, "participant-tool-profile/v1") && slices.Contains(fieldValue(caps.SupportedSdlVersions), "sdl-authoring-input-v1")
 	compilation, planning := false, false
 	for _, feature := range fieldValue(caps.SupportedFeatures) {
-		compilation = compilation || string(feature) == "compilation"
-		planning = planning || string(feature) == "planning"
+		compilation = compilation || feature == "compilation"
+		planning = planning || feature == "planning"
 	}
 	return supported && compilation && planning && processorToolFeaturesSupported(profiles, tools), nil
 }

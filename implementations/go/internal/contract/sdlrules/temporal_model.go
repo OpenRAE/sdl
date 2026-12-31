@@ -82,7 +82,7 @@ func (m *temporalModel) actionFacts() error {
 			if len(source) == 0 || string(source) == jsonNull {
 				continue
 			}
-			row := temporalContract{id: fieldValue(value.TemporalId), kind: string(fieldValue(value.TemporalKind)), domain: string(fieldValue(value.TimeDomain))}
+			row := temporalContract{id: fieldValue(value.TemporalId), kind: fieldValue(value.TemporalKind), domain: fieldValue(value.TimeDomain)}
 			if json.Unmarshal(source, &row.binding) != nil {
 				return temporalProjectionInvalid()
 			}

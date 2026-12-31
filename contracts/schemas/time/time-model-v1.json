@@ -485,6 +485,7 @@
   "description": "Canonical backend-neutral declaration compiled from authored SDL.",
   "properties": {
     "clocks": {
+      "additionalProperties": false,
       "minProperties": 1,
       "patternProperties": {
         "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
@@ -502,6 +503,7 @@
       "type": "object"
     },
     "domains": {
+      "additionalProperties": false,
       "minProperties": 1,
       "patternProperties": {
         "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
@@ -519,6 +521,7 @@
       "type": "object"
     },
     "mappings": {
+      "additionalProperties": false,
       "patternProperties": {
         "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
           "$ref": "#/$defs/TimeDomainMappingDeclarationModel"
@@ -535,6 +538,7 @@
       "type": "object"
     },
     "progression_policies": {
+      "additionalProperties": false,
       "patternProperties": {
         "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
           "$ref": "#/$defs/TimeProgressionPolicyDeclarationModel"
@@ -557,6 +561,7 @@
       "type": "string"
     },
     "temporal_constraints": {
+      "additionalProperties": false,
       "patternProperties": {
         "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
           "$ref": "#/$defs/TemporalConstraintDeclarationModel"

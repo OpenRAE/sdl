@@ -6,73 +6,22 @@ import "encoding/json"
 
 // ExperimentCaptureSpecV1 is the transport representation of experiment-capture-spec-v1.
 type ExperimentCaptureSpecV1 struct {
-	ArtifactRefs        Field[[]d532f86acf4dd69d260d7e6]          "json:\"artifact_refs,omitzero\""
-	CaptureRequirements Field[map[string]d532f86acf4ae4405bb6d17] "json:\"capture_requirements,omitzero\""
+	ArtifactRefs        Field[[]da4650ad93d26f61f905867]          "json:\"artifact_refs,omitzero\""
+	CaptureRequirements Field[map[string]d5f73fbf2973779db938c73] "json:\"capture_requirements,omitzero\""
 	CaptureSpecId       Field[string]                             "json:\"capture_spec_id,omitzero\""
 	CaptureWindows      Field[[]json.RawMessage]                  "json:\"capture_windows,omitzero\""
 	Description         Field[string]                             "json:\"description,omitzero\""
 	SchemaVersion       Field[string]                             "json:\"schema_version,omitzero\""
-	ScopeRefs           Field[[]d532f86acf47309c63d7f9b]          "json:\"scope_refs,omitzero\""
+	ScopeRefs           Field[[]dc5b5cb330336b85c518c86]          "json:\"scope_refs,omitzero\""
 	SpecVersion         Field[string]                             "json:\"spec_version,omitzero\""
 	Title               Field[string]                             "json:\"title,omitzero\""
-	ValidityNotes       Field[[]d532f86acf4699807b1c5d1]          "json:\"validity_notes,omitzero\""
+	ValidityNotes       Field[[]d0dbc1561376193f37d86f2]          "json:\"validity_notes,omitzero\""
 }
 
-type d532f86acf41419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d532f86acf42f1666a3ff60 d532f86acf484ce1123027e
-
-type d532f86acf43d3f57126c1f struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d532f86acf4596eb51a6523 d532f86acf4a5c057000715
-
-type d532f86acf4699807b1c5d1 d532f86acf4f75d0643adce
-
-type d532f86acf47309c63d7f9b d532f86acf41419e6f495f0
-
-type d532f86acf484ce1123027e struct {
-	Algorithm Field[string] "json:\"algorithm,omitzero\""
-	Value     Field[string] "json:\"value,omitzero\""
-}
-
-type d532f86acf4a5c057000715 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d532f86acf4ae4405bb6d17 d532f86acf4f43cfd38caac
-
-type d532f86acf4cbbfb08ccc0e struct {
-	ArtifactId    Field[string]                    "json:\"artifact_id,omitzero\""
-	Checksum      Field[d532f86acf42f1666a3ff60]   "json:\"checksum,omitzero\""
-	CreatedAt     Field[string]                    "json:\"created_at,omitzero\""
-	Description   Field[json.RawMessage]           "json:\"description,omitzero\""
-	MediaType     Field[string]                    "json:\"media_type,omitzero\""
-	Role          Field[string]                    "json:\"role,omitzero\""
-	SatisfiesRefs Field[[]d532f86acf4596eb51a6523] "json:\"satisfies_refs,omitzero\""
-	Sensitivity   Field[string]                    "json:\"sensitivity,omitzero\""
-	SizeBytes     Field[json.Number]               "json:\"size_bytes,omitzero\""
-	Source        Field[string]                    "json:\"source,omitzero\""
-	Uri           Field[string]                    "json:\"uri,omitzero\""
-}
-
-type d532f86acf4dd69d260d7e6 d532f86acf4cbbfb08ccc0e
-
-type d532f86acf4f43cfd38caac struct {
+type d5f73fbf2973779db938c73 struct {
 	CaptureKind            Field[string]                  "json:\"capture_kind,omitzero\""
 	CaptureScope           Field[string]                  "json:\"capture_scope,omitzero\""
-	ChannelRef             Field[d532f86acf4f4a839b049be] "json:\"channel_ref,omitzero\""
+	ChannelRef             Field[d7cd36203dc1925caeac7b6] "json:\"channel_ref,omitzero\""
 	ExpectedMediaTypes     Field[[]string]                "json:\"expected_media_types,omitzero\""
 	FieldSelectors         Field[[]string]                "json:\"field_selectors,omitzero\""
 	IntegrityRequirements  Field[[]string]                "json:\"integrity_requirements,omitzero\""
@@ -87,14 +36,6 @@ type d532f86acf4f43cfd38caac struct {
 	Sensitivity            Field[string]                  "json:\"sensitivity,omitzero\""
 	Title                  Field[string]                  "json:\"title,omitzero\""
 	WindowRefs             Field[[]string]                "json:\"window_refs,omitzero\""
-}
-
-type d532f86acf4f4a839b049be d532f86acf43d3f57126c1f
-
-type d532f86acf4f75d0643adce struct {
-	Category   Field[string]          "json:\"category,omitzero\""
-	Mitigation Field[json.RawMessage] "json:\"mitigation,omitzero\""
-	Note       Field[string]          "json:\"note,omitzero\""
 }
 
 var _ json.RawMessage

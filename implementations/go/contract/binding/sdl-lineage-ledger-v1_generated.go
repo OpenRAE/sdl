@@ -6,33 +6,15 @@ import "encoding/json"
 
 // SdlLineageLedgerV1 is the transport representation of sdl-lineage-ledger-v1.
 type SdlLineageLedgerV1 struct {
-	Citations              Field[[]d516e81b3172966baa00a80] "json:\"citations,omitzero\""
+	Citations              Field[[]d1bf972f226557da8f554fa] "json:\"citations,omitzero\""
 	ReviewedOn             Field[string]                    "json:\"reviewed_on,omitzero\""
 	SchemaVersion          Field[string]                    "json:\"schema_version,omitzero\""
 	Sources                Field[[]json.RawMessage]         "json:\"sources,omitzero\""
-	Subjects               Field[[]d516e81b3173c87213afd0a] "json:\"subjects,omitzero\""
-	ThirdPartyDispositions Field[[]d516e81b317a84eee4ce90f] "json:\"third_party_dispositions,omitzero\""
+	Subjects               Field[[]d88f24e35caa337a8618f0f] "json:\"subjects,omitzero\""
+	ThirdPartyDispositions Field[[]dd9d2cc901a2b3637f9cb13] "json:\"third_party_dispositions,omitzero\""
 }
 
-type d516e81b3171b5701a60891 string
-
-type d516e81b3172966baa00a80 d516e81b31754ab981fe745
-
-type d516e81b31729ea85b4af3f struct {
-	Authority   Field[d516e81b3176b0177b66a9a]   "json:\"authority,omitzero\""
-	Claims      Field[[]d516e81b317c4dcb592dc7c] "json:\"claims,omitzero\""
-	Disposition Field[d516e81b3171b5701a60891]   "json:\"disposition,omitzero\""
-	SubjectId   Field[string]                    "json:\"subject_id,omitzero\""
-	SubjectKind Field[string]                    "json:\"subject_kind,omitzero\""
-}
-
-type d516e81b3173c87213afd0a d516e81b31729ea85b4af3f
-
-type d516e81b3174578ca4aa1dc string
-
-type d516e81b3174b1d5fd9e6c5 d516e81b3177de03e55357d
-
-type d516e81b31754ab981fe745 struct {
+type d1bf972f226557da8f554fa struct {
 	AuthorsOrMaintainer  Field[[]string]        "json:\"authors_or_maintainer,omitzero\""
 	CanonicalUrl         Field[string]          "json:\"canonical_url,omitzero\""
 	CitationId           Field[string]          "json:\"citation_id,omitzero\""
@@ -44,54 +26,48 @@ type d516e81b31754ab981fe745 struct {
 	Year                 Field[json.Number]     "json:\"year,omitzero\""
 }
 
-type d516e81b3176b0177b66a9a d516e81b317ee5d4e840970
-
-type d516e81b3177de03e55357d struct {
-	Artifact        Field[string] "json:\"artifact,omitzero\""
-	SymbolOrPointer Field[string] "json:\"symbol_or_pointer,omitzero\""
-}
-
-type d516e81b3179bad72414753 string
-
-type d516e81b317a84eee4ce90f d516e81b317bd320489af4a
-
-type d516e81b317a89ae4b2c9fe struct {
-	CitationRefs           Field[[]string]                  "json:\"citation_refs,omitzero\""
-	Classification         Field[d516e81b317f9fb47a4be63]   "json:\"classification,omitzero\""
-	Compatibility          Field[d516e81b3174578ca4aa1dc]   "json:\"compatibility,omitzero\""
-	CompatibilityDirection Field[d516e81b3179bad72414753]   "json:\"compatibility_direction,omitzero\""
-	Divergence             Field[string]                    "json:\"divergence,omitzero\""
-	InternalAuthorityRefs  Field[[]string]                  "json:\"internal_authority_refs,omitzero\""
-	Plane                  Field[d516e81b317d0cd6c883892]   "json:\"plane,omitzero\""
-	RaesBoundaries         Field[[]d516e81b3174b1d5fd9e6c5] "json:\"raes_boundaries,omitzero\""
-	SourceBoundaries       Field[[]d516e81b3174b1d5fd9e6c5] "json:\"source_boundaries,omitzero\""
-	SourceRefs             Field[[]string]                  "json:\"source_refs,omitzero\""
-}
-
-type d516e81b317bd320489af4a struct {
-	DerivationExtent   Field[string]                    "json:\"derivation_extent,omitzero\""
-	DerivationScope    Field[[]d516e81b3174b1d5fd9e6c5] "json:\"derivation_scope,omitzero\""
-	EvidenceRefs       Field[[]string]                  "json:\"evidence_refs,omitzero\""
-	NoticeArtifact     Field[json.RawMessage]           "json:\"notice_artifact,omitzero\""
-	NoticeDecision     Field[d516e81b317edf3b7b4ba0f]   "json:\"notice_decision,omitzero\""
-	Rationale          Field[string]                    "json:\"rationale,omitzero\""
-	ReviewedLicenseRef Field[string]                    "json:\"reviewed_license_ref,omitzero\""
-	ReviewedOn         Field[string]                    "json:\"reviewed_on,omitzero\""
-	SourceRef          Field[string]                    "json:\"source_ref,omitzero\""
-}
-
-type d516e81b317c4dcb592dc7c d516e81b317a89ae4b2c9fe
-
-type d516e81b317d0cd6c883892 string
-
-type d516e81b317edf3b7b4ba0f string
-
-type d516e81b317ee5d4e840970 struct {
+type d2e5d888b9d1e37a7fdb189 struct {
 	Artifact   Field[string]          "json:\"artifact,omitzero\""
 	ContractId Field[json.RawMessage] "json:\"contract_id,omitzero\""
 	Pointer    Field[string]          "json:\"pointer,omitzero\""
 }
 
-type d516e81b317f9fb47a4be63 string
+type d88f24e35caa337a8618f0f struct {
+	Authority   Field[d2e5d888b9d1e37a7fdb189]   "json:\"authority,omitzero\""
+	Claims      Field[[]d8de0a5d37cc469d429e7ad] "json:\"claims,omitzero\""
+	Disposition Field[string]                    "json:\"disposition,omitzero\""
+	SubjectId   Field[string]                    "json:\"subject_id,omitzero\""
+	SubjectKind Field[string]                    "json:\"subject_kind,omitzero\""
+}
+
+type d8bf0761178d2ac81aa1d1e struct {
+	Artifact        Field[string] "json:\"artifact,omitzero\""
+	SymbolOrPointer Field[string] "json:\"symbol_or_pointer,omitzero\""
+}
+
+type d8de0a5d37cc469d429e7ad struct {
+	CitationRefs           Field[[]string]                  "json:\"citation_refs,omitzero\""
+	Classification         Field[string]                    "json:\"classification,omitzero\""
+	Compatibility          Field[string]                    "json:\"compatibility,omitzero\""
+	CompatibilityDirection Field[string]                    "json:\"compatibility_direction,omitzero\""
+	Divergence             Field[string]                    "json:\"divergence,omitzero\""
+	InternalAuthorityRefs  Field[[]string]                  "json:\"internal_authority_refs,omitzero\""
+	Plane                  Field[string]                    "json:\"plane,omitzero\""
+	RaesBoundaries         Field[[]d8bf0761178d2ac81aa1d1e] "json:\"raes_boundaries,omitzero\""
+	SourceBoundaries       Field[[]d8bf0761178d2ac81aa1d1e] "json:\"source_boundaries,omitzero\""
+	SourceRefs             Field[[]string]                  "json:\"source_refs,omitzero\""
+}
+
+type dd9d2cc901a2b3637f9cb13 struct {
+	DerivationExtent   Field[string]                    "json:\"derivation_extent,omitzero\""
+	DerivationScope    Field[[]d8bf0761178d2ac81aa1d1e] "json:\"derivation_scope,omitzero\""
+	EvidenceRefs       Field[[]string]                  "json:\"evidence_refs,omitzero\""
+	NoticeArtifact     Field[json.RawMessage]           "json:\"notice_artifact,omitzero\""
+	NoticeDecision     Field[string]                    "json:\"notice_decision,omitzero\""
+	Rationale          Field[string]                    "json:\"rationale,omitzero\""
+	ReviewedLicenseRef Field[string]                    "json:\"reviewed_license_ref,omitzero\""
+	ReviewedOn         Field[string]                    "json:\"reviewed_on,omitzero\""
+	SourceRef          Field[string]                    "json:\"source_ref,omitzero\""
+}
 
 var _ json.RawMessage

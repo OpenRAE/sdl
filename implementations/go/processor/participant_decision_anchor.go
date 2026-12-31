@@ -131,7 +131,7 @@ func deriveBehaviorAnchor(snapshot binding.RuntimeSnapshotV1, participant, episo
 			continue
 		}
 		kind, _ := row.EventType.Value()
-		headKind = string(kind)
+		headKind = kind
 		headAction, _ = row.ActionInstanceId.Value()
 		if headKind == termObservationEmitted {
 			observed++

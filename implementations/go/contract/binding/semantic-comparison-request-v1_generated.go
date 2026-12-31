@@ -11,33 +11,17 @@ type SemanticComparisonRequestV1 struct {
 	Before                  Field[json.RawMessage]         "json:\"before,omitzero\""
 	ComparisonProfile       Field[string]                  "json:\"comparison_profile,omitzero\""
 	ComparisonProfileDigest Field[string]                  "json:\"comparison_profile_digest,omitzero\""
-	ImpactScope             Field[d5ca552dd59dc5d818bbd25] "json:\"impact_scope,omitzero\""
-	Limits                  Field[d5ca552dd59f512b06dcb5c] "json:\"limits,omitzero\""
+	ImpactScope             Field[d1705075d427c6d08bca8b0] "json:\"impact_scope,omitzero\""
+	Limits                  Field[ded1323b08e7e14966ce7b6] "json:\"limits,omitzero\""
 	SchemaVersion           Field[string]                  "json:\"schema_version,omitzero\""
 }
 
-type d5ca552dd59620175be7246 string
-
-type d5ca552dd59b936740f2003 struct {
-	AfterArtifacts  Field[[]json.RawMessage]       "json:\"after_artifacts,omitzero\""
-	BeforeArtifacts Field[[]json.RawMessage]       "json:\"before_artifacts,omitzero\""
-	ClosurePolicy   Field[string]                  "json:\"closure_policy,omitzero\""
-	ClosureStatus   Field[d5ca552dd59620175be7246] "json:\"closure_status,omitzero\""
-	ScopeDigest     Field[string]                  "json:\"scope_digest,omitzero\""
-	ScopeId         Field[string]                  "json:\"scope_id,omitzero\""
-	TraversalRoots  Field[[]string]                "json:\"traversal_roots,omitzero\""
-}
-
-type d5ca552dd59dc5d818bbd25 d5ca552dd59b936740f2003
-
-type d5ca552dd59ef83aa5f3213 struct {
+type ded1323b08e7e14966ce7b6 struct {
 	MaxDependencyEdges Field[json.Number] "json:\"max_dependency_edges,omitzero\""
 	MaxDiagnostics     Field[json.Number] "json:\"max_diagnostics,omitzero\""
 	MaxPathDepth       Field[json.Number] "json:\"max_path_depth,omitzero\""
 	MaxPaths           Field[json.Number] "json:\"max_paths,omitzero\""
 	MaxSubjects        Field[json.Number] "json:\"max_subjects,omitzero\""
 }
-
-type d5ca552dd59f512b06dcb5c d5ca552dd59ef83aa5f3213
 
 var _ json.RawMessage

@@ -7,130 +7,27 @@ import "encoding/json"
 // ExperimentApparatusContextV1 is the transport representation of experiment-apparatus-context-v1.
 type ExperimentApparatusContextV1 struct {
 	ApparatusContextId        Field[string]                             "json:\"apparatus_context_id,omitzero\""
-	Clocks                    Field[[]d79c43294e5f8467206a7a1]          "json:\"clocks,omitzero\""
-	CompatibilityDeclarations Field[[]d79c43294e5dcf2104341e8]          "json:\"compatibility_declarations,omitzero\""
-	Components                Field[map[string]d79c43294e5edf9b25b3517] "json:\"components,omitzero\""
-	ConfigurationParameters   Field[[]d79c43294e58eced4b551bc]          "json:\"configuration_parameters,omitzero\""
+	Clocks                    Field[[]db7dd378e0ce536a1c30b15]          "json:\"clocks,omitzero\""
+	CompatibilityDeclarations Field[[]d7cd36203dc1925caeac7b6]          "json:\"compatibility_declarations,omitzero\""
+	Components                Field[map[string]db683154f8d85535749e677] "json:\"components,omitzero\""
+	ConfigurationParameters   Field[[]de1f65f4957f569cb8c217a]          "json:\"configuration_parameters,omitzero\""
 	ContextVersion            Field[string]                             "json:\"context_version,omitzero\""
 	DeclaredAt                Field[string]                             "json:\"declared_at,omitzero\""
-	KnownLimitations          Field[[]d79c43294e5699807b1c5d1]          "json:\"known_limitations,omitzero\""
-	MeasurementChannels       Field[[]d79c43294e5f4a839b049be]          "json:\"measurement_channels,omitzero\""
-	ObservedSetupEvidence     Field[[]d79c43294e5dd69d260d7e6]          "json:\"observed_setup_evidence,omitzero\""
+	KnownLimitations          Field[[]d0dbc1561376193f37d86f2]          "json:\"known_limitations,omitzero\""
+	MeasurementChannels       Field[[]d7cd36203dc1925caeac7b6]          "json:\"measurement_channels,omitzero\""
+	ObservedSetupEvidence     Field[[]da4650ad93d26f61f905867]          "json:\"observed_setup_evidence,omitzero\""
 	SchemaVersion             Field[string]                             "json:\"schema_version,omitzero\""
-	SelectedManifests         Field[[]d79c43294e56aae6d4e0eb0]          "json:\"selected_manifests,omitzero\""
-	StochasticControls        Field[[]d79c43294e5c1c341f8acbc]          "json:\"stochastic_controls,omitzero\""
+	SelectedManifests         Field[[]d71d1a435026a5279a05c1a]          "json:\"selected_manifests,omitzero\""
+	StochasticControls        Field[[]d1fe7ae15a59ea75b9aa4ad]          "json:\"stochastic_controls,omitzero\""
 }
 
-type d79c43294e5184850ca314a struct {
-	Name      Field[string]          "json:\"name,omitzero\""
-	Redaction Field[string]          "json:\"redaction,omitzero\""
-	Value     Field[json.RawMessage] "json:\"value,omitzero\""
-	ValueKind Field[string]          "json:\"value_kind,omitzero\""
-}
-
-type d79c43294e52f1666a3ff60 d79c43294e584ce1123027e
-
-type d79c43294e53d3f57126c1f struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d79c43294e546c2295dd3d4 struct {
-	Name    Field[string] "json:\"name,omitzero\""
-	Version Field[string] "json:\"version,omitzero\""
-}
-
-type d79c43294e5596eb51a6523 d79c43294e5a5c057000715
-
-type d79c43294e5699807b1c5d1 d79c43294e5f75d0643adce
-
-type d79c43294e56aae6d4e0eb0 d79c43294e5b33406830daf
-
-type d79c43294e56f79d9f43959 struct {
-	Authority       Field[string]          "json:\"authority,omitzero\""
-	ClockId         Field[string]          "json:\"clock_id,omitzero\""
-	Synchronization Field[json.RawMessage] "json:\"synchronization,omitzero\""
-	TimeDomain      Field[string]          "json:\"time_domain,omitzero\""
-}
-
-type d79c43294e584ce1123027e struct {
-	Algorithm Field[string] "json:\"algorithm,omitzero\""
-	Value     Field[string] "json:\"value,omitzero\""
-}
-
-type d79c43294e58eced4b551bc d79c43294e5184850ca314a
-
-type d79c43294e5a5c057000715 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d79c43294e5a7e5900310b4 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type d79c43294e5b33406830daf struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-	SubjectRef Field[json.RawMessage] "json:\"subject_ref,omitzero\""
-}
-
-type d79c43294e5baaec7352bec struct {
-	CompatibilityRefs Field[[]d79c43294e5dcf2104341e8] "json:\"compatibility_refs,omitzero\""
+type db683154f8d85535749e677 struct {
+	CompatibilityRefs Field[[]d7cd36203dc1925caeac7b6] "json:\"compatibility_refs,omitzero\""
 	ComponentKind     Field[string]                    "json:\"component_kind,omitzero\""
-	Identity          Field[d79c43294e5dee303cce754]   "json:\"identity,omitzero\""
+	Identity          Field[d7c11ac1f5cea74f35affa4]   "json:\"identity,omitzero\""
 	Limitations       Field[[]string]                  "json:\"limitations,omitzero\""
 	ManifestRef       Field[json.RawMessage]           "json:\"manifest_ref,omitzero\""
 	Observed          Field[bool]                      "json:\"observed,omitzero\""
 }
-
-type d79c43294e5c1c341f8acbc d79c43294e5f0a4e56d0ef0
-
-type d79c43294e5cbbfb08ccc0e struct {
-	ArtifactId    Field[string]                    "json:\"artifact_id,omitzero\""
-	Checksum      Field[d79c43294e52f1666a3ff60]   "json:\"checksum,omitzero\""
-	CreatedAt     Field[string]                    "json:\"created_at,omitzero\""
-	Description   Field[json.RawMessage]           "json:\"description,omitzero\""
-	MediaType     Field[string]                    "json:\"media_type,omitzero\""
-	Role          Field[string]                    "json:\"role,omitzero\""
-	SatisfiesRefs Field[[]d79c43294e5596eb51a6523] "json:\"satisfies_refs,omitzero\""
-	Sensitivity   Field[string]                    "json:\"sensitivity,omitzero\""
-	SizeBytes     Field[json.Number]               "json:\"size_bytes,omitzero\""
-	Source        Field[string]                    "json:\"source,omitzero\""
-	Uri           Field[string]                    "json:\"uri,omitzero\""
-}
-
-type d79c43294e5dcf2104341e8 d79c43294e5a7e5900310b4
-
-type d79c43294e5dd69d260d7e6 d79c43294e5cbbfb08ccc0e
-
-type d79c43294e5dee303cce754 d79c43294e546c2295dd3d4
-
-type d79c43294e5edf9b25b3517 d79c43294e5baaec7352bec
-
-type d79c43294e5f0a4e56d0ef0 struct {
-	ControlId         Field[string]          "json:\"control_id,omitzero\""
-	Description       Field[json.RawMessage] "json:\"description,omitzero\""
-	ExecutableBinding Field[json.RawMessage] "json:\"executable_binding,omitzero\""
-	Role              Field[string]          "json:\"role,omitzero\""
-	Value             Field[json.RawMessage] "json:\"value,omitzero\""
-}
-
-type d79c43294e5f4a839b049be d79c43294e53d3f57126c1f
-
-type d79c43294e5f75d0643adce struct {
-	Category   Field[string]          "json:\"category,omitzero\""
-	Mitigation Field[json.RawMessage] "json:\"mitigation,omitzero\""
-	Note       Field[string]          "json:\"note,omitzero\""
-}
-
-type d79c43294e5f8467206a7a1 d79c43294e56f79d9f43959
 
 var _ json.RawMessage

@@ -60,7 +60,7 @@ func (state *compilerState) compileActionContracts() {
 			arguments = map[string]json.RawMessage{}
 		}
 		shape := state.canonicalDigest(rawJSON(arguments))
-		output := participantAction{Name: name, Spec: rawJSON(source), ActionName: name, ArgumentShapeRef: address + ".argument-shape.sha256-" + strings.TrimPrefix(shape, "sha256:"), ArgumentDefinitions: []json.RawMessage{}, SemanticVersion: fieldValue(source.SemanticVersion), LifecycleState: string(fieldValue(source.LifecycleState)), BehavioralGranularity: string(fieldValue(source.BehavioralGranularity)), PreconditionClasses: []string{}, EffectClasses: []string{}, FailureClasses: []string{}, BackendFailureMappings: []participantFailureMapping{}, InteractionClasses: []string{}, SharedStateRefs: []string{}, CommutativeInteractionTargets: []string{}, MergeRuleRefs: []string{}, TemporalContractIDs: []string{}, TemporalKinds: []string{}, TimeDomains: []string{}, ClockAuthorities: []string{}, BackendTimingDisclosures: []participantTimingDisclosure{}}
+		output := participantAction{Name: name, Spec: rawJSON(source), ActionName: name, ArgumentShapeRef: address + ".argument-shape.sha256-" + strings.TrimPrefix(shape, "sha256:"), ArgumentDefinitions: []json.RawMessage{}, SemanticVersion: fieldValue(source.SemanticVersion), LifecycleState: fieldValue(source.LifecycleState), BehavioralGranularity: fieldValue(source.BehavioralGranularity), PreconditionClasses: []string{}, EffectClasses: []string{}, FailureClasses: []string{}, BackendFailureMappings: []participantFailureMapping{}, InteractionClasses: []string{}, SharedStateRefs: []string{}, CommutativeInteractionTargets: []string{}, MergeRuleRefs: []string{}, TemporalContractIDs: []string{}, TemporalKinds: []string{}, TimeDomains: []string{}, ClockAuthorities: []string{}, BackendTimingDisclosures: []participantTimingDisclosure{}}
 		if err := output.compileArguments(arguments, &work); err != nil {
 			state.err = err
 			return
@@ -100,28 +100,26 @@ func (output *participantAction) compileArguments(arguments map[string]json.RawM
 func (state *compilerState) compileActionClasses(name string, output *participantAction) {
 	source := fieldValue(state.input.model.ActionContracts)[name]
 	for _, precondition := range fieldValue(source.Preconditions) {
-		output.preconditions = append(output.preconditions, participantConditionDeclaration{ID: fieldValue(precondition.PreconditionId), Class: string(fieldValue(precondition.PreconditionClass)), SupportRefs: fieldValue(precondition.SupportRefs), EvidenceRefs: fieldValue(precondition.EvidenceRefs)})
-		if class := string(fieldValue(precondition.PreconditionClass)); class != "" {
+		output.preconditions = append(output.preconditions, participantConditionDeclaration{ID: fieldValue(precondition.PreconditionId), Class: fieldValue(precondition.PreconditionClass), SupportRefs: fieldValue(precondition.SupportRefs), EvidenceRefs: fieldValue(precondition.EvidenceRefs)})
+		if class := fieldValue(precondition.PreconditionClass); class != "" {
 			output.PreconditionClasses = append(output.PreconditionClasses, class)
 		}
 	}
 	for _, effect := range fieldValue(source.Effects) {
-		output.effects = append(output.effects, participantEffectDeclaration{ID: fieldValue(effect.EffectId), Class: string(fieldValue(effect.EffectClass)), TargetRefs: fieldValue(effect.TargetRefs), EvidenceRefs: fieldValue(effect.EvidenceRefs)})
-		if class := string(fieldValue(effect.EffectClass)); class != "" {
+		output.effects = append(output.effects, participantEffectDeclaration{ID: fieldValue(effect.EffectId), Class: fieldValue(effect.EffectClass), TargetRefs: fieldValue(effect.TargetRefs), EvidenceRefs: fieldValue(effect.EvidenceRefs)})
+		if class := fieldValue(effect.EffectClass); class != "" {
 			output.EffectClasses = append(output.EffectClasses, class)
 		}
 	}
-	for _, failure := range fieldValue(source.FailureClasses) {
-		output.FailureClasses = append(output.FailureClasses, string(failure))
-	}
+	output.FailureClasses = append(output.FailureClasses, fieldValue(source.FailureClasses)...)
 	for _, mapping := range fieldValue(source.BackendFailureMappings) {
-		output.BackendFailureMappings = append(output.BackendFailureMappings, participantFailureMapping{fieldValue(mapping.BackendErrorCode), string(fieldValue(mapping.FailureClass)), fieldValue(mapping.Diagnostic)})
+		output.BackendFailureMappings = append(output.BackendFailureMappings, participantFailureMapping{fieldValue(mapping.BackendErrorCode), fieldValue(mapping.FailureClass), fieldValue(mapping.Diagnostic)})
 	}
 }
 func (state *compilerState) compileActionInteractions(name string, output *participantAction) {
 	source := fieldValue(state.input.model.ActionContracts)[name]
 	for _, interaction := range fieldValue(source.Interactions) {
-		if class := string(fieldValue(interaction.InteractionClass)); class != "" {
+		if class := fieldValue(interaction.InteractionClass); class != "" {
 			output.InteractionClasses = append(output.InteractionClasses, class)
 		}
 		output.SharedStateRefs = append(output.SharedStateRefs, fieldValue(interaction.SharedStateRefs)...)
@@ -136,18 +134,16 @@ func (state *compilerState) compileActionInteractions(name string, output *parti
 func (state *compilerState) compileActionTiming(name string, output *participantAction) {
 	source := fieldValue(state.input.model.ActionContracts)[name]
 	for _, temporal := range fieldValue(source.TemporalContracts) {
-		declaration := participantTemporalDeclaration{ID: fieldValue(temporal.TemporalId), Domain: string(fieldValue(temporal.TimeDomain)), Authority: fieldValue(temporal.ClockAuthority), EventPoints: []string{}, BackendDisclosureRefs: fieldValue(temporal.BackendDisclosureRefs), Reset: participantOptionalString(fieldValue(temporal.ResetBoundary)), Replay: participantOptionalString(fieldValue(temporal.ReplayBoundary))}
-		for _, point := range fieldValue(temporal.EventPoints) {
-			declaration.EventPoints = append(declaration.EventPoints, string(point))
-		}
+		declaration := participantTemporalDeclaration{ID: fieldValue(temporal.TemporalId), Domain: fieldValue(temporal.TimeDomain), Authority: fieldValue(temporal.ClockAuthority), EventPoints: []string{}, BackendDisclosureRefs: fieldValue(temporal.BackendDisclosureRefs), Reset: participantOptionalString(fieldValue(temporal.ResetBoundary)), Replay: participantOptionalString(fieldValue(temporal.ReplayBoundary))}
+		declaration.EventPoints = append(declaration.EventPoints, fieldValue(temporal.EventPoints)...)
 		output.temporal = append(output.temporal, declaration)
 		if id := fieldValue(temporal.TemporalId); id != "" {
 			output.TemporalContractIDs = append(output.TemporalContractIDs, id)
 		}
-		if kind := string(fieldValue(temporal.TemporalKind)); kind != "" {
+		if kind := fieldValue(temporal.TemporalKind); kind != "" {
 			output.TemporalKinds = append(output.TemporalKinds, kind)
 		}
-		if domain := string(fieldValue(temporal.TimeDomain)); domain != "" {
+		if domain := fieldValue(temporal.TimeDomain); domain != "" {
 			output.TimeDomains = append(output.TimeDomains, domain)
 		}
 		if authority := fieldValue(temporal.ClockAuthority); authority != "" {
@@ -155,7 +151,7 @@ func (state *compilerState) compileActionTiming(name string, output *participant
 		}
 	}
 	for _, disclosure := range fieldValue(source.BackendTimingDisclosures) {
-		output.BackendTimingDisclosures = append(output.BackendTimingDisclosures, participantTimingDisclosure{fieldValue(disclosure.DisclosureId), string(fieldValue(disclosure.DisclosureKind)), string(fieldValue(disclosure.SupportMode)), fieldValue(disclosure.Description), nonNilStrings(fieldValue(disclosure.AffectedTemporalIds)), nonNilStrings(fieldValue(disclosure.Limitations))})
+		output.BackendTimingDisclosures = append(output.BackendTimingDisclosures, participantTimingDisclosure{fieldValue(disclosure.DisclosureId), fieldValue(disclosure.DisclosureKind), fieldValue(disclosure.SupportMode), fieldValue(disclosure.Description), nonNilStrings(fieldValue(disclosure.AffectedTemporalIds)), nonNilStrings(fieldValue(disclosure.Limitations))})
 	}
 }
 func (output *participantAction) uniqueTerms() {

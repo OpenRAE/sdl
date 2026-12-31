@@ -1130,6 +1130,7 @@
       "description": "One immutable fixed, adaptive, or scaffolded policy declaration.",
       "properties": {
         "actions": {
+          "additionalProperties": false,
           "maxProperties": 64,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -1190,6 +1191,7 @@
           "type": "array"
         },
         "observation_sources": {
+          "additionalProperties": false,
           "maxProperties": 64,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -1228,6 +1230,7 @@
           "type": "string"
         },
         "threshold_rules": {
+          "additionalProperties": false,
           "maxProperties": 128,
           "patternProperties": {
             "^[a-z0-9]": {
@@ -7087,6 +7090,7 @@
       "description": "Run-scoped declaration/realization comparison and apparatus evidence.",
       "properties": {
         "apparatus_bindings": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
@@ -7916,6 +7920,7 @@
       "description": "Canonical backend-neutral declaration compiled from authored SDL.",
       "properties": {
         "clocks": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
@@ -7933,6 +7938,7 @@
           "type": "object"
         },
         "domains": {
+          "additionalProperties": false,
           "minProperties": 1,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
@@ -7950,6 +7956,7 @@
           "type": "object"
         },
         "mappings": {
+          "additionalProperties": false,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
               "$ref": "#/$defs/TimeDomainMappingDeclarationModel"
@@ -7966,6 +7973,7 @@
           "type": "object"
         },
         "progression_policies": {
+          "additionalProperties": false,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
               "$ref": "#/$defs/TimeProgressionPolicyDeclarationModel"
@@ -7988,6 +7996,7 @@
           "type": "string"
         },
         "temporal_constraints": {
+          "additionalProperties": false,
           "patternProperties": {
             "^(?:[a-z0-9][a-z0-9_-]{0,63}|__private)(?:\\.(?:[a-z0-9][a-z0-9_-]{0,63}|__private))+$": {
               "$ref": "#/$defs/TemporalConstraintDeclarationModel"

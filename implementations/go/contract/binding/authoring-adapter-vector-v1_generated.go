@@ -8,31 +8,27 @@ import "encoding/json"
 type AuthoringAdapterVectorV1 struct {
 	CaseId          Field[string]                  "json:\"case_id,omitzero\""
 	Contrast        Field[json.RawMessage]         "json:\"contrast,omitzero\""
-	Expected        Field[dc7ce4a7fa0e5b949f43072] "json:\"expected,omitzero\""
+	Expected        Field[df9fd21477b1162c166ddd9] "json:\"expected,omitzero\""
 	InputDigest     Field[string]                  "json:\"input_digest,omitzero\""
 	InputSource     Field[string]                  "json:\"input_source,omitzero\""
-	Operation       Field[dc7ce4a7fa0ca72ef4b00cd] "json:\"operation,omitzero\""
+	Operation       Field[dfb1ea98a8f0b9a3b758afb] "json:\"operation,omitzero\""
 	OperationDigest Field[string]                  "json:\"operation_digest,omitzero\""
 	ProfileDigest   Field[string]                  "json:\"profile_digest,omitzero\""
 	SchemaVersion   Field[string]                  "json:\"schema_version,omitzero\""
 }
 
-type dc7ce4a7fa00af0350b5bbf struct {
-	NewLocalName  Field[json.RawMessage] "json:\"new_local_name,omitzero\""
-	Profile       Field[string]          "json:\"profile,omitzero\""
-	TargetAddress Field[json.RawMessage] "json:\"target_address,omitzero\""
-}
-
-type dc7ce4a7fa0ca72ef4b00cd dc7ce4a7fa00af0350b5bbf
-
-type dc7ce4a7fa0e5b949f43072 dc7ce4a7fa0f1800636d73b
-
-type dc7ce4a7fa0f1800636d73b struct {
+type df9fd21477b1162c166ddd9 struct {
 	ArtifactCoordinate      Field[json.RawMessage] "json:\"artifact_coordinate,omitzero\""
 	CanonicalArtifactDigest Field[json.RawMessage] "json:\"canonical_artifact_digest,omitzero\""
 	DiagnosticsDigest       Field[string]          "json:\"diagnostics_digest,omitzero\""
 	Outcome                 Field[string]          "json:\"outcome,omitzero\""
 	TransformationDigest    Field[json.RawMessage] "json:\"transformation_digest,omitzero\""
+}
+
+type dfb1ea98a8f0b9a3b758afb struct {
+	NewLocalName  Field[json.RawMessage] "json:\"new_local_name,omitzero\""
+	Profile       Field[string]          "json:\"profile,omitzero\""
+	TargetAddress Field[json.RawMessage] "json:\"target_address,omitzero\""
 }
 
 var _ json.RawMessage

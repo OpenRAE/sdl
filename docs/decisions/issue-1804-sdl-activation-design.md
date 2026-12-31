@@ -518,7 +518,7 @@ These records bind the reviewed interface of each changed package.
 
 <!-- go-api implementations/go/internal/base/value 6bd0b44effb8e454d34053b85412eb0a8eed58085754da3a8937f815670d43c9 -->
 
-<!-- go-api implementations/go/contract/admission 6ead77fd27dce5321cf47c63f756de5074eddad6e1cbb8eabd8244fa08e7bd38 -->
+<!-- go-api implementations/go/contract/admission 3ea31830f1c4d7d1717b89529fb29963f2e898f1e7345eb16ca696a19cf2316a -->
 
 <!-- go-api implementations/go/internal/sdl/authoring 4a5e14335641c2f1da34d274f2a5a04eac85cedb0789d2ef1c7588dc6f0071cd -->
 
@@ -532,4 +532,4 @@ These records bind the reviewed interface of each changed package.
 
 <!-- go-api implementations/tooling/go/governance 688e102bcb331ef4d825c2406fad11080020aee72d209314399343e7d3801448 -->
 
-<!-- go-api implementations/go/contract/profile e8e0bbcac1b3ede891bcc44ee5d137480d93288150edaf361bed298404217444 -->
+<!-- go-api implementations/go/contract/profile d7342846ed6ec3b95c483ab0005f9588de4131263cacff0f8cfbfb9a8d9d5739 -->

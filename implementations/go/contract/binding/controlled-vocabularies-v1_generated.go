@@ -7,12 +7,10 @@ import "encoding/json"
 // ControlledVocabulariesV1 is the transport representation of controlled-vocabularies-v1.
 type ControlledVocabulariesV1 struct {
 	SchemaVersion Field[string]                             "json:\"schema_version,omitzero\""
-	Vocabularies  Field[map[string]d9fab142aea31431b83f30f] "json:\"vocabularies,omitzero\""
+	Vocabularies  Field[map[string]d547cb9bc6080bdc0f15633] "json:\"vocabularies,omitzero\""
 }
 
-type d9fab142aea31431b83f30f d9fab142aea87869f2b50ea
-
-type d9fab142aea87869f2b50ea struct {
+type d547cb9bc6080bdc0f15633 struct {
 	Description      Field[string]                     "json:\"description,omitzero\""
 	ExtensionPattern Field[json.RawMessage]            "json:\"extension_pattern,omitzero\""
 	ExtensionPolicy  Field[string]                     "json:\"extension_policy,omitzero\""

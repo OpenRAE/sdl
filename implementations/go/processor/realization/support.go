@@ -29,9 +29,9 @@ func declaredSupport(manifest binding.BackendManifestV2, domain string) ([]suppo
 		if sourceValue(entry.Domain) != domain {
 			continue
 		}
-		declaration := supportDeclaration{mode: string(sourceValue(entry.SupportMode)), exact: sourceValue(entry.SupportedExactRequirementKinds), constraints: sourceValue(entry.SupportedConstraintKinds), observations: map[string]observationCapability{}, processLimits: []processCapability{}}
+		declaration := supportDeclaration{mode: sourceValue(entry.SupportMode), exact: sourceValue(entry.SupportedExactRequirementKinds), constraints: sourceValue(entry.SupportedConstraintKinds), observations: map[string]observationCapability{}, processLimits: []processCapability{}}
 		for kind, capability := range sourceValue(entry.ObservationCapabilities) {
-			declaration.observations[kind] = observationCapability{string(sourceValue(capability.VerificationScope)), string(sourceValue(capability.ObservationStrength))}
+			declaration.observations[kind] = observationCapability{sourceValue(capability.VerificationScope), sourceValue(capability.ObservationStrength)}
 		}
 		for _, capability := range sourceValue(entry.ProcessResourceLimits) {
 			decoded, err := decodeProcessCapability(capability)

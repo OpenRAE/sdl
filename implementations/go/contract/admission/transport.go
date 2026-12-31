@@ -180,6 +180,28 @@ func (p *transportProjection) raw(item transportValue) (any, error) {
 	return p.project(transportValue{reflect.ValueOf(array[0]), false})
 }
 
+// visitTransportFields visits each JSON member of a generated record, including
+// the members of the generated records that it embeds.
+func visitTransportFields(record reflect.Value, visit func(name string, field reflect.Value, present bool)) error {
+	if record.Kind() != reflect.Struct || record.Type().PkgPath() != reflect.TypeFor[binding.RuntimeSnapshotV1]().PkgPath() {
+		return value.ErrInput
+	}
+	for index := range record.NumField() {
+		if record.Type().Field(index).Anonymous {
+			if err := visitTransportFields(record.Field(index), visit); err != nil {
+				return err
+			}
+			continue
+		}
+		name, field, present, err := transportField(record, index)
+		if err != nil {
+			return err
+		}
+		visit(name, field, present)
+	}
+	return nil
+}
+
 func transportField(record reflect.Value, index int) (string, reflect.Value, bool, error) {
 	definition := record.Type().Field(index)
 	name, _, _ := strings.Cut(definition.Tag.Get("json"), ",")
@@ -198,19 +220,14 @@ func transportField(record reflect.Value, index int) (string, reflect.Value, boo
 }
 
 func (p *transportProjection) record(item transportValue) (any, error) {
-	record := item.value
-	if record.Type().PkgPath() != reflect.TypeFor[binding.RuntimeSnapshotV1]().PkgPath() {
-		return nil, value.ErrInput
-	}
 	result := map[string]any{}
-	for i := range record.NumField() {
-		name, field, present, err := transportField(record, i)
-		if err != nil {
-			return nil, err
-		}
+	err := visitTransportFields(item.value, func(name string, field reflect.Value, present bool) {
 		if present {
 			result[name] = transportValue{field, item.charge}
 		}
+	})
+	if err != nil {
+		return nil, err
 	}
 	if item.charge {
 		if err := p.objectSize(result); err != nil {
