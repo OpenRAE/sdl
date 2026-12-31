@@ -359,7 +359,7 @@ func safeStateSourceWithinLimits(inputs map[string]safeStateProofInput, bindings
 		for ref := range binding.Proofs {
 			proofs[ref] = definitions[ref]
 		}
-		targets[i] = map[string]any{"target_ref": binding.TargetRef, "scope": binding.Scope, namespaceField: stringValues(binding.Namespace), "governing_scope": binding.GoverningScope, stateField: binding.State, "proofs": proofs}
+		targets[i] = map[string]any{"target_ref": binding.TargetRef, "scope": binding.Scope, namespaceField: value.StringValues(binding.Namespace), "governing_scope": binding.GoverningScope, stateField: binding.State, "proofs": proofs}
 	}
 	return value.Validate(map[string]any{"definitions": definitions, "targets": targets}, value.Plan()) == nil
 }
@@ -371,7 +371,7 @@ func safeStateWithinLimits(bindings []ResolvedSafeState) bool {
 		for ref, proof := range binding.Proofs {
 			proofs[ref] = proof
 		}
-		targets[i] = map[string]any{"target_ref": binding.TargetRef, "scope": binding.Scope, "governing_scope": binding.GoverningScope, "namespace": stringValues(binding.Namespace), stateField: binding.State, "proofs": proofs}
+		targets[i] = map[string]any{"target_ref": binding.TargetRef, "scope": binding.Scope, "governing_scope": binding.GoverningScope, "namespace": value.StringValues(binding.Namespace), stateField: binding.State, "proofs": proofs}
 	}
 	return value.Validate(targets, value.Plan()) == nil
 }
@@ -501,14 +501,6 @@ func defaultText(document map[string]any, field, initial string) string {
 		return text(raw)
 	}
 	return initial
-}
-
-func stringValues(items []string) []any {
-	result := make([]any, len(items))
-	for i, item := range items {
-		result[i] = item
-	}
-	return result
 }
 
 // semanticAddressContains reports whether the parent pointer is a token prefix of the child pointer.

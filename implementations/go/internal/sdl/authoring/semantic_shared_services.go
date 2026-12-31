@@ -1,6 +1,9 @@
 package authoring
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 type semanticSharedServiceContext struct {
 	name, tenant, node, serviceTenant string
@@ -78,8 +81,8 @@ func (t *semanticTenancy) sharedState(ref string, context semanticSharedServiceC
 		t.stateOwners[name] = identity
 	}
 	consumers := map[string]bool{}
-	for _, consumer := range fieldValue(fieldValue(t.model.transport.PersistentVolumes)[name].Consumers) {
-		consumers[fieldValue(consumer.Node)] = true
+	for _, consumer := range contractvalue.FieldValue(contractvalue.FieldValue(t.model.transport.PersistentVolumes)[name].Consumers) {
+		consumers[contractvalue.FieldValue(consumer.Node)] = true
 	}
 	switch context.detail.Owner {
 	case "consumer_tenant":

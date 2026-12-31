@@ -3,6 +3,7 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
@@ -58,7 +59,7 @@ func (m *semanticModel) checkEpisodePolicies(c *semanticCollector) {
 		return
 	}
 	check := semanticEpisodeCheck{model: m, collector: c}
-	if !decodeTransport(fieldValue(m.transport.TemporalConstraints), &check.constraints) {
+	if !decodeTransport(contractvalue.FieldValue(m.transport.TemporalConstraints), &check.constraints) {
 		c.report(semanticOwner{}, "Episode policy references could not be resolved")
 		return
 	}
@@ -90,10 +91,10 @@ func decodeTransport(value, target any) bool {
 }
 
 func (m *semanticModel) episodeOwners() []semanticEpisodeOwner {
-	specifications := fieldValue(m.transport.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(m.transport.BehaviorSpecifications)
 	owners := []semanticEpisodeOwner{}
 	for _, row := range m.behaviors {
-		raw := fieldValue(specifications[row.name].EpisodePolicy)
+		raw := contractvalue.FieldValue(specifications[row.name].EpisodePolicy)
 		if len(raw) == 0 || string(raw) == "null" {
 			continue
 		}
@@ -173,16 +174,16 @@ func (e semanticEpisodeCheck) policy(owner semanticEpisodeOwner) {
 // resolvedAssertions compares complete conjunctions without changing authored refs.
 // Quoted tuples preserve component boundaries, including escaped input characters.
 func (e semanticEpisodeCheck) resolvedAssertions(refs []string) (string, bool) {
-	assertions := fieldValue(e.model.transport.Assertions)
+	assertions := contractvalue.FieldValue(e.model.transport.Assertions)
 	identities := make([]string, 0, len(refs))
 	for _, ref := range refs {
 		assertion, present := assertions[ref]
-		proposition := fieldValue(assertion.Proposition)
-		role := fieldValue(assertion.Role)
+		proposition := contractvalue.FieldValue(assertion.Proposition)
+		role := contractvalue.FieldValue(assertion.Role)
 		if variable(ref) || !present || variable(proposition) || !e.model.definitions[propositionsField][proposition] || !slices.Contains([]string{roleInvariant, rolePostcondition}, role) {
 			return "", false
 		}
-		polarity := fieldValue(assertion.Polarity)
+		polarity := contractvalue.FieldValue(assertion.Polarity)
 		if polarity == "" {
 			polarity = "positive"
 		}
@@ -227,7 +228,7 @@ func (e semanticEpisodeCheck) closure(label string, refs []string) {
 }
 
 func (e semanticEpisodeCheck) assertionRoles(label string, refs, roles []string, roleLabel string) {
-	assertions := fieldValue(e.model.transport.Assertions)
+	assertions := contractvalue.FieldValue(e.model.transport.Assertions)
 	for _, ref := range refs {
 		if variable(ref) {
 			continue
@@ -235,7 +236,7 @@ func (e semanticEpisodeCheck) assertionRoles(label string, refs, roles []string,
 		assertion, present := assertions[ref]
 		if !present {
 			e.report(fmt.Sprintf("%s assertion '%s' not in assertions section", label, ref))
-		} else if !slices.Contains(roles, fieldValue(assertion.Role)) {
+		} else if !slices.Contains(roles, contractvalue.FieldValue(assertion.Role)) {
 			e.report(fmt.Sprintf("%s assertion '%s' must be %s", label, ref, roleLabel))
 		}
 	}

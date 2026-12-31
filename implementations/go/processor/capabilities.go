@@ -3,6 +3,7 @@ package processor
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
 )
 
@@ -48,15 +49,15 @@ func (state *compilerState) compileCapabilityConstraints() {
 		return
 	}
 	result := []CapabilityConstraint{}
-	for _, source := range fieldValue(provenance.CapabilityConstraints) {
-		parts := strings.Split(fieldValue(source.FieldPointer), "/")
+	for _, source := range contractvalue.FieldValue(provenance.CapabilityConstraints) {
+		parts := strings.Split(contractvalue.FieldValue(source.FieldPointer), "/")
 		// Nested process-limit domains belong to realization's semantic identities.
 		if len(parts) != 4 {
 			continue
 		}
 		node := strings.ReplaceAll(strings.ReplaceAll(parts[2], "~1", "/"), "~0", "~")
-		constraint := CapabilityConstraint{Address: state.nodeAddress(node), Concern: parts[1] + "." + parts[3], Parameter: fieldValue(source.Parameter), AllowedValues: []Scalar{}}
-		for _, raw := range fieldValue(source.AllowedValues) {
+		constraint := CapabilityConstraint{Address: state.nodeAddress(node), Concern: parts[1] + "." + parts[3], Parameter: contractvalue.FieldValue(source.Parameter), AllowedValues: []Scalar{}}
+		for _, raw := range contractvalue.FieldValue(source.AllowedValues) {
 			value, err := compiledScalar(raw)
 			if err != nil {
 				state.err = err

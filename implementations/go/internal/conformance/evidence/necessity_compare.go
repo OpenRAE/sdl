@@ -5,6 +5,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/conformance"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 // CompareNecessity evaluates one admitted finite binary but-for necessity
@@ -17,7 +18,7 @@ func CompareNecessity(checker *conformance.Checker, c NecessityCase, e Necessity
 	}
 	result.CaseDigest, _ = c.Digest()
 	if code, message := necessityAdmission(checker, c, e, result.CaseDigest, capabilities); code != "" {
-		result.Outcome, result.Diagnostics = NecessityUnsupported, []diagnostic.Diagnostic{newDiagnostic(code, address, message)}
+		result.Outcome, result.Diagnostics = NecessityUnsupported, []diagnostic.Diagnostic{confcheck.NewDiagnostic(code, address, message)}
 		return result
 	}
 	result.Outcome, result.Diagnostics = necessityDisposition(address, e)
@@ -58,7 +59,7 @@ func necessityAdmission(checker *conformance.Checker, c NecessityCase, e Necessi
 // counterfactual truth.
 func necessityDisposition(address string, e NecessityEvidence) (NecessityOutcome, []diagnostic.Diagnostic) {
 	one := func(outcome NecessityOutcome, code, message string) (NecessityOutcome, []diagnostic.Diagnostic) {
-		return outcome, []diagnostic.Diagnostic{newDiagnostic(code, address, message)}
+		return outcome, []diagnostic.Diagnostic{confcheck.NewDiagnostic(code, address, message)}
 	}
 	truths := []string{e.baselineTruth.Outcome, e.counterfactualTruth.Outcome}
 	dispositions := []Disposition{e.intervention, e.matching, e.cleanup}
@@ -86,16 +87,16 @@ func necessityDisposition(address string, e NecessityEvidence) (NecessityOutcome
 func necessityGates(address string, e NecessityEvidence) []diagnostic.Diagnostic {
 	gates := []diagnostic.Diagnostic{}
 	if e.intervention != Verified || len(e.interventionRefs) == 0 {
-		gates = append(gates, newDiagnostic("conformance.necessity-intervention-unverified", address, "The declared intervention was not independently verified."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.necessity-intervention-unverified", address, "The declared intervention was not independently verified."))
 	}
 	if e.matching != Verified || len(e.unmatched) > 0 {
-		gates = append(gates, newDiagnostic("conformance.necessity-worlds-incomparable", address, "The worlds do not satisfy the declared matching policy."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.necessity-worlds-incomparable", address, "The worlds do not satisfy the declared matching policy."))
 	}
 	if e.cleanup != Verified || len(e.cleanupRefs) == 0 {
-		gates = append(gates, newDiagnostic("conformance.necessity-cleanup-unverified", address, "Reset and cleanup were not independently verified."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.necessity-cleanup-unverified", address, "Reset and cleanup were not independently verified."))
 	}
 	if len(e.residual) > 0 {
-		gates = append(gates, newDiagnostic("conformance.necessity-residual-state", address, "The comparison left residual owned state."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.necessity-residual-state", address, "The comparison left residual owned state."))
 	}
 	return gates
 }

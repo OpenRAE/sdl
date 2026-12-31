@@ -7,7 +7,6 @@ import (
 	"unicode"
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
-	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 )
 
 // Disposition is the outcome of one verification fact.
@@ -101,10 +100,6 @@ func requireEntries(values []string) error {
 		return invalid()
 	}
 	return requireUnique(values)
-}
-
-func newDiagnostic(code, address, message string) diagnostic.Diagnostic {
-	return diagnostic.Diagnostic{Code: code, Domain: "conformance", Address: address, Message: message, Severity: "error"}
 }
 
 // uniqueRefs keeps the first occurrence of each reference, in order.

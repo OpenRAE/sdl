@@ -2,6 +2,7 @@ package processor
 
 import (
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
@@ -69,9 +70,9 @@ type episodePolicy struct {
 // policy as participant metadata. It creates no episode identity, state,
 // history or terminal fact.
 func (state *compilerState) compileEpisodePolicies() {
-	specifications := fieldValue(state.input.model.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(state.input.model.BehaviorSpecifications)
 	for _, name := range orderedNames(specifications, state.names(termBehaviorSpecifications)) {
-		raw := fieldValue(specifications[name].EpisodePolicy)
+		raw := contractvalue.FieldValue(specifications[name].EpisodePolicy)
 		if len(raw) == 0 || string(raw) == termNull {
 			continue
 		}
@@ -81,7 +82,7 @@ func (state *compilerState) compileEpisodePolicies() {
 			return
 		}
 		owner := state.address(termParticipant, termBehaviorSpecification, name)
-		participants, _ := state.selectParticipants(participantSelector{fieldValue(specifications[name].ParticipantRefs), fieldValue(specifications[name].ParticipantRoleRefs)}, owner, false)
+		participants, _ := state.selectParticipants(participantSelector{contractvalue.FieldValue(specifications[name].ParticipantRefs), contractvalue.FieldValue(specifications[name].ParticipantRoleRefs)}, owner, false)
 		state.compileEpisodePolicy(name, raw, source, owner, participants)
 		if state.err != nil {
 			return

@@ -11,6 +11,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -61,12 +62,12 @@ func ValidateProcessor(compilation processor.Compilation) ([]diagnostic.Diagnost
 func ValidateModularReport(report ModularControlEvidence, owners []ModularOwnerObservation) ([]diagnostic.Diagnostic, error) {
 	var diagnostics []diagnostic.Diagnostic
 	if !modularMeasurementsHold(report) {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.modular-measurement-invalid", report.Obligation, "Modular measurements have invalid counts or artifact identities."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.modular-measurement-invalid", report.Obligation, "Modular measurements have invalid counts or artifact identities."))
 	}
 	if !slices.EqualFunc(report.OwnerObservations, owners, func(a, b ModularOwnerObservation) bool {
 		return a.EffectID == b.EffectID && a.ReceiptRef == b.ReceiptRef && a.Disposition == b.Disposition && slices.Equal(a.EvidenceRefs, b.EvidenceRefs)
 	}) {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.modular-owner-mismatch", report.Obligation, "Owner observations do not match the measured report."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.modular-owner-mismatch", report.Obligation, "Owner observations do not match the measured report."))
 	}
 	return diagnostics, nil
 }

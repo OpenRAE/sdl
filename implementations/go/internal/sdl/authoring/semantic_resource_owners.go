@@ -2,6 +2,7 @@ package authoring
 
 import (
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
 	"strings"
 )
@@ -49,9 +50,9 @@ func (m *semanticModel) resourceScope(row semanticBehavior) semanticResourceScop
 		scope.participants[strings.TrimPrefix(ref, "agents.")] = true
 	}
 	for _, ref := range row.autonomous.Actions {
-		action := fieldValue(m.transport.ActionContracts)[strings.TrimPrefix(ref, "action_contracts.")]
-		for _, effect := range fieldValue(action.Effects) {
-			for _, target := range fieldValue(effect.TargetRefs) {
+		action := contractvalue.FieldValue(m.transport.ActionContracts)[strings.TrimPrefix(ref, "action_contracts.")]
+		for _, effect := range contractvalue.FieldValue(action.Effects) {
+			for _, target := range contractvalue.FieldValue(effect.TargetRefs) {
 				scope.targets[target] = true
 			}
 		}
@@ -72,10 +73,10 @@ func (s *semanticResourceScope) tenantTargets() {
 			nodes[node] = true
 		}
 	}
-	for _, cell := range fieldValue(s.model.transport.DeploymentCells) {
-		for _, ref := range fieldValue(cell.NodeRefs) {
+	for _, cell := range contractvalue.FieldValue(s.model.transport.DeploymentCells) {
+		for _, ref := range contractvalue.FieldValue(cell.NodeRefs) {
 			if nodes[strings.TrimPrefix(ref, nodesPrefix)] {
-				s.targetTenants[strings.TrimPrefix(fieldValue(cell.TenantRef), deploymentTenantPrefix)] = true
+				s.targetTenants[strings.TrimPrefix(contractvalue.FieldValue(cell.TenantRef), deploymentTenantPrefix)] = true
 			}
 		}
 	}

@@ -2,6 +2,7 @@ package processor
 
 import (
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
 )
 
@@ -16,17 +17,17 @@ func (state *compilerState) compileControlContexts() {
 		state.contextByParticipant[key] = append(state.contextByParticipant[key], selections...)
 		state.contextByOwner[owner] = append(state.contextByOwner[owner], selections...)
 	}
-	agents := fieldValue(state.input.model.Agents)
+	agents := contractvalue.FieldValue(state.input.model.Agents)
 	for _, name := range orderedNames(agents, state.names("agents")) {
-		add("agents."+name, name, "/agents/"+escapePointer(name)+"/control_context", fieldValue(agents[name].ControlContext))
+		add("agents."+name, name, "/agents/"+escapePointer(name)+"/control_context", contractvalue.FieldValue(agents[name].ControlContext))
 	}
-	specifications := fieldValue(state.input.model.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(state.input.model.BehaviorSpecifications)
 	for _, name := range orderedNames(specifications, state.names(termBehaviorSpecifications)) {
 		specification := specifications[name]
 		owner := "behavior_specifications." + name
-		participants, _ := state.selectParticipants(participantSelector{fieldValue(specification.ParticipantRefs), fieldValue(specification.ParticipantRoleRefs)}, owner, false)
+		participants, _ := state.selectParticipants(participantSelector{contractvalue.FieldValue(specification.ParticipantRefs), contractvalue.FieldValue(specification.ParticipantRoleRefs)}, owner, false)
 		for _, participant := range participants {
-			add(owner, strings.TrimPrefix(participant, "participant.behavior."), "/behavior_specifications/"+escapePointer(name)+"/control_context", fieldValue(specification.ControlContext))
+			add(owner, strings.TrimPrefix(participant, "participant.behavior."), "/behavior_specifications/"+escapePointer(name)+"/control_context", contractvalue.FieldValue(specification.ControlContext))
 		}
 	}
 }

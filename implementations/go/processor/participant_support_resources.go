@@ -9,6 +9,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type resourceSupportPool struct {
@@ -94,7 +95,7 @@ func resourceCapabilityGaps(manifest binding.BackendManifestV2, caps resourceBud
 	if caps.Strength != "bounded" && caps.Strength != termExact {
 		gaps = append(gaps, "participant resource budgets require bounded or exact support; backend declares "+caps.Strength)
 	}
-	if missing := missingStrings([]string{"participant-resource-budget-policy-v1", "participant-resource-pool-capacity-v1", "participant-resource-budget-state-v1", "participant-resource-budget-event-v1"}, fieldValue(manifest.SupportedContractVersions)); len(missing) > 0 {
+	if missing := missingStrings([]string{"participant-resource-budget-policy-v1", "participant-resource-pool-capacity-v1", "participant-resource-budget-state-v1", "participant-resource-budget-event-v1"}, contractvalue.FieldValue(manifest.SupportedContractVersions)); len(missing) > 0 {
 		gaps = append(gaps, "participant resource budgets missing manifest contracts: "+strings.Join(missing, ", "))
 	}
 	if missing := missingStrings([]string{"participant-resource-budget-state-v1", "participant-resource-budget-event-v1"}, caps.Contracts); len(missing) > 0 {

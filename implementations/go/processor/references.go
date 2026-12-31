@@ -2,6 +2,7 @@ package processor
 
 import (
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
 
@@ -67,25 +68,25 @@ func (state *compilerState) buildRuntimeReferences() {
 		}
 	}
 	state.contentRuntimeReferences(result)
-	specifications := fieldValue(model.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(model.BehaviorSpecifications)
 	for _, name := range orderedNames(specifications, state.names(termBehaviorSpecifications)) {
 		specification := specifications[name]
-		for id := range fieldValue(specification.ToolAffordances) {
+		for id := range contractvalue.FieldValue(specification.ToolAffordances) {
 			result["behavior_specifications."+name+".tool_affordances."+id] = state.address(termParticipant, termBehaviorSpecification, name, "tool-affordance", id)
 		}
-		for id := range fieldValue(specification.ParticipantInjectDeliveries) {
+		for id := range contractvalue.FieldValue(specification.ParticipantInjectDeliveries) {
 			result["behavior_specifications."+name+".participant_inject_deliveries."+id] = state.address(termParticipant, termBehaviorSpecification, name, "inject-delivery", id)
 		}
 	}
 	state.runtimeReferences = result
 }
 func (state *compilerState) nodeRuntimeReferences(result map[string]string) {
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	for _, name := range orderedNames(nodes, state.names(termNodes)) {
 		result["nodes."+name] = state.nodeAddress(name)
 		result["infrastructure."+name] = state.nodeAddress(name)
-		for _, service := range fieldValue(nodes[name].Services) {
-			serviceName := rawString(fieldValue(service.Name))
+		for _, service := range contractvalue.FieldValue(nodes[name].Services) {
+			serviceName := rawString(contractvalue.FieldValue(service.Name))
 			if serviceName != "" {
 				result["nodes."+name+".services."+serviceName] = state.address(termProvision, termNode, name, "service", serviceName)
 			}
@@ -93,10 +94,10 @@ func (state *compilerState) nodeRuntimeReferences(result map[string]string) {
 	}
 }
 func (state *compilerState) contentRuntimeReferences(result map[string]string) {
-	content := fieldValue(state.input.model.Content)
+	content := contractvalue.FieldValue(state.input.model.Content)
 	for _, name := range orderedNames(content, state.names(termContent)) {
-		for _, item := range fieldValue(content[name].Items) {
-			itemName := fieldValue(item.Name)
+		for _, item := range contractvalue.FieldValue(content[name].Items) {
+			itemName := contractvalue.FieldValue(item.Name)
 			if itemName != "" {
 				result["content."+name+".items."+itemName] = state.address(termProvision, termContent, name, "items", itemName)
 			}

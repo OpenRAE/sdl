@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/runtimestate"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
@@ -18,7 +19,7 @@ func (c *Checker) semanticDiagnostics(contract string, data []byte) []diagnostic
 	}
 	if check, ok := states[contract]; ok {
 		if check(data) != nil {
-			return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticInvalid, contract, "The result state is not valid.")}
+			return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticInvalid, contract, "The result state is not valid.")}
 		}
 		return nil
 	}
@@ -41,12 +42,12 @@ func (c *Checker) semanticDiagnostics(contract string, data []byte) []diagnostic
 func eventDiagnostics(contract string, data []byte, check func([]byte) error) []diagnostic.Diagnostic {
 	events, err := arrayItems(data)
 	if err != nil {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticInvalid, contract, "The history payload must be a list.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticInvalid, contract, "The history payload must be a list.")}
 	}
 	diagnostics := []diagnostic.Diagnostic{}
 	for index, event := range events {
 		if check(event) != nil {
-			diagnostics = append(diagnostics, newDiagnostic(CodeSemanticInvalid, contract+"["+strconv.Itoa(index)+"]", "The history event is not valid."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSemanticInvalid, contract+"["+strconv.Itoa(index)+"]", "The history event is not valid."))
 		}
 	}
 	return diagnostics
@@ -57,7 +58,7 @@ func eventDiagnostics(contract string, data []byte, check func([]byte) error) []
 func (c *Checker) snapshotDiagnostics(data []byte) []diagnostic.Diagnostic {
 	snapshot, err := runtimestate.ParseSnapshot(data)
 	if err != nil {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticInvalid, contractRuntimeSnapshot, "The runtime snapshot could not be read.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticInvalid, contractRuntimeSnapshot, "The runtime snapshot could not be read.")}
 	}
 	if findings := snapshot.AutonomousStateFindings(); len(findings) > 0 {
 		return semanticFindings(findings)
@@ -77,7 +78,7 @@ func (c *Checker) snapshotDiagnostics(data []byte) []diagnostic.Diagnostic {
 func semanticFindings(findings []runtimestate.Finding) []diagnostic.Diagnostic {
 	diagnostics := make([]diagnostic.Diagnostic, 0, len(findings))
 	for _, finding := range findings {
-		diagnostics = append(diagnostics, newDiagnostic(CodeSemanticInvalid, finding.Address, finding.Message))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSemanticInvalid, finding.Address, finding.Message))
 	}
 	return diagnostics
 }
@@ -87,11 +88,11 @@ func semanticFindings(findings []runtimestate.Finding) []diagnostic.Diagnostic {
 func (c *Checker) behaviorDiagnostics(data []byte) []diagnostic.Diagnostic {
 	findings, err := processor.ParticipantSnapshotHistoryViolations(data)
 	if err != nil {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticInvalid, behaviorHistoryRoot, "The participant behavior histories exceed the check limits.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticInvalid, behaviorHistoryRoot, "The participant behavior histories exceed the check limits.")}
 	}
 	diagnostics := make([]diagnostic.Diagnostic, 0, len(findings))
 	for _, finding := range findings {
-		diagnostics = append(diagnostics, newDiagnostic(CodeSemanticInvalid, finding.Address, finding.Message))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSemanticInvalid, finding.Address, finding.Message))
 	}
 	return diagnostics
 }
@@ -104,14 +105,14 @@ func behaviorStreamDiagnostics(contract string, data []byte) []diagnostic.Diagno
 	diagnostics := eventDiagnostics(contract, data, processor.CheckParticipantHistoryEvent)
 	findings, err := processor.ParticipantHistoryViolations(data)
 	if err != nil {
-		return append(diagnostics, newDiagnostic(CodeSemanticInvalid, contract, "The participant behavior history exceeds the check limits."))
+		return append(diagnostics, confcheck.NewDiagnostic(CodeSemanticInvalid, contract, "The participant behavior history exceeds the check limits."))
 	}
 	for _, finding := range findings {
 		address := contract + "." + finding.Pointer
 		if suffix, ok := strings.CutPrefix(finding.Pointer, behaviorHistoryRoot); ok {
 			address = contract + suffix
 		}
-		diagnostics = append(diagnostics, newDiagnostic(CodeSemanticInvalid, address, finding.Message))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSemanticInvalid, address, finding.Message))
 	}
 	return diagnostics
 }

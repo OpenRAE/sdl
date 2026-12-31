@@ -2,18 +2,19 @@ package processor
 
 import (
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 )
 
 func (state *compilerState) participantActionTargets(actionName string) []string {
-	action := fieldValue(state.input.model.ActionContracts)[actionName]
+	action := contractvalue.FieldValue(state.input.model.ActionContracts)[actionName]
 	effects, supports := []string{}, []string{}
-	for _, effect := range fieldValue(action.Effects) {
-		effects = append(effects, fieldValue(effect.TargetRefs)...)
+	for _, effect := range contractvalue.FieldValue(action.Effects) {
+		effects = append(effects, contractvalue.FieldValue(effect.TargetRefs)...)
 	}
-	for _, condition := range fieldValue(action.Preconditions) {
-		supports = append(supports, fieldValue(condition.SupportRefs)...)
+	for _, condition := range contractvalue.FieldValue(action.Preconditions) {
+		supports = append(supports, contractvalue.FieldValue(condition.SupportRefs)...)
 	}
 	return dedupe(append(state.runtimeAddressesFor(effects, "action-target"), state.runtimeAddresses(supports)...))
 }
@@ -29,7 +30,7 @@ func (state *compilerState) participantExecutionBindings(policy participantExecu
 			continue
 		}
 		seen[address] = true
-		_, exists := fieldValue(state.input.model.ActionContracts)[name]
+		_, exists := contractvalue.FieldValue(state.input.model.ActionContracts)[name]
 		if !exists {
 			state.err = invalidCompiled()
 			return nil, nil
@@ -44,21 +45,21 @@ func (state *compilerState) participantExecutionBindings(policy participantExecu
 }
 
 func (state *compilerState) compileExecutionInteractions(name string, output *participantExecutionBinding) {
-	action := fieldValue(state.input.model.ActionContracts)[name]
-	for _, interaction := range fieldValue(action.Interactions) {
-		output.InteractionClasses = append(output.InteractionClasses, fieldValue(interaction.InteractionClass))
-		shared := fieldValue(interaction.SharedStateRefs)
+	action := contractvalue.FieldValue(state.input.model.ActionContracts)[name]
+	for _, interaction := range contractvalue.FieldValue(action.Interactions) {
+		output.InteractionClasses = append(output.InteractionClasses, contractvalue.FieldValue(interaction.InteractionClass))
+		shared := contractvalue.FieldValue(interaction.SharedStateRefs)
 		related := []string{}
-		for _, actionRef := range fieldValue(interaction.RelatedActions) {
+		for _, actionRef := range contractvalue.FieldValue(interaction.RelatedActions) {
 			related = append(related, state.address(termParticipant, termActionContract, state.sectionName(actionRef, termActionContracts)))
 		}
 		output.SharedStateRefs = append(output.SharedStateRefs, shared...)
 		output.RelatedActionContractAddresses = append(output.RelatedActionContractAddresses, related...)
-		if fieldValue(interaction.Commutative) {
+		if contractvalue.FieldValue(interaction.Commutative) {
 			output.CommutativeSharedStateRefs = append(output.CommutativeSharedStateRefs, shared...)
 			output.CommutativeRelatedActionContractAddresses = append(output.CommutativeRelatedActionContractAddresses, related...)
 		}
-		if rule := rawString(fieldValue(interaction.MergeRuleRef)); rule != "" {
+		if rule := rawString(contractvalue.FieldValue(interaction.MergeRuleRef)); rule != "" {
 			output.MergeRuleRefs = append(output.MergeRuleRefs, rule)
 			for _, ref := range shared {
 				output.SharedStateMergeRules = append(output.SharedStateMergeRules, [2]string{ref, rule})
@@ -120,9 +121,9 @@ func (state *compilerState) compileAutonomous(name string, participants []string
 	bindings, targets := state.participantExecutionBindings(source, refs)
 	owners, demands, fairness := state.participantBudget(source, participants)
 	boundaryName := state.sectionName(source.ObservationBoundaryRef, termObservationBoundaries)
-	boundary := fieldValue(state.input.model.ObservationBoundaries)[boundaryName]
+	boundary := contractvalue.FieldValue(state.input.model.ObservationBoundaries)[boundaryName]
 	authority := source.EvaluationAuthority
-	output := &participantAutonomous{Address: state.address(termParticipant, "autonomous-execution", name), Name: name, Spec: raw, OrderingDependencies: []string{}, RefreshDependencies: slices.Clone(participants), BehaviorSpecificationAddress: state.address(termParticipant, termBehaviorSpecification, name), ParticipantAddresses: participants, ParticipantImplementationRef: source.ParticipantImplementationRef, ClockAddress: state.address("time", "clock", state.sectionName(source.ClockRef, "clocks")), ProgressionPolicyAddress: state.address("time", "policy", state.sectionName(source.ProgressionPolicyRef, "time_progression_policies")), TemporalConstraintAddresses: state.timeConstraintAddresses(constraints), ActionContractAddresses: []string{}, TargetAddresses: targets, ExecutionBindings: bindings, ObservationBoundaryAddress: state.address(termParticipant, termObservationBoundary, boundaryName), ObservationBoundaryEvidenceRefs: nonNilStrings(fieldValue(boundary.EvidenceRefs)), SelectionStrategy: source.SelectionStrategy, MaxActionAttempts: source.MaxActionAttempts, MaxInFlight: source.MaxInFlight, FailurePolicy: source.FailurePolicy, EvaluationAuthorityMode: authority.Mode, ObjectiveRefs: []string{}, ProofProducerRefs: nonNilStrings(authority.ProofProducerRefs), ScoreAuthorityRefs: nonNilStrings(authority.ScoreAuthorityRefs), ReceiptAuthorityRefs: nonNilStrings(authority.ReceiptAuthorityRefs), Profile: profile, WorkWindowAddresses: state.timeConstraintAddresses(source.WorkWindowRefs), PauseWindowAddresses: state.timeConstraintAddresses(source.PauseWindowRefs), StochasticControlRef: source.StochasticControlRef, TimingMinimumTicks: "0", TimingMaximumTicks: "0", OutsideWindowDisposition: source.OutsideWindowDisposition, EmptyEligibleDisposition: source.EmptyEligibleDisposition, ActionCandidateIDs: nonNilStrings(candidateIDs), ActionCandidateWeights: []json.Number{}, ActionCandidateDependencies: [][]string{}, ActionCandidateRetryFailureClasses: [][]string{}, ActionCandidateMaxRetries: []json.Number{}, ActionCandidateCooldownTicks: []json.Number{}, MaxOccurrences: numberDefault(source.MaxOccurrences, "0"), MaxBurstSize: numberDefault(source.MaxBurstSize, "1"), ResourceOwners: owners, ResourceDemands: demands, ResourceFairness: fairness, TemporalBindings: state.participantTemporalBindings(refs), InvocationToolBindings: []participantInvocationTool{}}
+	output := &participantAutonomous{Address: state.address(termParticipant, "autonomous-execution", name), Name: name, Spec: raw, OrderingDependencies: []string{}, RefreshDependencies: slices.Clone(participants), BehaviorSpecificationAddress: state.address(termParticipant, termBehaviorSpecification, name), ParticipantAddresses: participants, ParticipantImplementationRef: source.ParticipantImplementationRef, ClockAddress: state.address("time", "clock", state.sectionName(source.ClockRef, "clocks")), ProgressionPolicyAddress: state.address("time", "policy", state.sectionName(source.ProgressionPolicyRef, "time_progression_policies")), TemporalConstraintAddresses: state.timeConstraintAddresses(constraints), ActionContractAddresses: []string{}, TargetAddresses: targets, ExecutionBindings: bindings, ObservationBoundaryAddress: state.address(termParticipant, termObservationBoundary, boundaryName), ObservationBoundaryEvidenceRefs: nonNilStrings(contractvalue.FieldValue(boundary.EvidenceRefs)), SelectionStrategy: source.SelectionStrategy, MaxActionAttempts: source.MaxActionAttempts, MaxInFlight: source.MaxInFlight, FailurePolicy: source.FailurePolicy, EvaluationAuthorityMode: authority.Mode, ObjectiveRefs: []string{}, ProofProducerRefs: nonNilStrings(authority.ProofProducerRefs), ScoreAuthorityRefs: nonNilStrings(authority.ScoreAuthorityRefs), ReceiptAuthorityRefs: nonNilStrings(authority.ReceiptAuthorityRefs), Profile: profile, WorkWindowAddresses: state.timeConstraintAddresses(source.WorkWindowRefs), PauseWindowAddresses: state.timeConstraintAddresses(source.PauseWindowRefs), StochasticControlRef: source.StochasticControlRef, TimingMinimumTicks: "0", TimingMaximumTicks: "0", OutsideWindowDisposition: source.OutsideWindowDisposition, EmptyEligibleDisposition: source.EmptyEligibleDisposition, ActionCandidateIDs: nonNilStrings(candidateIDs), ActionCandidateWeights: []json.Number{}, ActionCandidateDependencies: [][]string{}, ActionCandidateRetryFailureClasses: [][]string{}, ActionCandidateMaxRetries: []json.Number{}, ActionCandidateCooldownTicks: []json.Number{}, MaxOccurrences: numberDefault(source.MaxOccurrences, "0"), MaxBurstSize: numberDefault(source.MaxBurstSize, "1"), ResourceOwners: owners, ResourceDemands: demands, ResourceFairness: fairness, TemporalBindings: state.participantTemporalBindings(refs), InvocationToolBindings: []participantInvocationTool{}}
 	for _, ref := range refs {
 		output.ActionContractAddresses = append(output.ActionContractAddresses, state.address(termParticipant, termActionContract, state.sectionName(ref, termActionContracts)))
 	}
@@ -201,8 +202,8 @@ func (state *compilerState) participantInvocationToolAction(source participantEx
 	}
 	pairs := []participantEvidencePair{}
 	for _, boundary := range tool.ObservationBoundaryAddresses {
-		authored := fieldValue(state.input.model.ObservationBoundaries)[state.boundaries[boundary].Name]
-		pairs = append(pairs, participantEvidencePair{boundary, nonNilStrings(fieldValue(authored.EvidenceRefs))})
+		authored := contractvalue.FieldValue(state.input.model.ObservationBoundaries)[state.boundaries[boundary].Name]
+		pairs = append(pairs, participantEvidencePair{boundary, nonNilStrings(contractvalue.FieldValue(authored.EvidenceRefs))})
 	}
 	return &participantInvocationTool{ToolAffordanceAddress: address, ToolAddress: tool.ToolAddress, ActionContractAddress: action, ObservationBoundaryAddresses: tool.ObservationBoundaryAddresses, ParticipantAddresses: participants, TargetAddresses: targets, SharedTimeBound: len(state.participantTemporalBindings([]string{ref})) > 0, ObservationBoundaryEvidenceRefs: pairs, Interaction: &bindings[0]}
 }

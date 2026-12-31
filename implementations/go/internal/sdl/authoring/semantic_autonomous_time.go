@@ -2,6 +2,7 @@ package authoring
 
 import (
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"math/big"
 	"slices"
 )
@@ -16,13 +17,13 @@ func (a semanticAutonomousCheck) activity() bool {
 }
 func (a semanticAutonomousCheck) time() {
 	m, p := a.model, a.policy
-	if _, known := fieldValue(m.transport.Clocks)[p.Clock]; !known && !variable(p.Clock) {
+	if _, known := contractvalue.FieldValue(m.transport.Clocks)[p.Clock]; !known && !variable(p.Clock) {
 		a.reportf("autonomous clock_ref '%s' is not declared", p.Clock)
 	}
-	progression, known := fieldValue(m.transport.TimeProgressionPolicies)[p.Progression]
+	progression, known := contractvalue.FieldValue(m.transport.TimeProgressionPolicies)[p.Progression]
 	if !known && !variable(p.Progression) {
 		a.reportf("autonomous progression_policy_ref '%s' is not declared", p.Progression)
-	} else if known && fieldValue(progression.ClockRef) != p.Clock {
+	} else if known && contractvalue.FieldValue(progression.ClockRef) != p.Clock {
 		a.reportf("autonomous progression policy '%s' uses another clock", p.Progression)
 	}
 	cadence := a.constraints()
@@ -42,11 +43,11 @@ func (a semanticAutonomousCheck) time() {
 
 // step gives the tick step of a stepped progression. It is nil without an exact value.
 func (a semanticAutonomousCheck) step() (*big.Int, bool) {
-	progression := fieldValue(a.model.transport.TimeProgressionPolicies)[a.policy.Progression]
-	if fieldValue(progression.AdvancementMode) != "stepped" {
+	progression := contractvalue.FieldValue(a.model.transport.TimeProgressionPolicies)[a.policy.Progression]
+	if contractvalue.FieldValue(progression.AdvancementMode) != "stepped" {
 		return nil, false
 	}
-	step, _ := modelInteger(json.Number(fieldValue(progression.StepTicks)))
+	step, _ := modelInteger(json.Number(contractvalue.FieldValue(progression.StepTicks)))
 	return step, true
 }
 
@@ -76,12 +77,12 @@ func (a semanticAutonomousCheck) constraint(ref string, cadence *semanticCadence
 		a.reportf("autonomous temporal constraint '%s' is not declared", ref)
 		return
 	}
-	row := fieldValue(a.model.transport.TemporalConstraints)[name]
-	kind := fieldValue(row.ConstraintKind)
+	row := contractvalue.FieldValue(a.model.transport.TemporalConstraints)[name]
+	kind := contractvalue.FieldValue(row.ConstraintKind)
 	if a.activity() {
-		a.windowSubject(ref, kind, fieldValue(row.SubjectRefs))
+		a.windowSubject(ref, kind, contractvalue.FieldValue(row.SubjectRefs))
 	}
-	if fieldValue(row.ClockRef) != a.policy.Clock {
+	if contractvalue.FieldValue(row.ClockRef) != a.policy.Clock {
 		a.reportf("autonomous temporal constraint '%s' uses another clock", ref)
 	}
 	if kind != "cadence" {
@@ -120,17 +121,17 @@ func (a semanticAutonomousCheck) activityTiming(step *big.Int) {
 func (m *semanticModel) cadenceFacts() error {
 	m.cadenceValues = map[string]semanticCadence{}
 	m.timeCoordinates = map[string]semanticInterval{}
-	for name, row := range fieldValue(m.transport.TemporalConstraints) {
-		start, err := decodeSemanticCoordinate(fieldValue(row.Start))
+	for name, row := range contractvalue.FieldValue(m.transport.TemporalConstraints) {
+		start, err := decodeSemanticCoordinate(contractvalue.FieldValue(row.Start))
 		if err != nil {
 			return err
 		}
-		end, err := decodeSemanticCoordinate(fieldValue(row.End))
+		end, err := decodeSemanticCoordinate(contractvalue.FieldValue(row.End))
 		if err != nil {
 			return err
 		}
 		m.timeCoordinates[name] = semanticInterval{start, end}
-		if fieldValue(row.ConstraintKind) != "cadence" {
+		if contractvalue.FieldValue(row.ConstraintKind) != "cadence" {
 			continue
 		}
 		tickValue := json.Number("0")
@@ -138,7 +139,7 @@ func (m *semanticModel) cadenceFacts() error {
 			tickValue = start.Tick
 		}
 		tick, _ := modelInteger(tickValue)
-		period, _ := modelInteger(json.Number(fieldValue(row.CadenceTicks)))
+		period, _ := modelInteger(json.Number(contractvalue.FieldValue(row.CadenceTicks)))
 		m.cadenceValues[name] = semanticCadence{start: tick, period: period}
 	}
 	return nil

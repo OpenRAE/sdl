@@ -2,6 +2,7 @@ package authoring
 
 import (
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"strings"
 )
 
@@ -24,11 +25,11 @@ func (m *semanticModel) objectiveWindowReference(c *semanticCollector, name, ref
 	return false
 }
 func (m *semanticModel) checkObjectiveWindow(c *semanticCollector, name string, window semanticObjectiveWindow) {
-	stories := fieldValue(m.transport.Stories)
+	stories := contractvalue.FieldValue(m.transport.Stories)
 	reachableScripts := map[string]bool{}
 	for _, ref := range concreteUnique(window.Stories) {
 		if m.objectiveWindowReference(c, name, ref, storiesField, "story") {
-			for _, script := range fieldValue(stories[ref].Scripts) {
+			for _, script := range contractvalue.FieldValue(stories[ref].Scripts) {
 				reachableScripts[script] = true
 			}
 		}
@@ -50,10 +51,10 @@ func (m *semanticModel) checkObjectiveWindow(c *semanticCollector, name string, 
 	m.checkObjectiveWindowSteps(c, name, window)
 }
 func (m *semanticModel) scriptEvents(selectedScripts map[string]bool) map[string]bool {
-	scripts := fieldValue(m.transport.Scripts)
+	scripts := contractvalue.FieldValue(m.transport.Scripts)
 	reachableEvents := map[string]bool{}
 	for script := range selectedScripts {
-		for event := range fieldValue(scripts[script].Events) {
+		for event := range contractvalue.FieldValue(scripts[script].Events) {
 			reachableEvents[event] = true
 		}
 	}
@@ -116,7 +117,7 @@ func (m *semanticModel) checkObjectiveWindowStep(c *semanticCollector, name, ref
 	if len(allowed) > 0 && !allowed[workflow] {
 		c.report(owner, fmt.Sprintf("Objective '%s' window step '%s' is not part of the referenced workflows", name, ref))
 	}
-	if _, present := fieldValue(fieldValue(m.transport.Workflows)[workflow].Steps)[step]; !present {
+	if _, present := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Workflows)[workflow].Steps)[step]; !present {
 		c.report(owner, fmt.Sprintf("Objective '%s' window step '%s' references undefined step '%s'", name, ref, step))
 	}
 }

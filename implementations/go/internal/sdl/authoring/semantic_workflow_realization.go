@@ -1,6 +1,9 @@
 package authoring
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 func (w *semanticWorkflowCheck) realization(name string, step semanticWorkflowStep) {
 	w.actionReference(name, "procedure_ref", step.Procedure, "procedure")
@@ -28,16 +31,16 @@ func (w *semanticWorkflowCheck) actionReference(name, field, ref, granularity st
 	if ref == "" || variable(ref) {
 		return
 	}
-	value, present := fieldValue(w.model.transport.ActionContracts)[ref]
+	value, present := contractvalue.FieldValue(w.model.transport.ActionContracts)[ref]
 	if !present {
 		w.report(fmt.Sprintf("%s %s references undefined action contract '%s'", w.label(name), field, ref))
-	} else if fieldValue(value.BehavioralGranularity) != granularity {
+	} else if contractvalue.FieldValue(value.BehavioralGranularity) != granularity {
 		w.report(fmt.Sprintf("%s %s action contract '%s' must have %s behavioral granularity", w.label(name), field, ref, granularity))
 	}
 }
 func (m *semanticModel) toolAffordance(ref string) bool {
 	for _, name := range m.keys(behaviorSection) {
-		for id := range fieldValue(fieldValue(m.transport.BehaviorSpecifications)[name].ToolAffordances) {
+		for id := range contractvalue.FieldValue(contractvalue.FieldValue(m.transport.BehaviorSpecifications)[name].ToolAffordances) {
 			if ref == behaviorSection+"."+name+".tool_affordances."+id {
 				return true
 			}
@@ -46,7 +49,7 @@ func (m *semanticModel) toolAffordance(ref string) bool {
 	return false
 }
 func (w *semanticWorkflowCheck) scaffolds(name string, refs []string) {
-	values := fieldValue(w.model.transport.ObservationBoundaries)
+	values := contractvalue.FieldValue(w.model.transport.ObservationBoundaries)
 	for _, ref := range refs {
 		if variable(ref) {
 			continue
@@ -57,8 +60,8 @@ func (w *semanticWorkflowCheck) scaffolds(name string, refs []string) {
 			continue
 		}
 		found := false
-		for _, rule := range fieldValue(boundary.ViewRules) {
-			switch fieldValue(rule.BoundaryClass) {
+		for _, rule := range contractvalue.FieldValue(boundary.ViewRules) {
+			switch contractvalue.FieldValue(rule.BoundaryClass) {
 			case "instruction", "starter_file", "scaffold_instruction", "subtask_guidance":
 				found = true
 			}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -45,7 +46,7 @@ func privateServiceProfile(t *testing.T) binding.DomainProfileBindingV1 {
 	if parseErr := json.Unmarshal(raw, &authority); parseErr != nil {
 		t.Fatal(parseErr)
 	}
-	rows := fieldValue(authority.Bindings)
+	rows := contractvalue.FieldValue(authority.Bindings)
 	if len(rows) != 1 {
 		t.Fatal("profile fixture changed")
 	}
@@ -58,7 +59,7 @@ func privateServiceProfile(t *testing.T) binding.DomainProfileBindingV1 {
 
 func TestPrivateServiceProfilesUseTheirExactCanonicalCoordinate(t *testing.T) {
 	profile := privateServiceProfile(t)
-	coordinate, err := json.Marshal(fieldValue(profile.Coordinate))
+	coordinate, err := json.Marshal(contractvalue.FieldValue(profile.Coordinate))
 	if err != nil {
 		t.Fatal(err)
 	}

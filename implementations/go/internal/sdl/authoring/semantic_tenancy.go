@@ -1,6 +1,9 @@
 package authoring
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 type semanticSharedService struct {
 	Isolation      string   `json:"tenant_isolation"`
@@ -36,10 +39,10 @@ func (m *semanticModel) checkTenancy(c *semanticCollector) {
 	t.crossCellServices()
 }
 func (t *semanticTenancy) cells() {
-	values := fieldValue(t.model.transport.DeploymentCells)
+	values := contractvalue.FieldValue(t.model.transport.DeploymentCells)
 	for _, name := range t.model.keys(deploymentCellsField) {
 		row := values[name]
-		tenant, ref := "", fieldValue(row.TenantRef)
+		tenant, ref := "", contractvalue.FieldValue(row.TenantRef)
 		if !variable(ref) {
 			var known bool
 			tenant, known = t.model.sectionReference(ref, deploymentTenantsField)
@@ -50,7 +53,7 @@ func (t *semanticTenancy) cells() {
 				t.cellTenant[name] = tenant
 			}
 		}
-		for _, node := range fieldValue(row.NodeRefs) {
+		for _, node := range contractvalue.FieldValue(row.NodeRefs) {
 			t.cellMember(name, tenant, node)
 		}
 	}

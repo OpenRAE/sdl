@@ -3,6 +3,7 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"slices"
 	"strings"
 )
@@ -21,12 +22,12 @@ type semanticKnowledge struct {
 }
 
 func (m *semanticModel) agentFacts() error {
-	values := fieldValue(m.transport.Agents)
+	values := contractvalue.FieldValue(m.transport.Agents)
 	for _, name := range m.keys(agentsSection) {
 		raw := values[name]
-		row := semanticAgent{name: name, affiliations: fieldValue(raw.Affiliations), starting: fieldValue(raw.StartingAccounts), subnets: fieldValue(raw.AllowedSubnets), anchors: fieldValue(raw.AuthorityAnchors), scopes: fieldValue(raw.OperatingScope), actions: fieldValue(raw.Actions), boundaries: fieldValue(raw.ObservationBoundaries)}
+		row := semanticAgent{name: name, affiliations: contractvalue.FieldValue(raw.Affiliations), starting: contractvalue.FieldValue(raw.StartingAccounts), subnets: contractvalue.FieldValue(raw.AllowedSubnets), anchors: contractvalue.FieldValue(raw.AuthorityAnchors), scopes: contractvalue.FieldValue(raw.OperatingScope), actions: contractvalue.FieldValue(raw.Actions), boundaries: contractvalue.FieldValue(raw.ObservationBoundaries)}
 		var err error
-		row.role, err = scalarText(fieldValue(raw.Role), "")
+		row.role, err = scalarText(contractvalue.FieldValue(raw.Role), "")
 		if err != nil {
 			return err
 		}
@@ -35,7 +36,7 @@ func (m *semanticModel) agentFacts() error {
 			return err
 		}
 		if raw.InitialKnowledge.Present() && !raw.InitialKnowledge.Null() {
-			if err := json.Unmarshal(fieldValue(raw.InitialKnowledge), &row.knowledge); err != nil {
+			if err := json.Unmarshal(contractvalue.FieldValue(raw.InitialKnowledge), &row.knowledge); err != nil {
 				return invalid()
 			}
 		}

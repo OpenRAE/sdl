@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 type concernDefinition struct {
@@ -108,7 +109,7 @@ func loadConcernDescriptors() {
 		}
 		descriptorRegistry.byKind = map[string]Descriptor{}
 		for _, definition := range concernDefinitions {
-			document := map[string]any{"section": definition.section, "authored_path": stringValues(definition.authored), "concern_kind": definition.kind, "payload_path": stringValues(definition.payload), "non_stateful_mounts_only": definition.nonStatefulMountsOnly, "explicitness_excluded_fields": stringValues(definition.excluded), "collection_identity_fields": stringValues(definition.identity)}
+			document := map[string]any{"section": definition.section, "authored_path": value.StringValues(definition.authored), "concern_kind": definition.kind, "payload_path": value.StringValues(definition.payload), "non_stateful_mounts_only": definition.nonStatefulMountsOnly, "explicitness_excluded_fields": value.StringValues(definition.excluded), "collection_identity_fields": value.StringValues(definition.identity)}
 			fragment, err := admission.AdmitFragment(validator, admission.RealizationConcern, document, ingress.Limits{MaxBytes: 1 << 20, MaxDepth: 64})
 			if err != nil {
 				panic("realization: invalid native concern descriptor")
@@ -137,13 +138,7 @@ func nativeConcernDescriptor(kind string) (Descriptor, bool) {
 	descriptor, present := descriptorRegistry.byKind[kind]
 	return descriptor, present
 }
-func stringValues(input []string) []any {
-	result := make([]any, len(input))
-	for i, v := range input {
-		result[i] = v
-	}
-	return result
-}
+
 func nativeValue(raw []byte) (any, error) {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()

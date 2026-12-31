@@ -11,6 +11,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
@@ -178,8 +179,8 @@ func preparedOperatingSystemSupported(payload map[string]any, manifest binding.B
 	if choice[0] == "" && choice[1] == "" && choice[2] == "" {
 		return true
 	}
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
-	if choice[0] != "" && !slices.Contains(fieldValue(p.SupportedOsFamilies), choice[0]) {
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
+	if choice[0] != "" && !slices.Contains(contractvalue.FieldValue(p.SupportedOsFamilies), choice[0]) {
 		return false
 	}
 	if choice[1] == "" && choice[2] == "" {
@@ -215,7 +216,7 @@ func preparedOperatingSystem(payload map[string]any) ([]string, [][]string, bool
 }
 func (selection *preparedSelection) selectedInventory() (binding.RuntimeSnapshotV1, map[string]snapshotEntry, error) {
 	entries := map[string]snapshotEntry{}
-	for address, raw := range fieldValue(selection.original.context.Snapshot.Entries) {
+	for address, raw := range contractvalue.FieldValue(selection.original.context.Snapshot.Entries) {
 		var entry snapshotEntry
 		if json.Unmarshal(raw, &entry) != nil {
 			return binding.RuntimeSnapshotV1{}, nil, invalidPlan()

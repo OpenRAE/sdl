@@ -251,7 +251,7 @@ func artifactAvailabilityValue(input any) (any, error) {
 		if len(entry) > 16384 {
 			return nil, invalidRealization()
 		}
-		return stringValues(entry), nil
+		return value.StringValues(entry), nil
 	default:
 		return input, nil
 	}

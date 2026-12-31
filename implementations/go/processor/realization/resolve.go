@@ -217,7 +217,7 @@ func checkCompiledAuthority(input Authority) error {
 	if input.Constraint != nil && admission.CheckFragment(input.Constraint, admission.RealizationConstraint) != nil {
 		return invalidRealization()
 	}
-	document := map[string]any{termAddress: input.Address, "field_path": input.FieldPath, termDomain: input.Domain, "requirement_kind": input.Concern, "payload_path": stringValues(input.PayloadPath), "mode": input.Posture, termSource: input.Source, termProvenance: input.Provenance, termGoverningScope: input.GoverningScope, "verification_scope": input.ObservationScope, "required_observation_strength": input.ObservationStrength}
+	document := map[string]any{termAddress: input.Address, "field_path": input.FieldPath, termDomain: input.Domain, "requirement_kind": input.Concern, "payload_path": value.StringValues(input.PayloadPath), "mode": input.Posture, termSource: input.Source, termProvenance: input.Provenance, termGoverningScope: input.GoverningScope, "verification_scope": input.ObservationScope, "required_observation_strength": input.ObservationStrength}
 	if value.Validate(document, value.Runtime()) != nil {
 		return invalidRealization()
 	}

@@ -6,6 +6,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/conformance"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 func (r RepeatabilityRecords) validate() error {
@@ -86,8 +87,8 @@ func AssembleRepeatability(checker *conformance.Checker, c RepeatabilityCase, ba
 // policy and subject, and resolves their evidence through the pair.
 func repeatabilityJoins(c RepeatabilityCase, verification RepeatabilityRecords, index map[string]recordView, baseRun, repeatRun runView) error {
 	pair := []string{c.Baseline.RunRef, c.Repetition.RunRef}
-	if verification.Variation.PolicyID != c.Variation.ID || verification.Variation.PolicyVersion != c.Variation.Version || !sameSet(verification.Variation.PairRunRefs, pair) ||
-		!sameSet(verification.Reset.PairRunRefs, pair) || verification.Cleanup.SubjectRef != c.SubjectRef {
+	if verification.Variation.PolicyID != c.Variation.ID || verification.Variation.PolicyVersion != c.Variation.Version || !confcheck.SameSet(verification.Variation.PairRunRefs, pair) ||
+		!confcheck.SameSet(verification.Reset.PairRunRefs, pair) || verification.Cleanup.SubjectRef != c.SubjectRef {
 		return invalid()
 	}
 	return firstError(resolve(verification.Variation.EvidenceRefs, index, baseRun, repeatRun), resolve(verification.Reset.EvidenceRefs, index, baseRun, repeatRun),
@@ -158,20 +159,6 @@ func (r RepeatabilityRecords) clone() RepeatabilityRecords {
 	return r
 }
 
-func sameSet(values, expected []string) bool {
-	for _, value := range values {
-		if !slices.Contains(expected, value) {
-			return false
-		}
-	}
-	for _, value := range expected {
-		if !slices.Contains(values, value) {
-			return false
-		}
-	}
-	return true
-}
-
 // CompareRepeatability evaluates one admitted finite baseline-to-repetition
 // comparison. A failed admission rule makes the outcome unsupported.
 func CompareRepeatability(checker *conformance.Checker, c RepeatabilityCase, e RepeatabilityEvidence, capabilities []string) RepeatabilityResult {
@@ -183,7 +170,7 @@ func CompareRepeatability(checker *conformance.Checker, c RepeatabilityCase, e R
 	}
 	result.CaseDigest, _ = c.Digest()
 	if code, message := repeatabilityAdmission(checker, c, e, result.CaseDigest, capabilities); code != "" {
-		result.Outcome, result.Diagnostics = RepeatabilityUnsupported, []diagnostic.Diagnostic{newDiagnostic(code, address, message)}
+		result.Outcome, result.Diagnostics = RepeatabilityUnsupported, []diagnostic.Diagnostic{confcheck.NewDiagnostic(code, address, message)}
 		return result
 	}
 	result.Outcome, result.Diagnostics = repeatabilityDisposition(address, e)
@@ -216,7 +203,7 @@ func repeatabilityAdmission(checker *conformance.Checker, c RepeatabilityCase, e
 
 func repeatabilityDisposition(address string, e RepeatabilityEvidence) (RepeatabilityOutcome, []diagnostic.Diagnostic) {
 	one := func(outcome RepeatabilityOutcome, code, message string) (RepeatabilityOutcome, []diagnostic.Diagnostic) {
-		return outcome, []diagnostic.Diagnostic{newDiagnostic(code, address, message)}
+		return outcome, []diagnostic.Diagnostic{confcheck.NewDiagnostic(code, address, message)}
 	}
 	outcomes := []string{e.baseline.Outcome, e.repetition.Outcome}
 	if slices.Contains(outcomes, ProjectionUnsupported) {
@@ -230,16 +217,16 @@ func repeatabilityDisposition(address string, e RepeatabilityEvidence) (Repeatab
 	}
 	gates := []diagnostic.Diagnostic{}
 	if e.variation != Verified || len(e.unmatched) > 0 {
-		gates = append(gates, newDiagnostic("conformance.repeatability-variation-unverified", address, "The pair does not satisfy the declared variation policy."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.repeatability-variation-unverified", address, "The pair does not satisfy the declared variation policy."))
 	}
 	if e.reset != Verified || len(e.resetRefs) == 0 {
-		gates = append(gates, newDiagnostic("conformance.repeatability-reset-unverified", address, "Reset and isolation between runs were not independently verified."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.repeatability-reset-unverified", address, "Reset and isolation between runs were not independently verified."))
 	}
 	if e.cleanup != Verified || len(e.cleanupRefs) == 0 {
-		gates = append(gates, newDiagnostic("conformance.repeatability-cleanup-unverified", address, "Reset and cleanup were not independently verified."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.repeatability-cleanup-unverified", address, "Reset and cleanup were not independently verified."))
 	}
 	if len(e.residual) > 0 {
-		gates = append(gates, newDiagnostic("conformance.repeatability-residual-state", address, "The comparison left residual owned state."))
+		gates = append(gates, confcheck.NewDiagnostic("conformance.repeatability-residual-state", address, "The comparison left residual owned state."))
 	}
 	if len(gates) > 0 {
 		return RepeatabilityInconclusive, gates

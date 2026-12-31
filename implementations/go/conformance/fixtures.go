@@ -13,6 +13,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/corpus"
 )
 
@@ -61,7 +62,7 @@ func (c *Checker) CheckFixtures(selection Fixtures) (Report, error) {
 		root := fixtureContractRoot(fixtures, contract)
 		valid := jsonFiles(fixtures, path.Join(root, kindValid))
 		if len(valid) == 0 {
-			diagnostics = append(diagnostics, newDiagnostic(CodeFixtureMissing, contract, "The valid fixture directory is missing."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeFixtureMissing, contract, "The valid fixture directory is missing."))
 		}
 		invalid := jsonFiles(fixtures, path.Join(root, kindInvalid))
 		for _, group := range []struct {
@@ -118,7 +119,7 @@ const profileInvalid = "profile artifact failed closed-world validation"
 // with a fixed reason, never the file content.
 func (c *Checker) loadProfile(profiles fs.FS, id string) (backendProfile, []diagnostic.Diagnostic) {
 	failed := func(reason string) (backendProfile, []diagnostic.Diagnostic) {
-		return backendProfile{}, []diagnostic.Diagnostic{newDiagnostic(CodeProfileLoadFailed, id, "The published backend profile could not be loaded: "+reason+".")}
+		return backendProfile{}, []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeProfileLoadFailed, id, "The published backend profile could not be loaded: "+reason+".")}
 	}
 	if !profileGrammar.MatchString(id) {
 		return failed("the profile ID is not valid")
@@ -207,7 +208,7 @@ func (c *Checker) fixtureCase(fixtures fs.FS, contract, name string, valid bool)
 	}
 	var diagnostics []diagnostic.Diagnostic
 	if !decodable(raw) {
-		diagnostics = []diagnostic.Diagnostic{newDiagnostic(CodeSchemaInvalid, contract, "The fixture is not valid JSON.")}
+		diagnostics = []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSchemaInvalid, contract, "The fixture is not valid JSON.")}
 	} else {
 		sealed, err := admission.SealFixture(c.admission, contract, kind, raw, payloadLimits())
 		if err != nil {
@@ -243,7 +244,7 @@ func (c *Checker) fixtureDiagnostics(contract string, data []byte) []diagnostic.
 		return diagnostics
 	}
 	if slices.Contains(contextRequiredContracts(), contract) {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticContext, "#", "Full conformance requires trusted semantic context; fixture validation is structural only.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticContext, "#", "Full conformance requires trusted semantic context; fixture validation is structural only.")}
 	}
 	return c.semanticDiagnostics(contract, data)
 }

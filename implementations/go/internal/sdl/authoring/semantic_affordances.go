@@ -3,6 +3,7 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"slices"
 	"strings"
@@ -20,7 +21,7 @@ type semanticAffordance struct {
 }
 
 func (m *semanticModel) affordanceFacts(name string) ([]semanticAffordance, error) {
-	values := fieldValue(fieldValue(m.transport.BehaviorSpecifications)[name].ToolAffordances)
+	values := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.BehaviorSpecifications)[name].ToolAffordances)
 	var result []semanticAffordance
 	for _, id := range m.keys(behaviorSection, name, toolAffordancesField) {
 		row := semanticAffordance{id: id}
@@ -116,7 +117,7 @@ func (m *semanticModel) affordanceActions(c *semanticCollector, row semanticBeha
 			c.report(owner, fmt.Sprintf("%s action_contract_ref '%s' widens its owning behavior specification", label, ref))
 		}
 		for _, name := range participants {
-			if !slices.Contains(fieldValue(fieldValue(m.transport.Agents)[name].Actions), ref) {
+			if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].Actions), ref) {
 				c.report(owner, fmt.Sprintf("%s action_contract_ref '%s' is outside participant '%s' actions", label, ref, name))
 			}
 		}
@@ -132,7 +133,7 @@ func (m *semanticModel) affordanceBoundaries(c *semanticCollector, row semanticB
 			c.report(owner, fmt.Sprintf("%s observation_boundary_ref '%s' widens its owning behavior specification", label, ref))
 		}
 		for _, name := range participants {
-			if !slices.Contains(fieldValue(fieldValue(m.transport.Agents)[name].ObservationBoundaries), ref) {
+			if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].ObservationBoundaries), ref) {
 				c.report(owner, fmt.Sprintf("%s observation_boundary_ref '%s' is outside participant '%s' observation boundaries", label, ref, name))
 			}
 		}
@@ -143,15 +144,15 @@ func (m *semanticModel) affordanceBoundaries(c *semanticCollector, row semanticB
 	}
 }
 func (m *semanticModel) affordanceClassified(name, id, ref string) bool {
-	boundary, ok := fieldValue(m.transport.ObservationBoundaries)[ref]
+	boundary, ok := contractvalue.FieldValue(m.transport.ObservationBoundaries)[ref]
 	if !ok {
 		return true
 	}
 	canonical := behaviorSection + "." + name + "." + toolAffordancesField + "." + id
-	declared := slices.Contains(fieldValue(boundary.ObservableRefs), canonical) || slices.Contains(fieldValue(boundary.HiddenRefs), canonical) || slices.Contains(fieldValue(boundary.EvidenceRefs), canonical)
+	declared := slices.Contains(contractvalue.FieldValue(boundary.ObservableRefs), canonical) || slices.Contains(contractvalue.FieldValue(boundary.HiddenRefs), canonical) || slices.Contains(contractvalue.FieldValue(boundary.EvidenceRefs), canonical)
 	classified := false
-	for _, rule := range fieldValue(boundary.ViewRules) {
-		classified = classified || fieldValue(rule.InformationRef) == canonical
+	for _, rule := range contractvalue.FieldValue(boundary.ViewRules) {
+		classified = classified || contractvalue.FieldValue(rule.InformationRef) == canonical
 	}
 	return declared && classified
 }

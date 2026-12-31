@@ -2,6 +2,7 @@ package processor
 
 import (
 	"encoding/json"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"maps"
 	"math/big"
 	"slices"
@@ -119,7 +120,7 @@ func viewRelationSnapshot(relation map[string]string, transition *compiledViewTr
 	return result
 }
 func (state *compilerState) compileObservationBoundaries() {
-	boundaries := fieldValue(state.input.model.ObservationBoundaries)
+	boundaries := contractvalue.FieldValue(state.input.model.ObservationBoundaries)
 	index := state.visibilityIndex()
 	aliasesByAddress := visibilityAliasesByAddress(index)
 	state.boundaries = map[string]participantBoundary{}
@@ -147,9 +148,9 @@ func visibilityAliasesByAddress(index map[string][]string) map[string]map[string
 	return aliasesByAddress
 }
 func (state *compilerState) compileObservationBoundary(name string, index map[string][]string, aliasesByAddress map[string]map[string][]string) {
-	source := fieldValue(state.input.model.ObservationBoundaries)[name]
+	source := contractvalue.FieldValue(state.input.model.ObservationBoundaries)[name]
 	resolve := func(refs []string) []string { return state.visibilityReferences(refs, index) }
-	hidden, observable, evidence := resolve(fieldValue(source.HiddenRefs)), resolve(fieldValue(source.ObservableRefs)), resolve(fieldValue(source.EvidenceRefs))
+	hidden, observable, evidence := resolve(contractvalue.FieldValue(source.HiddenRefs)), resolve(contractvalue.FieldValue(source.ObservableRefs)), resolve(contractvalue.FieldValue(source.EvidenceRefs))
 	references := append([]string{}, hidden...)
 	references = append(references, observable...)
 	references = append(references, evidence...)
@@ -158,7 +159,7 @@ func (state *compilerState) compileObservationBoundary(name string, index map[st
 		return
 	}
 	references = append(references, ruleReferences...)
-	output := participantBoundary{Name: name, Spec: rawJSON(source), BoundaryName: name, ProjectionBasis: fieldValue(source.ProjectionBasis), HiddenRefs: hidden, ObservableRefs: observable, EvidenceRefs: evidence, DisclosedRefs: viewRelationRefs(relation, "disclosed"), EvidenceOnlyRefs: viewRelationRefs(relation, "evidence_only"), DiscoveredRefs: viewRelationRefs(relation, "discovered"), InferredRefs: viewRelationRefs(relation, "inferred"), ConcealedRefs: viewRelationRefs(relation, "concealed"), DeceptiveRefs: viewRelationRefs(relation, "deceptive"), ViewTransitions: []json.RawMessage{}, ViewRelationTimeline: []viewSnapshot{viewRelationSnapshot(relation, nil)}, RealizedViewDisclosure: rawString(fieldValue(source.RealizedViewDisclosure)), ReferenceAliases: map[string][]string{}}
+	output := participantBoundary{Name: name, Spec: rawJSON(source), BoundaryName: name, ProjectionBasis: contractvalue.FieldValue(source.ProjectionBasis), HiddenRefs: hidden, ObservableRefs: observable, EvidenceRefs: evidence, DisclosedRefs: viewRelationRefs(relation, "disclosed"), EvidenceOnlyRefs: viewRelationRefs(relation, "evidence_only"), DiscoveredRefs: viewRelationRefs(relation, "discovered"), InferredRefs: viewRelationRefs(relation, "inferred"), ConcealedRefs: viewRelationRefs(relation, "concealed"), DeceptiveRefs: viewRelationRefs(relation, "deceptive"), ViewTransitions: []json.RawMessage{}, ViewRelationTimeline: []viewSnapshot{viewRelationSnapshot(relation, nil)}, RealizedViewDisclosure: rawString(contractvalue.FieldValue(source.RealizedViewDisclosure)), ReferenceAliases: map[string][]string{}}
 	transitions, transitionReferences := state.compiledViewTransitions(name, index)
 	if state.err != nil {
 		return
@@ -192,12 +193,12 @@ func (state *compilerState) visibilityReferences(refs []string, index map[string
 	return dedupe(output)
 }
 func (state *compilerState) compileViewRelations(name string, index map[string][]string) (map[string]string, []string) {
-	source := fieldValue(state.input.model.ObservationBoundaries)[name]
+	source := contractvalue.FieldValue(state.input.model.ObservationBoundaries)[name]
 	relation := map[string]string{}
 	references := []string{}
-	for _, rule := range fieldValue(source.ViewRules) {
-		ref := state.visibilityReference(fieldValue(rule.InformationRef), index)
-		disposition := fieldValue(rule.Disposition)
+	for _, rule := range contractvalue.FieldValue(source.ViewRules) {
+		ref := state.visibilityReference(contractvalue.FieldValue(rule.InformationRef), index)
+		disposition := contractvalue.FieldValue(rule.Disposition)
 		if previous, present := relation[ref]; present && previous != disposition {
 			state.err = invalidCompiled()
 			return nil, nil
@@ -208,12 +209,12 @@ func (state *compilerState) compileViewRelations(name string, index map[string][
 	return relation, references
 }
 func (state *compilerState) compiledViewTransitions(name string, index map[string][]string) ([]compiledViewTransition, []string) {
-	source := fieldValue(state.input.model.ObservationBoundaries)[name]
+	source := contractvalue.FieldValue(state.input.model.ObservationBoundaries)[name]
 	references := []string{}
 	transitions := []compiledViewTransition{}
-	for _, transition := range fieldValue(source.ViewTransitions) {
-		ref := state.visibilityReference(fieldValue(transition.InformationRef), index)
-		order := fieldValue(transition.EffectiveOrder)
+	for _, transition := range contractvalue.FieldValue(source.ViewTransitions) {
+		ref := state.visibilityReference(contractvalue.FieldValue(transition.InformationRef), index)
+		order := contractvalue.FieldValue(transition.EffectiveOrder)
 		integer, valid := new(big.Int).SetString(string(order), 10)
 		if !valid {
 			state.err = invalidCompiled()
@@ -225,7 +226,7 @@ func (state *compilerState) compiledViewTransitions(name string, index map[strin
 			return nil, nil
 		}
 		wire["information_ref"] = rawJSON(ref)
-		item := compiledViewTransition{raw: rawJSON(wire), informationRef: ref, from: fieldValue(transition.FromDisposition), to: fieldValue(transition.ToDisposition), id: fieldValue(transition.TransitionId), effectiveFrom: fieldValue(transition.EffectiveFrom), kind: fieldValue(transition.TransitionKind), eventType: fieldValue(transition.HistoryEventType), actionInstance: rawString(fieldValue(transition.ActionInstanceId)), order: order, integerOrder: integer}
+		item := compiledViewTransition{raw: rawJSON(wire), informationRef: ref, from: contractvalue.FieldValue(transition.FromDisposition), to: contractvalue.FieldValue(transition.ToDisposition), id: contractvalue.FieldValue(transition.TransitionId), effectiveFrom: contractvalue.FieldValue(transition.EffectiveFrom), kind: contractvalue.FieldValue(transition.TransitionKind), eventType: contractvalue.FieldValue(transition.HistoryEventType), actionInstance: rawString(contractvalue.FieldValue(transition.ActionInstanceId)), order: order, integerOrder: integer}
 		transitions = append(transitions, item)
 		references = append(references, ref)
 	}

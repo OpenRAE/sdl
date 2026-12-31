@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const (
@@ -37,7 +38,7 @@ func (m *semanticModel) checkGuestWallClocks(c *semanticCollector) {
 	selected := map[string]*string{}
 	for _, node := range m.nodes {
 		var binding *guestWallClockBinding
-		raw := fieldValue(fieldValue(m.transport.Nodes)[node.name].GuestWallClock)
+		raw := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Nodes)[node.name].GuestWallClock)
 		// Construction has already checked the shape of a present binding.
 		if len(raw) == 0 || json.Unmarshal(raw, &binding) != nil || binding == nil {
 			continue
@@ -62,33 +63,33 @@ func (m *semanticModel) checkGuestWallClocks(c *semanticCollector) {
 
 // guestWallClockProblem returns the first field that refuses a binding.
 func (m *semanticModel) guestWallClockProblem(binding guestWallClockBinding) (string, string) {
-	clock, declared := fieldValue(m.transport.Clocks)[binding.Clock]
+	clock, declared := contractvalue.FieldValue(m.transport.Clocks)[binding.Clock]
 	if !declared {
 		return clockRefField, fmt.Sprintf("'%s' does not reference a declared clock", binding.Clock)
 	}
-	domain, known := fieldValue(m.transport.TimeDomains)[fieldValue(clock.TimeDomainRef)]
-	if known && fieldValue(domain.Epoch) != unixEpoch {
+	domain, known := contractvalue.FieldValue(m.transport.TimeDomains)[contractvalue.FieldValue(clock.TimeDomainRef)]
+	if known && contractvalue.FieldValue(domain.Epoch) != unixEpoch {
 		return clockRefField, fmt.Sprintf("'%s' must use a Unix time domain", binding.Clock)
 	}
-	if fieldValue(clock.AuthorityKind) == runtimeField {
+	if contractvalue.FieldValue(clock.AuthorityKind) == runtimeField {
 		return clockRefField, fmt.Sprintf("'%s' has runtime authority, which is unavailable at guest boot", binding.Clock)
 	}
 	if binding.Mapping == nil {
 		return mappingRefField, ""
 	}
-	return mappingRefField, m.guestWallClockMappingProblem(*binding.Mapping, fieldValue(clock.TimeDomainRef), fieldValue(clock.AuthorityKind))
+	return mappingRefField, m.guestWallClockMappingProblem(*binding.Mapping, contractvalue.FieldValue(clock.TimeDomainRef), contractvalue.FieldValue(clock.AuthorityKind))
 }
 
 func (m *semanticModel) guestWallClockMappingProblem(name, domain, authority string) string {
-	mapping, declared := fieldValue(m.transport.TimeDomainMappings)[name]
+	mapping, declared := contractvalue.FieldValue(m.transport.TimeDomainMappings)[name]
 	if !declared {
 		return fmt.Sprintf("'%s' does not reference a declared time domain mapping", name)
 	}
 	if authority != backendAuthority {
 		return fmt.Sprintf("'%s' requires a clock with backend authority", name)
 	}
-	source, known := fieldValue(m.transport.TimeDomains)[fieldValue(mapping.SourceDomainRef)]
-	if fieldValue(mapping.TargetDomainRef) != domain || known && fieldValue(source.Kind) != wallClockKind {
+	source, known := contractvalue.FieldValue(m.transport.TimeDomains)[contractvalue.FieldValue(mapping.SourceDomainRef)]
+	if contractvalue.FieldValue(mapping.TargetDomainRef) != domain || known && contractvalue.FieldValue(source.Kind) != wallClockKind {
 		return fmt.Sprintf("'%s' must map from a Unix wall clock domain to the selected clock's domain", name)
 	}
 	return ""

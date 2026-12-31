@@ -3,6 +3,7 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticEvidence struct {
@@ -29,17 +30,17 @@ type semanticForwarder struct {
 }
 
 func (m *semanticModel) evidenceFacts() error {
-	values := fieldValue(m.transport.EvidenceRequirements)
+	values := contractvalue.FieldValue(m.transport.EvidenceRequirements)
 	for _, name := range m.keys(evidenceRequirementsSection) {
 		raw := values[name]
-		row := semanticEvidence{name: name, sources: fieldValue(raw.SourceRefs), scopes: fieldValue(raw.ScopeRefs), channels: fieldValue(raw.ChannelRefs), trigger: fieldValue(raw.TriggerRef), boundary: fieldValue(raw.BoundaryRef)}
+		row := semanticEvidence{name: name, sources: contractvalue.FieldValue(raw.SourceRefs), scopes: contractvalue.FieldValue(raw.ScopeRefs), channels: contractvalue.FieldValue(raw.ChannelRefs), trigger: contractvalue.FieldValue(raw.TriggerRef), boundary: contractvalue.FieldValue(raw.BoundaryRef)}
 		var err error
-		row.sourceClass, err = scalarText(fieldValue(raw.SourceClass), "")
+		row.sourceClass, err = scalarText(contractvalue.FieldValue(raw.SourceClass), "")
 		if err != nil {
 			return err
 		}
 		if raw.ObservationDemand.Present() && !raw.ObservationDemand.Null() {
-			if err := json.Unmarshal(fieldValue(raw.ObservationDemand), &row.demand); err != nil {
+			if err := json.Unmarshal(contractvalue.FieldValue(raw.ObservationDemand), &row.demand); err != nil {
 				return invalid()
 			}
 		}
@@ -48,7 +49,7 @@ func (m *semanticModel) evidenceFacts() error {
 	return m.forwarderFacts()
 }
 func (m *semanticModel) forwarderFacts() error {
-	for _, raw := range fieldValue(m.transport.ForwardingAgents) {
+	for _, raw := range contractvalue.FieldValue(m.transport.ForwardingAgents) {
 		var row semanticForwarder
 		if err := json.Unmarshal(raw, &row); err != nil {
 			return invalid()
@@ -57,7 +58,7 @@ func (m *semanticModel) forwarderFacts() error {
 		m.forwarders = append(m.forwarders, row)
 	}
 	for _, name := range m.keys(nodesSection) {
-		raw := fieldValue(fieldValue(m.transport.Nodes)[name].Runtime)
+		raw := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Nodes)[name].Runtime)
 		if len(raw) == 0 || string(raw) == nullType {
 			continue
 		}

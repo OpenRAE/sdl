@@ -14,6 +14,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
@@ -188,13 +189,13 @@ func newCompilerState(scenario sdl.Scenario, descriptive bool) (compilerState, e
 	if err != nil {
 		return compilerState{}, err
 	}
-	state := compilerState{input: compilerInput{scenario: scenario, model: input, order: order, supplied: map[string]bool{}, descriptive: descriptive}, model: CompiledScenario{Name: fieldValue(input.Name), Original: scenario, Diagnostics: []diagnostic.Diagnostic{}}}
+	state := compilerState{input: compilerInput{scenario: scenario, model: input, order: order, supplied: map[string]bool{}, descriptive: descriptive}, model: CompiledScenario{Name: contractvalue.FieldValue(input.Name), Original: scenario, Diagnostics: []diagnostic.Diagnostic{}}}
 	state.input.aliases = aliases
 	state.model.Descriptive = descriptive
 	state.model.AugmentationScopeRequired = !descriptive && input.AugmentationScope.Present() && !input.AugmentationScope.Null()
 	if provenance, ok := input.InstantiationProvenance.Value(); ok {
-		for _, record := range fieldValue(provenance.Explicitness) {
-			state.input.supplied[fieldValue(record.ModelPath)] = true
+		for _, record := range contractvalue.FieldValue(provenance.Explicitness) {
+			state.input.supplied[contractvalue.FieldValue(record.ModelPath)] = true
 		}
 	}
 	if descriptive {
@@ -229,9 +230,6 @@ func (state *compilerState) admitProfileAuthority(supplied *binding.PlanRealizat
 	state.model.ProfileAuthority = copyTransport(supplied)
 	return nil
 }
-
-//nolint:ireturn // Each generated instantiation returns its concrete transport type without a runtime interface.
-func fieldValue[T any](field binding.Field[T]) T { result, _ := field.Value(); return result }
 
 func (state *compilerState) compileRealization() {
 	state.model.RealizationRequirements = []realization.Requirement{}
@@ -404,10 +402,10 @@ func (state *compilerState) compileDefinitions() {
 			state.model.Definitions = append(state.model.Definitions, Definition{Address: state.address("template", kind, name), Name: name, Kind: kind, Payload: ResourcePayload{data: payload(name)}})
 		}
 	}
-	features := fieldValue(model.Features)
+	features := contractvalue.FieldValue(model.Features)
 	add(termFeatures, "feature", orderedNames(features, state.names(termFeatures)), func(name string) json.RawMessage { return rawJSON(features[name]) })
-	conditions := fieldValue(model.Conditions)
+	conditions := contractvalue.FieldValue(model.Conditions)
 	add(termConditions, "condition", orderedNames(conditions, state.names(termConditions)), func(name string) json.RawMessage { return rawJSON(conditions[name]) })
-	injects := fieldValue(model.Injects)
+	injects := contractvalue.FieldValue(model.Injects)
 	add(termInjects, termInject, orderedNames(injects, state.names(termInjects)), func(name string) json.RawMessage { return rawJSON(injects[name]) })
 }

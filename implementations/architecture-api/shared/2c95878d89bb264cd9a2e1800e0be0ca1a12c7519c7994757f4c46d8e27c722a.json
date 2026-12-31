@@ -1,0 +1,3 @@
+[
+  "func github.com/OpenRAE/rae/implementations/go/internal/app/pipeline.PlanAuthored(parse func() (github.com/OpenRAE/rae/implementations/go/sdl.Scenario, error), manifest github.com/OpenRAE/rae/implementations/go/contract/binding.BackendManifestV2) (github.com/OpenRAE/rae/implementations/go/internal/app/pipeline.Result, error)"
+]

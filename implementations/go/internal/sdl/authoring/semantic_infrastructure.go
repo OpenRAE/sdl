@@ -3,6 +3,7 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"math/big"
 	"slices"
 	"strconv"
@@ -36,15 +37,15 @@ func (m *semanticModel) infrastructureFacts() error {
 	return nil
 }
 func (m *semanticModel) infrastructureFact(name string) (semanticInfrastructure, error) {
-	raw := fieldValue(m.transport.Infrastructure)[name]
-	entry := semanticInfrastructure{name: name, links: fieldValue(raw.Links), dependencies: fieldValue(raw.Dependencies)}
-	if count := fieldValue(raw.Count); len(count) != 0 {
+	raw := contractvalue.FieldValue(m.transport.Infrastructure)[name]
+	entry := semanticInfrastructure{name: name, links: contractvalue.FieldValue(raw.Links), dependencies: contractvalue.FieldValue(raw.Dependencies)}
+	if count := contractvalue.FieldValue(raw.Count); len(count) != 0 {
 		entry.count, _ = modelInteger(json.Number(count))
 	}
-	for _, acl := range fieldValue(raw.Acls) {
-		entry.acls = append(entry.acls, semanticACL{fieldValue(acl.FromNet), fieldValue(acl.ToNet)})
+	for _, acl := range contractvalue.FieldValue(raw.Acls) {
+		entry.acls = append(entry.acls, semanticACL{contractvalue.FieldValue(acl.FromNet), contractvalue.FieldValue(acl.ToNet)})
 	}
-	if err := m.infrastructureProperties(&entry, fieldValue(raw.Properties)); err != nil {
+	if err := m.infrastructureProperties(&entry, contractvalue.FieldValue(raw.Properties)); err != nil {
 		return semanticInfrastructure{}, err
 	}
 	return entry, nil
