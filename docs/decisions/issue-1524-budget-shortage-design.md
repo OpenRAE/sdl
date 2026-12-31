@@ -315,7 +315,7 @@ Keep values, observations and private pool data out of messages.
 
 | Earliest boundary | Refusal and diagnostic |
 | --- | --- |
-| Source and author model | Duplicate keys, variables, null, unknown fields or operations, invalid versions, ranges, lists, map keys that are not portable IDs and incomplete records fail source or schema checks. Use `sdl.model.invalid` for model errors. |
+| Source and author model | Duplicate keys, variables, null, unknown fields or operations, invalid versions, ranges, lists and incomplete records fail source or schema checks. Map keys that are not portable IDs fail the schema checks. Use `sdl.model.invalid` for model errors. |
 | Author model | `sdl.model.invalid` at the member for a span other than `dispatch`, an admission mode other than `per_dispatch`, atomic effects or compensation, even in unused definitions. Reject interruption, nested waits, missing exits and responses that erase success. |
 | Author semantics | `sdl.semantic` for missing V3, unknown definitions or revisions, invalid scopes, repeated rules, unresolved dimensions and exhaustion rules for gauges or leases. |
 | Instantiation | Repeat model checks after composition. Reject missing candidates, foreign owners, pool collisions, duplicate scopes, inconsistent units, invalid parents and impossible bounds. Use `sdl.semantic` or the existing model fault. |
