@@ -11,7 +11,7 @@ These instructions do not qualify a release or a live backend.
 ## Choose the right route
 
 - For a small docs fix, typo fix, or narrow test improvement, a pull request
-  is enough. Use `No issue: <brief reason>` in its Related Issues section.
+  is enough. Use `No issue: <brief reason>` on its own line in the body.
 - For SDL language changes, contract changes, processor behavior changes, or
   backend conformance changes, open an issue first.
   Use a standalone `Refs #N` line when its Requirements section declares UIDs.
@@ -25,19 +25,24 @@ the merged requirement status and traceability, records its final report, and
 then closes the issue. The body guard checks scope from the linked issue, not
 from a self-declaration in the PR.
 
-Pull request bodies use the section structure that the Ground Control delivery
-workflow renders, so a rendered body passes the body guard unmodified. The
-[pull request template](.github/PULL_REQUEST_TEMPLATE.md) lists the sections:
-Summary, Requirement UIDs, Related Issues, ADR Impact, Changes, Test Plan,
-Ground Control Checks, Traceability, and Checklist.
-Documentation is an optional section. Each required section appears exactly once and has
-content. The guard also enforces the following rules:
+Pull request bodies use the plain layout that the Ground Control
+`gc_render_pr_body` tool renders, so a rendered body passes the body guard
+without manual edits. The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+shows the layout: a summary paragraph, a list of changes, test notes, and an
+issue line. The guard enforces the following rules:
 
-- The Summary describes the change in non-placeholder prose.
-- Related Issues declares exactly one tracking route: standalone `Refs #N` or
-  `Closes #N` lines, or one substantive `No issue:` declaration.
-- The Test Plan records the commands run and their outcomes, or a reason a
-  check was not run. Checklist items alone are not evidence.
+- The first paragraph is the summary. It describes the change in
+  non-placeholder prose.
+- The test notes record the commands run and their outcomes, or a reason a check
+  was not run. Checklist items are not evidence. The first list after the
+  summary is the list of changes, and it is not evidence.
+- The body has standalone `Refs #N` or `Closes #N` lines, or one substantive
+  `No issue:` declaration. Each issue is open and in this repository.
+- An issue with requirement UIDs needs `Refs #N`. The tool adds `Closes #N`
+  unless its input has a `Refs #N` line, so put that line in the test notes.
+- A body that starts with a `##` heading or has a `## Summary` section needs
+  exactly one `## Summary` section and one `## Test Plan` section. The guard
+  then reads the summary and the evidence from those sections.
 - No other part of the body uses a GitHub closing reference: a closing keyword
   such as `fixes` or `closes`, directly followed by a reference to an issue in
   this repository. GitHub reads that as a closing route, so reword the mention,

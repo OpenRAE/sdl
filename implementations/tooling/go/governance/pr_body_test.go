@@ -3,6 +3,7 @@ package governance
 import (
 	"encoding/json"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -17,6 +18,50 @@ type prBodyReference struct {
 func TestPRBodyReference(t *testing.T) {
 	for _, tc := range readReference[[]prBodyReference](t, "pr-body-reference") {
 		t.Run(tc.Name, func(t *testing.T) { checkPRBodyReference(t, tc) })
+	}
+}
+
+// The bodies have the layout of gc_render_pr_body: a summary, an optional list
+// of changes, optional test notes, and an issue line that it adds when the
+// caller supplies none.
+func TestPRBodyRendered(t *testing.T) {
+	const summary = "Accept the description that Ground Control renders.\n\n"
+	const changes = "- Remove the required sections.\n- Keep the evidence rule.\n\n"
+	const requirementBacked = `{"123":{"state":"open","body":"## Requirements\n\n- GOV-918"}}`
+	for _, tc := range []struct {
+		name, body, issues string
+		rules              []string
+	}{
+		{"tool-output", "The body check accepts the pull request description that Ground Control renders.\n\n- Accept the rendered body shape in the guard.\n\nTargeted go test for ./governance passed.\n\nCloses #2202", `{"2202":"open"}`, nil},
+		{"complete", summary + changes + "Targeted `go test ./governance` passed.\n\nCloses #123", `{"123":"open"}`, nil},
+		{"crlf", strings.ReplaceAll(summary+changes+"Targeted tests passed.\n\nCloses #123", "\n", "\r\n"), `{"123":"open"}`, nil},
+		{"no-changes", summary + "Live check not run: only the parser changed.\n\nCloses #123", `{"123":"open"}`, nil},
+		{"notes-with-headings", summary + changes + "## Local checks\n\n- go test passed\n\nCloses #123", `{"123":"open"}`, nil},
+		{"requirement-backed", summary + changes + "Targeted tests passed.\n\nRefs #123", requirementBacked, nil},
+		{"requirement-backed-closes", summary + changes + "Targeted tests passed.\n\nCloses #123", requirementBacked, []string{"issue-tracking"}},
+		{"no-notes", summary + "Closes #123", `{"123":"open"}`, []string{"substantive-verification"}},
+		{"changes-without-notes", summary + "- Update tests in `pr_body.go`.\n\nCloses #123", `{"123":"open"}`, []string{"substantive-verification"}},
+		{"long-summary-without-notes", summary + "It keeps the other rules.\n\n- Update tests in `pr_body.go`.\n\nCloses #123", `{"123":"open"}`, []string{"substantive-verification"}},
+		{"checklist-only-notes", summary + "- [x] Unit tests pass\n\nCloses #123", `{"123":"open"}`, []string{"substantive-verification"}},
+		{"placeholder-summary", "TODO\n\nTargeted tests passed.\n\nCloses #123", `{"123":"open"}`, []string{"substantive-summary"}},
+		{"closed-issue", summary + "Targeted tests passed.\n\nCloses #123", `{"123":"closed"}`, []string{"issue-tracking"}},
+		{"closing-prose", summary + "- Fixes #123 in the guard.\n\nTargeted tests passed.\n\nCloses #123", `{"123":"open"}`, []string{"issue-tracking"}},
+		{"no-issue-line", summary + "Targeted tests passed.", `{}`, []string{"issue-tracking"}},
+		{"empty", "", `{}`, []string{"substantive-summary", "issue-tracking", "substantive-verification"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			report, err := Check(t.Context(), prBodyFixture(t, prBodyEvent(tc.body), tc.issues))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var rules []string
+			for _, violation := range report.Findings {
+				rules = append(rules, violation.RuleID)
+			}
+			if diff := cmp.Diff(tc.rules, rules); diff != "" {
+				t.Errorf("rendered body rules (-want +got):\n%s\n%v", diff, report.Findings)
+			}
+		})
 	}
 }
 
