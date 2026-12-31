@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const (
@@ -69,7 +71,7 @@ type semanticShortageCheck struct {
 // checkBudgetShortages resolves each authored shortage policy against the work,
 // the demands and the episode policy of its own specification.
 func (m *semanticModel) checkBudgetShortages(c *semanticCollector) {
-	specifications := fieldValue(m.transport.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(m.transport.BehaviorSpecifications)
 	for _, row := range m.behaviors {
 		raw := specifications[row.name]
 		if !hasField(raw.BudgetShortagePolicy) {
@@ -87,7 +89,7 @@ func (m *semanticModel) checkBudgetShortages(c *semanticCollector) {
 		check.dimensions = row.autonomous.Budget.Dimensions
 		if hasField(raw.EpisodePolicy) {
 			var episode semanticEpisodePolicy
-			if json.Unmarshal(fieldValue(raw.EpisodePolicy), &episode) == nil {
+			if json.Unmarshal(contractvalue.FieldValue(raw.EpisodePolicy), &episode) == nil {
 				check.conditions = episode.TruncationConditions
 			}
 		}

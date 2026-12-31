@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticTopology struct {
@@ -43,27 +45,27 @@ func (m *semanticModel) relationshipFacts() ([]semanticRelationship, error) {
 	return result, nil
 }
 func (m *semanticModel) relationshipFact(name string) (semanticRelationship, error) {
-	values := fieldValue(m.transport.Relationships)
+	values := contractvalue.FieldValue(m.transport.Relationships)
 	raw := values[name]
-	row := semanticRelationship{name: name, kind: fieldValue(raw.Type), source: fieldValue(raw.Source), target: fieldValue(raw.Target), controller: raw.DomainController.Present() && !raw.DomainController.Null(), join: raw.DomainJoin.Present() && !raw.DomainJoin.Null()}
+	row := semanticRelationship{name: name, kind: contractvalue.FieldValue(raw.Type), source: contractvalue.FieldValue(raw.Source), target: contractvalue.FieldValue(raw.Target), controller: raw.DomainController.Present() && !raw.DomainController.Null(), join: raw.DomainJoin.Present() && !raw.DomainJoin.Null()}
 	if err := m.relationshipServices(name, &row.services); err != nil {
 		return semanticRelationship{}, err
 	}
 	if hasField(raw.Participant) {
 		var detail semanticParticipantRelation
-		if err := json.Unmarshal(fieldValue(raw.Participant), &detail); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(raw.Participant), &detail); err != nil {
 			return semanticRelationship{}, invalid()
 		}
 		row.participant = &detail
 	}
 	row.placement = raw.CarrierPlacement.Present() && !raw.CarrierPlacement.Null()
 	if hasField(raw.ProxyUpstream) {
-		if err := json.Unmarshal(fieldValue(raw.ProxyUpstream), &row.proxy); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(raw.ProxyUpstream), &row.proxy); err != nil {
 			return semanticRelationship{}, invalid()
 		}
 	}
 	if raw.SharedService.Present() && !raw.SharedService.Null() {
-		if err := json.Unmarshal(fieldValue(raw.SharedService), &row.shared); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(raw.SharedService), &row.shared); err != nil {
 			return semanticRelationship{}, invalid()
 		}
 	}
@@ -74,12 +76,12 @@ func (m *semanticModel) relationshipFact(name string) (semanticRelationship, err
 }
 
 func (m *semanticModel) domainJoinFacts(name string, row *semanticRelationship) error {
-	raw := fieldValue(m.transport.Relationships)[name]
+	raw := contractvalue.FieldValue(m.transport.Relationships)[name]
 	if row.join {
 		var detail struct {
 			Controllers []string `json:"controller_refs"`
 		}
-		if err := json.Unmarshal(fieldValue(raw.DomainJoin), &detail); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(raw.DomainJoin), &detail); err != nil {
 			return invalid()
 		}
 		row.controllers = detail.Controllers
@@ -244,7 +246,7 @@ func (t *semanticTopology) buildMemberships() {
 	}
 }
 func (t *semanticTopology) membershipChecks() {
-	domains := fieldValue(t.model.transport.IdentityDomains)
+	domains := contractvalue.FieldValue(t.model.transport.IdentityDomains)
 	for _, node := range t.membershipOrder {
 		var active []string
 		for _, domain := range t.model.keys(identityDomainsField) {
@@ -255,7 +257,7 @@ func (t *semanticTopology) membershipChecks() {
 			if roles == 3 {
 				t.collector.report(semanticOwner{nodesSection, node}, fmt.Sprintf("Node '%s' is a controller for domain '%s' and must not declare a redundant join", node, domain))
 			}
-			if string(fieldValue(domains[domain].Profile)) == `"active_directory"` {
+			if string(contractvalue.FieldValue(domains[domain].Profile)) == `"active_directory"` {
 				active = append(active, domain)
 			}
 		}
@@ -267,12 +269,12 @@ func (t *semanticTopology) membershipChecks() {
 }
 func (t *semanticTopology) accountChecks() {
 	bound := map[string]string{}
-	accounts := fieldValue(t.model.transport.Accounts)
+	accounts := contractvalue.FieldValue(t.model.transport.Accounts)
 	for _, name := range t.model.keys(accountsSection) {
 		account := accounts[name]
-		ref := fieldValue(account.DomainRef)
+		ref := contractvalue.FieldValue(account.DomainRef)
 		owner := semanticOwner{accountsSection, name}
-		if ref == "" && fieldValue(account.Spn) != "" {
+		if ref == "" && contractvalue.FieldValue(account.Spn) != "" {
 			t.collector.report(owner, fmt.Sprintf("Account '%s' declares an SPN and requires explicit domain_ref", name))
 		}
 		if ref == "" || variable(ref) {
@@ -283,7 +285,7 @@ func (t *semanticTopology) accountChecks() {
 			t.collector.report(owner, fmt.Sprintf("Account '%s' domain_ref '%s' does not resolve to an identity domain", name, ref))
 			continue
 		}
-		t.bindAccount(name, domain, fieldValue(account.Node), bound)
+		t.bindAccount(name, domain, contractvalue.FieldValue(account.Node), bound)
 	}
 	t.authorityChecks(bound)
 }
@@ -302,9 +304,9 @@ func (t *semanticTopology) bindAccount(name, domain, ref string, bound map[strin
 	}
 }
 func (t *semanticTopology) authorityChecks(bound map[string]string) {
-	domains, accounts := fieldValue(t.model.transport.IdentityDomains), fieldValue(t.model.transport.Accounts)
+	domains, accounts := contractvalue.FieldValue(t.model.transport.IdentityDomains), contractvalue.FieldValue(t.model.transport.Accounts)
 	for _, domain := range t.model.keys(identityDomainsField) {
-		ref := fieldValue(domains[domain].AuthorityAccountRef)
+		ref := contractvalue.FieldValue(domains[domain].AuthorityAccountRef)
 		if variable(ref) {
 			continue
 		}
@@ -314,7 +316,7 @@ func (t *semanticTopology) authorityChecks(bound map[string]string) {
 			t.collector.report(owner, fmt.Sprintf("Identity domain '%s' authority account '%s' is not declared", domain, ref))
 			continue
 		}
-		node, _ := t.model.sectionReference(fieldValue(accounts[name].Node), nodesSection)
+		node, _ := t.model.sectionReference(contractvalue.FieldValue(accounts[name].Node), nodesSection)
 		switch {
 		case !slices.Contains(t.controllers[domain], node):
 			t.collector.report(owner, fmt.Sprintf("Identity domain '%s' authority account '%s' must be placed on one of its controller nodes", domain, name))

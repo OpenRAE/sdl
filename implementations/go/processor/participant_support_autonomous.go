@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type autonomousCapabilities struct {
@@ -281,7 +282,7 @@ func autonomousResetGaps(model *runtimeModel, manifest binding.BackendManifestV2
 	var caps struct {
 		Coordinated bool `json:"supports_coordinated_participant_reset"`
 	}
-	raw := fieldValue(fieldValue(manifest.Capabilities).Time)
+	raw := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Time)
 	if len(raw) > 0 && json.Unmarshal(raw, &caps) != nil {
 		return nil, invalidCompiled()
 	}

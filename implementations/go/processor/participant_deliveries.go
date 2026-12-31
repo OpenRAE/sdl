@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type participantDeliverySource struct {
@@ -57,9 +59,9 @@ func (state *compilerState) timeConstraintAddresses(refs []string) []string {
 
 func (state *compilerState) compileParticipantDeliveries() {
 	state.deliveries = map[string]participantDelivery{}
-	specifications := fieldValue(state.input.model.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(state.input.model.BehaviorSpecifications)
 	for _, name := range orderedNames(specifications, state.names(termBehaviorSpecifications)) {
-		bindings := fieldValue(specifications[name].ParticipantInjectDeliveries)
+		bindings := contractvalue.FieldValue(specifications[name].ParticipantInjectDeliveries)
 		for _, id := range slices.Sorted(maps.Keys(bindings)) {
 			var source participantDeliverySource
 			if err := json.Unmarshal(bindings[id], &source); err != nil {

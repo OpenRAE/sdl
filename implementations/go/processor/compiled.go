@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type runtimeModel struct {
@@ -46,7 +47,7 @@ func (model *runtimeModel) Document() map[string]any { return decodeProjection(m
 func (result *compilation) Model() RuntimeModel      { return result.model }
 func (result *compilation) Document() map[string]any { return result.model.Document() }
 func (result *compilation) Diagnostics() []diagnostic.Diagnostic {
-	return copyDiagnostics(result.model.view.Diagnostics)
+	return contractvalue.CopyDiagnostics(result.model.view.Diagnostics)
 }
 func (result *compilation) Nodes() int    { return result.count(termNode) }
 func (result *compilation) Networks() int { return result.count(termNetwork) }
@@ -107,16 +108,7 @@ func decodeProjection(raw []byte) map[string]any {
 	}
 	return output
 }
-func copyDiagnostics(input []diagnostic.Diagnostic) []diagnostic.Diagnostic {
-	output := slices.Clone(input)
-	for i := range output {
-		if output[i].Range != nil {
-			v := *output[i].Range
-			output[i].Range = &v
-		}
-	}
-	return output
-}
+
 func copyResource(input Resource) Resource {
 	result := input
 	result.SelectedProfiles = copyTransport(input.SelectedProfiles)
@@ -175,7 +167,7 @@ func copyCompiledScenario(input CompiledScenario) CompiledScenario {
 	for i := range result.ParticipantResources {
 		result.ParticipantResources[i] = copyResource(input.ParticipantResources[i])
 	}
-	result.Diagnostics = copyDiagnostics(input.Diagnostics)
+	result.Diagnostics = contractvalue.CopyDiagnostics(input.Diagnostics)
 	result.TimeModel = copyTimeModel(input.TimeModel)
 	result.CapabilityConstraints = slices.Clone(input.CapabilityConstraints)
 	for i := range result.CapabilityConstraints {

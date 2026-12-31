@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (w *semanticWorkflowCheck) addPredicate(name, label string, predicate semanticWorkflowPredicate) {
@@ -22,7 +24,7 @@ func (w *semanticWorkflowCheck) addPredicate(name, label string, predicate seman
 	}
 }
 func (w *semanticWorkflowCheck) predicateSectionReferences(label string, predicate semanticWorkflowPredicate) {
-	assertions := fieldValue(w.model.transport.Assertions)
+	assertions := contractvalue.FieldValue(w.model.transport.Assertions)
 	for _, ref := range predicate.Assertions {
 		if variable(ref) {
 			continue
@@ -31,7 +33,7 @@ func (w *semanticWorkflowCheck) predicateSectionReferences(label string, predica
 		switch {
 		case !present:
 			w.report(fmt.Sprintf("%s references undefined assertion '%s' in predicate", w.label(label), ref))
-		case fieldValue(assertion.Role) != rolePrecondition:
+		case contractvalue.FieldValue(assertion.Role) != rolePrecondition:
 			w.report(fmt.Sprintf("%s assertion '%s' in predicate must be a precondition", w.label(label), ref))
 		}
 	}

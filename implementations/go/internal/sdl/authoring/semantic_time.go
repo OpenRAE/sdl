@@ -4,12 +4,13 @@ import (
 	"fmt"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/graph"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (m *semanticModel) checkTime(c *semanticCollector) {
 	clocks, _ := m.transport.Clocks.Value()
 	for _, name := range m.keys("clocks") {
-		reference := fieldValue(clocks[name].TimeDomainRef)
+		reference := contractvalue.FieldValue(clocks[name].TimeDomainRef)
 		if !m.definitions["time_domains"][reference] {
 			c.report(semanticOwner{clocksSection, name}, fmt.Sprintf("Clock '%s' time_domain_ref '%s' does not reference a declared time domain", name, reference))
 		}
@@ -26,12 +27,12 @@ func (m *semanticModel) checkTime(c *semanticCollector) {
 	}
 	for _, name := range m.keys(temporalConstraintsSection) {
 		constraint := constraints[name]
-		clock := fieldValue(constraint.ClockRef)
+		clock := contractvalue.FieldValue(constraint.ClockRef)
 		owner, label := semanticOwner{temporalConstraintsSection, name}, "Temporal constraint '"+name+"'"
 		if !m.definitions["clocks"][clock] {
 			c.report(owner, fmt.Sprintf("%s clock_ref '%s' does not reference a declared clock", label, clock))
 		}
-		for _, reference := range fieldValue(constraint.SubjectRefs) {
+		for _, reference := range contractvalue.FieldValue(constraint.SubjectRefs) {
 			if !workflowSteps[reference] {
 				m.namedReference(c, owner, label, "subject_ref", reference, referenceDeclared)
 			}
@@ -55,9 +56,9 @@ func (m *semanticModel) checkTimeMappings(c *semanticCollector) {
 }
 
 func (m *semanticModel) checkTimeMapping(c *semanticCollector, name string, pairs map[[2]string]bool, edges map[string][]string) {
-	domains := fieldValue(m.transport.TimeDomains)
-	mapping := fieldValue(m.transport.TimeDomainMappings)[name]
-	source, target := fieldValue(mapping.SourceDomainRef), fieldValue(mapping.TargetDomainRef)
+	domains := contractvalue.FieldValue(m.transport.TimeDomains)
+	mapping := contractvalue.FieldValue(m.transport.TimeDomainMappings)[name]
+	source, target := contractvalue.FieldValue(mapping.SourceDomainRef), contractvalue.FieldValue(mapping.TargetDomainRef)
 	owner := semanticOwner{"time_domain_mappings", name}
 	left, hasLeft := domains[source]
 	right, hasRight := domains[target]
@@ -76,11 +77,11 @@ func (m *semanticModel) checkTimeMapping(c *semanticCollector, name string, pair
 		return
 	}
 	edges[source] = append(edges[source], target)
-	if fieldValue(mapping.MappingKind) != "identity" {
+	if contractvalue.FieldValue(mapping.MappingKind) != "identity" {
 		return
 	}
-	leftPeriod, rightPeriod := fieldValue(left.TickPeriodSeconds), fieldValue(right.TickPeriodSeconds)
-	if fieldValue(left.Epoch) != fieldValue(right.Epoch) || fieldValue(leftPeriod.Numerator) != fieldValue(rightPeriod.Numerator) || fieldValue(leftPeriod.Denominator) != fieldValue(rightPeriod.Denominator) {
+	leftPeriod, rightPeriod := contractvalue.FieldValue(left.TickPeriodSeconds), contractvalue.FieldValue(right.TickPeriodSeconds)
+	if contractvalue.FieldValue(left.Epoch) != contractvalue.FieldValue(right.Epoch) || contractvalue.FieldValue(leftPeriod.Numerator) != contractvalue.FieldValue(rightPeriod.Numerator) || contractvalue.FieldValue(leftPeriod.Denominator) != contractvalue.FieldValue(rightPeriod.Denominator) {
 		c.report(owner, fmt.Sprintf("Time-domain mapping '%s' identity endpoints must have the same tick period and epoch", name))
 	}
 }
@@ -91,7 +92,7 @@ func (m *semanticModel) checkTimePolicies(c *semanticCollector) {
 	owners := map[string]string{}
 	for _, name := range m.keys("time_progression_policies") {
 		policy := policies[name]
-		reference := fieldValue(policy.ClockRef)
+		reference := contractvalue.FieldValue(policy.ClockRef)
 		owner := semanticOwner{"time_progression_policies", name}
 		if previous, present := owners[reference]; present {
 			c.report(owner, fmt.Sprintf("Time progression policy '%s' duplicates clock_ref '%s' already owned by '%s'", name, reference, previous))
@@ -102,10 +103,10 @@ func (m *semanticModel) checkTimePolicies(c *semanticCollector) {
 			c.report(owner, fmt.Sprintf("Time progression policy '%s' clock_ref '%s' does not reference a declared clock", name, reference))
 			continue
 		}
-		if fieldValue(policy.ResetBehavior) != "unsupported" && !fieldValue(clock.SupportsReset) {
+		if contractvalue.FieldValue(policy.ResetBehavior) != "unsupported" && !contractvalue.FieldValue(clock.SupportsReset) {
 			c.report(owner, fmt.Sprintf("Time progression policy '%s' requires reset behavior but clock '%s' does not support reset", name, reference))
 		}
-		if fieldValue(policy.ReplayBehavior) != "unsupported" && !fieldValue(clock.SupportsReset) {
+		if contractvalue.FieldValue(policy.ReplayBehavior) != "unsupported" && !contractvalue.FieldValue(clock.SupportsReset) {
 			c.report(owner, fmt.Sprintf("Time progression policy '%s' requires replay behavior but clock '%s' cannot establish a reset segment", name, reference))
 		}
 	}

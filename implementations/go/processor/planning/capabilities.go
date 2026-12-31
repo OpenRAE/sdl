@@ -8,6 +8,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -32,7 +33,7 @@ type evaluatorCapabilities struct {
 // Optional manifest components are JSON leaves in the published transport.
 // Decode them once at this admitted boundary; resource semantics stay typed.
 func manifestDiagnostics(model processor.CompiledScenario, manifest binding.BackendManifestV2) ([]diagnostic.Diagnostic, error) {
-	caps := fieldValue(manifest.Capabilities)
+	caps := contractvalue.FieldValue(manifest.Capabilities)
 	kinds := map[string][]processor.Resource{}
 	for _, resource := range model.Resources {
 		kinds[resource.Kind] = append(kinds[resource.Kind], resource)
@@ -58,12 +59,12 @@ func manifestDiagnostics(model processor.CompiledScenario, manifest binding.Back
 	result = append(result, contentCapabilityDiagnostics(kinds, manifest)...)
 	result = append(result, accountCapabilityDiagnostics(kinds, manifest)...)
 	result = append(result, artifactAndVolumeDiagnostics(kinds, manifest)...)
-	orchestration, err := orchestrationDiagnostics(kinds, fieldValue(caps.Orchestrator))
+	orchestration, err := orchestrationDiagnostics(kinds, contractvalue.FieldValue(caps.Orchestrator))
 	if err != nil {
 		return nil, err
 	}
 	result = append(result, orchestration...)
-	evaluation, err := evaluationDiagnostics(kinds, fieldValue(caps.Evaluator))
+	evaluation, err := evaluationDiagnostics(kinds, contractvalue.FieldValue(caps.Evaluator))
 	if err != nil {
 		return nil, err
 	}
@@ -71,18 +72,18 @@ func manifestDiagnostics(model processor.CompiledScenario, manifest binding.Back
 }
 
 func networkCapabilityDiagnostics(kinds map[string][]processor.Resource, deployments []processor.Resource, manifest binding.BackendManifestV2) []diagnostic.Diagnostic {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
 	}
 	for _, resource := range deployments {
-		if resource.HasACLs && !fieldValue(p.SupportsAcls) {
+		if resource.HasACLs && !contractvalue.FieldValue(p.SupportsAcls) {
 			add("provisioner.acls-unsupported", resource.Address, "Provisioner does not support ACL declarations.")
 		}
 	}
 	for _, resource := range kinds[termNetwork] {
-		if !slices.Contains(fieldValue(p.SupportedNodeTypes), "switch") {
+		if !slices.Contains(contractvalue.FieldValue(p.SupportedNodeTypes), "switch") {
 			add("provisioner.unsupported-node-type", resource.Address, "Provisioner does not support switch/network nodes.")
 		}
 	}
@@ -90,7 +91,7 @@ func networkCapabilityDiagnostics(kinds map[string][]processor.Resource, deploym
 }
 
 func nodeCapabilityDiagnostics(resource processor.Resource, domains *capabilityDomainIndex, manifest binding.BackendManifestV2) ([]diagnostic.Diagnostic, error) {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
@@ -99,17 +100,17 @@ func nodeCapabilityDiagnostics(resource processor.Resource, domains *capabilityD
 	if node == nil {
 		return nil, invalidPlan()
 	}
-	if node.Kind != "" && !slices.Contains(fieldValue(p.SupportedNodeTypes), node.Kind) {
+	if node.Kind != "" && !slices.Contains(contractvalue.FieldValue(p.SupportedNodeTypes), node.Kind) {
 		add("provisioner.unsupported-node-type", resource.Address, "Provisioner does not support node kind '"+node.Kind+"'.")
 	}
-	if node.GuestWallClock && !fieldValue(p.SupportsGuestWallClock) {
+	if node.GuestWallClock && !contractvalue.FieldValue(p.SupportsGuestWallClock) {
 		add("provisioner.guest-wall-clock-unsupported", resource.Address, "Guest wall clock binding requires provisioner capability supports_guest_wall_clock.")
 	}
-	result = append(result, domains.scalarSupport(resource, termOsFamily, "nodes.os", node.OSFamily, fieldValue(p.SupportedOsFamilies), false)...)
+	result = append(result, domains.scalarSupport(resource, termOsFamily, "nodes.os", node.OSFamily, contractvalue.FieldValue(p.SupportedOsFamilies), false)...)
 	if domains.hasOSRequirements[resource.Address] {
 		result = append(result, operatingSystemDiagnostics(resource, domains, manifest)...)
 	}
-	result = append(result, domains.scalarSupport(resource, "node-architecture", "nodes.architecture", node.Architecture, fieldValue(p.SupportedNodeArchitectures), true)...)
+	result = append(result, domains.scalarSupport(resource, "node-architecture", "nodes.architecture", node.Architecture, contractvalue.FieldValue(p.SupportedNodeArchitectures), true)...)
 	return result, nil
 }
 
@@ -141,12 +142,12 @@ func operatingSystemDiagnostics(resource processor.Resource, domains *capability
 }
 
 func jointOperatingSystemOffered(manifest binding.BackendManifestV2, family, distribution, version []string) bool {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
-	for _, row := range fieldValue(p.OperatingSystems) {
-		if family != nil && !slices.Contains(family, fieldValue(row.Family)) || distribution != nil && !slices.Contains(distribution, fieldValue(row.Distribution)) {
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
+	for _, row := range contractvalue.FieldValue(p.OperatingSystems) {
+		if family != nil && !slices.Contains(family, contractvalue.FieldValue(row.Family)) || distribution != nil && !slices.Contains(distribution, contractvalue.FieldValue(row.Distribution)) {
 			continue
 		}
-		for _, choice := range fieldValue(row.Versions) {
+		for _, choice := range contractvalue.FieldValue(row.Versions) {
 			if version == nil || slices.Contains(version, choice) {
 				return true
 			}
@@ -156,12 +157,12 @@ func jointOperatingSystemOffered(manifest binding.BackendManifestV2, family, dis
 }
 
 func maximumNodeDiagnostics(deployments []processor.Resource, domains *capabilityDomainIndex, manifest binding.BackendManifestV2) ([]diagnostic.Diagnostic, error) {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
 	}
-	if maximum := fieldValue(p.MaxTotalNodes); len(maximum) > 0 && string(maximum) != termNull {
+	if maximum := contractvalue.FieldValue(p.MaxTotalNodes); len(maximum) > 0 && string(maximum) != termNull {
 		ceiling, ok := capabilityInteger(json.Number(maximum))
 		if !ok {
 			return nil, invalidPlan()
@@ -194,13 +195,13 @@ func capabilityInteger(value json.Number) (*big.Int, bool) {
 }
 
 func contentCapabilityDiagnostics(kinds map[string][]processor.Resource, manifest binding.BackendManifestV2) []diagnostic.Diagnostic {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
 	}
 	for _, resource := range kinds[termContentPlacement] {
-		if resource.ContentType != "" && !slices.Contains(fieldValue(p.SupportedContentTypes), resource.ContentType) {
+		if resource.ContentType != "" && !slices.Contains(contractvalue.FieldValue(p.SupportedContentTypes), resource.ContentType) {
 			add("provisioner.unsupported-content-type", resource.Address, "Provisioner does not support content type '"+resource.ContentType+"'.")
 		}
 	}
@@ -208,17 +209,17 @@ func contentCapabilityDiagnostics(kinds map[string][]processor.Resource, manifes
 }
 
 func accountCapabilityDiagnostics(kinds map[string][]processor.Resource, manifest binding.BackendManifestV2) []diagnostic.Diagnostic {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
 	}
-	if len(kinds["account-placement"]) > 0 && !fieldValue(p.SupportsAccounts) {
+	if len(kinds["account-placement"]) > 0 && !contractvalue.FieldValue(p.SupportsAccounts) {
 		add("provisioner.accounts-unsupported", "provision.accounts", "Provisioner does not support accounts.")
 	} else {
 		for _, resource := range kinds["account-placement"] {
 			for _, feature := range resource.AccountFeatures {
-				if !slices.Contains(fieldValue(p.SupportedAccountFeatures), feature) {
+				if !slices.Contains(contractvalue.FieldValue(p.SupportedAccountFeatures), feature) {
 					add("provisioner.unsupported-account-feature", resource.Address, "Provisioner does not support account feature '"+feature+"'.")
 				}
 			}
@@ -228,17 +229,17 @@ func accountCapabilityDiagnostics(kinds map[string][]processor.Resource, manifes
 }
 
 func artifactAndVolumeDiagnostics(kinds map[string][]processor.Resource, manifest binding.BackendManifestV2) []diagnostic.Diagnostic {
-	p := fieldValue(fieldValue(manifest.Capabilities).Provisioner)
+	p := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Provisioner)
 	result := []diagnostic.Diagnostic{}
 	add := func(code, address, message string) {
 		result = append(result, planDiagnostic(code, termProvisioning, address, message))
 	}
-	if len(kinds[termGeneratedArtifact]) > 0 && !fieldValue(p.SupportsGeneratedArtifacts) {
+	if len(kinds[termGeneratedArtifact]) > 0 && !contractvalue.FieldValue(p.SupportsGeneratedArtifacts) {
 		add("provisioner.generated-artifacts-unsupported", "provision.generated-artifacts", "Provisioner does not support generated artifacts.")
 	} else {
-		result = append(result, artifactCapabilityDiagnostics(kinds[termGeneratedArtifact], fieldValue(p.SupportedGeneratedArtifactKinds), enumStrings(fieldValue(p.SupportedGeneratedArtifactDeliveryModes)), enumStrings(fieldValue(p.SupportedRegenerationScopes)))...)
+		result = append(result, artifactCapabilityDiagnostics(kinds[termGeneratedArtifact], contractvalue.FieldValue(p.SupportedGeneratedArtifactKinds), enumStrings(contractvalue.FieldValue(p.SupportedGeneratedArtifactDeliveryModes)), enumStrings(contractvalue.FieldValue(p.SupportedRegenerationScopes)))...)
 	}
-	if len(kinds["persistent-volume"]) > 0 && !fieldValue(p.SupportsPersistentVolumes) {
+	if len(kinds["persistent-volume"]) > 0 && !contractvalue.FieldValue(p.SupportsPersistentVolumes) {
 		add("provisioner.persistent-volumes-unsupported", "provision.persistent-volumes", "Provisioner does not support persistent volumes.")
 	}
 	return result

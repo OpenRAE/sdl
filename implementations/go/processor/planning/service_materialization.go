@@ -7,6 +7,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -15,9 +16,9 @@ import (
 // one selected target's profile, exact support and independent readback claims.
 func (plan *executionPlan) serviceMaterializationDiagnostics() ([]diagnostic.Diagnostic, error) {
 	result := []diagnostic.Diagnostic{}
-	caps := fieldValue(fieldValue(plan.manifest.Capabilities).Provisioner)
+	caps := contractvalue.FieldValue(contractvalue.FieldValue(plan.manifest.Capabilities).Provisioner)
 	supported := map[string]bool{}
-	for _, raw := range fieldValue(caps.SupportedServiceMaterializationProfiles) {
+	for _, raw := range contractvalue.FieldValue(caps.SupportedServiceMaterializationProfiles) {
 		canonical, err := canonjson.JCS(raw)
 		if err != nil {
 			return nil, invalidPlan()
@@ -69,7 +70,7 @@ func serviceMaterializationGap(service *processor.ServiceMaterialization, suppor
 	}
 }
 func privateServiceProfileGap(profile *binding.DomainProfileBindingV1, supported map[string]bool) (string, string, error) {
-	coordinate, err := json.Marshal(fieldValue(profile.Coordinate))
+	coordinate, err := json.Marshal(contractvalue.FieldValue(profile.Coordinate))
 	if err != nil {
 		return "", "", invalidPlan()
 	}
@@ -87,16 +88,16 @@ func independentServiceReadback(envelope *binding.RealizationEnvelopeV1) bool {
 	if envelope == nil {
 		return false
 	}
-	for _, concern := range fieldValue(envelope.Concerns) {
-		raw, err := json.Marshal(fieldValue(concern.Concern))
+	for _, concern := range contractvalue.FieldValue(envelope.Concerns) {
+		raw, err := json.Marshal(contractvalue.FieldValue(concern.Concern))
 		if err != nil {
 			return false
 		}
 		if !bytes.Equal(raw, []byte(`"content-placement"`)) {
 			continue
 		}
-		disposition := fieldValue(concern.Disposition)
-		strength := fieldValue(concern.ObservationStrength)
+		disposition := contractvalue.FieldValue(concern.Disposition)
+		strength := contractvalue.FieldValue(concern.ObservationStrength)
 		return disposition == "realized" && (strength == "daemon-observed" || strength == "guest-observed")
 	}
 	return false
@@ -111,11 +112,11 @@ func phaseDiagnostics(input []diagnostic.Diagnostic) []map[string]any {
 
 func serviceExactSupport(manifest binding.BackendManifestV2) map[string]bool {
 	exact := map[string]bool{}
-	for _, support := range fieldValue(manifest.RealizationSupport) {
-		if fieldValue(support.Domain) != "runtime-realization" {
+	for _, support := range contractvalue.FieldValue(manifest.RealizationSupport) {
+		if contractvalue.FieldValue(support.Domain) != "runtime-realization" {
 			continue
 		}
-		for _, kind := range fieldValue(support.SupportedExactRequirementKinds) {
+		for _, kind := range contractvalue.FieldValue(support.SupportedExactRequirementKinds) {
 			exact[kind] = true
 		}
 	}

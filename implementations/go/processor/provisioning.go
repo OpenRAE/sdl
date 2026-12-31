@@ -7,18 +7,19 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
 
 func (state *compilerState) nodeAddress(name string) string {
-	node, exists := fieldValue(state.input.model.Nodes)[name]
-	if exists && fieldValue(node.Type) == termSwitch {
+	node, exists := contractvalue.FieldValue(state.input.model.Nodes)[name]
+	if exists && contractvalue.FieldValue(node.Type) == termSwitch {
 		return state.address(termProvision, termNetwork, name)
 	}
 	return state.address(termProvision, termNode, name)
 }
 func (state *compilerState) compileNodes() {
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	descriptors := realization.ConcernDescriptors()
 	networks, compute := []Resource{}, []Resource{}
 	findings := []diagnostic.Diagnostic{}
@@ -45,8 +46,8 @@ type nodeWireSpec struct {
 }
 
 func (state *compilerState) compileNode(name string, descriptors []realization.Descriptor) (Resource, []diagnostic.Diagnostic) {
-	node := fieldValue(state.input.model.Nodes)[name]
-	infra, hasInfra := fieldValue(state.input.model.Infrastructure)[name]
+	node := contractvalue.FieldValue(state.input.model.Nodes)[name]
+	infra, hasInfra := contractvalue.FieldValue(state.input.model.Infrastructure)[name]
 	addr := state.nodeAddress(name)
 	dependencies, findings := state.nodeInfrastructureDependencies(name, addr)
 	topology := state.topology.nodes[name]
@@ -55,7 +56,7 @@ func (state *compilerState) compileNode(name string, descriptors []realization.D
 			dependencies = append(dependencies, state.address(termProvision, "domain-controller", topology.DomainID, strings.TrimPrefix(controller, "provision.node.")))
 		}
 	}
-	namespaceTarget := state.nodeNamespaceTarget(fieldValue(node.Runtime))
+	namespaceTarget := state.nodeNamespaceTarget(contractvalue.FieldValue(node.Runtime))
 	if namespaceTarget != "" {
 		dependencies = append(dependencies, namespaceTarget)
 	}
@@ -64,8 +65,8 @@ func (state *compilerState) compileNode(name string, descriptors []realization.D
 		infrastructure = rawJSON(infra)
 	}
 	wire := nodeWireSpec{Node: state.nodeConcernProjection(name, descriptors), Infrastructure: infrastructure}
-	resource := Resource{Address: addr, Name: name, Domain: termProvisioning, Kind: termNode, OrderingDependencies: dedupe(dependencies), RefreshDependencies: dedupe(dependencies), Topology: topology, HasACLs: hasInfra && len(fieldValue(infra.Acls)) > 0}
-	if fieldValue(node.Type) == termSwitch {
+	resource := Resource{Address: addr, Name: name, Domain: termProvisioning, Kind: termNode, OrderingDependencies: dedupe(dependencies), RefreshDependencies: dedupe(dependencies), Topology: topology, HasACLs: hasInfra && len(contractvalue.FieldValue(infra.Acls)) > 0}
+	if contractvalue.FieldValue(node.Type) == termSwitch {
 		state.compileNetworkNode(&resource, wire)
 	} else {
 		state.compileComputeNode(&resource, wire, namespaceTarget)
@@ -79,7 +80,7 @@ func (state *compilerState) nodeConcernProjection(name string, descriptors []rea
 			omissions = append(omissions, descriptor.AuthoredPath)
 		}
 	}
-	return omitConcerns(rawJSON(fieldValue(state.input.model.Nodes)[name]), omissions)
+	return omitConcerns(rawJSON(contractvalue.FieldValue(state.input.model.Nodes)[name]), omissions)
 }
 
 type infrastructureReferenceGroup struct {
@@ -89,15 +90,15 @@ type infrastructureReferenceGroup struct {
 }
 
 func (state *compilerState) nodeInfrastructureDependencies(name, address string) ([]string, []diagnostic.Diagnostic) {
-	infrastructure, exists := fieldValue(state.input.model.Infrastructure)[name]
+	infrastructure, exists := contractvalue.FieldValue(state.input.model.Infrastructure)[name]
 	dependencies := []string{}
 	findings := []diagnostic.Diagnostic{}
 	if !exists {
 		return dependencies, findings
 	}
 	for _, group := range []infrastructureReferenceGroup{
-		{fieldValue(infrastructure.Dependencies), "provisioning.infrastructure-dependency-ref", "infrastructure dependency", false},
-		{fieldValue(infrastructure.Links), "provisioning.infrastructure-link-ref", "infrastructure link", true},
+		{contractvalue.FieldValue(infrastructure.Dependencies), "provisioning.infrastructure-dependency-ref", "infrastructure dependency", false},
+		{contractvalue.FieldValue(infrastructure.Links), "provisioning.infrastructure-link-ref", "infrastructure link", true},
 	} {
 		for _, ref := range group.refs {
 			dependency, finding := state.nodeInfrastructureReference(ref, address, group)
@@ -111,12 +112,12 @@ func (state *compilerState) nodeInfrastructureDependencies(name, address string)
 	return dependencies, findings
 }
 func (state *compilerState) nodeInfrastructureReference(ref, address string, group infrastructureReferenceGroup) (string, *diagnostic.Diagnostic) {
-	target, exists := fieldValue(state.input.model.Nodes)[ref]
+	target, exists := contractvalue.FieldValue(state.input.model.Nodes)[ref]
 	if !exists {
 		finding := compileDiagnostic(group.code+"-unbound", termProvisioning, address, "Reference '"+ref+"' does not resolve to a defined "+group.label+".")
 		return "", &finding
 	}
-	if group.requireSwitch && fieldValue(target.Type) != termSwitch {
+	if group.requireSwitch && contractvalue.FieldValue(target.Type) != termSwitch {
 		finding := compileDiagnostic(group.code+"-invalid-type", termProvisioning, address, "Reference '"+ref+"' must resolve to a switch/network node for "+group.label+".")
 		return "", &finding
 	}
@@ -149,11 +150,11 @@ func (state *compilerState) nodeNamespaceTarget(raw json.RawMessage) string {
 	return state.address(termProvision, termNode, strings.TrimPrefix(runtime.Container.Namespaces.Network.TargetNodeRef, termNodesPrefix))
 }
 func (state *compilerState) nodeCount(name string, strict bool) *json.Number {
-	infra, exists := fieldValue(state.input.model.Infrastructure)[name]
+	infra, exists := contractvalue.FieldValue(state.input.model.Infrastructure)[name]
 	if !exists {
 		return nil
 	}
-	raw := fieldValue(infra.Count)
+	raw := contractvalue.FieldValue(infra.Count)
 	var count json.Number
 	if json.Unmarshal(raw, &count) == nil {
 		return &count
@@ -175,23 +176,23 @@ func (state *compilerState) compileNetworkNode(resource *Resource, wire nodeWire
 }
 func (state *compilerState) compileComputeNode(resource *Resource, wire nodeWireSpec, namespaceTarget string) {
 	name := resource.Name
-	node := fieldValue(state.input.model.Nodes)[name]
+	node := contractvalue.FieldValue(state.input.model.Nodes)[name]
 	osFamily, distribution, version, architecture := "", "", "", ""
 	if state.input.supplied[termNodesPrefix+name+".os"] {
-		osFamily = rawString(fieldValue(node.Os))
+		osFamily = rawString(contractvalue.FieldValue(node.Os))
 	}
 	if state.input.supplied[termNodesPrefix+name+".os_distribution"] {
-		distribution = rawString(fieldValue(node.OsDistribution))
+		distribution = rawString(contractvalue.FieldValue(node.OsDistribution))
 	}
 	if state.input.supplied[termNodesPrefix+name+".os_version"] {
-		version = fieldValue(node.OsVersion)
+		version = contractvalue.FieldValue(node.OsVersion)
 	}
 	if state.input.supplied[termNodesPrefix+name+".architecture"] {
-		architecture = rawString(fieldValue(node.Architecture))
+		architecture = rawString(contractvalue.FieldValue(node.Architecture))
 	}
-	kind := fieldValue(node.Type)
+	kind := contractvalue.FieldValue(node.Type)
 	count := state.nodeCount(name, true)
-	guestWallClock := state.guestWallClockRequest(fieldValue(node.GuestWallClock))
+	guestWallClock := state.guestWallClockRequest(contractvalue.FieldValue(node.GuestWallClock))
 	resource.Node = &NodeCapabilities{GuestWallClock: guestWallClock != nil, Kind: kind, OSFamily: osFamily, OSDistribution: distribution, OSVersion: version, Architecture: architecture, Count: count, NetworkNamespaceTarget: namespaceTarget}
 	resource.Payload = state.payload(struct {
 		Name                   string              `json:"name"`
@@ -206,7 +207,7 @@ func (state *compilerState) compileComputeNode(resource *Resource, wire nodeWire
 		NetworkNamespaceTarget string              `json:"network_namespace_target"`
 		DomainTopology         any                 `json:"domain_topology"`
 		GuestWallClock         *guestWallClockWire `json:"guest_wall_clock,omitempty"`
-	}{name, wire, name, kind, osFamily, state.suppliedIdentity(name, "os_distribution", fieldValue(node.OsDistribution)), version, state.suppliedIdentity(name, "architecture", fieldValue(node.Architecture)), count, namespaceTarget, topologyWire(resource.Topology), guestWallClock})
+	}{name, wire, name, kind, osFamily, state.suppliedIdentity(name, "os_distribution", contractvalue.FieldValue(node.OsDistribution)), version, state.suppliedIdentity(name, "architecture", contractvalue.FieldValue(node.Architecture)), count, namespaceTarget, topologyWire(resource.Topology), guestWallClock})
 }
 
 // suppliedIdentity keeps an absent or null optional node identity null in the operation payload.
@@ -250,15 +251,15 @@ func omitConcerns(raw json.RawMessage, paths [][]string) json.RawMessage {
 }
 func (state *compilerState) compileFeatureBindings() {
 	model := state.input.model
-	nodes := fieldValue(model.Nodes)
-	features := fieldValue(model.Features)
+	nodes := contractvalue.FieldValue(model.Nodes)
+	features := contractvalue.FieldValue(model.Features)
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if fieldValue(node.Type) != termCompute {
+		if contractvalue.FieldValue(node.Type) != termCompute {
 			continue
 		}
-		bindings := fieldValue(node.Features)
+		bindings := contractvalue.FieldValue(node.Features)
 		nodeAddr := state.nodeAddress(nodeName)
 		for _, name := range orderedNames(bindings, state.input.order["/nodes/"+escapePointer(nodeName)+"/features"]) {
 			role := bindings[name]
@@ -269,7 +270,7 @@ func (state *compilerState) compileFeatureBindings() {
 			}
 			addr := state.address(termProvision, "feature", nodeName, name)
 			dependencies := []string{nodeAddr}
-			for _, dependency := range fieldValue(template.Dependencies) {
+			for _, dependency := range contractvalue.FieldValue(template.Dependencies) {
 				if _, exists := bindings[dependency]; exists {
 					dependencies = append(dependencies, state.address(termProvision, "feature", nodeName, dependency))
 					continue

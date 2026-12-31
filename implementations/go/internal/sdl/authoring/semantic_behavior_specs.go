@@ -3,6 +3,8 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticBehavior struct {
@@ -27,9 +29,9 @@ func (m *semanticModel) behaviorFacts() error {
 	return nil
 }
 func (m *semanticModel) behaviorFact(name string) (semanticBehavior, error) {
-	values := fieldValue(m.transport.BehaviorSpecifications)
+	values := contractvalue.FieldValue(m.transport.BehaviorSpecifications)
 	raw := values[name]
-	mode, err := scalarText(fieldValue(raw.BehaviorMode), "")
+	mode, err := scalarText(contractvalue.FieldValue(raw.BehaviorMode), "")
 	if err != nil {
 		return semanticBehavior{}, err
 	}
@@ -48,7 +50,7 @@ func (m *semanticModel) behaviorFact(name string) (semanticBehavior, error) {
 	var mixed *semanticMixed
 	if hasField(raw.MixedControl) {
 		var value semanticMixed
-		if json.Unmarshal(fieldValue(raw.MixedControl), &value) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(raw.MixedControl), &value) != nil {
 			return semanticBehavior{}, invalid()
 		}
 		mixed = &value
@@ -58,7 +60,7 @@ func (m *semanticModel) behaviorFact(name string) (semanticBehavior, error) {
 		return semanticBehavior{}, err
 	}
 
-	return semanticBehavior{deliveries: deliveries, mixed: mixed, autonomous: autonomous, affordances: affordances, name: name, mode: mode, participants: fieldValue(raw.ParticipantRefs), roles: fieldValue(raw.ParticipantRoleRefs), actions: fieldValue(raw.ActionContractRefs), boundaries: fieldValue(raw.ObservationBoundaryRefs), outcomes: fieldValue(raw.OutcomeInterpretationRuleRefs), authority: fieldValue(raw.AuthorityScopeRefs), features: fieldValue(raw.BackendFeatureSupportRefs), contracts: fieldValue(raw.EvidenceContractRefs)}, nil
+	return semanticBehavior{deliveries: deliveries, mixed: mixed, autonomous: autonomous, affordances: affordances, name: name, mode: mode, participants: contractvalue.FieldValue(raw.ParticipantRefs), roles: contractvalue.FieldValue(raw.ParticipantRoleRefs), actions: contractvalue.FieldValue(raw.ActionContractRefs), boundaries: contractvalue.FieldValue(raw.ObservationBoundaryRefs), outcomes: contractvalue.FieldValue(raw.OutcomeInterpretationRuleRefs), authority: contractvalue.FieldValue(raw.AuthorityScopeRefs), features: contractvalue.FieldValue(raw.BackendFeatureSupportRefs), contracts: contractvalue.FieldValue(raw.EvidenceContractRefs)}, nil
 }
 func (m *semanticModel) effectiveRoles() map[string]string {
 	entities := map[string]string{}

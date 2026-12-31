@@ -7,15 +7,16 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/capture"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func captureSpecDemandValues(specs []binding.ExperimentCaptureSpecV1) ([]CaptureDemand, error) {
 	ordered := slices.Clone(specs)
 	slices.SortStableFunc(ordered, func(left, right binding.ExperimentCaptureSpecV1) int {
-		if order := strings.Compare(fieldValue(left.CaptureSpecId), fieldValue(right.CaptureSpecId)); order != 0 {
+		if order := strings.Compare(contractvalue.FieldValue(left.CaptureSpecId), contractvalue.FieldValue(right.CaptureSpecId)); order != 0 {
 			return order
 		}
-		return strings.Compare(fieldValue(left.SpecVersion), fieldValue(right.SpecVersion))
+		return strings.Compare(contractvalue.FieldValue(left.SpecVersion), contractvalue.FieldValue(right.SpecVersion))
 	})
 	result := []CaptureDemand{}
 	for _, spec := range ordered {
@@ -36,7 +37,7 @@ func oneCaptureSpecDemands(spec binding.ExperimentCaptureSpecV1) ([]CaptureDeman
 	for _, name := range slices.Sorted(maps.Keys(requirements)) {
 		terms := requirements[name]
 		result = append(result, CaptureDemand{
-			DemandID: fieldValue(fieldValue(spec.CaptureRequirements)[name].RequirementId), Address: "capture_specs." + fieldValue(spec.CaptureSpecId) + ".capture_requirements." + name,
+			DemandID: contractvalue.FieldValue(contractvalue.FieldValue(spec.CaptureRequirements)[name].RequirementId), Address: "capture_specs." + contractvalue.FieldValue(spec.CaptureSpecId) + ".capture_requirements." + name,
 			OutputContract: terms.OutputContract, FieldSelectors: terms.FieldSelectors, ArtifactRoles: terms.ArtifactRoles, MediaTypes: terms.MediaTypes,
 			CaptureKind: terms.CaptureKind, SourceClasses: terms.SourceClasses, SourceRefs: terms.SourceRefs, Scopes: terms.Scopes, ScopeRefs: terms.ScopeRefs,
 			ChannelKinds: terms.ChannelKinds, ChannelRefs: terms.ChannelRefs, WindowKinds: terms.WindowKinds, IntegrityModes: terms.IntegrityModes,

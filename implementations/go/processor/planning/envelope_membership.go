@@ -6,6 +6,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
@@ -20,7 +21,7 @@ func plannedEnvelopeMemberDiagnostics(model processor.CompiledScenario, requirem
 		return nil, nil
 	}
 	findings, err := sdl.EnvelopeMembershipDiagnostics(instance, *envelope)
-	if err != nil || !slices.Contains(fieldValue(manifest.SupportedContractVersions), preparationContract) {
+	if err != nil || !slices.Contains(contractvalue.FieldValue(manifest.SupportedContractVersions), preparationContract) {
 		return findings, err
 	}
 	paths := []string{}

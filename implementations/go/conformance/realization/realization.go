@@ -8,11 +8,11 @@ import (
 	"context"
 	"encoding/json"
 	"math/big"
-	"slices"
 	"strconv"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 // Probe outcomes.
@@ -79,10 +79,6 @@ type Evidence struct {
 // Harness executes one validated positive or negative probe.
 type Harness interface {
 	Execute(ctx context.Context, request Request) (Evidence, error)
-}
-
-func newDiagnostic(code, address, message string) diagnostic.Diagnostic {
-	return diagnostic.Diagnostic{Code: code, Domain: "conformance", Address: address, Message: message, Severity: "error"}
 }
 
 // resourceConcerns returns the concerns that a provisioning resource type
@@ -153,8 +149,8 @@ func OperationInventoryDiagnostics(plan binding.ProvisioningPlanV1, evidence Evi
 	for _, operation := range operations {
 		expected = append(expected, operation[0])
 	}
-	if !sameSet(evidence.AccountedOperations, expected) || !sameSet(evidence.Changed, expected) {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.operation-accounting-incomplete", "runtime.provisioning.operations", "Every actionable provisioning operation must have exactly one terminal accounting result."))
+	if !confcheck.SameSet(evidence.AccountedOperations, expected) || !confcheck.SameSet(evidence.Changed, expected) {
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.operation-accounting-incomplete", "runtime.provisioning.operations", "Every actionable provisioning operation must have exactly one terminal accounting result."))
 	}
 	inventory := map[[2]string]bool{}
 	for _, item := range evidence.Expected {
@@ -163,7 +159,7 @@ func OperationInventoryDiagnostics(plan binding.ProvisioningPlanV1, evidence Evi
 	for _, operation := range operations {
 		for _, concern := range resourceConcerns(operation[1]) {
 			if _, required := strengths[concern]; required && !inventory[[2]string{operation[0], concern}] {
-				diagnostics = append(diagnostics, newDiagnostic("conformance.observation-inventory-incomplete", operation[0], "The independent expected-observation inventory omits a required realization concern."))
+				diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-inventory-incomplete", operation[0], "The independent expected-observation inventory omits a required realization concern."))
 				break
 			}
 		}
@@ -183,7 +179,7 @@ func ObservationDiagnostics(request Request, evidence Evidence, strengths map[st
 	for _, expected := range evidence.Expected {
 		candidates := observed[[3]string{expected.Address, expected.FieldPath, expected.Concern}]
 		if len(candidates) != 1 || !equal(candidates[0].Value, expected.Value) {
-			diagnostics = append(diagnostics, newDiagnostic("conformance.observation-missing", expected.Address, "A required addressed realization observation is missing, duplicated or mismatched."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-missing", expected.Address, "A required addressed realization observation is missing, duplicated or mismatched."))
 			continue
 		}
 		diagnostics = append(diagnostics, observationProblems(candidates[0], expected, request, evidence.BaselineSequence, strengths)...)
@@ -200,18 +196,18 @@ func observationProblems(item Observation, expected ExpectedObservation, request
 		sourceSatisfied = item.Source == "daemon-observed" || item.Source == "guest-observed"
 	}
 	if !sourceSatisfied {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.observation-strength-insufficient", address, "The realization observation source does not match the configuration requirement."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-strength-insufficient", address, "The realization observation source does not match the configuration requirement."))
 	}
 	bound := item.OperationID == address && item.ProbeDigest == request.ProbeDigest && item.EnvelopeDigest == request.EnvelopeDigest &&
 		item.ConfigurationDigest == request.ConfigurationDigest && item.ObserverVersion == request.ObserverVersion && item.BindingVerified
 	if !bound {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.observation-binding-invalid", address, "The realization observation is not bound to this operation, probe, envelope and observer."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-binding-invalid", address, "The realization observation is not bound to this operation, probe, envelope and observer."))
 	}
 	if item.Origin != "observed" {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.observation-not-independent", address, "Planned or echoed state cannot satisfy an independent realization observation."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-not-independent", address, "Planned or echoed state cannot satisfy an independent realization observation."))
 	}
 	if item.Sequence == nil || *item.Sequence <= baseline {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.observation-stale", address, "The realization observation is not fresh for this probe execution."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.observation-stale", address, "The realization observation is not fresh for this probe execution."))
 	}
 	return diagnostics
 }
@@ -225,23 +221,9 @@ func TransformationDiagnostics(evidence Evidence) []diagnostic.Diagnostic {
 		if !transformation.Disclosed {
 			code = "conformance.transformation-undisclosed"
 		}
-		diagnostics = append(diagnostics, newDiagnostic(code, transformation.Address, "A material realization transformation lacks a governed executable rule and exact evidence."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(code, transformation.Address, "A material realization transformation lacks a governed executable rule and exact evidence."))
 	}
 	return diagnostics
-}
-
-func sameSet(values, expected []string) bool {
-	for _, value := range values {
-		if !slices.Contains(expected, value) {
-			return false
-		}
-	}
-	for _, value := range expected {
-		if !slices.Contains(values, value) {
-			return false
-		}
-	}
-	return true
 }
 
 // equal compares JSON values as the reference does: numbers by value.

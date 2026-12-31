@@ -5,6 +5,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -12,7 +13,7 @@ import (
 // state. It contains no backend delivery or observation assertion.
 func AssumedSnapshot(input ExecutionPlan) (binding.RuntimeSnapshotV1, error) {
 	plan, ok := input.(*executionPlan)
-	if !ok || plan == nil || !plan.Valid() || len(fieldValue(plan.context.Snapshot.Entries)) > 0 {
+	if !ok || plan == nil || !plan.Valid() || len(contractvalue.FieldValue(plan.context.Snapshot.Entries)) > 0 {
 		return binding.RuntimeSnapshotV1{}, invalidPlan()
 	}
 	entries := map[string]snapshotEntry{}

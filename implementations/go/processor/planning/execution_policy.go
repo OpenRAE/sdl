@@ -7,6 +7,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -43,7 +44,7 @@ func (plan *executionPlan) attachExecutionPolicies(policies []processor.Executio
 //nolint:ireturn // The shared admission owner returns an optional exact native capability handle.
 func (plan *executionPlan) executionPolicySupport(owner *admission.Validator) (admission.Fragment, error) {
 	var support admission.Fragment
-	if raw := fieldValue(plan.manifest.ExecutionPolicy); len(raw) > 0 && !bytes.Equal(raw, []byte(termNull)) {
+	if raw := contractvalue.FieldValue(plan.manifest.ExecutionPolicy); len(raw) > 0 && !bytes.Equal(raw, []byte(termNull)) {
 		decoder := json.NewDecoder(bytes.NewReader(raw))
 		decoder.UseNumber()
 		var input any

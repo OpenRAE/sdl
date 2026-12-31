@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/domain"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticVariation struct {
@@ -65,14 +66,14 @@ func (m *semanticModel) variationFacts() error {
 	m.variationConsumerFacts()
 	for _, name := range m.keys(variationPointsField) {
 		var point semanticVariation
-		if json.Unmarshal(fieldValue(m.transport.VariationPoints)[name], &point) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(m.transport.VariationPoints)[name], &point) != nil {
 			return invalid()
 		}
 		point.name = name
 		m.variations = append(m.variations, point)
 	}
 	m.variationVariables = map[string]semanticVariationVariable{}
-	for name, raw := range fieldValue(m.transport.Variables) {
+	for name, raw := range contractvalue.FieldValue(m.transport.Variables) {
 		var variable semanticVariationVariable
 		if json.Unmarshal(raw, &variable) != nil {
 			return invalid()

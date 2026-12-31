@@ -6,6 +6,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/contract/validation"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
@@ -75,7 +76,7 @@ func PlanWithManifest(compilation processor.Compilation, manifest binding.Backen
 	view := model.View()
 	resources := compiledPlanningResources(view)
 	entries := map[string]snapshotEntry{}
-	for address, raw := range fieldValue(context.Snapshot.Entries) {
+	for address, raw := range contractvalue.FieldValue(context.Snapshot.Entries) {
 		var entry snapshotEntry
 		if json.Unmarshal(raw, &entry) != nil {
 			return Result{}, invalidPlan()
@@ -112,7 +113,7 @@ func PlanWithManifest(compilation processor.Compilation, manifest binding.Backen
 	if err := plan.project(resolved); err != nil {
 		return Result{}, err
 	}
-	return Result{Plan: plan, Resources: counts, Diagnostics: copyDiagnostics(plan.diagnostics)}, nil
+	return Result{Plan: plan, Resources: counts, Diagnostics: contractvalue.CopyDiagnostics(plan.diagnostics)}, nil
 }
 
 //nolint:ireturn // Resolution preserves the exact native compiled handle.
@@ -176,7 +177,7 @@ func (plan *executionPlan) admissionDiagnostics(view processor.CompiledScenario,
 	}
 	diagnostics = append(diagnostics, view.Diagnostics...)
 	diagnostics = append(diagnostics, capabilityDiagnostics...)
-	timeDiagnostics, err := timeDiagnostics(view, fieldValue(fieldValue(manifest.Capabilities).Time))
+	timeDiagnostics, err := timeDiagnostics(view, contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Time))
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +186,7 @@ func (plan *executionPlan) admissionDiagnostics(view processor.CompiledScenario,
 	if context.MixedControlAdmission == nil {
 		diagnostics = append(diagnostics, participantSupport.MixedControl...)
 	}
-	captureDiagnostics, err := captureAdmission(view, fieldValue(fieldValue(manifest.Capabilities).Observation))
+	captureDiagnostics, err := captureAdmission(view, contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).Observation))
 	if err != nil {
 		return nil, err
 	}

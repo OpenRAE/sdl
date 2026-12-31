@@ -3,6 +3,8 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticAccount struct {
@@ -25,21 +27,21 @@ func (m *semanticModel) accountFacts() error {
 	accounts, _ := m.transport.Accounts.Value()
 	for _, name := range m.keys(accountsSection) {
 		raw := accounts[name]
-		method, err := scalarText(fieldValue(raw.AuthMethod), "password")
+		method, err := scalarText(contractvalue.FieldValue(raw.AuthMethod), "password")
 		if err != nil {
 			return err
 		}
-		account := semanticAccount{name: name, node: fieldValue(raw.Node), method: method}
-		for _, row := range fieldValue(raw.CredentialBindings) {
-			purpose, err := scalarText(fieldValue(row.Purpose), "")
+		account := semanticAccount{name: name, node: contractvalue.FieldValue(raw.Node), method: method}
+		for _, row := range contractvalue.FieldValue(raw.CredentialBindings) {
+			purpose, err := scalarText(contractvalue.FieldValue(row.Purpose), "")
 			if err != nil {
 				return err
 			}
-			method, err := scalarText(fieldValue(row.AuthMethod), "")
+			method, err := scalarText(contractvalue.FieldValue(row.AuthMethod), "")
 			if err != nil {
 				return err
 			}
-			account.bindings = append(account.bindings, semanticCredential{fieldValue(row.CredentialId), purpose, method})
+			account.bindings = append(account.bindings, semanticCredential{contractvalue.FieldValue(row.CredentialId), purpose, method})
 		}
 		m.accounts = append(m.accounts, account)
 	}
@@ -53,7 +55,7 @@ func (m *semanticModel) checkContentAndAccounts(c *semanticCollector) {
 func (m *semanticModel) checkContent(c *semanticCollector) {
 	content, _ := m.transport.Content.Value()
 	for _, name := range m.keys(contentField) {
-		target := fieldValue(content[name].Target)
+		target := contractvalue.FieldValue(content[name].Target)
 		m.checkContentTarget(c, name, target)
 		for _, finding := range m.serviceContent[name] {
 			c.report(semanticOwner{finding.Owner.Section, finding.Owner.Name}, finding.Message)

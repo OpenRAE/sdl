@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticRelationshipServices struct {
@@ -31,24 +33,24 @@ type semanticServiceIntegration struct {
 }
 
 func (m *semanticModel) relationshipServices(name string, services *semanticRelationshipServices) error {
-	raw := fieldValue(m.transport.Relationships)[name]
+	raw := contractvalue.FieldValue(m.transport.Relationships)[name]
 	if hasField(raw.DatabaseAccess) {
-		if json.Unmarshal(fieldValue(raw.DatabaseAccess), &services.database) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(raw.DatabaseAccess), &services.database) != nil {
 			return invalid()
 		}
 	}
 	if hasField(raw.MailAccess) {
-		if json.Unmarshal(fieldValue(raw.MailAccess), &services.mail) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(raw.MailAccess), &services.mail) != nil {
 			return invalid()
 		}
 	}
 	if hasField(raw.ForwardingEdge) {
-		if json.Unmarshal(fieldValue(raw.ForwardingEdge), &services.forward) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(raw.ForwardingEdge), &services.forward) != nil {
 			return invalid()
 		}
 	}
 	if hasField(raw.ServiceIntegration) {
-		if json.Unmarshal(fieldValue(raw.ServiceIntegration), &services.integration) != nil {
+		if json.Unmarshal(contractvalue.FieldValue(raw.ServiceIntegration), &services.integration) != nil {
 			return invalid()
 		}
 	}

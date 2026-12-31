@@ -8,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
@@ -211,7 +212,7 @@ func (state *compilerState) compileEvidenceDemands(inputs CaptureInputs) {
 	state.compileObservationDemands(rules)
 }
 func (state *compilerState) compileEvidenceSources() (map[string]evidenceSource, []evidenceObservationRule) {
-	declarations := fieldValue(state.input.model.EvidenceRequirements)
+	declarations := contractvalue.FieldValue(state.input.model.EvidenceRequirements)
 	sources := map[string]evidenceSource{}
 	rules := []evidenceObservationRule{}
 	profiles := state.observationProfiles()

@@ -8,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/profile"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 const (
@@ -177,7 +178,7 @@ func positiveObserved(item Case) bool {
 			return false
 		}
 	}
-	return sameSet(item.Expected, item.Accounted)
+	return confcheck.SameSet(item.Expected, item.Accounted)
 }
 
 // caseEvidenceHolds requires every cited case to be present and a passed
@@ -248,17 +249,3 @@ func allSet(values ...string) bool {
 }
 
 func isTrue(value *bool) bool { return value != nil && *value }
-
-func sameSet(left, right []string) bool {
-	for _, value := range left {
-		if !slices.Contains(right, value) {
-			return false
-		}
-	}
-	for _, value := range right {
-		if !slices.Contains(left, value) {
-			return false
-		}
-	}
-	return true
-}

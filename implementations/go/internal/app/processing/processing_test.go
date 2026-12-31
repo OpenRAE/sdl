@@ -2,6 +2,7 @@ package processing
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"maps"
@@ -170,6 +171,59 @@ func TestPlanNeedsNoWritableCache(t *testing.T) {
 	if _, err := os.Lstat(cache); !os.IsNotExist(err) {
 		t.Fatalf("a local plan created the cache: %v", err)
 	}
+}
+
+// TestPlanPreservesSourceAdmission verifies that file-backed planning keeps
+// local import resolution, trust policy validation, and cancellation refusal.
+func TestPlanPreservesSourceAdmission(t *testing.T) {
+	const (
+		child = "name: shared\nversion: 1.2.3\nmodule:\n  id: acme/shared\n  version: 1.2.3\n  exports:\n    nodes: [vm]\n    infrastructure: [vm]\nnodes:\n  vm:\n    type: compute\ninfrastructure:\n  vm: 1\n"
+		root  = "name: importing-root\nmodule:\n  id: acme/root\n  version: 1.0.0\nimports:\n  - source: local:child.yaml\n    namespace: child\n"
+	)
+
+	t.Run("contained local import succeeds", func(t *testing.T) {
+		report, err := Plan(t.Context(), PlanRequest{
+			Files:    files(map[string]string{"root.yaml": root, "child.yaml": child}),
+			Root:     "root.yaml",
+			Cache:    t.TempDir(),
+			Manifest: defaultTarget(t),
+		})
+		if err != nil {
+			t.Fatalf("Plan(local import) error = %v", err)
+		}
+		if !report.Valid || report.Document["scenario_name"] != "importing-root" {
+			t.Fatalf("Plan(local import) = %+v", report)
+		}
+	})
+
+	t.Run("invalid trust policy fails without a report", func(t *testing.T) {
+		report, err := Plan(t.Context(), PlanRequest{
+			Files:    files(map[string]string{"s.yaml": minimal, "raes-trust.yaml": "unknown_key: true\n"}),
+			Root:     "s.yaml",
+			Cache:    t.TempDir(),
+			Manifest: defaultTarget(t),
+		})
+		if err == nil || report.Document != nil {
+			t.Fatalf("Plan(invalid trust policy) = (%+v, %v), want error and empty report", report, err)
+		}
+	})
+
+	t.Run("cancelled context fails without a report", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		report, err := Plan(ctx, PlanRequest{
+			Files:    files(map[string]string{"s.yaml": minimal}),
+			Root:     "s.yaml",
+			Cache:    t.TempDir(),
+			Manifest: defaultTarget(t),
+		})
+		if err == nil || report.Document != nil {
+			t.Fatalf("Plan(cancelled) = (%+v, %v), want error and empty report", report, err)
+		}
+		if category, _ := fault.CategoryOf(err); category != fault.Operational {
+			t.Fatalf("cancelled category = %v, want operational", category)
+		}
+	})
 }
 
 func isInvalid(err error) bool {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/internal/sdl/source"
 )
 
@@ -91,15 +92,15 @@ func (m *semanticModel) checkEntities(c *semanticCollector) {
 	}
 }
 func (m *semanticModel) checkInjects(c *semanticCollector) {
-	injects := fieldValue(m.transport.Injects)
+	injects := contractvalue.FieldValue(m.transport.Injects)
 	for _, name := range m.keys(injectsSection) {
 		inject := injects[name]
 		owner := semanticOwner{injectsSection, name}
-		from := fieldValue(inject.FromEntity)
+		from := contractvalue.FieldValue(inject.FromEntity)
 		if from != "" && !variable(from) && !m.entityNames[from] {
 			c.report(owner, fmt.Sprintf("Inject '%s' from_entity '%s' is not a defined entity", name, from))
 		}
-		for _, ref := range fieldValue(inject.ToEntities) {
+		for _, ref := range contractvalue.FieldValue(inject.ToEntities) {
 			if !variable(ref) && !m.entityNames[ref] {
 				c.report(owner, fmt.Sprintf("Inject '%s' to_entity '%s' is not a defined entity", name, ref))
 			}
@@ -107,9 +108,9 @@ func (m *semanticModel) checkInjects(c *semanticCollector) {
 	}
 }
 func (m *semanticModel) checkEvents(c *semanticCollector) {
-	events := fieldValue(m.transport.Events)
+	events := contractvalue.FieldValue(m.transport.Events)
 	for _, name := range m.keys(eventsSection) {
-		for _, ref := range fieldValue(events[name].Injects) {
+		for _, ref := range contractvalue.FieldValue(events[name].Injects) {
 			if !variable(ref) && !m.definitions[injectsSection][ref] {
 				c.report(semanticOwner{eventsSection, name}, fmt.Sprintf("Event '%s' references undefined inject '%s'", name, ref))
 			}
@@ -126,9 +127,9 @@ func (m *semanticModel) checkScripts(c *semanticCollector) {
 	}
 }
 func (m *semanticModel) checkStories(c *semanticCollector) {
-	stories := fieldValue(m.transport.Stories)
+	stories := contractvalue.FieldValue(m.transport.Stories)
 	for _, name := range m.keys(storiesField) {
-		for _, ref := range fieldValue(stories[name].Scripts) {
+		for _, ref := range contractvalue.FieldValue(stories[name].Scripts) {
 			if !variable(ref) && !m.definitions[scriptsField][ref] {
 				c.report(semanticOwner{storiesField, name}, fmt.Sprintf("Story '%s' references undefined script '%s'", name, ref))
 			}

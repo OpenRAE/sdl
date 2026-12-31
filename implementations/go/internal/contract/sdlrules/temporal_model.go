@@ -6,6 +6,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const (
@@ -73,32 +74,32 @@ func decodeTemporal(data []byte, order map[string][]string) (*temporalModel, err
 	return m, nil
 }
 func (m *temporalModel) actionFacts() error {
-	values := fieldValue(m.input.ActionContracts)
+	values := contractvalue.FieldValue(m.input.ActionContracts)
 	for _, name := range orderedKeys(values, m.order, actionsSection) {
 		raw := values[name]
 		action := temporalAction{name: name}
-		for _, value := range fieldValue(raw.TemporalContracts) {
-			source := fieldValue(value.SharedTimeBinding)
+		for _, value := range contractvalue.FieldValue(raw.TemporalContracts) {
+			source := contractvalue.FieldValue(value.SharedTimeBinding)
 			if len(source) == 0 || string(source) == jsonNull {
 				continue
 			}
-			row := temporalContract{id: fieldValue(value.TemporalId), kind: fieldValue(value.TemporalKind), domain: fieldValue(value.TimeDomain)}
+			row := temporalContract{id: contractvalue.FieldValue(value.TemporalId), kind: contractvalue.FieldValue(value.TemporalKind), domain: contractvalue.FieldValue(value.TimeDomain)}
 			if json.Unmarshal(source, &row.binding) != nil {
 				return temporalProjectionInvalid()
 			}
 			action.contracts = append(action.contracts, row)
 		}
-		for _, value := range fieldValue(raw.Preconditions) {
-			action.conditions = append(action.conditions, temporalCondition{fieldValue(value.PreconditionId), fieldValue(value.SupportRefs), fieldValue(value.EvidenceRefs)})
+		for _, value := range contractvalue.FieldValue(raw.Preconditions) {
+			action.conditions = append(action.conditions, temporalCondition{contractvalue.FieldValue(value.PreconditionId), contractvalue.FieldValue(value.SupportRefs), contractvalue.FieldValue(value.EvidenceRefs)})
 		}
 		m.actions = append(m.actions, action)
 	}
 	return nil
 }
 func (m *temporalModel) policyFacts() error {
-	values := fieldValue(m.input.BehaviorSpecifications)
+	values := contractvalue.FieldValue(m.input.BehaviorSpecifications)
 	for _, name := range orderedKeys(values, m.order, behaviorSection) {
-		raw := fieldValue(values[name].AutonomousExecution)
+		raw := contractvalue.FieldValue(values[name].AutonomousExecution)
 		if len(raw) == 0 || string(raw) == jsonNull {
 			continue
 		}
@@ -119,12 +120,12 @@ func (m *temporalModel) policyFacts() error {
 	return nil
 }
 func (m *temporalModel) coordinateFacts() error {
-	for name, row := range fieldValue(m.input.TemporalConstraints) {
-		start, err := decodeTemporalCoordinate(fieldValue(row.Start))
+	for name, row := range contractvalue.FieldValue(m.input.TemporalConstraints) {
+		start, err := decodeTemporalCoordinate(contractvalue.FieldValue(row.Start))
 		if err != nil {
 			return err
 		}
-		end, err := decodeTemporalCoordinate(fieldValue(row.End))
+		end, err := decodeTemporalCoordinate(contractvalue.FieldValue(row.End))
 		if err != nil {
 			return err
 		}

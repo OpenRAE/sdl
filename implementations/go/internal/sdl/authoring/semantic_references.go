@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticPurpose uint8
@@ -216,8 +217,8 @@ func mergeEndpointPurposes(current [2][]semanticPurpose, pair [2]semanticPurpose
 	return current
 }
 func (m *semanticModel) relationshipPurposes(name string) [2][]semanticPurpose {
-	r := fieldValue(m.transport.Relationships)[name]
-	purposes := mergeEndpointPurposes([2][]semanticPurpose{}, relationshipTypePurposes(fieldValue(r.Type)))
+	r := contractvalue.FieldValue(m.transport.Relationships)[name]
+	purposes := mergeEndpointPurposes([2][]semanticPurpose{}, relationshipTypePurposes(contractvalue.FieldValue(r.Type)))
 	for _, detail := range []struct {
 		active bool
 		kind   string
@@ -256,6 +257,4 @@ func (m *semanticModel) checkRelationships(c *semanticCollector) {
 	}
 }
 
-//nolint:ireturn // Each use returns its concrete schema-derived field type, without a runtime interface.
-func fieldValue[T any](field binding.Field[T]) T  { value, _ := field.Value(); return value }
 func hasField[T any](field binding.Field[T]) bool { return field.Present() && !field.Null() }

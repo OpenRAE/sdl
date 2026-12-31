@@ -6,6 +6,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // AdmitRequirement bounds and checks caller-supplied typed requirements through
@@ -22,7 +23,7 @@ func AdmitRequirement(requirement Requirement) (admission.Fragment, error) {
 	}
 	constraints := make([]any, len(requirement.ValueConstraints))
 	for index, constraint := range requirement.ValueConstraints {
-		constraints[index] = map[string]any{"identity_digest": constraint.IdentityDigest, "leaf": constraint.Leaf, "parameter": stringValues(constraint.Parameter), "allowed_values": constraint.AllowedValues.Document()}
+		constraints[index] = map[string]any{"identity_digest": constraint.IdentityDigest, "leaf": constraint.Leaf, "parameter": value.StringValues(constraint.Parameter), "allowed_values": constraint.AllowedValues.Document()}
 	}
 	document["value_constraints"] = constraints
 	limits := make([]any, len(requirement.ProcessResourceLimits))

@@ -69,9 +69,6 @@ func (plan *executionPlan) Context() PlanningContext { return copyContext(plan.c
 func invalidPlan() error { return fault.New(fault.InvalidInput, "processor-plan-invalid", nil) }
 
 //nolint:ireturn // Each generated instantiation returns its concrete transport type without a runtime interface.
-func fieldValue[T any](field binding.Field[T]) T { result, _ := field.Value(); return result }
-
-//nolint:ireturn // Each generated instantiation returns its concrete transport type without a runtime interface.
 func copyTransport[T any](input T) T {
 	raw, err := json.Marshal(input)
 	if err != nil {
@@ -122,16 +119,6 @@ func copyContext(input PlanningContext) PlanningContext {
 	result.ProfileContext = copyTransport(input.ProfileContext)
 	result.ProcessorManifest = copyTransport(input.ProcessorManifest)
 	result.RealizationEnvelope = copyTransport(input.RealizationEnvelope)
-	return result
-}
-func copyDiagnostics(input []diagnostic.Diagnostic) []diagnostic.Diagnostic {
-	result := slices.Clone(input)
-	for i := range result {
-		if input[i].Range != nil {
-			cloned := *input[i].Range
-			result[i].Range = &cloned
-		}
-	}
 	return result
 }
 

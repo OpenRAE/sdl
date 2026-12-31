@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type serviceContentModel struct {
@@ -34,16 +35,16 @@ func ServiceMaterialization(data []byte, order map[string][]string) ([]Finding, 
 		return nil, projectionInvalid()
 	}
 	m.defined = map[string]map[string]bool{
-		contentSection:           declaredNames(fieldValue(m.input.Content)),
-		"evidence_requirements":  declaredNames(fieldValue(m.input.EvidenceRequirements)),
-		"observation_boundaries": declaredNames(fieldValue(m.input.ObservationBoundaries)),
+		contentSection:           declaredNames(contractvalue.FieldValue(m.input.Content)),
+		"evidence_requirements":  declaredNames(contractvalue.FieldValue(m.input.EvidenceRequirements)),
+		"observation_boundaries": declaredNames(contractvalue.FieldValue(m.input.ObservationBoundaries)),
 	}
 	if err := m.serviceFacts(); err != nil {
 		return nil, err
 	}
-	values := fieldValue(m.input.Content)
+	values := contractvalue.FieldValue(m.input.Content)
 	for _, name := range orderedKeys(values, order, contentSection) {
-		raw := fieldValue(values[name].ServiceMaterialization)
+		raw := contractvalue.FieldValue(values[name].ServiceMaterialization)
 		if len(raw) == 0 || string(raw) == jsonNull {
 			continue
 		}
@@ -56,7 +57,7 @@ func ServiceMaterialization(data []byte, order map[string][]string) ([]Finding, 
 		if len(row.Coordinate) > 0 {
 			continue
 		}
-		if err := m.content(name, fieldValue(values[name].Target), row); err != nil {
+		if err := m.content(name, contractvalue.FieldValue(values[name].Target), row); err != nil {
 			return nil, err
 		}
 	}
@@ -70,10 +71,10 @@ func declaredNames[T any](values map[string]T) map[string]bool {
 	return result
 }
 func (m *serviceContentModel) serviceFacts() error {
-	values := fieldValue(m.input.Nodes)
+	values := contractvalue.FieldValue(m.input.Nodes)
 	for _, name := range orderedKeys(values, m.order, nodesSection) {
-		for _, service := range fieldValue(values[name].Services) {
-			id, err := textScalar(fieldValue(service.Name))
+		for _, service := range contractvalue.FieldValue(values[name].Services) {
+			id, err := textScalar(contractvalue.FieldValue(service.Name))
 			if err != nil {
 				return err
 			}
@@ -112,9 +113,9 @@ func (m *serviceContentModel) content(name, target string, row serviceContent) e
 		m.readback(name, ref, row.Evidence)
 	}
 	m.references(name, "observation_boundary_ref", row.Boundaries, "observation_boundaries")
-	boundaries := fieldValue(m.input.ObservationBoundaries)
+	boundaries := contractvalue.FieldValue(m.input.ObservationBoundaries)
 	for _, ref := range row.Boundaries {
-		if boundary, present := boundaries[ref]; present && !contentSubject(fieldValue(boundary.ObservableRefs), name) {
+		if boundary, present := boundaries[ref]; present && !contentSubject(contractvalue.FieldValue(boundary.ObservableRefs), name) {
 			m.report(name, fmt.Sprintf("observation boundary '%s' must expose the exact content subject", ref))
 		}
 	}
@@ -124,25 +125,25 @@ func (m *serviceContentModel) readback(name, ref string, evidence []string) {
 	if unresolved(ref) {
 		return
 	}
-	assertion, present := fieldValue(m.input.Assertions)[ref]
+	assertion, present := contractvalue.FieldValue(m.input.Assertions)[ref]
 	if !present {
 		m.report(name, fmt.Sprintf("readback_assertion_ref '%s' not in assertions section", ref))
 		return
 	}
-	if fieldValue(assertion.Role) != "postcondition" {
+	if contractvalue.FieldValue(assertion.Role) != "postcondition" {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must be a postcondition", ref))
 	}
-	proposition, present := fieldValue(m.input.Propositions)[fieldValue(assertion.Proposition)]
+	proposition, present := contractvalue.FieldValue(m.input.Propositions)[contractvalue.FieldValue(assertion.Proposition)]
 	if !present {
 		return
 	}
-	if fieldValue(proposition.Basis) != "observed_state" {
+	if contractvalue.FieldValue(proposition.Basis) != "observed_state" {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must use an observed-state proposition", ref))
 	}
-	if !contentSubject(fieldValue(proposition.Subjects), name) {
+	if !contentSubject(contractvalue.FieldValue(proposition.Subjects), name) {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must observe the exact content subject", ref))
 	}
-	if !referenceSubset(evidence, fieldValue(proposition.EvidenceRequirements)) {
+	if !referenceSubset(evidence, contractvalue.FieldValue(proposition.EvidenceRequirements)) {
 		m.report(name, fmt.Sprintf("readback assertion '%s' must require the bound readback evidence", ref))
 	}
 }
@@ -166,17 +167,17 @@ func (m *serviceContentModel) tenancy(name string, row serviceContent) error {
 	if ref == "" || unresolved(ref) {
 		return nil
 	}
-	relationship, present := fieldValue(m.input.Relationships)[ref]
+	relationship, present := contractvalue.FieldValue(m.input.Relationships)[ref]
 	if !present {
 		m.report(name, fmt.Sprintf("shared_service_relationship_ref '%s' not in relationships section", ref))
 		return nil
 	}
-	raw := fieldValue(relationship.SharedService)
-	if fieldValue(relationship.Type) != "uses_shared_service" || len(raw) == 0 || string(raw) == jsonNull {
+	raw := contractvalue.FieldValue(relationship.SharedService)
+	if contractvalue.FieldValue(relationship.Type) != "uses_shared_service" || len(raw) == 0 || string(raw) == jsonNull {
 		m.report(name, fmt.Sprintf("relationship '%s' must be a typed uses_shared_service relationship", ref))
 		return nil
 	}
-	if fieldValue(relationship.Target) != row.Target {
+	if contractvalue.FieldValue(relationship.Target) != row.Target {
 		m.report(name, fmt.Sprintf("relationship '%s' must target the same named service", ref))
 	}
 	var detail struct {

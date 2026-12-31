@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type objectiveSource struct {
@@ -53,7 +54,7 @@ type objectivePayload struct {
 }
 
 func (state *compilerState) compileObjectives() {
-	objectives := fieldValue(state.input.model.Objectives)
+	objectives := contractvalue.FieldValue(state.input.model.Objectives)
 	findings := []diagnostic.Diagnostic{}
 	for _, name := range orderedNames(objectives, state.names(termObjectives)) {
 		var source objectiveSource
@@ -108,7 +109,7 @@ func (compiler *objectiveWindowCompiler) addReference(ref, kind, workflow, step 
 }
 func (compiler *objectiveWindowCompiler) stories() map[string]bool {
 	reachableScripts := map[string]bool{}
-	stories := fieldValue(compiler.state.input.model.Stories)
+	stories := contractvalue.FieldValue(compiler.state.input.model.Stories)
 	for _, ref := range dedupe(compiler.window.Stories) {
 		if !compiler.state.known(termStories)[ref] {
 			compiler.findings = append(compiler.findings, compileDiagnostic("evaluation.story-ref-unbound", termEvaluation, compiler.owner, referenceDiagnosticPrefix+ref+"' does not resolve to a defined story."))
@@ -116,7 +117,7 @@ func (compiler *objectiveWindowCompiler) stories() map[string]bool {
 		}
 		compiler.output.WindowStoryAddresses = append(compiler.output.WindowStoryAddresses, compiler.state.address(termOrchestration, termStory, ref))
 		compiler.addReference(ref, termStory, "", "")
-		for _, script := range fieldValue(stories[ref].Scripts) {
+		for _, script := range contractvalue.FieldValue(stories[ref].Scripts) {
 			reachableScripts[script] = true
 		}
 	}
@@ -146,9 +147,9 @@ func (compiler *objectiveWindowCompiler) scripts(reachableScripts map[string]boo
 }
 func (compiler *objectiveWindowCompiler) events(reachableScripts map[string]bool) {
 	reachableEvents := map[string]bool{}
-	scripts := fieldValue(compiler.state.input.model.Scripts)
+	scripts := contractvalue.FieldValue(compiler.state.input.model.Scripts)
 	for script := range reachableScripts {
-		for event := range fieldValue(scripts[script].Events) {
+		for event := range contractvalue.FieldValue(scripts[script].Events) {
 			reachableEvents[event] = true
 		}
 	}
@@ -181,7 +182,7 @@ func (compiler *objectiveWindowCompiler) steps(referencedWorkflows map[string]bo
 	if len(compiler.window.Steps) > 0 && len(compiler.window.Workflows) == 0 {
 		compiler.findings = append(compiler.findings, compileDiagnostic("evaluation.workflow-step-ref-window-missing-workflow", termEvaluation, compiler.owner, "Workflow step references require at least one referenced workflow."))
 	}
-	workflows := fieldValue(compiler.state.input.model.Workflows)
+	workflows := contractvalue.FieldValue(compiler.state.input.model.Workflows)
 	for _, ref := range dedupe(compiler.window.Steps) {
 		split := strings.LastIndexByte(ref, '.')
 		if split <= 0 || split == len(ref)-1 {
@@ -197,7 +198,7 @@ func (compiler *objectiveWindowCompiler) steps(referencedWorkflows map[string]bo
 			compiler.findings = append(compiler.findings, compileDiagnostic("evaluation.workflow-step-ref-workflow-outside-window", termEvaluation, compiler.owner, referenceDiagnosticPrefix+ref+"' is not part of the objective window's referenced workflows."))
 			continue
 		}
-		if _, exists := fieldValue(workflows[workflow].Steps)[step]; !exists {
+		if _, exists := contractvalue.FieldValue(workflows[workflow].Steps)[step]; !exists {
 			compiler.findings = append(compiler.findings, compileDiagnostic("evaluation.workflow-step-ref-step-unbound", termEvaluation, compiler.owner, referenceDiagnosticPrefix+ref+"' does not resolve to a defined workflow step."))
 			continue
 		}
