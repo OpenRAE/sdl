@@ -3,8 +3,6 @@ package confcheck
 import (
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
-
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 )
 
@@ -48,7 +46,7 @@ func TestNewDiagnostic(t *testing.T) {
 		Address:  "subject.path",
 		Message:  "mismatch detected",
 	}
-	if !cmp.Equal(got, want) {
+	if got != want {
 		t.Fatalf("NewDiagnostic(...) = %#v, want %#v", got, want)
 	}
 }

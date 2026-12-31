@@ -2,9 +2,8 @@ package contractvalue
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
-
-	"github.com/google/go-cmp/cmp"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
@@ -42,7 +41,7 @@ func TestFieldValue(t *testing.T) {
 	}
 
 	want := []string{"a", "b"}
-	if got := FieldValue(unmarshalField[[]string](t, `["a","b"]`)); !cmp.Equal(got, want) {
+	if got := FieldValue(unmarshalField[[]string](t, `["a","b"]`)); !slices.Equal(got, want) {
 		t.Fatalf("FieldValue(slice) = %#v, want %#v", got, want)
 	}
 }
@@ -66,7 +65,7 @@ func TestCopyDiagnostics(t *testing.T) {
 		{Domain: "processor", Code: "E3", Severity: "error", Address: "e.f", Message: "no range"},
 	}
 	got := CopyDiagnostics(input)
-	if !cmp.Equal(got, input) {
+	if !slices.EqualFunc(got, input, equalDiagnostic) {
 		t.Fatalf("CopyDiagnostics mismatch:\ngot:  %#v\nwant: %#v", got, input)
 	}
 	if got[0].Range == sharedRange || got[1].Range == sharedRange || got[0].Range == got[1].Range {
@@ -77,4 +76,15 @@ func TestCopyDiagnostics(t *testing.T) {
 	if got[0].Range.StartLine != 2 || got[1].Range.StartLine != 2 || got[0].Message != "first" || got[2].Range != nil {
 		t.Fatalf("source mutation leaked into copy: %#v", got)
 	}
+}
+
+func equalDiagnostic(a, b diagnostic.Diagnostic) bool {
+	if (a.Range == nil) != (b.Range == nil) {
+		return false
+	}
+	if a.Range != nil && *a.Range != *b.Range {
+		return false
+	}
+	a.Range, b.Range = nil, nil
+	return a == b
 }
