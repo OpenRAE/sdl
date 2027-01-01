@@ -67,7 +67,11 @@ The field is optional in the draft event contract, so an event without it stays 
 A runtime that clears use must name the cleared commits, or admission refuses the snapshot.
 
 An episode reset thus cannot clear the use of a tenant, a shared service or a fleet.
-Issue #1526 defines the evidence of a window rollover.
+
+Use of a windowed counter also expires at the end of its window.
+The commit and the budget state record their [windows](issue-2268-usage-event-attribution-design.md#window-evidence).
+The snapshot check permits the decrease only if these records show that the window of the commit ended.
+
 A snapshot that does not retain the commits gives no evidence of a decrease.
 The records do not show the release of a lease or a reservation in the same way, so this check covers cumulative use only.
 

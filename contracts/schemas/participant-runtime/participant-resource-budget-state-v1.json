@@ -43,6 +43,34 @@
       ],
       "title": "DomainProfileCoordinateModel",
       "type": "object"
+    },
+    "ParticipantResourceBudgetWindowModel": {
+      "additionalProperties": false,
+      "description": "Current window of a windowed budget on its policy clock.",
+      "properties": {
+        "clock_address": {
+          "minLength": 1,
+          "title": "Clock Address",
+          "type": "string"
+        },
+        "number": {
+          "title": "Number",
+          "type": "integer"
+        },
+        "window_ticks": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Window Ticks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clock_address",
+        "window_ticks",
+        "number"
+      ],
+      "title": "ParticipantResourceBudgetWindowModel",
+      "type": "object"
     }
   },
   "$id": "https://openrae.github.io/rae/schemas/participant-resource-budget-state-v1.json",
@@ -207,6 +235,9 @@
       "minLength": 1,
       "title": "Unit",
       "type": "string"
+    },
+    "window": {
+      "$ref": "#/$defs/ParticipantResourceBudgetWindowModel"
     }
   },
   "required": [

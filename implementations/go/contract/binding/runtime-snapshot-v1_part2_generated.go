@@ -4,6 +4,8 @@ package binding
 
 import "encoding/json"
 
+type d466844cf00e145ee1819f7 string
+
 type d466844cf00e2734279fe57 struct {
 	ActiveAllocationIds Field[[]string]        "json:\"active_allocation_ids,omitzero\""
 	ActiveComponentIds  Field[[]string]        "json:\"active_component_ids,omitzero\""
@@ -46,6 +48,8 @@ type d466844cf00e4e78c494742 struct {
 	RunId               Field[string]      "json:\"run_id,omitzero\""
 }
 
+type d466844cf00e8186d57e915 d466844cf00f680298ce907
+
 type d466844cf00ebafdbbcba8a string
 
 type d466844cf00ed0bb04e2986 d466844cf00e2734279fe57
@@ -82,6 +86,11 @@ type d466844cf00f4cd3b632247 struct {
 	SharedTime            Field[json.RawMessage]           "json:\"shared_time,omitzero\""
 	TemporalContractId    Field[string]                    "json:\"temporal_contract_id,omitzero\""
 	TimeDomain            Field[d466844cf008efc254e3826]   "json:\"time_domain,omitzero\""
+}
+
+type d466844cf00f680298ce907 struct {
+	Number  Field[json.Number] "json:\"number,omitzero\""
+	Segment Field[json.Number] "json:\"segment,omitzero\""
 }
 
 type d466844cf00f83da3280ffa struct {

@@ -25,11 +25,15 @@ func (a *resourceAttribution) participantUse() error {
 	if a.use.Refused {
 		return a.refusedUse(len(actions))
 	}
-	if a.use.ParticipantAddress == "" || a.use.EpisodeID == "" || a.use.ActionInstanceID == "" || len(actions) != 1 {
+	beforeDispatch := len(actions) == 0 && a.beforeDispatch()
+	if a.use.ParticipantAddress == "" || a.use.EpisodeID == "" || a.use.ActionInstanceID == "" || len(actions) != 1 && !beforeDispatch {
 		return contextRequired()
 	}
-	if !actions[a.use] || stringAt(a.state, fieldBudgetOwnerKind) == termParticipant && stringAt(a.state, fieldBudgetOwnerRef) != a.use.ParticipantAddress {
+	if !beforeDispatch && !actions[a.use] || stringAt(a.state, fieldBudgetOwnerKind) == termParticipant && stringAt(a.state, fieldBudgetOwnerRef) != a.use.ParticipantAddress {
 		return invalid()
+	}
+	if beforeDispatch {
+		return a.episode()
 	}
 	if err := a.action(); err != nil {
 		return err
@@ -40,10 +44,20 @@ func (a *resourceAttribution) participantUse() error {
 	return a.episode()
 }
 
+// beforeDispatch reports whether the transition can precede its action. Only a
+// reservation or its release can, on a budget that records its window. The
+// consumer then supplies the participant use. A refusal follows refusedUse and a
+// commit always needs its action.
+func (a *resourceAttribution) beforeDispatch() bool {
+	records, transition := at(a.snapshot, "participant_behavior_history", a.use.ParticipantAddress), stringAt(a.event, fieldTransition)
+	return at(a.state, fieldWindow) != nil && (transition == transitionReserve || transition == transitionRelease) && !rowSet(records, fieldActionInstanceID)[a.use.ActionInstanceID]
+}
+
 // ownerUse admits an operation without participant use. A reconciliation
-// changes the budget itself, so it has no action.
+// changes the budget itself, so it has no action. A commit of a budget that
+// records its window always needs its action.
 func (a *resourceAttribution) ownerUse(actions int) error {
-	if actions > 0 || stringAt(a.state, fieldBudgetOwnerKind) == termParticipant && stringAt(a.event, fieldTransition) != termReconcile {
+	if actions > 0 || at(a.state, fieldWindow) != nil && stringAt(a.event, fieldTransition) == transitionCommit || stringAt(a.state, fieldBudgetOwnerKind) == termParticipant && stringAt(a.event, fieldTransition) != termReconcile {
 		return contextRequired()
 	}
 	return nil

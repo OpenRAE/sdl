@@ -32,7 +32,7 @@ func shortageFixture(t *testing.T, name string, target any) {
 }
 
 // shortageEvent gives a refused dispatch, its trusted context and its decision.
-func shortageEvent(t *testing.T) (map[string]any, processor.BudgetShortageContext) {
+func shortageEvent(t *testing.T, change ...func(scenario map[string]json.RawMessage, specifications map[string]map[string]any)) (map[string]any, processor.BudgetShortageContext) {
 	t.Helper()
 	var scenario map[string]json.RawMessage
 	var specifications map[string]map[string]any
@@ -41,6 +41,9 @@ func shortageEvent(t *testing.T) (map[string]any, processor.BudgetShortageContex
 		t.Fatal(err)
 	}
 	specifications["participant-behavior"]["budget_shortage_policy"] = json.RawMessage(`{"schema_version":"participant-budget-shortage/v1","definitions":{"stop":{"revision":1,"span":"dispatch","admission":"per_dispatch","trigger":"on_refusal","otherwise":"refuse"}},"default":{"name":"stop","revision":1}}`)
+	for _, apply := range change {
+		apply(scenario, specifications)
+	}
 	raw, err := json.Marshal(specifications)
 	if err != nil {
 		t.Fatal(err)

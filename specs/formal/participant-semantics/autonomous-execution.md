@@ -148,6 +148,57 @@ Each requires a governed kind, unit, meter and reset basis. A tool call
 counts as an action only under an explicit equivalence rule. A host watchdog
 cannot measure scenario time. Do not combine counts from incompatible meters.
 
+### Window rollover
+
+For each V3 `windowed_counter`, use the shared clock \(C_P\) of its policy.
+The origin is tick zero in the clock segment.
+For width `W = window_ticks` and tick `t`, the window number is `k = floor(t / W)`.
+Window `k` includes ticks in `[k * W, (k + 1) * W)`.
+Neither a microstep nor the passage of host time advances the window.
+
+At the end of the window, committed use in that window expires.
+Before the next transition, set `cumulative_use` to zero for that dimension and its pool allocation.
+Apply this rule once even if the clock passed several boundaries.
+
+Before a pool bound check, apply the rule to each windowed allocation in that pool.
+Use the clock and width of the policy that owns the allocation.
+
+Keep all open reservations in `reserved`.
+Charge measured use to the window that contains the commit.
+A release removes only the reservation.
+
+Rollover does not change the execution generation or permit settlement across generations.
+A change of segment or generation does not prove rollover.
+Use that expired before a change of segment stays expired.
+Apply the reset rules below at a discontinuity.
+
+Record the segment and window number of each transition in the `window` member of its budget event.
+Record the clock address, `window_ticks` and current window number in the `window` member of the budget state.
+The clock position is in `time_model_state.clocks` at that address.
+
+A snapshot shows each windowed budget in the current window of its clock.
+If one windowed budget records its window, each windowed budget in the snapshot must record it.
+The clock history must contain a position in the window of each event.
+An increase of the window number in one segment records rollover.
+Without these members, the records show no rollover, and no committed use expires.
+
+Retain each event of the budget. The first event has no predecessor or names `initial:` with the state reference.
+The use must then equal the retained commits of the current window that the owner did not clear.
+
+The reservations must equal the open reservations of all generations.
+A reservation is open until an event settles or reconciles it.
+A reconciliation of a reservation names its operation and has a later generation.
+No retained event can follow the last event of the budget state.
+Apply this check to each budget in the pool, and to each demand that a refusal reads.
+
+The consumer must check each event against the snapshot after its transition.
+In later snapshots, the consumer must refuse a change to an event that it checked.
+A snapshot alone shows that its records agree. It does not prove that an expiry occurred.
+
+For example, a limit of one action per ten ticks permits one commit at tick 8.
+Refuse a request for another action at tick 9.
+At tick 10, the same request fits if no reservation or other bound prevents it.
+
 ### Reservation and settlement
 
 For each demand, compute `remaining = limit - used - reserved`.
@@ -294,12 +345,13 @@ The Go tests below use these names for their recorded cases.
 | Settlement record (EBM-08) | `participant-resource-budget-event-v1` | `resourceEvent` checks state reference, disposition, presence of a commit measurement and cleared events | Event reference | `event-foreign-id`, `event-wrong-disposition`, `commit-without-measurement`, `TestResourceEventClearedEvents` |
 | Event attribution (EBM-03, EBM-08) | Budget event with its policy, snapshot and selected action | `checkResourceAttribution` checks one event. It covers the budget, pool, operation, predecessor, generation, action and episode | `TestResourceEventSharedUse` accepts shared use by two participants | `TestResourceEventBudgetAttribution`, `TestResourceEventPredecessor`, `TestResourceEventGeneration`, `TestResourceEventEpisodeAttribution` |
 | Budget owners and pools (EBM-03, EBM-09) | Budget states and pool allocations of a snapshot | `resourceLedger` checks that each allocation is in the pool of the budget owner and has the balances of its state. An allocation without a state is not checked | `TestResourceLedgerOwners/control` accepts four owners | `TestResourceLedgerOwners/shared-counter-as-participant`, `second-pool`, `allocation-cumulative-use` |
-| Use across a reset (EBM-03) | Budget states, retained commits and episode history of a snapshot | `resourceLedger` refuses a loss of committed use without evidence that the owner cleared it. The evidence is the name of the commit in `cleared_event_refs` | `TestResourceLedgerReset/time_segment/reconciled-named`, `TestResourceLedgerEpisodeReset/control`, `TestResourceLedgerClearedEvents/control` | `TestResourceLedgerReset/episode-shared-service/reconciled-named`, `run/reconciled-named`, `TestResourceLedgerEpisodeReset/current-episode`, `TestResourceLedgerEpisodeReset/running-only`, `TestResourceLedgerClearedEvents/commit-after-reconciliation`, `concurrent-unnamed`, `TestResourceEventClearing/cleared-two-times` |
-| Stale and future events (EBM-08) | Retained budget events of a snapshot | `resourceLedger` checks the budget identity, the generation, the event links and the last event. The link checks do not need the budget state | `TestResourceLedgerEvents/control` accepts earlier history | `TestResourceLedgerEvents/future`, `backward-link`, `stale-commit`, `other-operation`, `stale-last-event`, `without-state/stale-commit` |
+| Use across a reset (EBM-03) | Budget states, retained commits and episode history of a snapshot | `resourceLedger` refuses a loss of committed use without evidence that the owner cleared it. The evidence is the name of the commit in `cleared_event_refs`. The use of a windowed counter also expires if the commit and the budget state record that its window ended | `TestResourceLedgerReset/time_segment/reconciled-named`, `TestResourceLedgerEpisodeReset/control`, `TestResourceLedgerClearedEvents/control` | `TestResourceLedgerReset/episode-shared-service/reconciled-named`, `run/reconciled-named`, `TestResourceLedgerEpisodeReset/current-episode`, `TestResourceLedgerEpisodeReset/running-only`, `TestResourceLedgerClearedEvents/commit-after-reconciliation`, `concurrent-unnamed`, `TestResourceEventClearing/cleared-two-times` |
+| Stale and future events (EBM-08) | Retained budget events of a snapshot | `resourceLedger` checks the budget identity, the generation, the event links, the last event and the single settlement of each reservation. The link checks do not need the budget state | `TestResourceLedgerEvents/control` accepts earlier history | `TestResourceLedgerEvents/future`, `backward-link`, `stale-commit`, `other-operation`, `stale-last-event`, `without-state/stale-commit` |
 | Backend limit (EBM-09) | `limit` and `configured_capacity` of the budget state | `checkResourceAttribution` compares `limit` with the policy. `resourceLedger` compares `configured_capacity` with the pool | `TestResourceLedgerBackendLimit/control` accepts a disclosed capacity below the policy limit | `TestResourceLedgerBackendLimit/backend-as-portable`, `undisclosed-capacity` |
+| Window rollover (EBM-08) | `window` of the budget event and budget state | `resourceLedger` compares the recorded windows with the snapshot clock and the use with the commits of the current window. `checkWindow` compares the width and clock with the policy and proves the balances of the pool. `CheckBudgetShortage` compares each budget that records a window with the compiled model | `TestResourceWindowBoundary` admits the refused attempt after rollover. `TestResourceWindowOpenReservation` settles a reservation from the previous window. `TestBudgetWindowRetry`, `TestBudgetWindowOpenReservation`, `TestBudgetWindowRefusalDemands`, `TestBudgetWindowSharedPool` and `TestBudgetWindowPeerTerms` use the conformance checker | The same tests reject early expiry and a dropped reservation. `TestResourceWindowSnapshot`, `TestResourceWindowEvidence`, `TestResourceWindowRetry`, `TestResourceWindowDiscontinuity`, `TestResourceWindowGenerationHold`, `TestResourceWindowDispatch`, `TestResourceWindowPool` |
 | Atomic reserve, measured commit, release and reconcile (EBM-08, EBM-09) | Budget events and pool allocations | None for the complete operation, including interrupted retries and native evidence | None | None |
-| Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability | None | None |
-| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history, or for preservation of reservations and leases across a reset | None | None |
+| Repeated consumption and exhaustion (EBM-06) | Budget state and events | None for successive balances, refusal without mutation or restored availability, except the window rollover check | None | None |
+| Order and reset (EBM-03, EBM-08) | Event predecessor and generation, pool state | None for the order of the complete budget history, except the window rollover check. None for preservation across a reset of leases, or of reservations on a budget without a window | None | None |
 | Shortage policy (EBM-06) | `budget_shortage_policy` in the authoring input | `checkBudgetShortages` checks selections, dimensions, triggers, clock and truncation condition | `TestShortageAuthorAcceptsCompletePolicies` | `TestShortageAuthorRefusesInvalidPolicies` |
 | Joint shortage support (EBM-09) | `budget_shortage_policies` in `backend-manifest-v2` | `shortageOffers` checks each offer. `shortageCapabilityGaps` matches one offer | `TestShortageSupportNeedsOneCompleteOffer` | `TestShortageSupportNeverCombinesOffers`, `TestShortagePlanningMatchesTheCompletePolicy` |
 | Shortage decision and failure class (EBM-06, EBM-08) | Budget event with the compiled plan and the consumer's observation | `CheckBudgetShortage` checks one event. It does not check later delivery | `TestShortageEvidenceShowsTheCrossing` | `TestShortageEvidenceNeedsEveryProvenBlocker`, `TestShortageFailureFollowsTheActionContract` |

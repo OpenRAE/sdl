@@ -215,6 +215,27 @@
       ],
       "title": "ParticipantBudgetShortageWait",
       "type": "object"
+    },
+    "ParticipantResourceEventWindowModel": {
+      "additionalProperties": false,
+      "description": "Window of the policy clock that contains this transition.",
+      "properties": {
+        "number": {
+          "title": "Number",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "segment",
+        "number"
+      ],
+      "title": "ParticipantResourceEventWindowModel",
+      "type": "object"
     }
   },
   "$id": "https://openrae.github.io/rae/schemas/participant-resource-budget-event-v1.json",
@@ -373,6 +394,9 @@
       "minLength": 1,
       "title": "Unit",
       "type": "string"
+    },
+    "window": {
+      "$ref": "#/$defs/ParticipantResourceEventWindowModel"
     }
   },
   "required": [

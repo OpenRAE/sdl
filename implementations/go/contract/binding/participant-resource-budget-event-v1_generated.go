@@ -26,6 +26,7 @@ type ParticipantResourceBudgetEventV1 struct {
 	Shortage            Field[d3ec1f066e50107cd671b3b] "json:\"shortage,omitzero\""
 	Transition          Field[string]                  "json:\"transition,omitzero\""
 	Unit                Field[string]                  "json:\"unit,omitzero\""
+	Window              Field[d3ec1f066e5e8186d57e915] "json:\"window,omitzero\""
 }
 
 type d3ec1f066e50107cd671b3b d3ec1f066e59e59c76d66b7
@@ -39,6 +40,13 @@ type d3ec1f066e59e59c76d66b7 struct {
 	Revision      Field[json.Number]     "json:\"revision,omitzero\""
 	SchemaVersion Field[string]          "json:\"schema_version,omitzero\""
 	Trigger       Field[string]          "json:\"trigger,omitzero\""
+}
+
+type d3ec1f066e5e8186d57e915 d3ec1f066e5f680298ce907
+
+type d3ec1f066e5f680298ce907 struct {
+	Number  Field[json.Number] "json:\"number,omitzero\""
+	Segment Field[json.Number] "json:\"segment,omitzero\""
 }
 
 var _ json.RawMessage

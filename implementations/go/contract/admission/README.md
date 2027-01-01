@@ -47,6 +47,15 @@ Owner errors are returned without private values.
 That result makes no claim about the budget owner or the participant.
 With a `ResourceBudgetContext`, it also checks the policy, budget state, pool, operation, predecessor, action and episode.
 
+A budget state can record its window. The context must then also have `ResourceBudgetClock(policyAddress string) string`, which names the clock of the policy.
+`Validate` checks that the event and the state record the current window and that the width equals `window_ticks`.
+It also proves the balances of each budget in the pool from the retained events.
+A transition before dispatch then needs no action record.
+
+Check each event when it occurs, with the snapshot after its transition.
+Refuse a later snapshot that changes an event that you checked.
+A snapshot checked alone shows that its records agree. It does not prove that an expiry occurred.
+
 `contract-semantic-context-required` reports that the records cannot establish attribution.
 `contract-semantic-mismatch` reports records that conflict.
 
