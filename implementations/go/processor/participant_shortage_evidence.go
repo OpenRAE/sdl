@@ -57,6 +57,21 @@ type shortageUse struct {
 type shortageState struct {
 	shortageUse
 
+	PolicyAddress   string                  `json:"policy_address"`
+	BudgetID        string                  `json:"budget_id"`
+	OwnerKind       string                  `json:"owner_kind"`
+	OwnerRef        string                  `json:"owner_ref"`
+	PoolRef         string                  `json:"pool_ref"`
+	ResourceKind    participantResourceKind `json:"resource_kind"`
+	Unit            string                  `json:"unit"`
+	AccountingMode  string                  `json:"accounting_mode"`
+	MeterProfileRef string                  `json:"meter_profile_ref"`
+	Limit           json.Number             `json:"limit"`
+	Reset           string                  `json:"reset"`
+	Window          *struct {
+		Clock string      `json:"clock_address"`
+		Ticks json.Number `json:"window_ticks"`
+	} `json:"window"`
 	Generation json.Number `json:"generation"`
 }
 
@@ -109,11 +124,21 @@ type shortageAllowance struct {
 type shortageRecords struct {
 	policy, snapshot []byte
 	use              admission.ResourceBudgetUse
+	model            *runtimeModel
 }
 
 func (r shortageRecords) ResourceBudgetPolicy() []byte                   { return r.policy }
 func (r shortageRecords) RuntimeSnapshot() []byte                        { return r.snapshot }
 func (r shortageRecords) ResourceBudgetUse() admission.ResourceBudgetUse { return r.use }
+
+// ResourceBudgetClock gives the clock of the compiled policy. It is empty if the
+// model does not have the policy.
+func (r shortageRecords) ResourceBudgetClock(policyAddress string) string {
+	if execution := shortageExecution(r.model, policyAddress); execution != nil {
+		return execution.ClockAddress
+	}
+	return ""
+}
 
 type shortageEvidence struct {
 	validator *admission.Validator
@@ -156,7 +181,7 @@ func CheckBudgetShortage(validator *admission.Validator, event []byte, limits in
 	if err != nil {
 		return err
 	}
-	records := shortageRecords{context.Budget.ResourceBudgetPolicy(), context.Budget.RuntimeSnapshot(), context.Budget.ResourceBudgetUse()}
+	records := shortageRecords{policy: context.Budget.ResourceBudgetPolicy(), snapshot: context.Budget.RuntimeSnapshot(), use: context.Budget.ResourceBudgetUse(), model: model}
 	admitted, err := validator.Validate(shortageEventContract, event, limits, records)
 	if err != nil {
 		return err
@@ -178,6 +203,9 @@ func CheckBudgetShortage(validator *admission.Validator, event []byte, limits in
 	if err := evidence.bind(model, allowance); err != nil {
 		return err
 	}
+	if err := bindShortageWindows(model, evidence.snapshot.States); err != nil {
+		return err
+	}
 	for _, check := range []func() error{evidence.settlement, evidence.decision, evidence.failure} {
 		if err := check(); err != nil {
 			return err
@@ -188,11 +216,7 @@ func CheckBudgetShortage(validator *admission.Validator, event []byte, limits in
 
 // bind selects the compiled execution of the allowance and compares each demand.
 func (evidence *shortageEvidence) bind(model *runtimeModel, allowance shortageAllowance) error {
-	for _, specification := range model.participants.specifications {
-		if execution := specification.AutonomousExecution; execution != nil && execution.Address == evidence.event.PolicyAddress {
-			evidence.execution = execution
-		}
-	}
+	evidence.execution = shortageExecution(model, evidence.event.PolicyAddress)
 	if evidence.execution == nil || len(allowance.Demands) != len(evidence.execution.ResourceDemands) {
 		return shortageInvalid()
 	}
@@ -211,6 +235,54 @@ func (evidence *shortageEvidence) bind(model *runtimeModel, allowance shortageAl
 		}
 	}
 	return nil
+}
+
+// bindShortageWindows compares each budget that records its window with the
+// compiled demand and clock of its policy. Budgets of other policies can share a
+// pool with the selected budget.
+func bindShortageWindows(model *runtimeModel, states map[string]shortageState) error {
+	for _, state := range states {
+		if state.Window == nil {
+			continue
+		}
+		execution := shortageExecution(model, state.PolicyAddress)
+		if execution == nil || state.Window.Clock != execution.ClockAddress {
+			return shortageInvalid()
+		}
+		demand, known := compiledDemand(execution, state.BudgetID)
+		if !known || !shortageSame(shortageTerms(state.demand(demand)), shortageTerms(demand)) {
+			return shortageInvalid()
+		}
+	}
+	return nil
+}
+
+// demand gives the terms that the state records. A state does not record the
+// reservation or the parent, so these come from the compiled demand.
+func (state shortageState) demand(compiled participantResourceDemand) participantResourceDemand {
+	return participantResourceDemand{
+		BudgetID: state.BudgetID, OwnerKind: state.OwnerKind, OwnerAddress: state.OwnerRef, PoolRef: state.PoolRef,
+		ResourceKind: state.ResourceKind, Unit: state.Unit, AccountingMode: state.AccountingMode, MeterProfileRef: state.MeterProfileRef,
+		Limit: state.Limit, Reservation: compiled.Reservation, Reset: state.Reset, WindowTicks: &state.Window.Ticks, ParentBudgetRef: compiled.ParentBudgetRef,
+	}
+}
+
+func shortageExecution(model *runtimeModel, address string) *participantAutonomous {
+	for _, specification := range model.participants.specifications {
+		if execution := specification.AutonomousExecution; execution != nil && execution.Address == address {
+			return execution
+		}
+	}
+	return nil
+}
+
+func compiledDemand(execution *participantAutonomous, budget string) (participantResourceDemand, bool) {
+	for _, demand := range execution.ResourceDemands {
+		if demand.BudgetID == budget {
+			return demand, true
+		}
+	}
+	return participantResourceDemand{}, false
 }
 
 // shortageTerms keeps the accounting terms of a demand in one number form.
@@ -234,12 +306,7 @@ func shortageNumber(value json.Number) json.Number {
 }
 
 func (evidence *shortageEvidence) demand(budget string) (participantResourceDemand, bool) {
-	for _, demand := range evidence.execution.ResourceDemands {
-		if demand.BudgetID == budget {
-			return demand, true
-		}
-	}
-	return participantResourceDemand{}, false
+	return compiledDemand(evidence.execution, budget)
 }
 
 // settlement keeps the request and the measured use of a dispatch within the

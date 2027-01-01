@@ -277,7 +277,7 @@ It uses the same compiler, lineage and selection checks as archive admission.
 <!-- go-api implementations/go/contract/admission 2cf3c032f334c04a50da0147d8bcc2b92c3ba1ead3f7f5fe5bf11bfbbb297d53 -->
 <!-- go-api implementations/go/internal/sdl/authoring 1d10628b18d970d74631d4b7f65367da95e0f2b1c6c87f5898c1279668edd308 -->
 <!-- go-api implementations/go/sdl ec51c7e22544b4cf42006b37d12dce96f7769b0aca2bd1f939ac56949cd8ca4b -->
-<!-- go-api implementations/go/processor/trial 479c6d8b573899dd87f4b04c1d8454bd07c7c4f8db0bd48947bf2141abdb023a -->
+<!-- go-api implementations/go/processor/trial ee767e5fc342faf2cdf0ece52fc6b02ce4403efc89641cd63390722a1289b6f0 -->
 <!-- go-api implementations/go/runtime/experiment bde07dbad0faf616add22de2b39186f6cc9a97ac05561067b0bfd30d64a54a5c -->
 
 ### Archival model construction

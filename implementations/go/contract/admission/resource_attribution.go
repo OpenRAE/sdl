@@ -30,10 +30,14 @@ const (
 type resourceAttribution struct {
 	event, policy, snapshot, state any
 	use                            ResourceBudgetUse
-	episodeChecked                 bool
-	episodeHasHist                 bool
-	episodeErr                     error
-	episodeTerms                   []string
+	// clock is the address of the policy clock. The consumer can omit it.
+	clock string
+	// ledger holds the retained events with the selected event.
+	ledger         *budgetLedger
+	episodeChecked bool
+	episodeHasHist bool
+	episodeErr     error
+	episodeTerms   []string
 }
 
 // checkResourceAttribution establishes whose allowance an admitted event used.
@@ -59,10 +63,13 @@ func (e *Validator) checkResourceAttribution(admitted validation.Value, limits i
 	if a.policy, err = e.attributionDocument(termParticipantResourceBudgetPolicyV1, owner.ResourceBudgetPolicy()); err != nil {
 		return err
 	}
+	if selected, ok := context.(resourceBudgetClock); ok {
+		a.clock = selected.ResourceBudgetClock(stringAt(a.policy, "policy_address"))
+	}
 	if a.snapshot, err = e.attributionDocument(termRuntimeSnapshotV1, owner.RuntimeSnapshot()); err != nil {
 		return err
 	}
-	for _, check := range []func() error{a.budget, a.allocation, a.services, a.operation, a.predecessor, a.participantUse} {
+	for _, check := range []func() error{a.budget, a.allocation, a.services, a.operation, a.predecessor, a.participantUse, a.checkWindow} {
 		if err := check(); err != nil {
 			return err
 		}
@@ -96,6 +103,9 @@ func (a *resourceAttribution) budget() error {
 
 // sameDemand compares a declared demand with a budget state.
 func sameDemand(demand, state any) bool {
+	if window := at(state, fieldWindow); window != nil && !numericEqual(at(demand, "window_ticks"), at(window, "window_ticks")) {
+		return false
+	}
 	return equal(at(demand, "owner", termKind), at(state, fieldBudgetOwnerKind)) && equal(at(demand, "owner", fieldBudgetOwnerRef), at(state, fieldBudgetOwnerRef)) &&
 		matchingFields(demand, state, "budget_id", "pool_ref", "limit", "reset") &&
 		matchingFields(at(demand, "quantity"), state, "resource_kind", "unit", "accounting_mode", fieldMeterProfileRef)
@@ -136,7 +146,8 @@ func (a *resourceAttribution) pool() (string, error) {
 
 // ResourceBudgetPools checks each budget state of an allowance with its demand,
 // its pool share and its services. It returns the pool identity for each budget
-// ID. A pool share without its budget state is missing evidence.
+// ID. A pool share without its budget state is missing evidence. If the budgets
+// record their windows, it also proves each balance in these pools.
 func (e *Validator) ResourceBudgetPools(policy, snapshot []byte) (pools map[string]string, err error) {
 	defer func() {
 		if recover() != nil {
@@ -155,6 +166,19 @@ func (e *Validator) ResourceBudgetPools(policy, snapshot []byte) (pools map[stri
 		budget := stringAt(demand, "budget_id")
 		reference := resourceStateReference(map[string]any{"policy_address": at(a.policy, "policy_address"), "budget_id": budget})
 		if pools[budget], err = a.demandState(demand, reference); err != nil {
+			return nil, err
+		}
+	}
+	selected := map[string]bool{}
+	for _, pool := range pools {
+		selected[pool] = true
+	}
+	ledger := newBudgetLedger(a.snapshot, object(at(a.snapshot, "participant_resource_budget_events")))
+	if !ledger.historyAgrees() {
+		return nil, invalid()
+	}
+	if len(ledger.windows) > 0 {
+		if err = ledger.provePools(selected); err != nil {
 			return nil, err
 		}
 	}
@@ -213,7 +237,7 @@ func (a *resourceAttribution) retained(eventID string) any {
 // sameResourceEvent ignores the wire difference between absent and default members.
 func sameResourceEvent(a, b any) bool {
 	return sameBudget(a, b) &&
-		matchingFields(a, b, fieldOperationID, fieldExecutionGeneration, fieldTransition, fieldRequested, fieldMeasured, "predecessor_event_ref", fieldShortage) &&
+		matchingFields(a, b, fieldOperationID, fieldExecutionGeneration, fieldTransition, fieldRequested, fieldMeasured, "predecessor_event_ref", fieldShortage, fieldWindow) &&
 		equalSet(set(at(a, "evidence_refs")), set(at(b, "evidence_refs"))) &&
 		equalSet(set(at(a, fieldClearedEventRefs)), set(at(b, fieldClearedEventRefs)))
 }
@@ -227,7 +251,8 @@ func (a *resourceAttribution) predecessor() error {
 		events = map[string]any{}
 	}
 	events[stringAt(a.event, "event_id")] = a.event
-	if !newBudgetLedger(a.snapshot, events).historyAgrees() {
+	a.ledger = newBudgetLedger(a.snapshot, events)
+	if !a.ledger.historyAgrees() {
 		return invalid()
 	}
 	missing := a.earlierEvent
