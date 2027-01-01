@@ -2,10 +2,22 @@ package authoring
 
 import (
 	"fmt"
-	"math/rand"
+	"slices"
 	"sync"
 	"testing"
 )
+
+// testPRNG is a deterministic SplitMix64 generator for reproducible test cases.
+type testPRNG uint64
+
+func (r *testPRNG) intn(n int) int {
+	*r += 0x9e3779b97f4a7c15
+	z := uint64(*r)
+	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9
+	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
+	z ^= z >> 31
+	return int(z % uint64(n)) //nolint:gosec // Bounded modulo for deterministic test case generation.
+}
 
 // exhaustiveSelectionOracle evaluates raw group bounds and binary clauses over
 // every Boolean assignment of n variables without sharing any solver encoding.
@@ -13,12 +25,12 @@ func exhaustiveSelectionOracle(n int, groups []semanticSelectionGroup, clauses [
 	familySat := false
 	memberSat := make([]bool, n)
 	limit := 1 << n
-	for mask := 0; mask < limit; mask++ {
+	for mask := range limit {
 		if !assignmentSatisfies(mask, groups, clauses) {
 			continue
 		}
 		familySat = true
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if (mask & (1 << i)) != 0 {
 				memberSat[i] = true
 			}
@@ -49,73 +61,69 @@ func assignmentSatisfies(mask int, groups []semanticSelectionGroup, clauses [][2
 	return true
 }
 
+func generateDifferentialCase(rng *testPRNG) ([]semanticSelectionVariable, []semanticSelectionGroup, [][2]semanticSelectionLiteral) {
+	numGroups := 1 + rng.intn(4)
+	var vars []semanticSelectionVariable
+	var groups []semanticSelectionGroup
+	for g := 0; g < numGroups && len(vars) < 10; g++ {
+		size := 1 + rng.intn(min(4, 10-len(vars)))
+		members := make([]int, 0, size)
+		for m := range size {
+			id := len(vars)
+			vars = append(vars, semanticSelectionVariable{
+				point:  fmt.Sprintf("p%d", g),
+				member: fmt.Sprintf("m%d", m),
+			})
+			members = append(members, id)
+		}
+		lo, hi := randomGroupBounds(rng, size)
+		groups = append(groups, semanticSelectionGroup{members: members, minimum: lo, maximum: hi})
+	}
+	numClauses := rng.intn(len(vars)*2 + 1)
+	clauses := make([][2]semanticSelectionLiteral, 0, numClauses)
+	for range numClauses {
+		val := selectionTrue
+		if rng.intn(2) == 0 {
+			val = selectionFalse
+		}
+		clauses = append(clauses, [2]semanticSelectionLiteral{
+			{variable: rng.intn(len(vars)), value: selectionFalse},
+			{variable: rng.intn(len(vars)), value: val},
+		})
+	}
+	return vars, groups, clauses
+}
+
+func randomGroupBounds(rng *testPRNG, size int) (int, int) {
+	switch rng.intn(4) {
+	case 0: // alternative
+		return 1, 1
+	case 1: // order (all required)
+		return size, size
+	case 2: // subset with explicit bounds
+		lo := rng.intn(size + 1)
+		return lo, lo + rng.intn(size-lo+1)
+	default: // subset with omitted max (full size)
+		return rng.intn(size + 1), size
+	}
+}
+
 func TestSemanticSelectionDifferential(t *testing.T) {
 	t.Parallel()
-	rng := rand.New(rand.NewSource(2294))
+	rng := testPRNG(2294)
 
-	for caseIdx := 0; caseIdx < 120; caseIdx++ {
-		numGroups := 1 + rng.Intn(4)
-		var vars []semanticSelectionVariable
-		var groups []semanticSelectionGroup
-		for g := 0; g < numGroups && len(vars) < 10; g++ {
-			maxAdd := 10 - len(vars)
-			size := 1 + rng.Intn(min(4, maxAdd))
-			members := make([]int, 0, size)
-			for m := 0; m < size; m++ {
-				id := len(vars)
-				vars = append(vars, semanticSelectionVariable{
-					point:  fmt.Sprintf("p%d", g),
-					member: fmt.Sprintf("m%d", m),
-				})
-				members = append(members, id)
-			}
-			var lo, hi int
-			switch rng.Intn(4) {
-			case 0: // alternative
-				lo, hi = 1, 1
-			case 1: // order (all required)
-				lo, hi = size, size
-			case 2: // subset with explicit bounds
-				lo = rng.Intn(size + 1)
-				hi = lo + rng.Intn(size-lo+1)
-			default: // subset with omitted max (full size)
-				lo = rng.Intn(size + 1)
-				hi = size
-			}
-			groups = append(groups, semanticSelectionGroup{members: members, minimum: lo, maximum: hi})
-		}
-
-		numClauses := rng.Intn(len(vars)*2 + 1)
-		clauses := make([][2]semanticSelectionLiteral, 0, numClauses)
-		for c := 0; c < numClauses; c++ {
-			src := rng.Intn(len(vars))
-			dst := rng.Intn(len(vars))
-			val := selectionTrue
-			if rng.Intn(2) == 0 {
-				val = selectionFalse
-			}
-			clauses = append(clauses, [2]semanticSelectionLiteral{
-				{variable: src, value: selectionFalse},
-				{variable: dst, value: val},
-			})
-		}
-
+	for caseIdx := range 120 {
+		vars, groups, clauses := generateDifferentialCase(&rng)
 		wantFamily, wantMembers := exhaustiveSelectionOracle(len(vars), groups, clauses)
 		solver := newSelectionSolverForTest(vars, groups, clauses, selectionStateLimit)
 		gotFamily, exhausted := solver.witness(-1)
-		if exhausted {
-			t.Fatalf("case %d: unexpected budget exhaustion on family check", caseIdx)
-		}
-		if gotFamily != wantFamily {
-			t.Fatalf("case %d: family witness = %t, want %t", caseIdx, gotFamily, wantFamily)
+		if exhausted || gotFamily != wantFamily {
+			t.Fatalf("case %d: family witness = (%t,%t), want (%t,false)", caseIdx, gotFamily, exhausted, wantFamily)
 		}
 		for id := range vars {
 			gotMember, memberExhausted := solver.witness(id)
-			if memberExhausted {
-				t.Fatalf("case %d member %d: unexpected budget exhaustion", caseIdx, id)
-			}
-			if gotMember != wantMembers[id] {
-				t.Fatalf("case %d member %d: witness = %t, want %t", caseIdx, id, gotMember, wantMembers[id])
+			if memberExhausted || gotMember != wantMembers[id] {
+				t.Fatalf("case %d member %d: witness = (%t,%t), want (%t,false)", caseIdx, id, gotMember, memberExhausted, wantMembers[id])
 			}
 		}
 	}
@@ -236,7 +244,7 @@ func TestSemanticSelectionConcurrentFamilies(t *testing.T) {
 	t.Parallel()
 	var wg sync.WaitGroup
 	errs := make(chan string, 32)
-	for i := 0; i < 32; i++ {
+	for i := range 32 {
 		wg.Add(1)
 		go func(idx int) {
 			defer wg.Done()
@@ -354,9 +362,9 @@ func TestSemanticSelectionConflictCancellation(t *testing.T) {
 	const pigeons, holes = 8, 7
 	var vars []semanticSelectionVariable
 	var groups []semanticSelectionGroup
-	for p := 0; p < pigeons; p++ {
+	for p := range pigeons {
 		members := make([]int, 0, holes)
-		for h := 0; h < holes; h++ {
+		for h := range holes {
 			id := len(vars)
 			vars = append(vars, semanticSelectionVariable{
 				point:  fmt.Sprintf("pigeon_%d", p),
@@ -367,8 +375,8 @@ func TestSemanticSelectionConflictCancellation(t *testing.T) {
 		groups = append(groups, semanticSelectionGroup{members: members, minimum: 1, maximum: 1})
 	}
 	var clauses [][2]semanticSelectionLiteral
-	for h := 0; h < holes; h++ {
-		for p1 := 0; p1 < pigeons; p1++ {
+	for h := range holes {
+		for p1 := range pigeons {
 			for p2 := p1 + 1; p2 < pigeons; p2++ {
 				clauses = append(clauses, [2]semanticSelectionLiteral{
 					{variable: p1*holes + h, value: selectionFalse},
@@ -409,76 +417,58 @@ func TestSemanticSelectionNoGroupsSkipsSolverInit(t *testing.T) {
 	}
 }
 
-func TestSemanticSelectionLargeExactSubset(t *testing.T) {
-	t.Parallel()
-	// Exact-size subset (1 < min == max < count) must enforce both lower and
-	// upper bounds and scale sub-quadratically under EXKCardinalityNetwork.
-	const count, exact = 256, 128
-	makeExact := func(n, k int, clauses [][2]semanticSelectionLiteral) *semanticSelectionSolver {
-		vars := make([]semanticSelectionVariable, n)
-		members := make([]int, n)
-		for i := 0; i < n; i++ {
-			vars[i] = semanticSelectionVariable{point: "exact_sub", member: fmt.Sprintf("m%03d", i)}
-			members[i] = i
-		}
-		groups := []semanticSelectionGroup{{members: members, minimum: k, maximum: k}}
-		return newSelectionSolverForTest(vars, groups, clauses, selectionStateLimit)
+func makeExactSubsetSolverForTest(n, k int, clauses [][2]semanticSelectionLiteral) *semanticSelectionSolver {
+	vars := make([]semanticSelectionVariable, n)
+	members := make([]int, n)
+	for i := range n {
+		vars[i] = semanticSelectionVariable{point: "exact_sub", member: fmt.Sprintf("m%03d", i)}
+		members[i] = i
 	}
+	groups := []semanticSelectionGroup{{members: members, minimum: k, maximum: k}}
+	return newSelectionSolverForTest(vars, groups, clauses, selectionStateLimit)
+}
 
-	t.Run("exact lower bound enforced", func(t *testing.T) {
-		t.Parallel()
-		// Excluding 128 of 256 leaves exactly 128 eligible -> SAT.
-		exclude128 := make([][2]semanticSelectionLiteral, 0, exact)
-		for i := 0; i < exact; i++ {
-			exclude128 = append(exclude128, [2]semanticSelectionLiteral{{i, selectionFalse}, {i, selectionFalse}})
-		}
-		if ok, ex := makeExact(count, exact, exclude128).witness(-1); !ok || ex {
-			t.Fatalf("128 eligible of 256 (exact 128) = (%t,%t), want (true,false)", ok, ex)
-		}
-		// Excluding 129 of 256 leaves only 127 eligible -> UNSAT.
-		exclude129 := append(exclude128, [2]semanticSelectionLiteral{{exact, selectionFalse}, {exact, selectionFalse}})
-		if ok, ex := makeExact(count, exact, exclude129).witness(-1); ok || ex {
-			t.Fatalf("127 eligible of 256 (exact 128) = (%t,%t), want (false,false)", ok, ex)
-		}
-	})
+func TestSemanticSelectionLargeExactSubsetLowerBound(t *testing.T) {
+	t.Parallel()
+	const count, exact = 256, 128
+	exclude128 := make([][2]semanticSelectionLiteral, 0, exact)
+	for i := range exact {
+		exclude128 = append(exclude128, [2]semanticSelectionLiteral{{i, selectionFalse}, {i, selectionFalse}})
+	}
+	if ok, ex := makeExactSubsetSolverForTest(count, exact, exclude128).witness(-1); !ok || ex {
+		t.Fatalf("128 eligible of 256 (exact 128) = (%t,%t), want (true,false)", ok, ex)
+	}
+	exclude129 := append(slices.Clone(exclude128), [2]semanticSelectionLiteral{{exact, selectionFalse}, {exact, selectionFalse}})
+	if ok, ex := makeExactSubsetSolverForTest(count, exact, exclude129).witness(-1); ok || ex {
+		t.Fatalf("127 eligible of 256 (exact 128) = (%t,%t), want (false,false)", ok, ex)
+	}
+}
 
-	t.Run("exact upper bound enforced", func(t *testing.T) {
-		t.Parallel()
-		// Chain 0 -> 1 -> ... -> 127 forces 128 members when 0 is assumed -> SAT.
-		chain128 := make([][2]semanticSelectionLiteral, 0, exact-1)
-		for i := 0; i < exact-1; i++ {
-			chain128 = append(chain128, [2]semanticSelectionLiteral{{i, selectionFalse}, {i + 1, selectionTrue}})
-		}
-		if ok, ex := makeExact(count, exact, chain128).witness(0); !ok || ex {
-			t.Fatalf("128 forced of 256 (exact 128) = (%t,%t), want (true,false)", ok, ex)
-		}
-		// Extending chain to 128 forces 129 members when 0 is assumed -> UNSAT.
-		chain129 := append(chain128, [2]semanticSelectionLiteral{{exact - 1, selectionFalse}, {exact, selectionTrue}})
-		if ok, ex := makeExact(count, exact, chain129).witness(0); ok || ex {
-			t.Fatalf("129 forced of 256 (exact 128) = (%t,%t), want (false,false)", ok, ex)
-		}
-	})
+func TestSemanticSelectionLargeExactSubsetUpperBound(t *testing.T) {
+	t.Parallel()
+	const count, exact = 256, 128
+	chain128 := make([][2]semanticSelectionLiteral, 0, exact-1)
+	for i := range exact - 1 {
+		chain128 = append(chain128, [2]semanticSelectionLiteral{{i, selectionFalse}, {i + 1, selectionTrue}})
+	}
+	if ok, ex := makeExactSubsetSolverForTest(count, exact, chain128).witness(0); !ok || ex {
+		t.Fatalf("128 forced of 256 (exact 128) = (%t,%t), want (true,false)", ok, ex)
+	}
+	chain129 := append(slices.Clone(chain128), [2]semanticSelectionLiteral{{exact - 1, selectionFalse}, {exact, selectionTrue}})
+	if ok, ex := makeExactSubsetSolverForTest(count, exact, chain129).witness(0); ok || ex {
+		t.Fatalf("129 forced of 256 (exact 128) = (%t,%t), want (false,false)", ok, ex)
+	}
 }
 
 func TestSemanticSelectionExactSubsetEncodingScaling(t *testing.T) {
 	// Compare ensureSAT() allocations at n=64 (k=32) vs n=256 (k=128).
 	// A 4x input increase would grow ~16x under quadratic totalizerEXK;
 	// EXKCardinalityNetwork stays well below 10x.
-	makeExact := func(n, k int) *semanticSelectionSolver {
-		vars := make([]semanticSelectionVariable, n)
-		members := make([]int, n)
-		for i := 0; i < n; i++ {
-			vars[i] = semanticSelectionVariable{point: "exact_sub", member: fmt.Sprintf("m%03d", i)}
-			members[i] = i
-		}
-		groups := []semanticSelectionGroup{{members: members, minimum: k, maximum: k}}
-		return newSelectionSolverForTest(vars, groups, nil, selectionStateLimit)
-	}
 	allocsSmall := testing.AllocsPerRun(5, func() {
-		makeExact(64, 32).ensureSAT()
+		makeExactSubsetSolverForTest(64, 32, nil).ensureSAT()
 	})
 	allocsLarge := testing.AllocsPerRun(5, func() {
-		makeExact(256, 128).ensureSAT()
+		makeExactSubsetSolverForTest(256, 128, nil).ensureSAT()
 	})
 	ratio := allocsLarge / allocsSmall
 	if ratio >= 10.0 {

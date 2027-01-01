@@ -28,10 +28,6 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
 )
 
-func benchmarkIntPtr(v int) *int {
-	return &v
-}
-
 func populateSelectionOrder(m *semanticModel) *semanticModel {
 	if m.order == nil {
 		m.order = map[string][]string{}
@@ -53,9 +49,9 @@ func populateSelectionOrder(m *semanticModel) *semanticModel {
 
 func benchmarkAlternativeModel(groups, membersPerGroup int) *semanticModel {
 	variations := make([]semanticVariation, 0, groups)
-	for g := 0; g < groups; g++ {
+	for g := range groups {
 		alts := make(map[string]semanticVariationMember, membersPerGroup)
-		for m := 0; m < membersPerGroup; m++ {
+		for m := range membersPerGroup {
 			alts[fmt.Sprintf("m%d", m)] = semanticVariationMember{}
 		}
 		variations = append(variations, semanticVariation{
@@ -71,15 +67,16 @@ func benchmarkDenseRelationsModel() *semanticModel {
 	// 6 alternative groups x 3 members = 18 members with cross-group requires/excludes.
 	const groups, members = 6, 3
 	variations := make([]semanticVariation, 0, groups)
-	for g := 0; g < groups; g++ {
+	for g := range groups {
 		alts := make(map[string]semanticVariationMember, members)
-		for m := 0; m < members; m++ {
+		for m := range members {
 			var reqs, excls []semanticSelectionRelation
 			if g+1 < groups {
 				nextPoint := fmt.Sprintf("g%d", g+1)
-				if m == 0 {
+				switch m {
+				case 0:
 					reqs = append(reqs, semanticSelectionRelation{Point: nextPoint, Members: []string{"m0"}})
-				} else if m == 1 {
+				case 1:
 					excls = append(excls, semanticSelectionRelation{Point: nextPoint, Members: []string{"m2"}})
 				}
 			}
@@ -101,9 +98,9 @@ func benchmarkConstrainedSubsetsModel() *semanticModel {
 	// 5 subset groups x 4 members = 20 members with min/max bounds and cross-group relations.
 	const groups, members = 5, 4
 	variations := make([]semanticVariation, 0, groups)
-	for g := 0; g < groups; g++ {
+	for g := range groups {
 		mems := make(map[string]semanticVariationMember, members)
-		for m := 0; m < members; m++ {
+		for m := range members {
 			var reqs, excls []semanticSelectionRelation
 			if g+1 < groups && m == 0 {
 				reqs = append(reqs, semanticSelectionRelation{Point: fmt.Sprintf("s%d", g+1), Members: []string{"m1"}})
@@ -117,7 +114,7 @@ func benchmarkConstrainedSubsetsModel() *semanticModel {
 			name:    fmt.Sprintf("s%d", g),
 			Kind:    termSubset,
 			Minimum: 1,
-			Maximum: benchmarkIntPtr(2),
+			Maximum: new(2),
 			Members: mems,
 		})
 	}
@@ -210,7 +207,7 @@ func benchmarkContradictoryCyclesModel() *semanticModel {
 
 func benchmarkExactSubsetModel(count, exact int) *semanticModel {
 	members := make(map[string]semanticVariationMember, count)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		members[fmt.Sprintf("m%03d", i)] = semanticVariationMember{}
 	}
 	return populateSelectionOrder(&semanticModel{
@@ -219,7 +216,7 @@ func benchmarkExactSubsetModel(count, exact int) *semanticModel {
 				name:    "exact_sub",
 				Kind:    termSubset,
 				Minimum: exact,
-				Maximum: benchmarkIntPtr(exact),
+				Maximum: new(exact),
 				Members: members,
 			},
 		},

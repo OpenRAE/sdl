@@ -160,15 +160,11 @@ func encodeSelectionGroup(fac formula.Factory, solver *sat.Solver, satVars []for
 		return
 	}
 	if group.minimum == count && group.maximum == count {
-		for _, id := range group.members {
-			solver.Add(satVars[id].AsFormula())
-		}
+		addSelectionUnits(fac, solver, satVars, group.members, true)
 		return
 	}
 	if group.minimum == 0 && group.maximum == 0 {
-		for _, id := range group.members {
-			solver.Add(satVars[id].Negate(fac).AsFormula())
-		}
+		addSelectionUnits(fac, solver, satVars, group.members, false)
 		return
 	}
 	groupVars := make([]formula.Variable, count)
@@ -176,20 +172,30 @@ func encodeSelectionGroup(fac formula.Factory, solver *sat.Solver, satVars []for
 		groupVars[i] = satVars[id]
 	}
 	if group.minimum == group.maximum {
-		if bound, ok := selectionBoundUint32(group.minimum); ok {
-			solver.Add(fac.CC(formula.EQ, bound, groupVars...))
-		}
+		addSelectionCC(fac, solver, formula.EQ, group.minimum, groupVars)
 		return
 	}
 	if group.minimum > 0 {
-		if bound, ok := selectionBoundUint32(group.minimum); ok {
-			solver.Add(fac.CC(formula.GE, bound, groupVars...))
-		}
+		addSelectionCC(fac, solver, formula.GE, group.minimum, groupVars)
 	}
 	if group.maximum < count {
-		if bound, ok := selectionBoundUint32(group.maximum); ok {
-			solver.Add(fac.CC(formula.LE, bound, groupVars...))
+		addSelectionCC(fac, solver, formula.LE, group.maximum, groupVars)
+	}
+}
+
+func addSelectionUnits(fac formula.Factory, solver *sat.Solver, satVars []formula.Variable, members []int, positive bool) {
+	for _, id := range members {
+		if positive {
+			solver.Add(satVars[id].AsFormula())
+		} else {
+			solver.Add(satVars[id].Negate(fac).AsFormula())
 		}
+	}
+}
+
+func addSelectionCC(fac formula.Factory, solver *sat.Solver, comparator formula.CSort, value int, groupVars []formula.Variable) {
+	if bound, ok := selectionBoundUint32(value); ok {
+		solver.Add(fac.CC(comparator, bound, groupVars...))
 	}
 }
 
