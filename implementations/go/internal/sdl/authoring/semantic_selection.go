@@ -2,13 +2,20 @@ package authoring
 
 import (
 	"fmt"
+	"math"
 	"slices"
+	"strconv"
+
+	"github.com/autarchy-ai/props/encoding"
+	"github.com/autarchy-ai/props/event"
+	"github.com/autarchy-ai/props/formula"
+	"github.com/autarchy-ai/props/sat"
 )
 
 const selectionStateLimit = 100000
+
 const (
-	selectionUnknown byte = iota
-	selectionFalse
+	selectionFalse byte = iota
 	selectionTrue
 )
 
@@ -16,21 +23,44 @@ type semanticSelectionGroup struct {
 	members          []int
 	minimum, maximum int
 }
+
 type semanticSelectionLiteral struct {
 	variable int
 	value    byte
 }
+
+type semanticSelectionBudget struct {
+	remaining int
+	exhausted bool
+}
+
+func (b *semanticSelectionBudget) ShouldResume(e event.Event) bool {
+	if e != event.SatCallStarted && e != event.SatConflictDetected {
+		return true
+	}
+	b.remaining--
+	if b.remaining < 0 {
+		b.exhausted = true
+		return false
+	}
+	return true
+}
+
 type semanticSelectionSolver struct {
 	variables []semanticSelectionVariable
 	ids       map[semanticSelectionVariable]int
 	groups    []semanticSelectionGroup
 	clauses   [][2]semanticSelectionLiteral
-	branch    []int
-	remaining int
+	budget    semanticSelectionBudget
+	sat       *sat.Solver
+	satVars   []formula.Variable
 }
 
 func (m *semanticModel) selectionSolver() *semanticSelectionSolver {
-	solver := &semanticSelectionSolver{ids: map[semanticSelectionVariable]int{}, remaining: selectionStateLimit}
+	solver := &semanticSelectionSolver{
+		ids:    map[semanticSelectionVariable]int{},
+		budget: semanticSelectionBudget{remaining: selectionStateLimit},
+	}
 	for _, point := range m.variations {
 		check := semanticVariationCheck{model: m, point: point}
 		members, _ := check.members()
@@ -53,9 +83,9 @@ func (m *semanticModel) selectionSolver() *semanticSelectionSolver {
 			solver.addRelations(m, source, members[name].Excludes, selectionFalse)
 		}
 	}
-	solver.orderBranches()
 	return solver
 }
+
 func (s *semanticSelectionSolver) addGroup(point semanticVariation, names []string) {
 	group := semanticSelectionGroup{minimum: len(names), maximum: len(names)}
 	if point.Kind == variationAlternativeKind {
@@ -76,6 +106,7 @@ func (s *semanticSelectionSolver) addGroup(point semanticVariation, names []stri
 	}
 	s.groups = append(s.groups, group)
 }
+
 func (s *semanticSelectionSolver) addRelations(m *semanticModel, source int, relations []semanticSelectionRelation, value byte) {
 	for _, relation := range relations {
 		matches := m.variationMatches(relation.Point)
@@ -90,31 +121,91 @@ func (s *semanticSelectionSolver) addRelations(m *semanticModel, source int, rel
 		}
 	}
 }
-func (s *semanticSelectionSolver) orderBranches() {
-	counts := make([]int, len(s.variables))
+
+func (s *semanticSelectionSolver) ensureSAT() {
+	if s.sat != nil {
+		return
+	}
+	fac := formula.NewFactory()
+	encCfg := encoding.DefaultConfig()
+	encCfg.EXKEncoder = encoding.EXKCardinalityNetwork
+	_ = fac.PutConfiguration(encCfg)
+	solver := sat.NewSolver(fac)
+	names := make([]string, len(s.variables))
+	satVars := make([]formula.Variable, len(s.variables))
+	for i := range s.variables {
+		name := strconv.Itoa(i)
+		names[i] = name
+		satVars[i] = fac.Var(name)
+	}
+	for _, group := range s.groups {
+		encodeSelectionGroup(fac, solver, satVars, group)
+	}
 	for _, clause := range s.clauses {
-		for _, literal := range clause {
-			counts[literal.variable]++
-		}
+		left := fac.Lit(names[clause[0].variable], clause[0].value == selectionTrue)
+		right := fac.Lit(names[clause[1].variable], clause[1].value == selectionTrue)
+		solver.Add(fac.Clause(left, right))
 	}
-	s.branch = make([]int, len(s.variables))
-	for i := range s.branch {
-		s.branch[i] = i
-	}
-	slices.SortFunc(s.branch, func(left, right int) int {
-		if counts[left] != counts[right] {
-			return counts[right] - counts[left]
-		}
-		a, b := s.variables[left], s.variables[right]
-		if a.point < b.point || a.point == b.point && a.member < b.member {
-			return -1
-		}
-		if a == b {
-			return 0
-		}
-		return 1
-	})
+	s.sat = solver
+	s.satVars = satVars
 }
+
+func encodeSelectionGroup(fac formula.Factory, solver *sat.Solver, satVars []formula.Variable, group semanticSelectionGroup) {
+	count := len(group.members)
+	if group.minimum > group.maximum || group.minimum > count || group.maximum < 0 {
+		solver.Add(fac.Falsum())
+		return
+	}
+	if count == 0 {
+		return
+	}
+	if group.minimum == count && group.maximum == count {
+		addSelectionUnits(fac, solver, satVars, group.members, true)
+		return
+	}
+	if group.minimum == 0 && group.maximum == 0 {
+		addSelectionUnits(fac, solver, satVars, group.members, false)
+		return
+	}
+	groupVars := make([]formula.Variable, count)
+	for i, id := range group.members {
+		groupVars[i] = satVars[id]
+	}
+	if group.minimum == group.maximum {
+		addSelectionCC(fac, solver, formula.EQ, group.minimum, groupVars)
+		return
+	}
+	if group.minimum > 0 {
+		addSelectionCC(fac, solver, formula.GE, group.minimum, groupVars)
+	}
+	if group.maximum < count {
+		addSelectionCC(fac, solver, formula.LE, group.maximum, groupVars)
+	}
+}
+
+func addSelectionUnits(fac formula.Factory, solver *sat.Solver, satVars []formula.Variable, members []int, positive bool) {
+	for _, id := range members {
+		if positive {
+			solver.Add(satVars[id].AsFormula())
+		} else {
+			solver.Add(satVars[id].Negate(fac).AsFormula())
+		}
+	}
+}
+
+func addSelectionCC(fac formula.Factory, solver *sat.Solver, comparator formula.CSort, value int, groupVars []formula.Variable) {
+	if bound, ok := selectionBoundUint32(value); ok {
+		solver.Add(fac.CC(comparator, bound, groupVars...))
+	}
+}
+
+func selectionBoundUint32(value int) (uint32, bool) {
+	if value < 0 || uint64(value) > math.MaxUint32 {
+		return 0, false
+	}
+	return uint32(value), true
+}
+
 func (m *semanticModel) checkFamilySelection(c *semanticCollector) {
 	solver := m.selectionSolver()
 	if len(solver.groups) == 0 {
@@ -144,77 +235,15 @@ func (m *semanticModel) checkFamilySelection(c *semanticCollector) {
 	}
 }
 
-type semanticSelectionState struct {
-	solver *semanticSelectionSolver
-	values []byte
-	trail  []int
-	seen   map[string]bool
-}
-
 func (s *semanticSelectionSolver) witness(required int) (bool, bool) {
-	state := semanticSelectionState{solver: s, values: make([]byte, len(s.variables)), seen: map[string]bool{}}
+	s.ensureSAT()
+	params := sat.Params().Handler(&s.budget)
 	if required >= 0 {
-		state.values[required] = selectionTrue
+		params = params.Variable(s.satVars[required])
 	}
-	return state.search()
-}
-func (s *semanticSelectionState) assign(variable int, value byte) bool {
-	if s.values[variable] != selectionUnknown {
-		return s.values[variable] == value
-	}
-	s.values[variable] = value
-	s.trail = append(s.trail, variable)
-	return true
-}
-func (s *semanticSelectionState) undo(checkpoint int) {
-	for _, variable := range s.trail[checkpoint:] {
-		s.values[variable] = selectionUnknown
-	}
-	s.trail = s.trail[:checkpoint]
-}
-func (s *semanticSelectionState) key() string {
-	encoded := make([]byte, (len(s.values)+3)/4)
-	for i, value := range s.values {
-		encoded[i/4] |= value << uint(2*(i%4))
-	}
-	return string(encoded)
-}
-func (s *semanticSelectionState) search() (bool, bool) {
-	s.solver.remaining--
-	if s.solver.remaining < 0 {
+	res := s.sat.Call(params)
+	if res.Canceled() || s.budget.exhausted {
 		return false, true
 	}
-	checkpoint := len(s.trail)
-	if !s.propagate() {
-		s.undo(checkpoint)
-		return false, false
-	}
-	key := s.key()
-	if s.seen[key] {
-		s.undo(checkpoint)
-		return false, false
-	}
-	s.seen[key] = true
-	variable := -1
-	for _, id := range s.solver.branch {
-		if s.values[id] == selectionUnknown {
-			variable = id
-			break
-		}
-	}
-	if variable < 0 {
-		return true, false
-	}
-	for _, value := range []byte{selectionTrue, selectionFalse} {
-		branch := len(s.trail)
-		if s.assign(variable, value) {
-			valid, exhausted := s.search()
-			if valid || exhausted {
-				return valid, exhausted
-			}
-		}
-		s.undo(branch)
-	}
-	s.undo(checkpoint)
-	return false, false
+	return res.Sat(), false
 }

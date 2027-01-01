@@ -17,6 +17,8 @@ func shippedLicenseExpressions() map[string][]string {
 	bsd, mit, apache := []string{"BSD-3-Clause"}, []string{"MIT"}, []string{"Apache-2.0"}
 	return map[string][]string{
 		licenseStandardLibrary:                     bsd,
+		"github.com/autarchy-ai/props":             mit,
+		"github.com/emirpasic/gods":                {"BSD-2-Clause", "ISC"},
 		"github.com/goccy/go-yaml":                 mit,
 		"github.com/google/go-cmp":                 bsd,
 		"github.com/google/jsonschema-go":          mit,

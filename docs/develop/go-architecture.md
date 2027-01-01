@@ -513,7 +513,7 @@ flowchart BT
 | `specs/sdl/document-model.md` | `b1dfa25a31930d77c77f1011d5a734d40220515122e9455fb068fc92401eb5a7` |
 <!-- go-component base 160fd2944324fe4d6ca6efe8f522ea7a0362fb35fa7de496ee56235c8d591d7f -->
 <!-- go-component contract 7265b62e1cb852eeb759f3c202ec3bf822dbe62f58e2cb2b7c4bb2ae7f69c073 -->
-<!-- go-component sdl 17854da143bcdcf20a6c69b7ae23a58d42985bae85a6860adf36d6ebb5f354f6 -->
+<!-- go-component sdl 6b72769d0ea6eeb64b9a6d0b347faabf103b1dd2b88cd90ffa01c342c42de616 -->
 <!-- go-component processor d0142141f46d5b142aae45c597fbe6cb9381748651f2fe1a90dbbc3d633ad030 -->
 <!-- go-component backend f20fbf6fef1ffd8a109283ba3c8e280e23d74497ee7f2eae1bf024d162778cc0 -->
 <!-- go-component conformance 543bf2627761c37ada76e459d18558f38933fc82caa97df90855d2b0e0f85a97 -->

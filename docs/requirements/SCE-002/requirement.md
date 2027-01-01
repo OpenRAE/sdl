@@ -80,6 +80,9 @@ These show that the use of parameters is standard practice.
 - IMPLEMENTS → CODE_FILE `implementations/go/internal/sdl/authoring/semantic_variation_slots.go`
 - TESTS → TEST `implementations/go/contract/admission/allocation_test.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/internal/sdl/authoring/semantic_selection.go`
+- TESTS → TEST `implementations/go/internal/sdl/authoring/semantic_selection_test.go`
+- TESTS → TEST `implementations/go/internal/sdl/authoring/semantic_selection_differential_test.go`
+- TESTS → TEST `implementations/go/internal/sdl/authoring/semantic_selection_benchmark_test.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/facts.go`
 - IMPLEMENTS → CODE_FILE `implementations/go/contract/admission/fact_models.go`
 - IMPLEMENTS → SPEC `contracts/schemas/plans/admitted-trial-plan-v1.json` (Publish the admitted trial-plan contract schema.)

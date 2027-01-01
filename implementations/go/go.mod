@@ -3,6 +3,7 @@ module github.com/OpenRAE/rae/implementations/go
 go 1.27.5
 
 require (
+	github.com/autarchy-ai/props v0.1.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/google/go-cmp v0.7.0
 	github.com/gowebpki/jcs v1.0.2
@@ -16,6 +17,7 @@ require (
 )
 
 require (
+	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/klauspost/cpuid/v2 v2.2.4 // indirect
 	github.com/segmentio/asm v1.1.3 // indirect
