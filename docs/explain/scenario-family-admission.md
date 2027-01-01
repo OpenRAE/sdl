@@ -43,6 +43,7 @@ flowchart LR
         shape[Reconstruct local Scenario]
         convert[Convert phase and preserve provenance]
         semantics[Validate expanded semantics]
+        selection[Check family and member selections]
     end
     consumers[Experiment APIs]
     author -->|Authored SDL bytes| source
@@ -50,6 +51,8 @@ flowchart LR
     parser -->|Normalized Scenario| shape
     shape -->|Structurally valid local declarations| convert
     convert -->|Expanded content and provenance| semantics
+    semantics -->|Checked groups and member relations| selection
+    selection -->|Witness, contradiction or budget exhaustion| semantics
     semantics -->|Admitted ExpandedScenario| consumers
 ```
 
@@ -59,6 +62,25 @@ It makes no file or network request.
 The diagram also shows component dependencies.
 No new component is deployed.
 A separate deployment diagram is unnecessary.
+
+## Selection checks
+
+SDL checks the domains and member references before it checks the family constraints.
+The family needs a valid selection.
+Each named member must occur in at least one valid selection.
+Different members can have different witnesses.
+SDL checks the precedence rules and fixed positions of a recorded order separately.
+
+The validator uses one in-memory `props` solver for each family check.
+SDL assigns a local number to each point and member pair.
+It encodes the group bounds and member relations once.
+Each member check adds one temporary assumption.
+The assumption expires when the check ends.
+
+All checks share one deterministic work limit of 100,000 SAT calls and conflicts.
+If the solver reaches the limit before it completes a check, SDL refuses admission and reports budget exhaustion.
+Only a completed search can establish that no selection exists.
+The check does not establish that a backend can execute the scenario.
 
 ## Security and verification
 

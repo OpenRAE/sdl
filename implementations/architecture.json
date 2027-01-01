@@ -87,6 +87,10 @@
       ],
       "external": [
         {
+          "path": "github.com/autarchy-ai/props",
+          "reason": "The MIT-licensed SAT solver checks family and member selections in authoring. SDL retains domain checks, order checks and admission decisions."
+        },
+        {
           "path": "github.com/goccy/go-yaml",
           "reason": "MIT-licensed YAML scanner and ordered syntax tree with token marks; source bounds run before parsing and SDL applies its own Core resolution."
         },

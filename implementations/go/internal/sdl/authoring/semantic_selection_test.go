@@ -42,7 +42,7 @@ func TestSemanticSelectionReferenceBudgetAndWitnesses(t *testing.T) {
 }
 func checkSelectionVector(t *testing.T, vector selectionVector) {
 	t.Helper()
-	solver := semanticSelectionSolver{remaining: vector.Budget}
+	solver := semanticSelectionSolver{budget: semanticSelectionBudget{remaining: vector.Budget}}
 	for _, variable := range vector.Variables {
 		solver.variables = append(solver.variables, semanticSelectionVariable{variable[0], variable[1]})
 	}
@@ -52,15 +52,14 @@ func checkSelectionVector(t *testing.T, vector selectionVector) {
 	for _, clause := range vector.Clauses {
 		solver.clauses = append(solver.clauses, [2]semanticSelectionLiteral{selectionTestLiteral(t, clause[0]), selectionTestLiteral(t, clause[1])})
 	}
-	solver.orderBranches()
 	if len(vector.Calls) != len(vector.Required) {
 		t.Fatal("reference witness count differs")
 	}
 	for i, required := range vector.Required {
 		valid, exhausted := solver.witness(required)
 		expected := vector.Calls[i]
-		if valid != expected.Witness || exhausted != expected.Exhausted || solver.remaining != expected.Remaining {
-			t.Fatalf("call %d = (%t,%t,%d); want (%t,%t,%d)", i, valid, exhausted, solver.remaining, expected.Witness, expected.Exhausted, expected.Remaining)
+		if valid != expected.Witness || exhausted != expected.Exhausted || solver.budget.remaining != expected.Remaining {
+			t.Fatalf("call %d = (%t,%t,%d); want (%t,%t,%d)", i, valid, exhausted, solver.budget.remaining, expected.Witness, expected.Exhausted, expected.Remaining)
 		}
 	}
 }

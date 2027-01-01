@@ -49,22 +49,22 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99996
+        "remaining": 99999
       },
       {
         "witness": false,
         "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99995
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99994
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99993
       }
     ]
   },
@@ -116,6 +116,16 @@
     ],
     "calls": [
       {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 2
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 0
+      },
+      {
         "witness": false,
         "exhausted": true,
         "remaining": -1
@@ -124,16 +134,6 @@
         "witness": false,
         "exhausted": true,
         "remaining": -2
-      },
-      {
-        "witness": false,
-        "exhausted": true,
-        "remaining": -3
-      },
-      {
-        "witness": false,
-        "exhausted": true,
-        "remaining": -4
       }
     ]
   },
@@ -256,22 +256,22 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99996
+        "remaining": 99999
       },
       {
         "witness": false,
         "exhausted": false,
-        "remaining": 99995
+        "remaining": 99998
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99994
+        "remaining": 99997
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99993
+        "remaining": 99996
       }
     ]
   },
@@ -325,6 +325,11 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99998
       },
       {
@@ -336,11 +341,6 @@
         "witness": true,
         "exhausted": false,
         "remaining": 99996
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99995
       }
     ]
   },
@@ -620,6 +620,16 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99997
       },
       {
@@ -638,19 +648,9 @@
         "remaining": 99994
       },
       {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99993
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99991
-      },
-      {
         "witness": false,
         "exhausted": false,
-        "remaining": 99990
+        "remaining": 99992
       }
     ]
   },
@@ -814,6 +814,21 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99995
       },
       {
@@ -822,29 +837,14 @@
         "remaining": 99994
       },
       {
-        "witness": false,
+        "witness": true,
         "exhausted": false,
         "remaining": 99993
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99989
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99987
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99986
+        "remaining": 99992
       }
     ]
   },
@@ -1008,12 +1008,22 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99997
+        "remaining": 99999
       },
       {
         "witness": false,
         "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99996
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99995
       },
       {
         "witness": true,
@@ -1028,17 +1038,7 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99991
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99988
+        "remaining": 99992
       }
     ]
   },
@@ -1202,6 +1202,26 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99995
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99994
       },
       {
@@ -1212,27 +1232,7 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99989
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99986
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99984
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99983
+        "remaining": 99992
       }
     ]
   },
@@ -1396,6 +1396,16 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99997
       },
       {
@@ -1417,16 +1427,6 @@
         "witness": true,
         "exhausted": false,
         "remaining": 99993
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99992
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99991
       }
     ]
   },
@@ -1590,37 +1590,37 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": false,
+        "exhausted": false,
         "remaining": 99995
       },
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99994
+      },
+      {
+        "witness": false,
+        "exhausted": false,
         "remaining": 99993
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99992
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99991
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99986
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99985
       }
     ]
   },
@@ -1784,37 +1784,37 @@
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99996
+        "remaining": 99999
       },
       {
         "witness": false,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": true,
         "exhausted": false,
         "remaining": 99995
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99992
+        "remaining": 99994
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99988
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99985
+        "remaining": 99993
       },
       {
         "witness": false,
         "exhausted": false,
-        "remaining": 99984
+        "remaining": 99992
       }
     ]
   },
@@ -1978,7 +1978,22 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99997
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99996
       },
       {
         "witness": true,
@@ -1986,29 +2001,14 @@
         "remaining": 99995
       },
       {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99993
+      },
+      {
         "witness": true,
         "exhausted": false,
         "remaining": 99992
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99991
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99989
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99988
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99985
       }
     ]
   },
@@ -2172,7 +2172,17 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99996
       },
       {
         "witness": true,
@@ -2180,29 +2190,19 @@
         "remaining": 99995
       },
       {
-        "witness": false,
+        "witness": true,
         "exhausted": false,
         "remaining": 99994
       },
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99993
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99992
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99988
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99987
       }
     ]
   },
@@ -2366,37 +2366,37 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99995
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99994
       },
       {
         "witness": true,
         "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99986
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99981
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99976
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99971
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99969
+        "remaining": 99993
       }
     ]
   },
@@ -2560,37 +2560,37 @@
       {
         "witness": true,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": true,
+        "exhausted": false,
+        "remaining": 99995
+      },
+      {
+        "witness": true,
+        "exhausted": false,
         "remaining": 99994
       },
       {
-        "witness": false,
+        "witness": true,
         "exhausted": false,
         "remaining": 99993
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99990
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99989
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99988
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99982
-      },
-      {
-        "witness": true,
-        "exhausted": false,
-        "remaining": 99979
       }
     ]
   },
@@ -2754,6 +2754,26 @@
       {
         "witness": false,
         "exhausted": false,
+        "remaining": 99999
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99998
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99997
+      },
+      {
+        "witness": false,
+        "exhausted": false,
+        "remaining": 99996
+      },
+      {
+        "witness": false,
+        "exhausted": false,
         "remaining": 99995
       },
       {
@@ -2764,27 +2784,7 @@
       {
         "witness": false,
         "exhausted": false,
-        "remaining": 99991
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99986
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99985
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99984
-      },
-      {
-        "witness": false,
-        "exhausted": false,
-        "remaining": 99983
+        "remaining": 99993
       }
     ]
   }

@@ -75,8 +75,8 @@ whole constraint set has a satisfying selection and that every named member can
 participate in one. Empty integer intervals and impossible combinations fail at
 authoring time rather than surfacing during trial allocation.
 
-The reference validator bounds its satisfiability search to 100,000 states and
-fails closed when that resource budget is exhausted.
+The reference validator bounds its satisfiability search to 100,000 SAT calls
+and conflicts and fails closed when that deterministic budget is exhausted.
 
 Member admission checks that each member yields an admissible scenario. It runs
 only when the earlier semantic checks pass. A scenario with earlier errors

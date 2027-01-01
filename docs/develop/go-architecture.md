@@ -94,6 +94,7 @@ The [source decoder](../decisions/issue-1782-source-loading-design.md) now lives
 It bounds YAML work, collects key conflicts, retains source ranges and emits YAML presentation.
 It returns decoded source, without granting model, semantic or import admission.
 The native authoring owner performs those checks through the public `sdl` facade.
+The [family admission design](../explain/scenario-family-admission.md#selection-checks) keeps selection checks in this owner.
 
 The processor compiles admitted scenarios into one typed model.
 Planning, realization and semantic comparison use their declared processor owners.
@@ -509,7 +510,7 @@ flowchart BT
 | `specs/sdl/document-model.md` | `b1dfa25a31930d77c77f1011d5a734d40220515122e9455fb068fc92401eb5a7` |
 <!-- go-component base 0dd955c81b24d133f56e14ca5f0540fb11713ec32425c89a6bb8bcce4b637648 -->
 <!-- go-component contract b0fad4bcd64047075a4e2182470194c00137d79157a365aa8c620210ed848ed0 -->
-<!-- go-component sdl e2d562baff99dd8bcd1c6a3524d1bd0f1c7581c5b15127727f89dcb72c187acf -->
+<!-- go-component sdl a7f24ec1e4f50ea5393e2ebfa29a85bf1d59f97662945472b5f74ccac5eb588f -->
 <!-- go-component processor 559ed3ae7c032844e2b5a01b2af6f234b99b62375b521ed12be94e0d89697b4b -->
 <!-- go-component backend 2882fbccd3e210c62bf073ac3c310a17ac9aa6d0ad990be53e443564b500d41c -->
 <!-- go-component conformance 5ee06ba524fabb4ac4fdafa395f33b2b07cc8fbd3179cb7cb1ce6ceaccd0e611 -->
