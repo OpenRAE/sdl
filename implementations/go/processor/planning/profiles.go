@@ -7,6 +7,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -24,7 +25,7 @@ func prepareProfiles(view processor.CompiledScenario, manifest binding.BackendMa
 		}
 	}
 	var committed string
-	_ = json.Unmarshal(fieldValue(manifest.DomainProfileContextDigest), &committed)
+	_ = json.Unmarshal(contractvalue.FieldValue(manifest.DomainProfileContextDigest), &committed)
 	descriptorFindings, err := descriptorProfileDiagnostics(owner, view.DescriptorProfiles, context, digest == committed)
 	if err != nil {
 		return nil, nil, err
@@ -42,7 +43,7 @@ func prepareProfiles(view processor.CompiledScenario, manifest binding.BackendMa
 	if authority == nil {
 		return nil, findings, nil
 	}
-	if !profileTargetAdmitted(context, digest, committed, fieldValue(manifest.SupportedContractVersions)) {
+	if !profileTargetAdmitted(context, digest, committed, contractvalue.FieldValue(manifest.SupportedContractVersions)) {
 		return authority, append(findings, refusal), nil
 	}
 	valid, err = admission.CheckPlanProfileAuthority(owner, *authority, *context)
@@ -109,13 +110,13 @@ func authoredPlanProfiles(resources []processor.Resource) ([]binding.DomainProfi
 }
 func planProfileOwners(authority *binding.PlanRealizationProfilesV1, resources map[string]plannedResource) (map[string][]binding.DomainProfileBindingV1, bool, error) {
 	byAddress := map[string][]binding.DomainProfileBindingV1{}
-	for _, raw := range fieldValue(authority.Bindings) {
+	for _, raw := range contractvalue.FieldValue(authority.Bindings) {
 		var selection binding.DomainProfileBindingV1
 		projection := rawProjection(raw)
 		if json.Unmarshal(projection, &selection) != nil {
 			return nil, false, invalidPlan()
 		}
-		address, ok := strings.CutPrefix(fieldValue(fieldValue(selection.Owner).CanonicalAddress), "#/resources/")
+		address, ok := strings.CutPrefix(contractvalue.FieldValue(contractvalue.FieldValue(selection.Owner).CanonicalAddress), "#/resources/")
 		if _, exists := resources[address]; !ok || !exists {
 			return nil, false, nil
 		}
@@ -141,8 +142,8 @@ func assignPlanProfiles(resources map[string]plannedResource, snapshot map[strin
 
 func authoredProfileOwner(resource processor.Resource, selected binding.DomainProfileBindingV1) bool {
 	context, known := map[string]string{"account-placement": "account-materialization", termContentPlacement: "service-materialization", termGeneratedArtifact: "artifact-generation", "domain-controller-placement": "identity-domain"}[resource.Kind]
-	owner := fieldValue(selected.Owner)
-	return known && fieldValue(owner.CanonicalAddress) == "#/resources/"+resource.Address && fieldValue(owner.Context) == context && fieldValue(owner.OwningContractId) == "plan-realization-profiles-v1" && fieldValue(owner.ConceptFamily) == "resource-realization" && fieldValue(owner.LifecyclePhase) == "planning" && string(fieldValue(owner.Use)) == "constraint" && string(fieldValue(fieldValue(selected.Provenance).Basis)) == "author-supplied"
+	owner := contractvalue.FieldValue(selected.Owner)
+	return known && contractvalue.FieldValue(owner.CanonicalAddress) == "#/resources/"+resource.Address && contractvalue.FieldValue(owner.Context) == context && contractvalue.FieldValue(owner.OwningContractId) == "plan-realization-profiles-v1" && contractvalue.FieldValue(owner.ConceptFamily) == "resource-realization" && contractvalue.FieldValue(owner.LifecyclePhase) == "planning" && contractvalue.FieldValue(owner.Use) == "constraint" && contractvalue.FieldValue(contractvalue.FieldValue(selected.Provenance).Basis) == "author-supplied"
 }
 
 func profileTargetAdmitted(context *binding.DomainProfileResolutionContextV1, digest, committed string, versions []string) bool {

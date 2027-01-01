@@ -8,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 type processCapability struct {
@@ -38,7 +39,7 @@ func (c processCapability) document() map[string]any {
 	if c.Maximum != nil {
 		maximum = *c.Maximum
 	}
-	return map[string]any{termResource: c.Resource, "scopes": stringValues(c.Scopes), "minimum": c.Minimum, "maximum": maximum, "supports_unlimited": c.Unlimited}
+	return map[string]any{termResource: c.Resource, "scopes": value.StringValues(c.Scopes), "minimum": c.Minimum, "maximum": maximum, "supports_unlimited": c.Unlimited}
 }
 func (c processCapability) equal(other processCapability) bool {
 	if c.Resource != other.Resource || !slices.Equal(c.Scopes, other.Scopes) || c.Unlimited != other.Unlimited || !payloadEqual(c.Minimum, other.Minimum) || (c.Maximum == nil) != (other.Maximum == nil) {

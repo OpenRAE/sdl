@@ -221,9 +221,9 @@ It selects the contract from `Request.Kind` and uses the same witness phase
 owner as direct analysis. It then applies all `ReplayContext` comparisons.
 This lets a command replay stored bytes without duplicating phase admission.
 
-<!-- go-api implementations/go/processor/analysis e7683ed6d17ae9f6b8585805634cfe08ebfe8fe13f9bd1b6f072d73a8929a996 -->
+<!-- go-api implementations/go/processor/analysis 5b32372bb860ca60b760b6dd8baeeaa045a73a22683ec13fc9282828e56fd977 -->
 
-<!-- go-api implementations/go/sdl 363187cf0a2256eedf8ec08fbbea764752ba12abed9f711e87592bcc30c0f714 -->
+<!-- go-api implementations/go/sdl 3921070724eb47acde103f6d4499f8d1ff7d60ad6c9c3e2d8c430cb6e285fcd3 -->
 
 ## Retained expanded model
 
@@ -379,7 +379,7 @@ The delivery uses a breaking-change PR title and documents the migration.
 Generated bindings add `ScenarioSatisfiabilityEvidenceV2` and
 `InstantiatedScenarioSnapshotV2`. Existing binding types remain.
 
-<!-- go-api implementations/go/contract/binding 6c4d58b0033e5a66c7b4440d2d8045881da4d877ffef343b5be5ca5a5b4e929b -->
+<!-- go-api implementations/go/contract/binding ed38dcd25e959a6b6568bf0e52f3cc5af6249fe770ac25541dee64c90bc2be6e -->
 
 The two schema versions also add generated public Go binding types. Their exact
 API records bring the architecture snapshot total above 16 MiB. The checker

@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type evaluationResultContract struct {
@@ -27,13 +28,13 @@ func evaluationContracts(kind string) (evaluationResultContract, evaluationExecu
 }
 func (state *compilerState) compilePropositions() {
 	model := state.input.model
-	propositions := fieldValue(model.Propositions)
-	evidence := fieldValue(model.EvidenceRequirements)
+	propositions := contractvalue.FieldValue(model.Propositions)
+	evidence := contractvalue.FieldValue(model.EvidenceRequirements)
 	for _, name := range orderedNames(propositions, state.names(termPropositions)) {
 		proposition := propositions[name]
 		channels, unresolved := []string{}, []string{}
-		for _, ref := range fieldValue(proposition.EvidenceRequirements) {
-			channel := rawString(fieldValue(evidence[ref].Channel))
+		for _, ref := range contractvalue.FieldValue(proposition.EvidenceRequirements) {
+			channel := rawString(contractvalue.FieldValue(evidence[ref].Channel))
 			if channel == "" {
 				unresolved = append(unresolved, ref)
 			} else {
@@ -46,11 +47,11 @@ func (state *compilerState) compilePropositions() {
 			Kind         string          `json:"kind"`
 			ExpectedFrom json.RawMessage `json:"expected_from"`
 		}
-		if err := json.Unmarshal(fieldValue(proposition.Predicate), &predicate); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(proposition.Predicate), &predicate); err != nil {
 			state.err = invalidCompiled()
 			return
 		}
-		basis := string(fieldValue(proposition.Basis))
+		basis := contractvalue.FieldValue(proposition.Basis)
 		timeDomain := ""
 		if basis == "observed_state" {
 			timeDomain = "scenario_time"
@@ -67,38 +68,38 @@ func (state *compilerState) compilePropositions() {
 			EvidenceChannels              []string        `json:"evidence_channels"`
 			UnresolvedEvidenceChannelRefs []string        `json:"unresolved_evidence_channel_refs"`
 			RequiredTimeDomain            string          `json:"required_time_domain"`
-		}{name, rawJSON(proposition), state.runtimeAddresses(fieldValue(proposition.Subjects)), predicate.Kind, string(fieldValue(proposition.Quantifier)), basis, nonNilStrings(fieldValue(proposition.EvidenceRequirements)), channels, unresolved, timeDomain}
-		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termEvaluation, Kind: termProposition, Payload: state.payload(payload), Evaluation: &EvaluationFacts{PredicateKind: predicate.Kind, Quantifier: string(fieldValue(proposition.Quantifier)), DeferredExpected: len(predicate.ExpectedFrom) > 0 && string(predicate.ExpectedFrom) != termNull, EvaluationBasis: basis, EvidenceChannels: channels, UnresolvedEvidenceChannelRefs: unresolved, RequiredTimeDomain: timeDomain}})
+		}{name, rawJSON(proposition), state.runtimeAddresses(contractvalue.FieldValue(proposition.Subjects)), predicate.Kind, contractvalue.FieldValue(proposition.Quantifier), basis, nonNilStrings(contractvalue.FieldValue(proposition.EvidenceRequirements)), channels, unresolved, timeDomain}
+		state.model.Resources = append(state.model.Resources, Resource{Address: addr, Name: name, Domain: termEvaluation, Kind: termProposition, Payload: state.payload(payload), Evaluation: &EvaluationFacts{PredicateKind: predicate.Kind, Quantifier: contractvalue.FieldValue(proposition.Quantifier), DeferredExpected: len(predicate.ExpectedFrom) > 0 && string(predicate.ExpectedFrom) != termNull, EvaluationBasis: basis, EvidenceChannels: channels, UnresolvedEvidenceChannelRefs: unresolved, RequiredTimeDomain: timeDomain}})
 	}
 }
 func (state *compilerState) compileAssertions() {
-	assertions := fieldValue(state.input.model.Assertions)
+	assertions := contractvalue.FieldValue(state.input.model.Assertions)
 	for _, name := range orderedNames(assertions, state.names(termAssertions)) {
 		assertion := assertions[name]
-		propositionAddress := state.address(termEvaluation, termProposition, fieldValue(assertion.Proposition))
-		role := string(fieldValue(assertion.Role))
+		propositionAddress := state.address(termEvaluation, termProposition, contractvalue.FieldValue(assertion.Proposition))
+		role := contractvalue.FieldValue(assertion.Role)
 		payload := struct {
 			Name               string          `json:"name"`
 			Spec               json.RawMessage `json:"spec"`
 			PropositionAddress string          `json:"proposition_address"`
 			Role               string          `json:"role"`
 			Polarity           string          `json:"polarity"`
-		}{name, rawJSON(assertion), propositionAddress, role, string(fieldValue(assertion.Polarity))}
+		}{name, rawJSON(assertion), propositionAddress, role, contractvalue.FieldValue(assertion.Polarity)}
 		state.model.Resources = append(state.model.Resources, Resource{Address: state.address(termEvaluation, termAssertion, name), Name: name, Domain: termEvaluation, Kind: termAssertion, OrderingDependencies: []string{propositionAddress}, RefreshDependencies: []string{propositionAddress}, Payload: state.payload(payload), Evaluation: &EvaluationFacts{Role: role}})
 	}
 }
 func (state *compilerState) compileConditionBindings() {
 	model := state.input.model
-	nodes := fieldValue(model.Nodes)
-	conditions := fieldValue(model.Conditions)
-	propositions := fieldValue(model.Propositions)
+	nodes := contractvalue.FieldValue(model.Nodes)
+	conditions := contractvalue.FieldValue(model.Conditions)
+	propositions := contractvalue.FieldValue(model.Propositions)
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if string(fieldValue(node.Type)) != termCompute {
+		if contractvalue.FieldValue(node.Type) != termCompute {
 			continue
 		}
-		bindings := fieldValue(node.Conditions)
+		bindings := contractvalue.FieldValue(node.Conditions)
 		nodeAddr := state.nodeAddress(nodeName)
 		for _, name := range orderedNames(bindings, state.input.order["/nodes/"+escapePointer(nodeName)+"/conditions"]) {
 			template, exists := conditions[name]
@@ -108,7 +109,7 @@ func (state *compilerState) compileConditionBindings() {
 			}
 			role := bindings[name]
 			addr := state.address(termEvaluation, "condition", nodeName, name)
-			propositionName := fieldValue(template.Proposition)
+			propositionName := contractvalue.FieldValue(template.Proposition)
 			propositionAddr := ""
 			ordering := []string{}
 			if propositionName != "" {

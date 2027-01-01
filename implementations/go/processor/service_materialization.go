@@ -7,6 +7,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type serviceMaterializationSource struct {
@@ -90,11 +91,11 @@ func (state *compilerState) compileServiceMaterialization(raw json.RawMessage, t
 	return facts, wire, dependencies, nil
 }
 func (state *compilerState) materializationServiceTarget(ref string) (string, string) {
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	nodeName, serviceName := "", ""
 	for _, name := range orderedNames(nodes, state.names(termNodes)) {
-		for _, service := range fieldValue(nodes[name].Services) {
-			candidate := rawString(fieldValue(service.Name))
+		for _, service := range contractvalue.FieldValue(nodes[name].Services) {
+			candidate := rawString(contractvalue.FieldValue(service.Name))
 			if candidate != "" && ref == "nodes."+name+".services."+candidate {
 				nodeName, serviceName = name, candidate
 				break
@@ -106,17 +107,17 @@ func (state *compilerState) materializationServiceTarget(ref string) (string, st
 func (state *compilerState) materializationServiceRelationship(ref string, wire *serviceMaterializationWire) {
 	if ref != "" {
 		relationName := state.sectionName(ref, "relationships")
-		relation := fieldValue(state.input.model.Relationships)[relationName]
+		relation := contractvalue.FieldValue(state.input.model.Relationships)[relationName]
 		var detail struct {
 			MutableStateOwner    string `json:"mutable_state_owner"`
 			ResetGenerationOwner string `json:"reset_generation_owner"`
 		}
-		if raw := fieldValue(relation.SharedService); len(raw) > 0 && string(raw) != termNull {
+		if raw := contractvalue.FieldValue(relation.SharedService); len(raw) > 0 && string(raw) != termNull {
 			if err := json.Unmarshal(raw, &detail); err != nil {
 				state.err = invalidCompiled()
 				return
 			}
-			wire.ConsumerTenantRef = strings.TrimPrefix(fieldValue(relation.Source), "deployment_tenants.")
+			wire.ConsumerTenantRef = strings.TrimPrefix(contractvalue.FieldValue(relation.Source), "deployment_tenants.")
 			wire.MutableStateOwner = detail.MutableStateOwner
 			wire.ResetGenerationOwner = detail.ResetGenerationOwner
 		}

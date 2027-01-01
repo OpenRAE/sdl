@@ -7,7 +7,7 @@ import "encoding/json"
 // RaesSemanticInvariantsV1 is the transport representation of raes-semantic-invariants-v1.
 type RaesSemanticInvariantsV1 struct {
 	InvariantEntrySchema   Field[string]                    "json:\"invariant_entry_schema,omitzero\""
-	Invariants             Field[[]d5a02debc55e546bcec4e11] "json:\"invariants,omitzero\""
+	Invariants             Field[[]d6a73573d4285f8b5d26f92] "json:\"invariants,omitzero\""
 	Keyword                Field[string]                    "json:\"keyword,omitzero\""
 	ProfileId              Field[string]                    "json:\"profile_id,omitzero\""
 	ProfileReferenceSchema Field[string]                    "json:\"profile_reference_schema,omitzero\""
@@ -15,20 +15,16 @@ type RaesSemanticInvariantsV1 struct {
 	Uri                    Field[string]                    "json:\"uri,omitzero\""
 }
 
-type d5a02debc55b13b0f404d61 d5a02debc55ed58bf758148
-
-type d5a02debc55c1d1849bf471 struct {
-	Description Field[string]                    "json:\"description,omitzero\""
-	Id          Field[string]                    "json:\"id,omitzero\""
-	Inputs      Field[[]d5a02debc55b13b0f404d61] "json:\"inputs,omitzero\""
-	Level       Field[string]                    "json:\"level,omitzero\""
-}
-
-type d5a02debc55e546bcec4e11 d5a02debc55c1d1849bf471
-
-type d5a02debc55ed58bf758148 struct {
+type d2bcc0fc6d56bd01a681594 struct {
 	ContractId   Field[string] "json:\"contract_id,omitzero\""
 	InstancePath Field[string] "json:\"instance_path,omitzero\""
+}
+
+type d6a73573d4285f8b5d26f92 struct {
+	Description Field[string]                    "json:\"description,omitzero\""
+	Id          Field[string]                    "json:\"id,omitzero\""
+	Inputs      Field[[]d2bcc0fc6d56bd01a681594] "json:\"inputs,omitzero\""
+	Level       Field[string]                    "json:\"level,omitzero\""
 }
 
 var _ json.RawMessage

@@ -6,18 +6,10 @@ import "encoding/json"
 
 // InjectOccurrenceCorrelationV1 is the transport representation of inject-occurrence-correlation-v1.
 type InjectOccurrenceCorrelationV1 struct {
-	Occurrence    Field[d145feba0b14bbd7ba593e9] "json:\"occurrence,omitzero\""
-	Outcome       Field[d145feba0b14bbd7ba593e9] "json:\"outcome,omitzero\""
-	Result        Field[d145feba0b14bbd7ba593e9] "json:\"result,omitzero\""
+	Occurrence    Field[d0f2d48f15b7d9411a48310] "json:\"occurrence,omitzero\""
+	Outcome       Field[d0f2d48f15b7d9411a48310] "json:\"outcome,omitzero\""
+	Result        Field[d0f2d48f15b7d9411a48310] "json:\"result,omitzero\""
 	SchemaVersion Field[string]                  "json:\"schema_version,omitzero\""
-}
-
-type d145feba0b14bbd7ba593e9 d145feba0b153aae2df37ac
-
-type d145feba0b153aae2df37ac struct {
-	ArtifactId Field[string] "json:\"artifact_id,omitzero\""
-	ContractId Field[string] "json:\"contract_id,omitzero\""
-	Digest     Field[string] "json:\"digest,omitzero\""
 }
 
 var _ json.RawMessage

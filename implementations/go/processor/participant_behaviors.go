@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type controlContextSelection struct {
@@ -97,7 +98,7 @@ func (state *compilerState) initialKnowledge(raw json.RawMessage) []string {
 		state.err = invalidCompiled()
 		return nil
 	}
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	for _, ref := range source.Hosts {
 		if _, exists := nodes[ref]; exists {
 			result = append(result, state.nodeAddress(ref))
@@ -121,7 +122,7 @@ func (state *compilerState) initialKnowledge(raw json.RawMessage) []string {
 }
 func (state *compilerState) initialKnowledgeSubnets(refs []string) []string {
 	result := []string{}
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	for _, ref := range refs {
 		if state.known("infrastructure")[ref] {
 			if _, exists := nodes[ref]; exists {
@@ -135,11 +136,11 @@ func (state *compilerState) initialKnowledgeSubnets(refs []string) []string {
 func (state *compilerState) initialKnowledgeServices() (map[string]string, map[string][]string) {
 	qualified := map[string]string{}
 	unqualified := map[string][]string{}
-	nodes := fieldValue(state.input.model.Nodes)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
 	for _, name := range orderedNames(nodes, state.names(termNodes)) {
 		seen := map[string]bool{}
-		for _, service := range fieldValue(nodes[name].Services) {
-			serviceName := rawString(fieldValue(service.Name))
+		for _, service := range contractvalue.FieldValue(nodes[name].Services) {
+			serviceName := rawString(contractvalue.FieldValue(service.Name))
 			if serviceName == "" || seen[serviceName] {
 				continue
 			}
@@ -179,7 +180,7 @@ func (state *compilerState) participantInteractiveAccess(source map[string]json.
 	return result, dependencies
 }
 func (state *compilerState) compileParticipantBehaviors() {
-	agents := fieldValue(state.input.model.Agents)
+	agents := contractvalue.FieldValue(state.input.model.Agents)
 	findings := []diagnostic.Diagnostic{}
 	state.behaviors = map[string]participantBehavior{}
 	for _, name := range orderedNames(agents, state.names("agents")) {
@@ -189,23 +190,23 @@ func (state *compilerState) compileParticipantBehaviors() {
 }
 
 func (state *compilerState) compileParticipantBehavior(name string) []diagnostic.Diagnostic {
-	contracts := fieldValue(state.input.model.ActionContracts)
+	contracts := contractvalue.FieldValue(state.input.model.ActionContracts)
 	findings := []diagnostic.Diagnostic{}
-	agent := fieldValue(state.input.model.Agents)[name]
+	agent := contractvalue.FieldValue(state.input.model.Agents)[name]
 	address := state.address(termParticipant, "behavior", name)
 	actions := []string{}
 	if len(contracts) > 0 {
 		var local []diagnostic.Diagnostic
-		actions, local = state.participantReferences(fieldValue(agent.Actions), termActionContracts, termActionContract, address, "participant.action-contract-ref-unbound", "participant action contract")
+		actions, local = state.participantReferences(contractvalue.FieldValue(agent.Actions), termActionContracts, termActionContract, address, "participant.action-contract-ref-unbound", "participant action contract")
 		findings = append(findings, local...)
 	}
-	observations, local := state.participantReferences(fieldValue(agent.ObservationBoundaries), termObservationBoundaries, termObservationBoundary, address, "participant.observation-boundary-ref-unbound", "participant observation boundary")
+	observations, local := state.participantReferences(contractvalue.FieldValue(agent.ObservationBoundaries), termObservationBoundaries, termObservationBoundary, address, "participant.observation-boundary-ref-unbound", "participant observation boundary")
 	findings = append(findings, local...)
-	accesses, accessDependencies := state.participantInteractiveAccess(fieldValue(agent.InteractiveAccess))
+	accesses, accessDependencies := state.participantInteractiveAccess(contractvalue.FieldValue(agent.InteractiveAccess))
 	output := participantBehavior{Name: name, Spec: struct {
 		Agent              json.RawMessage `json:"agent"`
 		InterpretationMode string          `json:"interpretation_mode"`
-	}{state.participantAgentSource(name), "role-neutral-projection"}, ParticipantName: name, ControlContext: state.contextByParticipant["agents."+name], AffiliationNames: nonNilStrings(fieldValue(agent.Affiliations)), Role: state.participantRoles[name], StartingAccountRefs: nonNilStrings(fieldValue(agent.StartingAccounts)), StartingAccountAddresses: []string{}, InitialKnowledgeAddresses: state.initialKnowledge(fieldValue(agent.InitialKnowledge)), StartingAssertionRefs: nonNilStrings(fieldValue(agent.StartingAssertions)), StartingAssertionAddresses: []string{}, AuthorityAnchorRefs: nonNilStrings(fieldValue(agent.AuthorityAnchors)), AuthorityAnchorAddresses: state.runtimeAddressesFor(fieldValue(agent.AuthorityAnchors), "authority-anchor"), OperatingScopeRefs: nonNilStrings(fieldValue(agent.OperatingScope)), OperatingScopeAddresses: state.runtimeAddressesFor(fieldValue(agent.OperatingScope), "operating-scope"), ActionContractAddresses: actions, TemporallyBoundActionAddresses: []string{}, ObservationBoundaryAddresses: observations, InteractiveAccess: accesses, InterpretationMode: "role-neutral-projection"}
+	}{state.participantAgentSource(name), "role-neutral-projection"}, ParticipantName: name, ControlContext: state.contextByParticipant["agents."+name], AffiliationNames: nonNilStrings(contractvalue.FieldValue(agent.Affiliations)), Role: state.participantRoles[name], StartingAccountRefs: nonNilStrings(contractvalue.FieldValue(agent.StartingAccounts)), StartingAccountAddresses: []string{}, InitialKnowledgeAddresses: state.initialKnowledge(contractvalue.FieldValue(agent.InitialKnowledge)), StartingAssertionRefs: nonNilStrings(contractvalue.FieldValue(agent.StartingAssertions)), StartingAssertionAddresses: []string{}, AuthorityAnchorRefs: nonNilStrings(contractvalue.FieldValue(agent.AuthorityAnchors)), AuthorityAnchorAddresses: state.runtimeAddressesFor(contractvalue.FieldValue(agent.AuthorityAnchors), "authority-anchor"), OperatingScopeRefs: nonNilStrings(contractvalue.FieldValue(agent.OperatingScope)), OperatingScopeAddresses: state.runtimeAddressesFor(contractvalue.FieldValue(agent.OperatingScope), "operating-scope"), ActionContractAddresses: actions, TemporallyBoundActionAddresses: []string{}, ObservationBoundaryAddresses: observations, InteractiveAccess: accesses, InterpretationMode: "role-neutral-projection"}
 	for _, ref := range output.StartingAccountRefs {
 		if state.known(termAccounts)[ref] {
 			output.StartingAccountAddresses = append(output.StartingAccountAddresses, state.address(termProvision, "account", ref))
@@ -214,7 +215,7 @@ func (state *compilerState) compileParticipantBehavior(name string) []diagnostic
 	for _, ref := range output.StartingAssertionRefs {
 		output.StartingAssertionAddresses = append(output.StartingAssertionAddresses, state.address(termEvaluation, termAssertion, ref))
 	}
-	output.TemporallyBoundActionAddresses = state.temporallyBoundActions(fieldValue(agent.Actions))
+	output.TemporallyBoundActionAddresses = state.temporallyBoundActions(contractvalue.FieldValue(agent.Actions))
 	dependencies := []string{}
 	for _, refs := range [][]string{actions, observations, output.StartingAccountAddresses, output.InitialKnowledgeAddresses, output.StartingAssertionAddresses, output.AuthorityAnchorAddresses, output.OperatingScopeAddresses, accessDependencies} {
 		dependencies = append(dependencies, refs...)
@@ -225,14 +226,14 @@ func (state *compilerState) compileParticipantBehavior(name string) []diagnostic
 }
 
 func (state *compilerState) temporallyBoundActions(refs []string) []string {
-	contracts := fieldValue(state.input.model.ActionContracts)
+	contracts := contractvalue.FieldValue(state.input.model.ActionContracts)
 	addresses := []string{}
 	for _, ref := range dedupe(refs) {
 		contract, exists := contracts[ref]
 		if !exists {
 			continue
 		}
-		for _, temporal := range fieldValue(contract.TemporalContracts) {
+		for _, temporal := range contractvalue.FieldValue(contract.TemporalContracts) {
 			if temporal.SharedTimeBinding.Present() && !temporal.SharedTimeBinding.Null() {
 				addresses = append(addresses, state.address(termParticipant, termActionContract, ref))
 				break

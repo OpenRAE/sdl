@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticService struct {
@@ -30,17 +32,17 @@ type semanticPublishedPort struct {
 
 func (m *semanticModel) nodeServiceFacts(name string, node *semanticNode) error {
 	node.serviceDetails = map[string]semanticService{}
-	for _, service := range fieldValue(fieldValue(m.transport.Nodes)[name].Services) {
-		serviceName, err := scalarText(fieldValue(service.Name), "")
+	for _, service := range contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Nodes)[name].Services) {
+		serviceName, err := scalarText(contractvalue.FieldValue(service.Name), "")
 		if err != nil {
 			return err
 		}
 		node.services = append(node.services, serviceName)
 		record := semanticService{name: serviceName, protocol: tcpProtocol}
 		if service.Protocol.Present() {
-			record.protocol = fieldValue(service.Protocol)
+			record.protocol = contractvalue.FieldValue(service.Protocol)
 		}
-		if err := json.Unmarshal(fieldValue(service.Port), &record.port); err != nil {
+		if err := json.Unmarshal(contractvalue.FieldValue(service.Port), &record.port); err != nil {
 			return invalid()
 		}
 		if serviceName != "" {

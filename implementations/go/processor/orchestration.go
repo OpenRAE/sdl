@@ -5,10 +5,11 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (state *compilerState) compileInjects() {
-	injects := fieldValue(state.input.model.Injects)
+	injects := contractvalue.FieldValue(state.input.model.Injects)
 	for _, name := range orderedNames(injects, state.names(termInjects)) {
 		state.model.Resources = append(state.model.Resources, Resource{Address: state.address(termOrchestration, termInject, name), Name: name, Domain: termOrchestration, Kind: termInject, Payload: state.payload(struct {
 			Name string          `json:"name"`
@@ -17,16 +18,16 @@ func (state *compilerState) compileInjects() {
 	}
 }
 func (state *compilerState) compileInjectBindings() {
-	nodes := fieldValue(state.input.model.Nodes)
-	injects := fieldValue(state.input.model.Injects)
+	nodes := contractvalue.FieldValue(state.input.model.Nodes)
+	injects := contractvalue.FieldValue(state.input.model.Injects)
 	findings := []diagnostic.Diagnostic{}
 	for _, nodeName := range orderedNames(nodes, state.names(termNodes)) {
 		node := nodes[nodeName]
-		if string(fieldValue(node.Type)) != termCompute {
+		if contractvalue.FieldValue(node.Type) != termCompute {
 			continue
 		}
 		nodeAddr := state.nodeAddress(nodeName)
-		bindings := fieldValue(node.Injects)
+		bindings := contractvalue.FieldValue(node.Injects)
 		for _, name := range orderedNames(bindings, state.input.order["/nodes/"+escapePointer(nodeName)+"/injects"]) {
 			if _, exists := injects[name]; !exists {
 				findings = append(findings, compileDiagnostic("orchestration.inject-template-ref-unbound", termOrchestration, nodeAddr, "Inject binding '"+name+"' on node '"+nodeName+"' does not resolve to a declared inject template."))
@@ -59,7 +60,7 @@ func (state *compilerState) compileInjectBindings() {
 	state.addDiagnostics(findings)
 }
 func (state *compilerState) compileEvents() {
-	events := fieldValue(state.input.model.Events)
+	events := contractvalue.FieldValue(state.input.model.Events)
 	findings := []diagnostic.Diagnostic{}
 	// Inject binding dependencies retain compiler declaration order.
 	bindings := map[string][]string{}
@@ -71,7 +72,7 @@ func (state *compilerState) compileEvents() {
 	for _, name := range orderedNames(events, state.names(termEvents)) {
 		event := events[name]
 		addr := state.address(termOrchestration, termEvent, name)
-		assertionNames, injectNames := nonNilStrings(fieldValue(event.Assertions)), nonNilStrings(fieldValue(event.Injects))
+		assertionNames, injectNames := nonNilStrings(contractvalue.FieldValue(event.Assertions)), nonNilStrings(contractvalue.FieldValue(event.Injects))
 		assertions, assertionFindings := state.namedReferences(termAssertions, termEvaluation, termAssertion, assertionNames, referenceFindingContext{owner: addr, domain: termOrchestration, code: "orchestration.assertion-ref", label: termAssertion})
 		injects, injectFindings := state.namedReferences(termInjects, termOrchestration, termInject, injectNames, referenceFindingContext{owner: addr, domain: termOrchestration, code: "orchestration.inject-ref", label: termInject})
 		findings = append(findings, assertionFindings...)
@@ -99,12 +100,12 @@ func (state *compilerState) compileEvents() {
 	state.addDiagnostics(findings)
 }
 func (state *compilerState) compileScripts() {
-	scripts := fieldValue(state.input.model.Scripts)
+	scripts := contractvalue.FieldValue(state.input.model.Scripts)
 	findings := []diagnostic.Diagnostic{}
 	for _, name := range orderedNames(scripts, state.names(termScripts)) {
 		script := scripts[name]
 		addr := state.address(termOrchestration, termScript, name)
-		events := fieldValue(script.Events)
+		events := contractvalue.FieldValue(script.Events)
 		refs := orderedNames(events, state.input.order["/scripts/"+escapePointer(name)+"/events"])
 		dependencies, local := state.namedReferences(termEvents, termOrchestration, termEvent, refs, referenceFindingContext{owner: addr, domain: termOrchestration, code: "orchestration.event-ref", label: termEvent})
 		findings = append(findings, local...)
@@ -118,12 +119,12 @@ func (state *compilerState) compileScripts() {
 	state.addDiagnostics(findings)
 }
 func (state *compilerState) compileStories() {
-	stories := fieldValue(state.input.model.Stories)
+	stories := contractvalue.FieldValue(state.input.model.Stories)
 	findings := []diagnostic.Diagnostic{}
 	for _, name := range orderedNames(stories, state.names(termStories)) {
 		story := stories[name]
 		addr := state.address(termOrchestration, termStory, name)
-		dependencies, local := state.namedReferences(termScripts, termOrchestration, termScript, fieldValue(story.Scripts), referenceFindingContext{owner: addr, domain: termOrchestration, code: "orchestration.script-ref", label: termScript})
+		dependencies, local := state.namedReferences(termScripts, termOrchestration, termScript, contractvalue.FieldValue(story.Scripts), referenceFindingContext{owner: addr, domain: termOrchestration, code: "orchestration.script-ref", label: termScript})
 		findings = append(findings, local...)
 		payload := struct {
 			Name            string          `json:"name"`

@@ -3,6 +3,8 @@ package authoring
 import (
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 const childInventorySlot = "nodes.runtime.network_detection_engines.rule_sources"
@@ -50,7 +52,7 @@ func (e *Editor) inventoryCandidates(scope inventoryScope) []string {
 				result = append(result, address)
 			}
 		}
-		return sortedKeys(setOf(result))
+		return sortedKeys(value.SetOf(result))
 	}
 	node, ok := e.ownerNode(scope.owner)
 	if !ok {
@@ -62,7 +64,7 @@ func (e *Editor) inventoryCandidates(scope inventoryScope) []string {
 			result = append(result, address)
 		}
 	}
-	return sortedKeys(setOf(result))
+	return sortedKeys(value.SetOf(result))
 }
 
 // inventoryAdmits reports whether an address is a choice of the scope.
@@ -90,12 +92,4 @@ func (e *Editor) childOwner(ref string) (string, bool) {
 		}
 	}
 	return owner, count == 1
-}
-
-func setOf(items []string) map[string]bool {
-	result := make(map[string]bool, len(items))
-	for _, item := range items {
-		result[item] = true
-	}
-	return result
 }

@@ -3,6 +3,8 @@ package authoring
 import (
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (d semanticDeliveryCheck) control() {
@@ -77,8 +79,8 @@ func (d semanticDeliveryCheck) reusableEvidence(t semanticMixedTransition, state
 func (d semanticDeliveryCheck) requiredEvidenceScope() map[string]bool {
 	result := map[string]bool{}
 	for _, ref := range d.binding.Requirements {
-		requirement := fieldValue(d.model.transport.EvidenceRequirements)[ref]
-		maps.Copy(result, d.model.purposeReferences(fieldValue(requirement.ScopeRefs), referenceDeclared))
+		requirement := contractvalue.FieldValue(d.model.transport.EvidenceRequirements)[ref]
+		maps.Copy(result, d.model.purposeReferences(contractvalue.FieldValue(requirement.ScopeRefs), referenceDeclared))
 	}
 	return result
 }

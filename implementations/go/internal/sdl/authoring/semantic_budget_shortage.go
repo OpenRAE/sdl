@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const (
@@ -69,7 +71,7 @@ type semanticShortageCheck struct {
 // checkBudgetShortages resolves each authored shortage policy against the work,
 // the demands and the episode policy of its own specification.
 func (m *semanticModel) checkBudgetShortages(c *semanticCollector) {
-	specifications := fieldValue(m.transport.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(m.transport.BehaviorSpecifications)
 	for _, row := range m.behaviors {
 		raw := specifications[row.name]
 		if !hasField(raw.BudgetShortagePolicy) {
@@ -87,7 +89,7 @@ func (m *semanticModel) checkBudgetShortages(c *semanticCollector) {
 		check.dimensions = row.autonomous.Budget.Dimensions
 		if hasField(raw.EpisodePolicy) {
 			var episode semanticEpisodePolicy
-			if json.Unmarshal(fieldValue(raw.EpisodePolicy), &episode) == nil {
+			if json.Unmarshal(contractvalue.FieldValue(raw.EpisodePolicy), &episode) == nil {
 				check.conditions = episode.TruncationConditions
 			}
 		}
@@ -115,10 +117,6 @@ func (s semanticShortageCheck) selections() {
 			s.reportf("budget shortage scope '%s' names no action candidate", scope.Scope)
 		}
 	}
-	if !governed[shortageAutonomous] {
-		candidates = nil
-	}
-	s.identifiers(candidates)
 }
 
 func (s semanticShortageCheck) selection(selected semanticShortageSelection) {
@@ -127,16 +125,6 @@ func (s semanticShortageCheck) selection(selected semanticShortageSelection) {
 		s.reportf("budget shortage policy '%s' is not defined", selected.Name)
 	} else if !sameShortageRevision(definition.Revision, selected.Revision) {
 		s.reportf("budget shortage policy '%s' has no definition with the selected revision", selected.Name)
-	}
-}
-
-// identifiers requires IDs that a decision record can contain. The older maps
-// also accept other keys. A candidate scope already has the portable form.
-func (s semanticShortageCheck) identifiers(candidates []string) {
-	for _, id := range slices.Concat(candidates, slices.Sorted(maps.Keys(s.dimensions))) {
-		if !portableIdentifier(id) {
-			s.reportf("budget shortage policy cannot govern the identifier '%s'", id)
-		}
 	}
 }
 

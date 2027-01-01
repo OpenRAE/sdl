@@ -257,6 +257,7 @@
           "type": "array"
         },
         "dispositions": {
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z][a-z0-9-]*$": {
               "$ref": "#/$defs/ProfileDisposition"

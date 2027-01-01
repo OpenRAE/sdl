@@ -8,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/conformance"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 // SubjectKind names the claim-bearing subject of a behavioral probe.
@@ -109,12 +110,12 @@ func RunProbe(ctx context.Context, checker *conformance.Checker, c ProbeCase, ex
 	digest, err := c.Digest()
 	if err != nil || c.Validate() != nil {
 		result.Outcome = ProbeUnsupported
-		result.Diagnostics = []diagnostic.Diagnostic{newDiagnostic("conformance.behavioral-probe-case-invalid", address, "The behavioral probe case fails its field rules.")}
+		result.Diagnostics = []diagnostic.Diagnostic{confcheck.NewDiagnostic("conformance.behavioral-probe-case-invalid", address, "The behavioral probe case fails its field rules.")}
 		return result
 	}
 	result.CaseDigest = digest
 	if code, message := probeAdmission(checker, c, executor); code != "" {
-		result.Outcome, result.Diagnostics = ProbeUnsupported, []diagnostic.Diagnostic{newDiagnostic(code, address, message)}
+		result.Outcome, result.Diagnostics = ProbeUnsupported, []diagnostic.Diagnostic{confcheck.NewDiagnostic(code, address, message)}
 		return result
 	}
 	evidence, err := executor.Execute(ctx, c)
@@ -122,7 +123,7 @@ func RunProbe(ctx context.Context, checker *conformance.Checker, c ProbeCase, ex
 		if _, classified := fault.CategoryOf(err); !classified {
 			slog.ErrorContext(ctx, "behavioral probe executor failed", slog.String("failure_class", "foreign"))
 		}
-		result.Outcome, result.Diagnostics = ProbeFailed, []diagnostic.Diagnostic{newDiagnostic("conformance.behavioral-probe-execution-failed", address, "The behavioral probe executor failed.")}
+		result.Outcome, result.Diagnostics = ProbeFailed, []diagnostic.Diagnostic{confcheck.NewDiagnostic("conformance.behavioral-probe-execution-failed", address, "The behavioral probe executor failed.")}
 		return result
 	}
 	result.EvidenceRefs, result.CleanupVerified, result.ResidualState = slices.Clone(evidence.EvidenceRefs), evidence.CleanupVerified, slices.Clone(evidence.ResidualState)
@@ -150,15 +151,15 @@ func probeAdmission(checker *conformance.Checker, c ProbeCase, executor ProbeExe
 func probeEvidenceDiagnostics(address string, c ProbeCase, evidence ProbeEvidence) []diagnostic.Diagnostic {
 	diagnostics := slices.Clone(evidence.Diagnostics)
 	if evidence.Outcome == ProbePassed && len(evidence.EvidenceRefs) == 0 {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.behavioral-probe-evidence-missing", address, "A passed behavioral probe requires at least one evidence reference."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.behavioral-probe-evidence-missing", address, "A passed behavioral probe requires at least one evidence reference."))
 	} else if evidence.Outcome == ProbePassed && slices.ContainsFunc(evidence.EvidenceRefs, blank) {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.behavioral-probe-evidence-invalid", address, "A passed behavioral probe requires nonempty evidence reference identifiers."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.behavioral-probe-evidence-invalid", address, "A passed behavioral probe requires nonempty evidence reference identifiers."))
 	}
 	if c.MutatesState && !evidence.CleanupVerified {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.behavioral-probe-cleanup-unverified", address, "A mutating behavioral probe requires independently verified cleanup."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.behavioral-probe-cleanup-unverified", address, "A mutating behavioral probe requires independently verified cleanup."))
 	}
 	if c.MutatesState && len(evidence.ResidualState) > 0 {
-		diagnostics = append(diagnostics, newDiagnostic("conformance.behavioral-probe-residual-state", address, "A mutating behavioral probe left residual owned state."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic("conformance.behavioral-probe-residual-state", address, "A mutating behavioral probe left residual owned state."))
 	}
 	return diagnostics
 }

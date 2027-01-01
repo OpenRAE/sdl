@@ -207,6 +207,12 @@ It uses the existing admission time rules.
 
 ## Realization and transformation helpers
 
+For #1730, conformance, realization and evidence checks use `internal/conformance/confcheck`.
+`SameSet` checks membership in both directions.
+Order and repeated entries have no effect.
+`NewDiagnostic` keeps the code, address and message from the caller.
+It sets the domain to `conformance` and the severity to `error`.
+
 `internal/conformance/realization` holds the probe request, evidence and expected-observation records.
 It ports the operation-inventory, observation and transformation diagnostics.
 #1796 composes them in the realization probe.
@@ -278,11 +284,13 @@ Each recorder script stays in its package `testdata` directory and records from 
 Local runs select explicit tests. CI runs full tests, coverage, mutation testing and fuzzing.
 A separate Go test group in CI runs `internal/conformance`.
 
+<!-- go-api implementations/go/internal/conformance/confcheck 8490535fe14069c7ad9c7a31e32f7bb772173bda14cb4f19bd6cbe2cc419c56d -->
+
 <!-- go-api implementations/go/internal/contract/runtimestate e09ea45a23b6e96198926886e2991db8e48060e1b07346c5402f855c351ac712 -->
 
 <!-- go-api implementations/go/internal/conformance 813f6ddb079ced099cc9e02098c2688452855b9c89e1807fa9fc4286a26ef216 -->
 
-<!-- go-api implementations/go/internal/conformance/evidence 6fa99fb30eb93077339ea907ac2fe95a8dc8da87c686109aca30037f05d994e3 -->
+<!-- go-api implementations/go/internal/conformance/evidence 6fc029df5309ffa628923d4a1ad4fedeca5825c904dc6f492684b26f0481934f -->
 
 <!-- go-api implementations/go/internal/conformance/realization d9412ebd9866a156cac3b1f8962ae3708b0c5d1556240079e0bb3362c73d88d7 -->
 

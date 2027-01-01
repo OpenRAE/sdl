@@ -23,16 +23,7 @@ const (
 	codeProcessorDiagnostic    = "conformance.processor-diagnostic"
 )
 
-const (
-	domainConformance = "conformance"
-	severityError     = "error"
-)
-
-// newDiagnostic returns one error-severity conformance diagnostic. The
-// message is fixed text; it never contains supplied values.
-func newDiagnostic(code, address, message string) diagnostic.Diagnostic {
-	return diagnostic.Diagnostic{Code: code, Domain: domainConformance, Address: address, Message: message, Severity: severityError}
-}
+const severityError = "error"
 
 // hasError reports whether any diagnostic has error severity.
 func hasError(diagnostics []diagnostic.Diagnostic) bool {

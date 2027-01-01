@@ -794,6 +794,7 @@
       "type": "array"
     },
     "relations": {
+      "additionalProperties": false,
       "minProperties": 1,
       "patternProperties": {
         "^[a-z][a-z0-9-]*$": {
@@ -821,6 +822,7 @@
       "type": "string"
     },
     "worked_examples": {
+      "additionalProperties": false,
       "minProperties": 1,
       "patternProperties": {
         "^[a-z][a-z0-9-]*$": {

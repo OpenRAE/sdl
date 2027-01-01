@@ -6,28 +6,19 @@ import "encoding/json"
 
 // ParticipantOpacityModelCheckInputV1 is the transport representation of participant-opacity-model-check-input-v1.
 type ParticipantOpacityModelCheckInputV1 struct {
-	AnalysisProfile      Field[string]                    "json:\"analysis_profile,omitzero\""
-	Assumptions          Field[d18bb0e71a00ecd938d6e41]   "json:\"assumptions,omitzero\""
+	da05fe930105a4447793821
+	Assumptions          Field[d89f6f49bfa124457841b19]   "json:\"assumptions,omitzero\""
 	CatalogDigest        Field[string]                    "json:\"catalog_digest,omitzero\""
-	Claim                Field[d18bb0e71a043c76d9f4e6e]   "json:\"claim,omitzero\""
 	CompleteModel        Field[bool]                      "json:\"complete_model,omitzero\""
-	DeclaredCounts       Field[d18bb0e71a0790116627cd8]   "json:\"declared_counts,omitzero\""
+	DeclaredCounts       Field[ddba2a49e1b577f6913bb38]   "json:\"declared_counts,omitzero\""
 	InitialStateOrdinals Field[[]json.Number]             "json:\"initial_state_ordinals,omitzero\""
-	MaterializerDigest   Field[string]                    "json:\"materializer_digest,omitzero\""
-	MaterializerId       Field[string]                    "json:\"materializer_id,omitzero\""
-	MaterializerVersion  Field[string]                    "json:\"materializer_version,omitzero\""
 	ModelRef             Field[string]                    "json:\"model_ref,omitzero\""
 	ModelRevision        Field[string]                    "json:\"model_revision,omitzero\""
-	ProfileDigest        Field[string]                    "json:\"profile_digest,omitzero\""
-	ProfileId            Field[string]                    "json:\"profile_id,omitzero\""
-	ProfileRevision      Field[string]                    "json:\"profile_revision,omitzero\""
-	SchemaVersion        Field[string]                    "json:\"schema_version,omitzero\""
-	Source               Field[d18bb0e71a084d99ef167db]   "json:\"source,omitzero\""
-	States               Field[[]d18bb0e71a0b3f2c6395ad2] "json:\"states,omitzero\""
-	Transitions          Field[[]d18bb0e71a0a074b02b8324] "json:\"transitions,omitzero\""
+	States               Field[[]dc2eeede00f8baba8dce5bb] "json:\"states,omitzero\""
+	Transitions          Field[[]d0d97bf855b752dfc30c283] "json:\"transitions,omitzero\""
 }
 
-type d18bb0e71a009858ef54eaf struct {
+type d0d97bf855b752dfc30c283 struct {
 	ActionRef           Field[string]      "json:\"action_ref,omitzero\""
 	ObservationEventKey Field[string]      "json:\"observation_event_key,omitzero\""
 	Ordinal             Field[json.Number] "json:\"ordinal,omitzero\""
@@ -36,86 +27,10 @@ type d18bb0e71a009858ef54eaf struct {
 	TransitionRef       Field[string]      "json:\"transition_ref,omitzero\""
 }
 
-type d18bb0e71a00de75cc1f835 struct {
-	AssuranceAxis                    Field[json.RawMessage] "json:\"assurance_axis,omitzero\""
-	AssuranceStatus                  Field[string]          "json:\"assurance_status,omitzero\""
-	EvidenceBoundary                 Field[string]          "json:\"evidence_boundary,omitzero\""
-	EvidenceRefs                     Field[[]string]        "json:\"evidence_refs,omitzero\""
-	EvidenceScope                    Field[string]          "json:\"evidence_scope,omitzero\""
-	ExplicitNonClaims                Field[[]string]        "json:\"explicit_non_claims,omitzero\""
-	LeftCarrierRef                   Field[json.RawMessage] "json:\"left_carrier_ref,omitzero\""
-	Limitations                      Field[[]string]        "json:\"limitations,omitzero\""
-	ObservationProjectionRef         Field[json.RawMessage] "json:\"observation_projection_ref,omitzero\""
-	ObservationProjectionRevision    Field[json.RawMessage] "json:\"observation_projection_revision,omitzero\""
-	QuantifierScope                  Field[string]          "json:\"quantifier_scope,omitzero\""
-	RelationId                       Field[string]          "json:\"relation_id,omitzero\""
-	RelationParameterProfileRef      Field[json.RawMessage] "json:\"relation_parameter_profile_ref,omitzero\""
-	RelationParameterProfileRevision Field[json.RawMessage] "json:\"relation_parameter_profile_revision,omitzero\""
-	RightCarrierRef                  Field[json.RawMessage] "json:\"right_carrier_ref,omitzero\""
-	Subject                          Field[string]          "json:\"subject,omitzero\""
-	TaxonomyId                       Field[string]          "json:\"taxonomy_id,omitzero\""
-	TaxonomyRevision                 Field[string]          "json:\"taxonomy_revision,omitzero\""
-}
-
-type d18bb0e71a00ecd938d6e41 d18bb0e71a0c348ac9b90d9
-
-type d18bb0e71a043c76d9f4e6e d18bb0e71a00de75cc1f835
-
-type d18bb0e71a0454993b78db0 struct {
-	ByteDigest Field[string] "json:\"byte_digest,omitzero\""
-	SourceId   Field[string] "json:\"source_id,omitzero\""
-}
-
-type d18bb0e71a0790116627cd8 d18bb0e71a09768b1b974ba
-
-type d18bb0e71a084d99ef167db d18bb0e71a0454993b78db0
-
-type d18bb0e71a09768b1b974ba struct {
-	Cuts                      Field[json.Number] "json:\"cuts,omitzero\""
-	EvaluationPoints          Field[json.Number] "json:\"evaluation_points,omitzero\""
-	InitialStates             Field[json.Number] "json:\"initial_states,omitzero\""
-	OrderVariants             Field[json.Number] "json:\"order_variants,omitzero\""
-	Runs                      Field[json.Number] "json:\"runs,omitzero\""
-	SchedulerEnvironmentPairs Field[json.Number] "json:\"scheduler_environment_pairs,omitzero\""
-	States                    Field[json.Number] "json:\"states,omitzero\""
-	Strategies                Field[json.Number] "json:\"strategies,omitzero\""
-	Transitions               Field[json.Number] "json:\"transitions,omitzero\""
-}
-
-type d18bb0e71a0a074b02b8324 d18bb0e71a009858ef54eaf
-
-type d18bb0e71a0b3f2c6395ad2 d18bb0e71a0bbe629edaaf0
-
-type d18bb0e71a0bbe629edaaf0 struct {
-	CoalitionFusionKey    Field[json.RawMessage] "json:\"coalition_fusion_key,omitzero\""
-	CutRef                Field[string]          "json:\"cut_ref,omitzero\""
-	EnvironmentRef        Field[string]          "json:\"environment_ref,omitzero\""
-	EvaluationPoint       Field[bool]            "json:\"evaluation_point,omitzero\""
-	InitialInformationKey Field[string]          "json:\"initial_information_key,omitzero\""
-	MemoryKey             Field[string]          "json:\"memory_key,omitzero\""
-	ObservationKey        Field[string]          "json:\"observation_key,omitzero\""
-	OrderRef              Field[string]          "json:\"order_ref,omitzero\""
-	Ordinal               Field[json.Number]     "json:\"ordinal,omitzero\""
-	ReleaseStateKey       Field[string]          "json:\"release_state_key,omitzero\""
-	RunRef                Field[string]          "json:\"run_ref,omitzero\""
-	SchedulerRef          Field[string]          "json:\"scheduler_ref,omitzero\""
-	SecretHolds           Field[bool]            "json:\"secret_holds,omitzero\""
-	StateRef              Field[string]          "json:\"state_ref,omitzero\""
-	StrategyRef           Field[string]          "json:\"strategy_ref,omitzero\""
-}
-
-type d18bb0e71a0c348ac9b90d9 struct {
-	CutRef          Field[string]   "json:\"cut_ref,omitzero\""
-	EnvironmentRefs Field[[]string] "json:\"environment_refs,omitzero\""
-	Nondeterminism  Field[string]   "json:\"nondeterminism,omitzero\""
-	OrderRefs       Field[[]string] "json:\"order_refs,omitzero\""
-	OrderTreatment  Field[string]   "json:\"order_treatment,omitzero\""
-	Probability     Field[string]   "json:\"probability,omitzero\""
-	Progress        Field[string]   "json:\"progress,omitzero\""
-	SchedulerRefs   Field[[]string] "json:\"scheduler_refs,omitzero\""
-	StrategyKind    Field[string]   "json:\"strategy_kind,omitzero\""
-	StrategyRefs    Field[[]string] "json:\"strategy_refs,omitzero\""
-	TimeModel       Field[string]   "json:\"time_model,omitzero\""
+type dc2eeede00f8baba8dce5bb struct {
+	d5468dc2efcf2a84253a8b7
+	EvaluationPoint Field[bool]   "json:\"evaluation_point,omitzero\""
+	StateRef        Field[string] "json:\"state_ref,omitzero\""
 }
 
 var _ json.RawMessage

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
@@ -43,7 +44,7 @@ func (state *compilerState) compileSelectedProfiles() {
 func (state *compilerState) selectedPlacementProfile(resource *Resource) (*binding.DomainProfileBindingV1, error) {
 	switch resource.Kind {
 	case termAccountPlacement:
-		raw := fieldValue(fieldValue(state.input.model.Accounts)[resource.Name].MaterializationProfile)
+		raw := contractvalue.FieldValue(contractvalue.FieldValue(state.input.model.Accounts)[resource.Name].MaterializationProfile)
 		if len(raw) == 0 || bytes.Equal(raw, []byte(termNull)) {
 			return nil, nil //nolint:nilnil // Absence is distinct from malformed authored selection.
 		}
@@ -75,7 +76,7 @@ func (state *compilerState) compileDomainProfileSelections() {
 			continue
 		}
 		selected := resource.Topology.ProfileBinding
-		address := strings.TrimPrefix(fieldValue(fieldValue(selected.Owner).CanonicalAddress), "#/resources/")
+		address := strings.TrimPrefix(contractvalue.FieldValue(contractvalue.FieldValue(selected.Owner).CanonicalAddress), "#/resources/")
 		target, owned := state.domainProfileOwner(byAddress, address, resource.Topology.DomainID, i)
 		if owned && seen[address] {
 			continue

@@ -6,23 +6,12 @@ import "encoding/json"
 
 // FipaCommunicativeActsSourceV1 is the transport representation of fipa-communicative-acts-source-v1.
 type FipaCommunicativeActsSourceV1 struct {
-	CitationUrls      Field[[]string]                  "json:\"citation_urls,omitzero\""
-	CommunicativeActs Field[[]d88573a78cf7bb99b8ca7a3] "json:\"communicative_acts,omitzero\""
-	LicenseNotice     Field[string]                    "json:\"license_notice,omitzero\""
-	LicenseUrl        Field[string]                    "json:\"license_url,omitzero\""
-	RetrievedAt       Field[string]                    "json:\"retrieved_at,omitzero\""
-	SchemaVersion     Field[string]                    "json:\"schema_version,omitzero\""
+	d4cf118409dd65aa596ad5a
+	CommunicativeActs Field[[]d36660ca418b2578833636c] "json:\"communicative_acts,omitzero\""
 	SourceArtifactUrl Field[string]                    "json:\"source_artifact_url,omitzero\""
-	SourceAuthority   Field[string]                    "json:\"source_authority,omitzero\""
-	SourceDigest      Field[string]                    "json:\"source_digest,omitzero\""
-	SourceStatus      Field[string]                    "json:\"source_status,omitzero\""
-	SourceUrl         Field[string]                    "json:\"source_url,omitzero\""
-	SourceVersion     Field[string]                    "json:\"source_version,omitzero\""
 }
 
-type d88573a78cf7bb99b8ca7a3 d88573a78cfd299542aaf58
-
-type d88573a78cfd299542aaf58 struct {
+type d36660ca418b2578833636c struct {
 	ConceptId Field[string]      "json:\"concept_id,omitzero\""
 	Position  Field[json.Number] "json:\"position,omitzero\""
 }

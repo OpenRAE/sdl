@@ -389,12 +389,25 @@ Canonical output preserves the exact case of extension methods.
 The regular product Go job has the existing 40-minute tooling allowance for reference recording and race tests.
 All verification steps remain enabled.
 
+## Shared values for #1730
+
+`internal/contract/contractvalue.FieldValue` returns the field value or the zero value for a missing or null field.
+Callers that need the distinction still check presence and null separately.
+`CopyDiagnostics` copies the slice and each source range so that callers cannot change the original records.
+It preserves nil slices.
+
+`internal/base/value.SetOf` returns a fresh string set, even for empty input.
+`StringValues` preserves order and duplicates.
+It returns an empty JSON array for nil input.
+
 ## API commitment
 
 The architecture model records the exact intended API below.
+
+<!-- go-api implementations/go/internal/contract/contractvalue fd5794df190ffde385ad969844247996316b5168e56904d78f2f81e459d76941 -->
 
 <!-- go-api implementations/go/internal/sdl/authoring efe5759ea65e25a8f450ca1eb64143a5a698e77db9a8ff39d4f2af58b1d3b21e -->
 
 <!-- go-api implementations/go/internal/contract/sdlrules 203d0fa66bb8929cda39310b9eab118147c9f94eb47db0111ea09874d4663a80 -->
 
-<!-- go-api implementations/go/internal/base/value 70bbd6cd4ee7f0e5b5cada58168bcd3501aee9ce240fda21779a14a7087c9a06 -->
+<!-- go-api implementations/go/internal/base/value d376c477f54f296643b2cbb50602d7eaa8e320e72d0cb1d009af75807483daea -->

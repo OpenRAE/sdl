@@ -9,7 +9,8 @@ The `raes semantic` commands and the MCP tools keep their machine-readable resul
 
 | Package | Layer | Purpose |
 | --- | --- | --- |
-| `internal/app/pipeline` | app | The one parse-to-plan flow and its one failure classification. |
+| `internal/app/pipeline` | app | The shared parse-to-plan flow and the failure classes for authoring requests. |
+| `internal/app/processing` | app | Source access and the dry-run report for `raes processor plan`. |
 | `internal/app/semantic` | app | The `raes semantic` result for SDL and portable contracts, with its exit status. |
 | `internal/app/authoring` | app | One service for each MCP tool. Each service returns the tool text. |
 | `internal/app/resources` | app | The read-only embedded guidance, reference documents and examples. |
@@ -40,19 +41,27 @@ So the portable registry stays in `contract/admission`. #1796 can use it.
 
 ## The parse-to-plan flow
 
-`pipeline.Run` accepts one request.
+For #1730, two entries use one sequence of phases.
+`pipeline.Run` accepts an authoring request.
 The request holds the source, the migration policy, optional parameters, the terminal phase and an admitted target manifest.
 The phases run in this order: parse, semantic validation, instantiation, compilation and planning.
 A request stops at its terminal phase.
 
+`pipeline.PlanAuthored` accepts a parser function and the target manifest.
+Only `processing.Plan` supplies the function that opens the registry and calls `sdl.ParseSourceWithContext`.
+The function closes the registry before compilation.
+The pipeline calls the parser once and returns the original error if a phase fails.
+This preserves the CLI error messages and exit status.
+The CLI projects account placements before it writes the report.
+
 | Phase | Owner |
 | --- | --- |
-| Parse and semantic validation | `sdl.ParseWithContext` |
+| Parse and semantic validation | The authoring parser for early stops, `sdl.ParseWithContext` for content, or `sdl.ParseSourceWithContext` for files |
 | Instantiation | `sdl.Instantiate` |
-| Compilation | `processor.CompileInstantiated`, or `processor.Compile` for `semantic compile` |
+| Compilation | `processor.CompileInstantiated`, or `processor.Compile` for `semantic compile` and `processor plan` |
 | Planning | `planning.PlanWithManifest` |
 
-The result names the completed stages and the first failed stage.
+For `pipeline.Run`, the result names the completed stages and the error identifies the first failed stage.
 A failure has one class: invalid input, operational or internal.
 `fault.CategoryOf` and the typed diagnostic carriers select the class once.
 Each surface maps the class to its own envelope.
@@ -206,7 +215,18 @@ flowchart LR
     Adapter -->|typed request| App[App services]
     Parity -->|typed request| App
     App -->|source, policy, phase| SDL[SDL owners and language service]
-    App -->|admitted instance| Processor[Compiler and planner]
+    Adapter -->|processor plan arguments| Files[CLI processing service]
+    Workspace[(Root and local imports)] -->|confined files| Files
+    Registry[(Registry and cache)] -->|modules under the trust policy| Files
+    Files -->|source context| SDL
+    SDL -->|admitted scenario or instance| Pipeline[Shared pipeline]
+    App -->|content request| Pipeline
+    Files -->|parser and target| Pipeline
+    Pipeline -->|scenario or instance and target| Processor[Compiler and planner]
+    Processor -->|dry-run result| Pipeline
+    Pipeline -->|plan and diagnostics| Files
+    Files -->|value-free report| Adapter
+    Pipeline -->|stage results| App
     Stub[(Stub manifest)] -->|target value| Processor
     Resources[(Embedded resources)] -->|fixed IDs| App
     Contracts[(Packaged contracts)] -->|schemas and rules| SDL
@@ -216,7 +236,8 @@ flowchart LR
 
 The trust boundary is between the client and the adapters.
 All source text, parameters and arguments are untrusted.
-The services read no host file, network or environment value.
+MCP content requests have no file or registry access.
+The processor CLI uses the workspace root, module locks, trust policy and cache for imports.
 The embedded resources and packaged contracts are trusted build inputs.
 
 ```mermaid
@@ -224,6 +245,7 @@ stateDiagram-v2
     [*] --> Parsed: parse
     Parsed --> Validated: semantic validation
     Validated --> Instantiated: instantiation
+    Validated --> Compiled: authored compilation
     Instantiated --> Compiled: compilation
     Compiled --> Planned: planning
     Parsed --> Failed: refusal
@@ -277,11 +299,11 @@ The architecture model holds the reviewed API snapshots.
 
 <!-- go-api implementations/go/internal/app/resources 9ea7c7e7b7df04513e1959c0e6b3f3318dffd7b67266b31e62ffc23d709c9bf4 -->
 
-<!-- go-api implementations/go/internal/sdl/language 0b7adf1c191006f9b36062bee7863663792c78c06c03e7abe19b119d6652f6d7 -->
+<!-- go-api implementations/go/internal/sdl/language 1a513233bd0045675395fb1544ca6a7281e207f5bb1bdc40ce80ea7171103890 -->
 
 <!-- go-api implementations/go/sdl/language c54e5983f784d4926907c9357e574b33687691a45ef3ce052a98f27769070a6f -->
 
-<!-- go-api implementations/go/internal/app/pipeline ae68de9d26b565aa5f1c249aae97556c5169902e1924547afebe79a30f074e9e -->
+<!-- go-api implementations/go/internal/app/pipeline 044eb5cc6cd86f3d270d84e37b4fdd4b35959ca299cee1c627bed1837d2535b8 -->
 
 <!-- go-api implementations/go/internal/app/semantic c4fa2e4eb23a8faba06549b67dbb86182dd323b9488f0456555305bff5f34e7a -->
 

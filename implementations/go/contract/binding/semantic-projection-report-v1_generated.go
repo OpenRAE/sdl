@@ -6,159 +6,27 @@ import "encoding/json"
 
 // SemanticProjectionReportV1 is the transport representation of semantic-projection-report-v1.
 type SemanticProjectionReportV1 struct {
-	Diagnostics   Field[[]d192196338b089c0172b025] "json:\"diagnostics,omitzero\""
-	Frame         Field[d192196338ba13b6edba283]   "json:\"frame,omitzero\""
+	Diagnostics   Field[[]d901389a02c9653bc756a86] "json:\"diagnostics,omitzero\""
+	Frame         Field[df607c28aff02a9e286996f]   "json:\"frame,omitzero\""
 	FrameDigest   Field[string]                    "json:\"frame_digest,omitzero\""
-	Rows          Field[[]d192196338b0b430431927c] "json:\"rows,omitzero\""
+	Rows          Field[[]d9c620b4d54ce7c048ef79c] "json:\"rows,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
-	Summary       Field[d192196338b72cba1451c88]   "json:\"summary,omitzero\""
+	Summary       Field[d4f4d1c635bdd5cb622b563]   "json:\"summary,omitzero\""
 }
 
-type d192196338b002348191181 struct {
-	EvidenceDigests        Field[[]string]                "json:\"evidence_digests,omitzero\""
-	NativeResultDigest     Field[string]                  "json:\"native_result_digest,omitzero\""
-	NativeResultId         Field[string]                  "json:\"native_result_id,omitzero\""
-	PredicateProfileDigest Field[string]                  "json:\"predicate_profile_digest,omitzero\""
-	ProducerContractId     Field[string]                  "json:\"producer_contract_id,omitzero\""
-	Subject                Field[d192196338b70d4d13e02b9] "json:\"subject,omitzero\""
+type d233c60c65183752a41a3bd struct {
+	ApproximationPosture Field[string]   "json:\"approximation_posture,omitzero\""
+	BindingId            Field[string]   "json:\"binding_id,omitzero\""
+	ConfidencePosture    Field[string]   "json:\"confidence_posture,omitzero\""
+	Limitations          Field[[]string] "json:\"limitations,omitzero\""
+	LossDetails          Field[[]string] "json:\"loss_details,omitzero\""
+	RelationshipKind     Field[string]   "json:\"relationship_kind,omitzero\""
+	ResolutionOutcome    Field[string]   "json:\"resolution_outcome,omitzero\""
+	ReviewStatus         Field[string]   "json:\"review_status,omitzero\""
+	SemanticEffect       Field[string]   "json:\"semantic_effect,omitzero\""
 }
 
-type d192196338b077d0f8064e5 d192196338bb42e0ba6cdf1
-
-type d192196338b089c0172b025 d192196338bab5da65f566f
-
-type d192196338b093478cbbb3b string
-
-type d192196338b0b430431927c d192196338b2c464517f00c
-
-type d192196338b1484121f4859 d192196338ba261661ac455
-
-type d192196338b2c464517f00c struct {
-	Bindings       Field[[]d192196338bd4576bc1f6e1] "json:\"bindings,omitzero\""
-	Classification Field[d192196338bc18bc4b11d04]   "json:\"classification,omitzero\""
-	ConceptId      Field[string]                    "json:\"concept_id,omitzero\""
-	ReasonCodes    Field[[]string]                  "json:\"reason_codes,omitzero\""
-	Witnesses      Field[[]d192196338b7e54acd09fad] "json:\"witnesses,omitzero\""
-}
-
-type d192196338b3d0e40ba8e2a struct {
-	ArtifactDigests  Field[[]string]                "json:\"artifact_digests,omitzero\""
-	Complete         Field[bool]                    "json:\"complete,omitzero\""
-	LifecyclePhase   Field[d192196338b9fa8e2b1d9bc] "json:\"lifecycle_phase,omitzero\""
-	OwningContractId Field[string]                  "json:\"owning_contract_id,omitzero\""
-	SubjectKind      Field[string]                  "json:\"subject_kind,omitzero\""
-}
-
-type d192196338b4e8aaba1eb51 d192196338b8ac3f05a89cc
-
-type d192196338b5ca538242388 struct {
-	Binding          Field[d192196338bf656d5693629]   "json:\"binding,omitzero\""
-	Configuration    Field[json.RawMessage]           "json:\"configuration,omitzero\""
-	EvidenceBoundary Field[json.RawMessage]           "json:\"evidence_boundary,omitzero\""
-	Perspective      Field[d192196338b4e8aaba1eb51]   "json:\"perspective,omitzero\""
-	PredicateProfile Field[d192196338bd376743737d5]   "json:\"predicate_profile,omitzero\""
-	Quantifier       Field[d192196338b1484121f4859]   "json:\"quantifier,omitzero\""
-	Scheme           Field[d192196338b077d0f8064e5]   "json:\"scheme,omitzero\""
-	State            Field[json.RawMessage]           "json:\"state,omitzero\""
-	SubjectScope     Field[d192196338b7ec8d4f65f1b]   "json:\"subject_scope,omitzero\""
-	Transformations  Field[[]d192196338b9ffec44f7b03] "json:\"transformations,omitzero\""
-}
-
-type d192196338b682991fcb01a struct {
-	AmbiguousCount         Field[json.Number] "json:\"ambiguous_count,omitzero\""
-	ExcludedCount          Field[json.Number] "json:\"excluded_count,omitzero\""
-	FrameDigest            Field[string]      "json:\"frame_digest,omitzero\""
-	GapCount               Field[json.Number] "json:\"gap_count,omitzero\""
-	IncludedDenominator    Field[json.Number] "json:\"included_denominator,omitzero\""
-	PredicateId            Field[string]      "json:\"predicate_id,omitzero\""
-	PredicateProfileDigest Field[string]      "json:\"predicate_profile_digest,omitzero\""
-	QualifiedFraction      Field[string]      "json:\"qualified_fraction,omitzero\""
-	UnknownCount           Field[json.Number] "json:\"unknown_count,omitzero\""
-	WitnessCount           Field[json.Number] "json:\"witness_count,omitzero\""
-}
-
-type d192196338b70d4d13e02b9 d192196338b94ed759b2bef
-
-type d192196338b72cba1451c88 d192196338b682991fcb01a
-
-type d192196338b7e54acd09fad d192196338b002348191181
-
-type d192196338b7ec8d4f65f1b d192196338b3d0e40ba8e2a
-
-type d192196338b859942265b4d struct {
-	AdapterDigest            Field[string] "json:\"adapter_digest,omitzero\""
-	AdapterId                Field[string] "json:\"adapter_id,omitzero\""
-	AdapterVersion           Field[string] "json:\"adapter_version,omitzero\""
-	AllowApproximateBindings Field[bool]   "json:\"allow_approximate_bindings,omitzero\""
-	AllowLossyBindings       Field[bool]   "json:\"allow_lossy_bindings,omitzero\""
-	ConfigurationAxis        Field[string] "json:\"configuration_axis,omitzero\""
-	PredicateId              Field[string] "json:\"predicate_id,omitzero\""
-	ProducerContractId       Field[string] "json:\"producer_contract_id,omitzero\""
-	ProfileDigest            Field[string] "json:\"profile_digest,omitzero\""
-	ProfileId                Field[string] "json:\"profile_id,omitzero\""
-	ProfileVersion           Field[string] "json:\"profile_version,omitzero\""
-	StateAxis                Field[string] "json:\"state_axis,omitzero\""
-	TransformationsAxis      Field[string] "json:\"transformations_axis,omitzero\""
-}
-
-type d192196338b8ac3f05a89cc struct {
-	ApplicableCutRef         Field[json.RawMessage] "json:\"applicable_cut_ref,omitzero\""
-	AudienceRef              Field[json.RawMessage] "json:\"audience_ref,omitzero\""
-	EpisodeId                Field[json.RawMessage] "json:\"episode_id,omitzero\""
-	ParticipantAddress       Field[json.RawMessage] "json:\"participant_address,omitzero\""
-	PartyRef                 Field[string]          "json:\"party_ref,omitzero\""
-	PerspectiveKind          Field[string]          "json:\"perspective_kind,omitzero\""
-	ProjectionPolicyDigest   Field[json.RawMessage] "json:\"projection_policy_digest,omitzero\""
-	ProjectionPolicyId       Field[json.RawMessage] "json:\"projection_policy_id,omitzero\""
-	ProjectionPolicyRevision Field[json.RawMessage] "json:\"projection_policy_revision,omitzero\""
-}
-
-type d192196338b94ed759b2bef struct {
-	ArtifactDigest   Field[string]                  "json:\"artifact_digest,omitzero\""
-	CanonicalRef     Field[string]                  "json:\"canonical_ref,omitzero\""
-	LifecyclePhase   Field[d192196338b9fa8e2b1d9bc] "json:\"lifecycle_phase,omitzero\""
-	OwningContractId Field[string]                  "json:\"owning_contract_id,omitzero\""
-	SubjectKind      Field[string]                  "json:\"subject_kind,omitzero\""
-}
-
-type d192196338b9fa8e2b1d9bc string
-
-type d192196338b9ffec44f7b03 d192196338bc6a8b0ecf663
-
-type d192196338ba13b6edba283 d192196338b5ca538242388
-
-type d192196338ba261661ac455 struct {
-	Kind           Field[string]          "json:\"kind,omitzero\""
-	QuantifiedUnit Field[string]          "json:\"quantified_unit,omitzero\""
-	Threshold      Field[json.RawMessage] "json:\"threshold,omitzero\""
-}
-
-type d192196338bab5da65f566f struct {
-	Address  Field[string]                  "json:\"address,omitzero\""
-	Code     Field[string]                  "json:\"code,omitzero\""
-	Domain   Field[string]                  "json:\"domain,omitzero\""
-	Message  Field[string]                  "json:\"message,omitzero\""
-	Severity Field[d192196338b093478cbbb3b] "json:\"severity,omitzero\""
-}
-
-type d192196338bb42e0ba6cdf1 struct {
-	Authority          Field[string]   "json:\"authority,omitzero\""
-	IncludedConceptIds Field[[]string] "json:\"included_concept_ids,omitzero\""
-	Revision           Field[string]   "json:\"revision,omitzero\""
-	SchemeId           Field[string]   "json:\"scheme_id,omitzero\""
-	SourceDigest       Field[string]   "json:\"source_digest,omitzero\""
-}
-
-type d192196338bb5dd3ee39477 struct {
-	BindingSetDigest  Field[string] "json:\"binding_set_digest,omitzero\""
-	BindingSetId      Field[string] "json:\"binding_set_id,omitzero\""
-	BindingSetVersion Field[string] "json:\"binding_set_version,omitzero\""
-	SchemaVersion     Field[string] "json:\"schema_version,omitzero\""
-}
-
-type d192196338bc18bc4b11d04 string
-
-type d192196338bc6a8b0ecf663 struct {
+type d27bef437e08f9bb63cc669 struct {
 	ArtifactKind            Field[string]          "json:\"artifact_kind,omitzero\""
 	CanonicalizationProfile Field[string]          "json:\"canonicalization_profile,omitzero\""
 	DerivationDigest        Field[string]          "json:\"derivation_digest,omitzero\""
@@ -175,22 +43,104 @@ type d192196338bc6a8b0ecf663 struct {
 	TransformationVersion   Field[string]          "json:\"transformation_version,omitzero\""
 }
 
-type d192196338bd376743737d5 d192196338b859942265b4d
-
-type d192196338bd4576bc1f6e1 d192196338bededf56b4204
-
-type d192196338bededf56b4204 struct {
-	ApproximationPosture Field[string]   "json:\"approximation_posture,omitzero\""
-	BindingId            Field[string]   "json:\"binding_id,omitzero\""
-	ConfidencePosture    Field[string]   "json:\"confidence_posture,omitzero\""
-	Limitations          Field[[]string] "json:\"limitations,omitzero\""
-	LossDetails          Field[[]string] "json:\"loss_details,omitzero\""
-	RelationshipKind     Field[string]   "json:\"relationship_kind,omitzero\""
-	ResolutionOutcome    Field[string]   "json:\"resolution_outcome,omitzero\""
-	ReviewStatus         Field[string]   "json:\"review_status,omitzero\""
-	SemanticEffect       Field[string]   "json:\"semantic_effect,omitzero\""
+type d2df34d778b56e0b9786fa7 struct {
+	Kind           Field[string]          "json:\"kind,omitzero\""
+	QuantifiedUnit Field[string]          "json:\"quantified_unit,omitzero\""
+	Threshold      Field[json.RawMessage] "json:\"threshold,omitzero\""
 }
 
-type d192196338bf656d5693629 d192196338bb5dd3ee39477
+type d4f4d1c635bdd5cb622b563 struct {
+	AmbiguousCount         Field[json.Number] "json:\"ambiguous_count,omitzero\""
+	ExcludedCount          Field[json.Number] "json:\"excluded_count,omitzero\""
+	FrameDigest            Field[string]      "json:\"frame_digest,omitzero\""
+	GapCount               Field[json.Number] "json:\"gap_count,omitzero\""
+	IncludedDenominator    Field[json.Number] "json:\"included_denominator,omitzero\""
+	PredicateId            Field[string]      "json:\"predicate_id,omitzero\""
+	PredicateProfileDigest Field[string]      "json:\"predicate_profile_digest,omitzero\""
+	QualifiedFraction      Field[string]      "json:\"qualified_fraction,omitzero\""
+	UnknownCount           Field[json.Number] "json:\"unknown_count,omitzero\""
+	WitnessCount           Field[json.Number] "json:\"witness_count,omitzero\""
+}
+
+type d8db8e3f60743a20f807390 struct {
+	EvidenceDigests        Field[[]string]                "json:\"evidence_digests,omitzero\""
+	NativeResultDigest     Field[string]                  "json:\"native_result_digest,omitzero\""
+	NativeResultId         Field[string]                  "json:\"native_result_id,omitzero\""
+	PredicateProfileDigest Field[string]                  "json:\"predicate_profile_digest,omitzero\""
+	ProducerContractId     Field[string]                  "json:\"producer_contract_id,omitzero\""
+	Subject                Field[d6cee28100d6b7fb3938f99] "json:\"subject,omitzero\""
+}
+
+type d9b5906c5cf51c589897f40 struct {
+	AdapterDigest            Field[string] "json:\"adapter_digest,omitzero\""
+	AdapterId                Field[string] "json:\"adapter_id,omitzero\""
+	AdapterVersion           Field[string] "json:\"adapter_version,omitzero\""
+	AllowApproximateBindings Field[bool]   "json:\"allow_approximate_bindings,omitzero\""
+	AllowLossyBindings       Field[bool]   "json:\"allow_lossy_bindings,omitzero\""
+	ConfigurationAxis        Field[string] "json:\"configuration_axis,omitzero\""
+	PredicateId              Field[string] "json:\"predicate_id,omitzero\""
+	ProducerContractId       Field[string] "json:\"producer_contract_id,omitzero\""
+	ProfileDigest            Field[string] "json:\"profile_digest,omitzero\""
+	ProfileId                Field[string] "json:\"profile_id,omitzero\""
+	ProfileVersion           Field[string] "json:\"profile_version,omitzero\""
+	StateAxis                Field[string] "json:\"state_axis,omitzero\""
+	TransformationsAxis      Field[string] "json:\"transformations_axis,omitzero\""
+}
+
+type d9c620b4d54ce7c048ef79c struct {
+	Bindings       Field[[]d233c60c65183752a41a3bd] "json:\"bindings,omitzero\""
+	Classification Field[string]                    "json:\"classification,omitzero\""
+	ConceptId      Field[string]                    "json:\"concept_id,omitzero\""
+	ReasonCodes    Field[[]string]                  "json:\"reason_codes,omitzero\""
+	Witnesses      Field[[]d8db8e3f60743a20f807390] "json:\"witnesses,omitzero\""
+}
+
+type da2334bc513397234ea4711 struct {
+	Authority          Field[string]   "json:\"authority,omitzero\""
+	IncludedConceptIds Field[[]string] "json:\"included_concept_ids,omitzero\""
+	Revision           Field[string]   "json:\"revision,omitzero\""
+	SchemeId           Field[string]   "json:\"scheme_id,omitzero\""
+	SourceDigest       Field[string]   "json:\"source_digest,omitzero\""
+}
+
+type db9c1180059b24d2c1392a9 struct {
+	BindingSetDigest  Field[string] "json:\"binding_set_digest,omitzero\""
+	BindingSetId      Field[string] "json:\"binding_set_id,omitzero\""
+	BindingSetVersion Field[string] "json:\"binding_set_version,omitzero\""
+	SchemaVersion     Field[string] "json:\"schema_version,omitzero\""
+}
+
+type de6450bc846b0f334e2df24 struct {
+	ApplicableCutRef         Field[json.RawMessage] "json:\"applicable_cut_ref,omitzero\""
+	AudienceRef              Field[json.RawMessage] "json:\"audience_ref,omitzero\""
+	EpisodeId                Field[json.RawMessage] "json:\"episode_id,omitzero\""
+	ParticipantAddress       Field[json.RawMessage] "json:\"participant_address,omitzero\""
+	PartyRef                 Field[string]          "json:\"party_ref,omitzero\""
+	PerspectiveKind          Field[string]          "json:\"perspective_kind,omitzero\""
+	ProjectionPolicyDigest   Field[json.RawMessage] "json:\"projection_policy_digest,omitzero\""
+	ProjectionPolicyId       Field[json.RawMessage] "json:\"projection_policy_id,omitzero\""
+	ProjectionPolicyRevision Field[json.RawMessage] "json:\"projection_policy_revision,omitzero\""
+}
+
+type dece091e28cdaf19a6206b6 struct {
+	ArtifactDigests  Field[[]string] "json:\"artifact_digests,omitzero\""
+	Complete         Field[bool]     "json:\"complete,omitzero\""
+	LifecyclePhase   Field[string]   "json:\"lifecycle_phase,omitzero\""
+	OwningContractId Field[string]   "json:\"owning_contract_id,omitzero\""
+	SubjectKind      Field[string]   "json:\"subject_kind,omitzero\""
+}
+
+type df607c28aff02a9e286996f struct {
+	Binding          Field[db9c1180059b24d2c1392a9]   "json:\"binding,omitzero\""
+	Configuration    Field[json.RawMessage]           "json:\"configuration,omitzero\""
+	EvidenceBoundary Field[json.RawMessage]           "json:\"evidence_boundary,omitzero\""
+	Perspective      Field[de6450bc846b0f334e2df24]   "json:\"perspective,omitzero\""
+	PredicateProfile Field[d9b5906c5cf51c589897f40]   "json:\"predicate_profile,omitzero\""
+	Quantifier       Field[d2df34d778b56e0b9786fa7]   "json:\"quantifier,omitzero\""
+	Scheme           Field[da2334bc513397234ea4711]   "json:\"scheme,omitzero\""
+	State            Field[json.RawMessage]           "json:\"state,omitzero\""
+	SubjectScope     Field[dece091e28cdaf19a6206b6]   "json:\"subject_scope,omitzero\""
+	Transformations  Field[[]d27bef437e08f9bb63cc669] "json:\"transformations,omitzero\""
+}
 
 var _ json.RawMessage

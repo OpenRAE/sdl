@@ -29,15 +29,7 @@ type ParticipantResourceBudgetStateV1 struct {
 	StateRef             Field[string]                  "json:\"state_ref,omitzero\""
 	Throttled            Field[json.Number]             "json:\"throttled,omitzero\""
 	Unit                 Field[string]                  "json:\"unit,omitzero\""
-	Window               Field[d8f1023638bb81bc6c98494] "json:\"window,omitzero\""
+	Window               Field[dca1cc6a0454c3dc6c8d0b7] "json:\"window,omitzero\""
 }
-
-type d8f1023638b4bcbd85ea967 struct {
-	ClockAddress Field[string]      "json:\"clock_address,omitzero\""
-	Number       Field[json.Number] "json:\"number,omitzero\""
-	WindowTicks  Field[json.Number] "json:\"window_ticks,omitzero\""
-}
-
-type d8f1023638bb81bc6c98494 d8f1023638b4bcbd85ea967
 
 var _ json.RawMessage

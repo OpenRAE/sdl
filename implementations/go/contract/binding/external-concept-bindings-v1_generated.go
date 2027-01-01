@@ -8,60 +8,58 @@ import "encoding/json"
 type ExternalConceptBindingsV1 struct {
 	BindingSetId      Field[string]                             "json:\"binding_set_id,omitzero\""
 	BindingSetVersion Field[string]                             "json:\"binding_set_version,omitzero\""
-	Bindings          Field[map[string]d874b04ac02aefb4b8573ba] "json:\"bindings,omitzero\""
+	Bindings          Field[map[string]dc945850df7db363f1b7bc4] "json:\"bindings,omitzero\""
 	SchemaVersion     Field[string]                             "json:\"schema_version,omitzero\""
 }
 
-type d874b04ac0201ad954de8c5 d874b04ac0265cc6243ddc7
+type d07be332761fc7c351b8d4b struct {
+	AssertingPartyKind      Field[string]                    "json:\"asserting_party_kind,omitzero\""
+	AssertingPartyRef       Field[string]                    "json:\"asserting_party_ref,omitzero\""
+	AuthorityBasisRefs      Field[[]dc5b5cb330336b85c518c86] "json:\"authority_basis_refs,omitzero\""
+	ParticipantAvailability Field[json.RawMessage]           "json:\"participant_availability,omitzero\""
+	Perspective             Field[string]                    "json:\"perspective,omitzero\""
+}
 
-type d874b04ac020cf15e34e98b struct {
+type d1bcea8b829e33adfdc890d struct {
 	Motivation              Field[string]                    "json:\"motivation,omitzero\""
-	MotivationBasisRefs     Field[[]d874b04ac027309c63d7f9b] "json:\"motivation_basis_refs,omitzero\""
-	RelationshipKind        Field[d874b04ac02ed6f8934fe5d]   "json:\"relationship_kind,omitzero\""
-	SemanticEffect          Field[d874b04ac02743ea327ea74]   "json:\"semantic_effect,omitzero\""
-	SemanticEffectBasisRefs Field[[]d874b04ac027309c63d7f9b] "json:\"semantic_effect_basis_refs,omitzero\""
+	MotivationBasisRefs     Field[[]dc5b5cb330336b85c518c86] "json:\"motivation_basis_refs,omitzero\""
+	RelationshipKind        Field[string]                    "json:\"relationship_kind,omitzero\""
+	SemanticEffect          Field[string]                    "json:\"semantic_effect,omitzero\""
+	SemanticEffectBasisRefs Field[[]dc5b5cb330336b85c518c86] "json:\"semantic_effect_basis_refs,omitzero\""
 }
 
-type d874b04ac021419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
+type d4db6787f47550220953f1b struct {
+	ReviewRefs Field[[]dc5b5cb330336b85c518c86] "json:\"review_refs,omitzero\""
+	Status     Field[string]                    "json:\"status,omitzero\""
 }
 
-type d874b04ac0222fce50d347e struct {
-	Basis                 Field[string]                  "json:\"basis,omitzero\""
-	CalibrationProfileRef Field[json.RawMessage]         "json:\"calibration_profile_ref,omitzero\""
-	Posture               Field[d874b04ac02c0750dd1738a] "json:\"posture,omitzero\""
-	Score                 Field[json.RawMessage]         "json:\"score,omitzero\""
+type d84ebe1dc4d6cea84bd859e struct {
+	LossDetails Field[[]string] "json:\"loss_details,omitzero\""
+	Posture     Field[string]   "json:\"posture,omitzero\""
 }
 
-type d874b04ac02276645d196ba d874b04ac02395bdb4fc4f4
-
-type d874b04ac02364cbb7ecb0b string
-
-type d874b04ac02395bdb4fc4f4 struct {
-	AssertedAt Field[string]                    "json:\"asserted_at,omitzero\""
-	SourceRefs Field[[]d874b04ac027309c63d7f9b] "json:\"source_refs,omitzero\""
+type dc945850df7db363f1b7bc4 struct {
+	Approximation          Field[d84ebe1dc4d6cea84bd859e] "json:\"approximation,omitzero\""
+	Assertion              Field[d1bcea8b829e33adfdc890d] "json:\"assertion,omitzero\""
+	BindingId              Field[string]                  "json:\"binding_id,omitzero\""
+	Confidence             Field[dd1496f5fa73dee829b6cda] "json:\"confidence,omitzero\""
+	Limitations            Field[[]string]                "json:\"limitations,omitzero\""
+	Perspective            Field[d07be332761fc7c351b8d4b] "json:\"perspective,omitzero\""
+	Provenance             Field[dd93ce1fac05c6c1e414916] "json:\"provenance,omitzero\""
+	Review                 Field[d4db6787f47550220953f1b] "json:\"review,omitzero\""
+	Scheme                 Field[dd37d6c7ae784e26e242201] "json:\"scheme,omitzero\""
+	Subject                Field[d6cee28100d6b7fb3938f99] "json:\"subject,omitzero\""
+	SupportingEvidenceRefs Field[[]json.RawMessage]       "json:\"supporting_evidence_refs,omitzero\""
 }
 
-type d874b04ac0265cc6243ddc7 struct {
-	ReviewRefs Field[[]d874b04ac027309c63d7f9b] "json:\"review_refs,omitzero\""
-	Status     Field[d874b04ac02d2172389fb4c]   "json:\"status,omitzero\""
+type dd1496f5fa73dee829b6cda struct {
+	Basis                 Field[string]          "json:\"basis,omitzero\""
+	CalibrationProfileRef Field[json.RawMessage] "json:\"calibration_profile_ref,omitzero\""
+	Posture               Field[string]          "json:\"posture,omitzero\""
+	Score                 Field[json.RawMessage] "json:\"score,omitzero\""
 }
 
-type d874b04ac0270d4d13e02b9 d874b04ac0294ed759b2bef
-
-type d874b04ac027309c63d7f9b d874b04ac021419e6f495f0
-
-type d874b04ac02743ea327ea74 string
-
-type d874b04ac0279c9c8dbf6e1 d874b04ac02c755b9b8accf
-
-type d874b04ac027c3028384c16 d874b04ac0222fce50d347e
-
-type d874b04ac0283504f6d7d08 struct {
+type dd37d6c7ae784e26e242201 struct {
 	Authority     Field[string]          "json:\"authority,omitzero\""
 	ConceptId     Field[string]          "json:\"concept_id,omitzero\""
 	Revision      Field[string]          "json:\"revision,omitzero\""
@@ -70,55 +68,9 @@ type d874b04ac0283504f6d7d08 struct {
 	SourceLocator Field[json.RawMessage] "json:\"source_locator,omitzero\""
 }
 
-type d874b04ac028589a16fa69d d874b04ac028cb80e04893f
-
-type d874b04ac028cb80e04893f struct {
-	AssertingPartyKind      Field[string]                    "json:\"asserting_party_kind,omitzero\""
-	AssertingPartyRef       Field[string]                    "json:\"asserting_party_ref,omitzero\""
-	AuthorityBasisRefs      Field[[]d874b04ac027309c63d7f9b] "json:\"authority_basis_refs,omitzero\""
-	ParticipantAvailability Field[json.RawMessage]           "json:\"participant_availability,omitzero\""
-	Perspective             Field[string]                    "json:\"perspective,omitzero\""
+type dd93ce1fac05c6c1e414916 struct {
+	AssertedAt Field[string]                    "json:\"asserted_at,omitzero\""
+	SourceRefs Field[[]dc5b5cb330336b85c518c86] "json:\"source_refs,omitzero\""
 }
-
-type d874b04ac0294ed759b2bef struct {
-	ArtifactDigest   Field[string]                  "json:\"artifact_digest,omitzero\""
-	CanonicalRef     Field[string]                  "json:\"canonical_ref,omitzero\""
-	LifecyclePhase   Field[d874b04ac029fa8e2b1d9bc] "json:\"lifecycle_phase,omitzero\""
-	OwningContractId Field[string]                  "json:\"owning_contract_id,omitzero\""
-	SubjectKind      Field[string]                  "json:\"subject_kind,omitzero\""
-}
-
-type d874b04ac029fa8e2b1d9bc string
-
-type d874b04ac02aefb4b8573ba d874b04ac02c84537a7b026
-
-type d874b04ac02c0750dd1738a string
-
-type d874b04ac02c755b9b8accf struct {
-	LossDetails Field[[]string]                "json:\"loss_details,omitzero\""
-	Posture     Field[d874b04ac02364cbb7ecb0b] "json:\"posture,omitzero\""
-}
-
-type d874b04ac02c84537a7b026 struct {
-	Approximation          Field[d874b04ac0279c9c8dbf6e1] "json:\"approximation,omitzero\""
-	Assertion              Field[d874b04ac02db07a8f568c2] "json:\"assertion,omitzero\""
-	BindingId              Field[string]                  "json:\"binding_id,omitzero\""
-	Confidence             Field[d874b04ac027c3028384c16] "json:\"confidence,omitzero\""
-	Limitations            Field[[]string]                "json:\"limitations,omitzero\""
-	Perspective            Field[d874b04ac028589a16fa69d] "json:\"perspective,omitzero\""
-	Provenance             Field[d874b04ac02276645d196ba] "json:\"provenance,omitzero\""
-	Review                 Field[d874b04ac0201ad954de8c5] "json:\"review,omitzero\""
-	Scheme                 Field[d874b04ac02cc9e0226b63f] "json:\"scheme,omitzero\""
-	Subject                Field[d874b04ac0270d4d13e02b9] "json:\"subject,omitzero\""
-	SupportingEvidenceRefs Field[[]json.RawMessage]       "json:\"supporting_evidence_refs,omitzero\""
-}
-
-type d874b04ac02cc9e0226b63f d874b04ac0283504f6d7d08
-
-type d874b04ac02d2172389fb4c string
-
-type d874b04ac02db07a8f568c2 d874b04ac020cf15e34e98b
-
-type d874b04ac02ed6f8934fe5d string
 
 var _ json.RawMessage

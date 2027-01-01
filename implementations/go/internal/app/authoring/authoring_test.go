@@ -2,6 +2,7 @@ package authoring
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"sync"
 	"testing"
@@ -167,5 +168,38 @@ func TestOverviewStatesTheAssertionRules(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("Overview() does not contain %q", want)
 		}
+	}
+}
+
+// TestPlanContentHasNoFileAuthority confirms that content-only planning cannot
+// resolve local file or registry imports.
+func TestPlanContentHasNoFileAuthority(t *testing.T) {
+	cases := []struct {
+		name    string
+		content string
+	}{
+		{
+			name:    "local import",
+			content: "name: content-import\nmodule:\n  id: acme/root\n  version: 1.0.0\nimports:\n  - source: local:child.yaml\n    namespace: child\n",
+		},
+		{
+			name:    "registry import",
+			content: "name: content-registry-import\nmodule:\n  id: acme/root\n  version: 1.0.0\nimports:\n  - source: oci://registry.example.invalid/acme/shared:1.0.0\n    namespace: shared\n",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := service(t).Plan(t.Context(), tc.content, "{}")
+			if err != nil {
+				t.Fatalf("Plan(%s) unexpected error = %v", tc.name, err)
+			}
+			var payload map[string]any
+			if err := json.Unmarshal([]byte(got), &payload); err != nil {
+				t.Fatalf("Plan(%s) output is not valid JSON: %v\n%s", tc.name, err, got)
+			}
+			if payload["status"] != "invalid" || payload["stage"] != "parse" {
+				t.Fatalf("Plan(%s) = status=%v stage=%v, want status=invalid stage=parse\n%s", tc.name, payload["status"], payload["stage"], got)
+			}
+		})
 	}
 }

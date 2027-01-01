@@ -2,16 +2,13 @@ package governance
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"golang.org/x/text/cases"
 )
-
-func prRequiredSections() []string {
-	return []string{"Summary", "Requirement UIDs", "Related Issues", "ADR Impact", "Changes", "Test Plan", "Ground Control Checks", "Traceability", "Checklist"}
-}
 
 func prStripIgnored(text string) string {
 	text = regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(text, "")
@@ -62,6 +59,66 @@ func prSections(text string) map[string][]string {
 		sections[current] = append(sections[current], strings.TrimFunc(strings.Join(lines, "\n"), pythonWhitespace))
 	}
 	return sections
+}
+
+// prContent holds each summary and each block of test notes in a body.
+type prContent struct{ summary, verification []string }
+
+// prReadContent reads the Summary and Test Plan sections of a sectioned body.
+// Any other body has the plain layout that Ground Control renders: a summary
+// paragraph, a list of changes, and test notes.
+func prReadContent(body string) prContent {
+	sections := prSections(body)
+	first, _, _ := strings.Cut(strings.TrimLeftFunc(body, pythonWhitespace), "\n")
+	if len(sections[prSummarySection]) > 0 || prHeading(first) != "" {
+		return prContent{sections[prSummarySection], sections[prVerificationSection]}
+	}
+	summary, notes := prPlainContent(prParagraphs(body))
+	return prContent{[]string{summary}, []string{notes}}
+}
+
+// prPlainContent excludes the first list after the summary from the notes,
+// because that list describes the changes.
+func prPlainContent(paragraphs []string) (string, string) {
+	if len(paragraphs) == 0 {
+		return "", ""
+	}
+	notes := slices.Clone(paragraphs[1:])
+	changes := slices.IndexFunc(notes, regexp.MustCompile(`^[-*+][ \t]`).MatchString)
+	if changes >= 0 {
+		notes = slices.Delete(notes, changes, changes+1)
+	}
+	return paragraphs[0], strings.Join(notes, "\n")
+}
+
+// prParagraphs splits text at blank lines, headings and issue declarations,
+// and omits those lines.
+func prParagraphs(body string) []string {
+	heading := regexp.MustCompile(`^#{1,6}[ \t]`)
+	paragraphs := []string{}
+	open := false
+	for _, line := range pythonLines(body, false) {
+		switch {
+		case strings.TrimFunc(line, pythonWhitespace) == "" || heading.MatchString(line) || prDeclaration(line):
+			open = false
+		case open:
+			paragraphs[len(paragraphs)-1] += "\n" + line
+		default:
+			paragraphs = append(paragraphs, line)
+			open = true
+		}
+	}
+	return paragraphs
+}
+
+func prVerified(notes string) bool {
+	notes = regexp.MustCompile(`(?m)^[ \t]*[-*+][ \t]+\[[ xX]\].*$`).ReplaceAllString(notes, "")
+	notes = strings.TrimFunc(notes, pythonWhitespace)
+	return prMeaningful(notes, 2) && prEvidence(notes)
+}
+
+func prDeclaration(line string) bool {
+	return len(prIssueNumbers(line, "Closes")) > 0 || len(prIssueNumbers(line, "Refs")) > 0 || len(prNoIssueReasons(line)) > 0
 }
 
 func prMeaningful(text string, minimumWords int) bool {

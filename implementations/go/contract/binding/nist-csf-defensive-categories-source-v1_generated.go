@@ -6,7 +6,7 @@ import "encoding/json"
 
 // NistCsfDefensiveCategoriesSourceV1 is the transport representation of nist-csf-defensive-categories-source-v1.
 type NistCsfDefensiveCategoriesSourceV1 struct {
-	Categories      Field[[]d9b8fe81e5cf11ecea4469d] "json:\"categories,omitzero\""
+	Categories      Field[[]dd762361bebe96329617090] "json:\"categories,omitzero\""
 	CitationUrls    Field[[]string]                  "json:\"citation_urls,omitzero\""
 	LicenseNotice   Field[string]                    "json:\"license_notice,omitzero\""
 	LicenseUrl      Field[string]                    "json:\"license_url,omitzero\""
@@ -18,14 +18,12 @@ type NistCsfDefensiveCategoriesSourceV1 struct {
 	SourceVersion   Field[string]                    "json:\"source_version,omitzero\""
 }
 
-type d9b8fe81e5cb375c91f0b66 struct {
+type dd762361bebe96329617090 struct {
 	CategoryId  Field[string] "json:\"category_id,omitzero\""
 	Description Field[string] "json:\"description,omitzero\""
 	Function    Field[string] "json:\"function,omitzero\""
 	TermId      Field[string] "json:\"term_id,omitzero\""
 	Title       Field[string] "json:\"title,omitzero\""
 }
-
-type d9b8fe81e5cf11ecea4469d d9b8fe81e5cb375c91f0b66
 
 var _ json.RawMessage

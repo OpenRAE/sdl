@@ -7,15 +7,16 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
 
 func (plan *executionPlan) reportedDescendants() (map[string]bool, error) {
 	retained := map[string]bool{}
-	entries := fieldValue(plan.context.Snapshot.Entries)
-	for _, archive := range fieldValue(plan.context.Snapshot.MaterializationAttestations) {
-		raw := fieldValue(archive.Inventory)
+	entries := contractvalue.FieldValue(plan.context.Snapshot.Entries)
+	for _, archive := range contractvalue.FieldValue(plan.context.Snapshot.MaterializationAttestations) {
+		raw := contractvalue.FieldValue(archive.Inventory)
 		if len(raw) == 0 || string(raw) == termNull {
 			continue
 		}
@@ -23,8 +24,8 @@ func (plan *executionPlan) reportedDescendants() (map[string]bool, error) {
 		if json.Unmarshal(raw, &inventory) != nil {
 			return nil, invalidPlan()
 		}
-		for _, descendant := range fieldValue(inventory.Descendants) {
-			address := fieldValue(descendant.Address)
+		for _, descendant := range contractvalue.FieldValue(inventory.Descendants) {
+			address := contractvalue.FieldValue(descendant.Address)
 			if _, present := entries[address]; present {
 				retained[address] = true
 			}

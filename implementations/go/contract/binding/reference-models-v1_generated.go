@@ -6,27 +6,23 @@ import "encoding/json"
 
 // ReferenceModelsV1 is the transport representation of reference-models-v1.
 type ReferenceModelsV1 struct {
-	Models        Field[map[string]d559b2e469a9e69e321a4fb] "json:\"models,omitzero\""
+	Models        Field[map[string]d1004cdbdf6d4bc8c41c084] "json:\"models,omitzero\""
 	SchemaVersion Field[string]                             "json:\"schema_version,omitzero\""
 }
 
-type d559b2e469a3d12ca874b68 struct {
+type d1004cdbdf6d4bc8c41c084 struct {
+	AuthoritativeSchema Field[dfbffd02cdd12ffce61f4a2]   "json:\"authoritative_schema,omitzero\""
+	ConceptFamily       Field[string]                    "json:\"concept_family,omitzero\""
+	Description         Field[string]                    "json:\"description,omitzero\""
+	KeyFields           Field[[]string]                  "json:\"key_fields,omitzero\""
+	ReusedSchemas       Field[[]dfbffd02cdd12ffce61f4a2] "json:\"reused_schemas,omitzero\""
+	Title               Field[string]                    "json:\"title,omitzero\""
+}
+
+type dfbffd02cdd12ffce61f4a2 struct {
 	ContractId    Field[string] "json:\"contract_id,omitzero\""
 	InstancePath  Field[string] "json:\"instance_path,omitzero\""
 	SchemaPointer Field[string] "json:\"schema_pointer,omitzero\""
 }
-
-type d559b2e469a5401d2cc6daf struct {
-	AuthoritativeSchema Field[d559b2e469aa5227a27a7d9]   "json:\"authoritative_schema,omitzero\""
-	ConceptFamily       Field[string]                    "json:\"concept_family,omitzero\""
-	Description         Field[string]                    "json:\"description,omitzero\""
-	KeyFields           Field[[]string]                  "json:\"key_fields,omitzero\""
-	ReusedSchemas       Field[[]d559b2e469aa5227a27a7d9] "json:\"reused_schemas,omitzero\""
-	Title               Field[string]                    "json:\"title,omitzero\""
-}
-
-type d559b2e469a9e69e321a4fb d559b2e469a5401d2cc6daf
-
-type d559b2e469aa5227a27a7d9 d559b2e469a3d12ca874b68
 
 var _ json.RawMessage

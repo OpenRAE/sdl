@@ -1,9 +1,14 @@
 package authoring
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 // Runtime facts are closed projections of the constructed SDL runtime inventory.
 // Each family adds only the fields its native semantic rules consume.
+
 type semanticRuntime struct {
 	Mail          []semanticMailService       `json:"mail_services"`
 	Monitors      []semanticMonitoringManager `json:"security_monitoring_managers"`
@@ -109,9 +114,9 @@ type semanticSourcePath struct {
 }
 
 func (m *semanticModel) nodeRuntimeFacts(name string, node *semanticNode) error {
-	raw := fieldValue(m.transport.Nodes)[name]
+	raw := contractvalue.FieldValue(m.transport.Nodes)[name]
 	var err error
-	node.runtime, err = decodeSemanticRuntime(fieldValue(raw.Runtime))
+	node.runtime, err = decodeSemanticRuntime(contractvalue.FieldValue(raw.Runtime))
 	if err != nil {
 		return err
 	}
@@ -123,7 +128,7 @@ func (m *semanticModel) nodeRuntimeFacts(name string, node *semanticNode) error 
 			}
 		}
 	}
-	return addObservedSourcePaths(fieldValue(raw.Source), node.paths)
+	return addObservedSourcePaths(contractvalue.FieldValue(raw.Source), node.paths)
 }
 func addObservedSourcePaths(sourceData json.RawMessage, paths map[string]bool) error {
 	if len(sourceData) == 0 || sourceData[0] != '{' {

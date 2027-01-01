@@ -8,6 +8,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/backend/stub"
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
+	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
 
@@ -94,4 +95,80 @@ func TestPhaseNames(t *testing.T) {
 			t.Errorf("Phase(%d).String() = %q, want %q", phase, got, name)
 		}
 	}
+}
+
+func TestPlanAuthoredUsesSharedPhases(t *testing.T) {
+	manifest, err := stub.ManifestWithVersion(stub.DefaultOptions(), "12.0.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	result, err := PlanAuthored(func() (sdl.Scenario, error) {
+		calls++
+		return sdl.ParseWithContext(t.Context(), []byte(validScenario), sdl.DefaultParseOptions())
+	}, manifest)
+	if err != nil {
+		t.Fatalf("PlanAuthored() error = %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("parser called %d times, want 1", calls)
+	}
+	wantPhases := []Phase{Parse, SemanticValidation, Compilation, Planning}
+	if !slices.Equal(result.Completed, wantPhases) {
+		t.Fatalf("Completed = %v, want %v", result.Completed, wantPhases)
+	}
+	if result.Scenario == nil || result.Compilation == nil || !result.Plan.Plan.Valid() {
+		t.Fatalf("unexpected PlanAuthored result: scenario=%v compilation=%v valid=%v", result.Scenario != nil, result.Compilation != nil, result.Plan.Plan.Valid())
+	}
+}
+
+func assertOwnerError(t *testing.T, err error, got, want []Phase) {
+	t.Helper()
+	if err == nil {
+		t.Fatal("PlanAuthored() error = nil, want non-nil")
+	}
+	if _, ok := errors.AsType[*Error](err); ok {
+		t.Fatalf("PlanAuthored() wrapped owner error as *pipeline.Error: %v", err)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("Completed = %v, want %v", got, want)
+	}
+}
+
+func TestPlanAuthoredPreservesOwnerErrors(t *testing.T) {
+	manifest, err := stub.ManifestWithVersion(stub.DefaultOptions(), "12.0.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("nil parser returns error without panic", func(t *testing.T) {
+		if _, err := PlanAuthored(nil, manifest); err == nil {
+			t.Fatal("PlanAuthored(nil, manifest) error = nil, want non-nil")
+		}
+	})
+
+	t.Run("parse owner error is returned directly", func(t *testing.T) {
+		sentinel := errors.New("owner parse failure")
+		result, err := PlanAuthored(func() (sdl.Scenario, error) {
+			return nil, sentinel
+		}, manifest)
+		if !errors.Is(err, sentinel) {
+			t.Fatalf("PlanAuthored() error = %v, want sentinel", err)
+		}
+		assertOwnerError(t, err, result.Completed, nil)
+	})
+
+	t.Run("compilation owner error preserves completed phases", func(t *testing.T) {
+		result, err := PlanAuthored(func() (sdl.Scenario, error) {
+			return nil, nil //nolint:nilnil // Deliberately supplies a nil scenario handle to exercise owner refusal.
+		}, manifest)
+		assertOwnerError(t, err, result.Completed, []Phase{Parse, SemanticValidation})
+	})
+
+	t.Run("invalid manifest error preserves completed phases", func(t *testing.T) {
+		result, err := PlanAuthored(func() (sdl.Scenario, error) {
+			return sdl.ParseWithContext(t.Context(), []byte(validScenario), sdl.DefaultParseOptions())
+		}, binding.BackendManifestV2{})
+		assertOwnerError(t, err, result.Completed, []Phase{Parse, SemanticValidation, Compilation})
+	})
 }

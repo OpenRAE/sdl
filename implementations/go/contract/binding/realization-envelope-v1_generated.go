@@ -6,119 +6,71 @@ import "encoding/json"
 
 // RealizationEnvelopeV1 is the transport representation of realization-envelope-v1.
 type RealizationEnvelopeV1 struct {
-	Concerns      Field[[]d32adfcf22f1174ab0551c3] "json:\"concerns,omitzero\""
-	Configuration Field[d32adfcf22f46ce9412f2e3]   "json:\"configuration,omitzero\""
+	Concerns      Field[[]db9ce4cae3380786a8f8ca6] "json:\"concerns,omitzero\""
+	Configuration Field[d8507798396527defce8204]   "json:\"configuration,omitzero\""
 	ContractId    Field[string]                    "json:\"contract_id,omitzero\""
 	Digest        Field[string]                    "json:\"digest,omitzero\""
-	Expression    Field[d32adfcf22f4c4444b47387]   "json:\"expression,omitzero\""
+	Expression    Field[dba5070ce83703f24ea2273]   "json:\"expression,omitzero\""
 	Id            Field[string]                    "json:\"id,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 }
 
-type d32adfcf22f1174ab0551c3 d32adfcf22fd9bf9ab81194
-
-type d32adfcf22f2543dda3007c struct {
-	Closure Field[d32adfcf22f6a4ea6ad1d99] "json:\"closure,omitzero\""
-	Path    Field[string]                  "json:\"path,omitzero\""
-	Scope   Field[d32adfcf22f78a5e3444031] "json:\"scope,omitzero\""
-}
-
-type d32adfcf22f28131a57b104 string
-
-type d32adfcf22f2f2ecf82419d d32adfcf22f2543dda3007c
-
-type d32adfcf22f46ce9412f2e3 d32adfcf22fe446f2803fae
-
-type d32adfcf22f4c4444b47387 d32adfcf22f842e9748215d
-
-type d32adfcf22f570792d78b4d struct {
-	Distribution Field[string]   "json:\"distribution,omitzero\""
-	Family       Field[string]   "json:\"family,omitzero\""
-	Versions     Field[[]string] "json:\"versions,omitzero\""
-}
-
-type d32adfcf22f628404753500 string
-
-type d32adfcf22f66f6ed17e138 d32adfcf22f90b99acc9518
-
-type d32adfcf22f6a4ea6ad1d99 string
-
-type d32adfcf22f78a5e3444031 string
-
-type d32adfcf22f842e9748215d struct {
-	Bindings      Field[[]d32adfcf22ff25e572ecff0]  "json:\"bindings,omitzero\""
-	Closure       Field[[]d32adfcf22f2f2ecf82419d]  "json:\"closure,omitzero\""
-	ContractId    Field[json.RawMessage]            "json:\"contract_id,omitzero\""
-	Digest        Field[json.RawMessage]            "json:\"digest,omitzero\""
-	Domains       Field[map[string]json.RawMessage] "json:\"domains,omitzero\""
-	Id            Field[string]                     "json:\"id,omitzero\""
-	SchemaVersion Field[string]                     "json:\"schema_version,omitzero\""
-	Scope         Field[d32adfcf22f78a5e3444031]    "json:\"scope,omitzero\""
-	SourceRef     Field[json.RawMessage]            "json:\"source_ref,omitzero\""
-	WitnessPolicy Field[json.RawMessage]            "json:\"witness_policy,omitzero\""
-}
-
-type d32adfcf22f84968186b2bc string
-
-type d32adfcf22f90b99acc9518 struct {
+type d7fd313c8494fb1ff587bd0 struct {
 	Maximum Field[json.RawMessage] "json:\"maximum,omitzero\""
 	Minimum Field[json.Number]     "json:\"minimum,omitzero\""
 }
 
-type d32adfcf22fa274c840e7b4 string
-
-type d32adfcf22fb08ceeef08d5 string
-
-type d32adfcf22fb7f51a773211 string
-
-type d32adfcf22fbf2df8e848e5 string
-
-type d32adfcf22fc98e1aa21893 struct {
-	Maximum           Field[json.RawMessage]           "json:\"maximum,omitzero\""
-	Minimum           Field[json.Number]               "json:\"minimum,omitzero\""
-	Resource          Field[d32adfcf22f628404753500]   "json:\"resource,omitzero\""
-	Scopes            Field[[]d32adfcf22fb08ceeef08d5] "json:\"scopes,omitzero\""
-	SupportsUnlimited Field[bool]                      "json:\"supports_unlimited,omitzero\""
-}
-
-type d32adfcf22fd9bf9ab81194 struct {
-	Concern             Field[d32adfcf22f84968186b2bc]   "json:\"concern,omitzero\""
-	Disposition         Field[d32adfcf22fb7f51a773211]   "json:\"disposition,omitzero\""
-	Mechanism           Field[json.RawMessage]           "json:\"mechanism,omitzero\""
-	ObservationStrength Field[d32adfcf22fa274c840e7b4]   "json:\"observation_strength,omitzero\""
-	Transformations     Field[[]d32adfcf22fbf2df8e848e5] "json:\"transformations,omitzero\""
-}
-
-type d32adfcf22fdb6aa54fac5c d32adfcf22fc98e1aa21893
-
-type d32adfcf22fe446f2803fae struct {
+type d8507798396527defce8204 struct {
 	Architecture             Field[string]                    "json:\"architecture,omitzero\""
 	ConfigurationDigest      Field[string]                    "json:\"configuration_digest,omitzero\""
 	ImagePolicy              Field[string]                    "json:\"image_policy,omitzero\""
-	MemoryMib                Field[d32adfcf22f66f6ed17e138]   "json:\"memory_mib,omitzero\""
+	MemoryMib                Field[d7fd313c8494fb1ff587bd0]   "json:\"memory_mib,omitzero\""
 	Mode                     Field[string]                    "json:\"mode,omitzero\""
 	NetworkPolicy            Field[string]                    "json:\"network_policy,omitzero\""
-	OperatingSystems         Field[[]d32adfcf22ffca0e927f252] "json:\"operating_systems,omitzero\""
-	ProcessResourceLimits    Field[[]d32adfcf22fdb6aa54fac5c] "json:\"process_resource_limits,omitzero\""
+	OperatingSystems         Field[[]d4a900b25e9c85d651fe1cf] "json:\"operating_systems,omitzero\""
+	ProcessResourceLimits    Field[[]dcbd0951e822ec3b0a3be01] "json:\"process_resource_limits,omitzero\""
 	SupportedAccountFeatures Field[[]string]                  "json:\"supported_account_features,omitzero\""
 	SupportedContentTypes    Field[[]string]                  "json:\"supported_content_types,omitzero\""
 	SupportedDomainProfiles  Field[[]string]                  "json:\"supported_domain_profiles,omitzero\""
 	SupportedNodeTypes       Field[[]string]                  "json:\"supported_node_types,omitzero\""
 	SupportedOsFamilies      Field[[]string]                  "json:\"supported_os_families,omitzero\""
 	SupportsAcls             Field[bool]                      "json:\"supports_acls,omitzero\""
-	Vcpus                    Field[d32adfcf22f66f6ed17e138]   "json:\"vcpus,omitzero\""
+	Vcpus                    Field[d7fd313c8494fb1ff587bd0]   "json:\"vcpus,omitzero\""
 }
 
-type d32adfcf22ff235eaab4ed7 struct {
-	Domain       Field[json.RawMessage]         "json:\"domain,omitzero\""
-	Overrideable Field[bool]                    "json:\"overrideable,omitzero\""
-	Path         Field[string]                  "json:\"path,omitzero\""
-	Posture      Field[d32adfcf22f28131a57b104] "json:\"posture,omitzero\""
-	Scope        Field[d32adfcf22f78a5e3444031] "json:\"scope,omitzero\""
+type d9c379652c1c269047574fe struct {
+	Domain       Field[json.RawMessage] "json:\"domain,omitzero\""
+	Overrideable Field[bool]            "json:\"overrideable,omitzero\""
+	Path         Field[string]          "json:\"path,omitzero\""
+	Posture      Field[string]          "json:\"posture,omitzero\""
+	Scope        Field[string]          "json:\"scope,omitzero\""
 }
 
-type d32adfcf22ff25e572ecff0 d32adfcf22ff235eaab4ed7
+type da83cee72d54e839e5a07b0 struct {
+	Closure Field[string] "json:\"closure,omitzero\""
+	Path    Field[string] "json:\"path,omitzero\""
+	Scope   Field[string] "json:\"scope,omitzero\""
+}
 
-type d32adfcf22ffca0e927f252 d32adfcf22f570792d78b4d
+type db9ce4cae3380786a8f8ca6 struct {
+	Concern             Field[string]          "json:\"concern,omitzero\""
+	Disposition         Field[string]          "json:\"disposition,omitzero\""
+	Mechanism           Field[json.RawMessage] "json:\"mechanism,omitzero\""
+	ObservationStrength Field[string]          "json:\"observation_strength,omitzero\""
+	Transformations     Field[[]string]        "json:\"transformations,omitzero\""
+}
+
+type dba5070ce83703f24ea2273 struct {
+	Bindings      Field[[]d9c379652c1c269047574fe]  "json:\"bindings,omitzero\""
+	Closure       Field[[]da83cee72d54e839e5a07b0]  "json:\"closure,omitzero\""
+	ContractId    Field[json.RawMessage]            "json:\"contract_id,omitzero\""
+	Digest        Field[json.RawMessage]            "json:\"digest,omitzero\""
+	Domains       Field[map[string]json.RawMessage] "json:\"domains,omitzero\""
+	Id            Field[string]                     "json:\"id,omitzero\""
+	SchemaVersion Field[string]                     "json:\"schema_version,omitzero\""
+	Scope         Field[string]                     "json:\"scope,omitzero\""
+	SourceRef     Field[json.RawMessage]            "json:\"source_ref,omitzero\""
+	WitnessPolicy Field[json.RawMessage]            "json:\"witness_policy,omitzero\""
+}
 
 var _ json.RawMessage

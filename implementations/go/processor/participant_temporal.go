@@ -1,6 +1,10 @@
 package processor
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 type participantTimeSource struct {
 	ClockRef                string  `json:"clock_ref"`
@@ -13,7 +17,7 @@ type participantTimeSource struct {
 
 func (state *compilerState) participantTemporalBindings(actionRefs []string) []participantTemporalBinding {
 	result := []participantTemporalBinding{}
-	contracts := fieldValue(state.input.model.ActionContracts)
+	contracts := contractvalue.FieldValue(state.input.model.ActionContracts)
 	for _, ref := range dedupe(actionRefs) {
 		name := state.sectionName(ref, termActionContracts)
 		contract, exists := contracts[name]
@@ -21,7 +25,7 @@ func (state *compilerState) participantTemporalBindings(actionRefs []string) []p
 			state.err = invalidCompiled()
 			return nil
 		}
-		for index := range fieldValue(contract.TemporalContracts) {
+		for index := range contractvalue.FieldValue(contract.TemporalContracts) {
 			binding := state.participantTemporalBinding(name, index)
 			if state.err != nil {
 				return nil
@@ -35,9 +39,9 @@ func (state *compilerState) participantTemporalBindings(actionRefs []string) []p
 }
 
 func (state *compilerState) participantTemporalBinding(name string, index int) *participantTemporalBinding {
-	contract := fieldValue(state.input.model.ActionContracts)[name]
-	temporal := fieldValue(contract.TemporalContracts)[index]
-	raw := fieldValue(temporal.SharedTimeBinding)
+	contract := contractvalue.FieldValue(state.input.model.ActionContracts)[name]
+	temporal := contractvalue.FieldValue(contract.TemporalContracts)[index]
+	raw := contractvalue.FieldValue(temporal.SharedTimeBinding)
 	if len(raw) == 0 || string(raw) == termNull {
 		return nil
 	}
@@ -48,9 +52,9 @@ func (state *compilerState) participantTemporalBinding(name string, index int) *
 	}
 	clockName := state.sectionName(authored.ClockRef, "clocks")
 	constraintName := state.sectionName(authored.ConstraintRef, "temporal_constraints")
-	clock := fieldValue(state.input.model.Clocks)[clockName]
-	constraint := fieldValue(state.input.model.TemporalConstraints)[constraintName]
-	domain := fieldValue(state.input.model.TimeDomains)[state.sectionName(fieldValue(clock.TimeDomainRef), "time_domains")]
+	clock := contractvalue.FieldValue(state.input.model.Clocks)[clockName]
+	constraint := contractvalue.FieldValue(state.input.model.TemporalConstraints)[constraintName]
+	domain := contractvalue.FieldValue(state.input.model.TimeDomains)[state.sectionName(contractvalue.FieldValue(clock.TimeDomainRef), "time_domains")]
 	actionAddress := state.address(termParticipant, termActionContract, name)
 	// This map is the published digest boundary, not compiler state.
 	digestInput := map[string]any{termAction: actionAddress, "temporal_contract": temporal, "clock": clock, "time_domain": domain, "constraint": constraint}
@@ -61,26 +65,23 @@ func (state *compilerState) participantTemporalBinding(name string, index int) *
 			return nil
 		}
 	}
-	end := state.participantCoordinate(fieldValue(constraint.End))
+	end := state.participantCoordinate(contractvalue.FieldValue(constraint.End))
 	if end == nil {
 		state.err = invalidCompiled()
 		return nil
 	}
-	points := []string{}
-	for _, point := range fieldValue(temporal.EventPoints) {
-		points = append(points, string(point))
-	}
-	return &participantTemporalBinding{Profile: "participant-shared-time/v1", ActionContractAddress: actionAddress, TemporalID: fieldValue(temporal.TemporalId), TemporalKind: string(fieldValue(temporal.TemporalKind)), ClockAddress: state.address("time", "clock", clockName), ConstraintAddress: state.address("time", "constraint", constraintName), EventPoint: authored.EventPoint, EvidenceMode: authored.EvidenceMode, Start: state.participantCoordinate(fieldValue(constraint.Start)), End: *end, ConditionPreconditionID: authored.ConditionPreconditionID, ObservationBoundaryAddress: boundaryAddress, ContractDigest: state.canonicalDigest(rawJSON(digestInput)), TimeDomain: string(fieldValue(temporal.TimeDomain)), ClockAuthority: fieldValue(temporal.ClockAuthority), EventPoints: points, BackendDisclosureRefs: nonNilStrings(fieldValue(temporal.BackendDisclosureRefs)), ResetBoundary: rawString(fieldValue(temporal.ResetBoundary)), ReplayBoundary: rawString(fieldValue(temporal.ReplayBoundary))}
+	points := append([]string{}, contractvalue.FieldValue(temporal.EventPoints)...)
+	return &participantTemporalBinding{Profile: "participant-shared-time/v1", ActionContractAddress: actionAddress, TemporalID: contractvalue.FieldValue(temporal.TemporalId), TemporalKind: contractvalue.FieldValue(temporal.TemporalKind), ClockAddress: state.address("time", "clock", clockName), ConstraintAddress: state.address("time", "constraint", constraintName), EventPoint: authored.EventPoint, EvidenceMode: authored.EvidenceMode, Start: state.participantCoordinate(contractvalue.FieldValue(constraint.Start)), End: *end, ConditionPreconditionID: authored.ConditionPreconditionID, ObservationBoundaryAddress: boundaryAddress, ContractDigest: state.canonicalDigest(rawJSON(digestInput)), TimeDomain: contractvalue.FieldValue(temporal.TimeDomain), ClockAuthority: contractvalue.FieldValue(temporal.ClockAuthority), EventPoints: points, BackendDisclosureRefs: nonNilStrings(contractvalue.FieldValue(temporal.BackendDisclosureRefs)), ResetBoundary: rawString(contractvalue.FieldValue(temporal.ResetBoundary)), ReplayBoundary: rawString(contractvalue.FieldValue(temporal.ReplayBoundary))}
 }
 
 func (state *compilerState) participantTemporalBoundary(name string, authored participantTimeSource, digestInput map[string]any) *string {
 	boundary := state.sectionName(*authored.ObservationBoundaryRef, termObservationBoundaries)
 	address := state.address(termParticipant, termObservationBoundary, boundary)
 	boundaryAddress := &address
-	digestInput["observation_boundary"] = fieldValue(state.input.model.ObservationBoundaries)[boundary]
+	digestInput["observation_boundary"] = contractvalue.FieldValue(state.input.model.ObservationBoundaries)[boundary]
 	found := false
-	for _, condition := range fieldValue(fieldValue(state.input.model.ActionContracts)[name].Preconditions) {
-		if authored.ConditionPreconditionID != nil && fieldValue(condition.PreconditionId) == *authored.ConditionPreconditionID {
+	for _, condition := range contractvalue.FieldValue(contractvalue.FieldValue(state.input.model.ActionContracts)[name].Preconditions) {
+		if authored.ConditionPreconditionID != nil && contractvalue.FieldValue(condition.PreconditionId) == *authored.ConditionPreconditionID {
 			digestInput["condition"] = condition
 			found = true
 			break

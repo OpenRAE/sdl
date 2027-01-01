@@ -11,51 +11,22 @@ type ExperimentDerivedMeasureV1 struct {
 	Limitations        Field[[]string]                  "json:\"limitations,omitzero\""
 	MeasureKind        Field[string]                    "json:\"measure_kind,omitzero\""
 	MeasureVersion     Field[string]                    "json:\"measure_version,omitzero\""
-	Method             Field[dfc5ca27ceb99028ff520cc]   "json:\"method,omitzero\""
-	MetricRef          Field[dfc5ca27ceb7309c63d7f9b]   "json:\"metric_ref,omitzero\""
-	ProvenanceRefs     Field[[]dfc5ca27ceb7309c63d7f9b] "json:\"provenance_refs,omitzero\""
+	Method             Field[d966ef8b4ce2d06dd0795e5]   "json:\"method,omitzero\""
+	MetricRef          Field[dc5b5cb330336b85c518c86]   "json:\"metric_ref,omitzero\""
+	ProvenanceRefs     Field[[]dc5b5cb330336b85c518c86] "json:\"provenance_refs,omitzero\""
 	SchemaVersion      Field[string]                    "json:\"schema_version,omitzero\""
-	SourceEvidenceRefs Field[[]dfc5ca27ceb78835c06a5cd] "json:\"source_evidence_refs,omitzero\""
+	SourceEvidenceRefs Field[[]d7cd36203dc1925caeac7b6] "json:\"source_evidence_refs,omitzero\""
 	Uncertainty        Field[json.RawMessage]           "json:\"uncertainty,omitzero\""
 	Value              Field[json.RawMessage]           "json:\"value,omitzero\""
 	ValueStatus        Field[string]                    "json:\"value_status,omitzero\""
 }
 
-type dfc5ca27ceb1419e6f495f0 struct {
-	RefDigest  Field[json.RawMessage] "json:\"ref_digest,omitzero\""
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefPath    Field[json.RawMessage] "json:\"ref_path,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type dfc5ca27ceb184850ca314a struct {
-	Name      Field[string]          "json:\"name,omitzero\""
-	Redaction Field[string]          "json:\"redaction,omitzero\""
-	Value     Field[json.RawMessage] "json:\"value,omitzero\""
-	ValueKind Field[string]          "json:\"value_kind,omitzero\""
-}
-
-type dfc5ca27ceb3fa69ac38784 struct {
+type d966ef8b4ce2d06dd0795e5 struct {
 	Description   Field[json.RawMessage]           "json:\"description,omitzero\""
 	MethodId      Field[string]                    "json:\"method_id,omitzero\""
 	MethodVersion Field[string]                    "json:\"method_version,omitzero\""
 	Name          Field[string]                    "json:\"name,omitzero\""
-	Parameters    Field[[]dfc5ca27ceb8eced4b551bc] "json:\"parameters,omitzero\""
-}
-
-type dfc5ca27ceb7309c63d7f9b dfc5ca27ceb1419e6f495f0
-
-type dfc5ca27ceb78835c06a5cd dfc5ca27cebd6aaf08fb1b4
-
-type dfc5ca27ceb8eced4b551bc dfc5ca27ceb184850ca314a
-
-type dfc5ca27ceb99028ff520cc dfc5ca27ceb3fa69ac38784
-
-type dfc5ca27cebd6aaf08fb1b4 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
+	Parameters    Field[[]de1f65f4957f569cb8c217a] "json:\"parameters,omitzero\""
 }
 
 var _ json.RawMessage

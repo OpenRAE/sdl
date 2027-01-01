@@ -7,84 +7,21 @@ import "encoding/json"
 // ExperimentAuthoringInputV1 is the transport representation of experiment-authoring-input-v1.
 type ExperimentAuthoringInputV1 struct {
 	ApparatusIntent     Field[json.RawMessage]                    "json:\"apparatus_intent,omitzero\""
-	ArtifactRefs        Field[[]df9844a80a2dd69d260d7e6]          "json:\"artifact_refs,omitzero\""
+	ArtifactRefs        Field[[]da4650ad93d26f61f905867]          "json:\"artifact_refs,omitzero\""
 	BindingDescriptors  Field[json.RawMessage]                    "json:\"binding_descriptors,omitzero\""
 	BindingSemantics    Field[string]                             "json:\"binding_semantics,omitzero\""
-	CaptureSpecRefs     Field[[]df9844a80a2772e8ff1c093]          "json:\"capture_spec_refs,omitzero\""
+	CaptureSpecRefs     Field[[]d7cd36203dc1925caeac7b6]          "json:\"capture_spec_refs,omitzero\""
 	Description         Field[string]                             "json:\"description,omitzero\""
 	FactorialDesign     Field[json.RawMessage]                    "json:\"factorial_design,omitzero\""
-	Factors             Field[map[string]df9844a80a21f4fb5873622] "json:\"factors,omitzero\""
+	Factors             Field[map[string]d434bb051f5dde5af3b5195] "json:\"factors,omitzero\""
 	IntendedScenarioRef Field[json.RawMessage]                    "json:\"intended_scenario_ref,omitzero\""
 	RunPlan             Field[json.RawMessage]                    "json:\"run_plan,omitzero\""
 	SchemaVersion       Field[string]                             "json:\"schema_version,omitzero\""
 	SpecId              Field[string]                             "json:\"spec_id,omitzero\""
 	SpecVersion         Field[string]                             "json:\"spec_version,omitzero\""
-	TaskRef             Field[df9844a80a21f581d7c68f3]            "json:\"task_ref,omitzero\""
+	TaskRef             Field[d7cd36203dc1925caeac7b6]            "json:\"task_ref,omitzero\""
 	Title               Field[string]                             "json:\"title,omitzero\""
-	ValidityNotes       Field[[]df9844a80a2699807b1c5d1]          "json:\"validity_notes,omitzero\""
-}
-
-type df9844a80a21f4fb5873622 df9844a80a28801e1dec875
-
-type df9844a80a21f581d7c68f3 df9844a80a2dc1a1136dd22
-
-type df9844a80a22f1666a3ff60 df9844a80a284ce1123027e
-
-type df9844a80a2596eb51a6523 df9844a80a2a5c057000715
-
-type df9844a80a2699807b1c5d1 df9844a80a2f75d0643adce
-
-type df9844a80a2772e8ff1c093 df9844a80a2b656335ed92d
-
-type df9844a80a284ce1123027e struct {
-	Algorithm Field[string] "json:\"algorithm,omitzero\""
-	Value     Field[string] "json:\"value,omitzero\""
-}
-
-type df9844a80a28801e1dec875 struct {
-	FactorKind Field[string]   "json:\"factor_kind,omitzero\""
-	Levels     Field[[]string] "json:\"levels,omitzero\""
-	Name       Field[string]   "json:\"name,omitzero\""
-}
-
-type df9844a80a2a5c057000715 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type df9844a80a2b656335ed92d struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type df9844a80a2cbbfb08ccc0e struct {
-	ArtifactId    Field[string]                    "json:\"artifact_id,omitzero\""
-	Checksum      Field[df9844a80a22f1666a3ff60]   "json:\"checksum,omitzero\""
-	CreatedAt     Field[string]                    "json:\"created_at,omitzero\""
-	Description   Field[json.RawMessage]           "json:\"description,omitzero\""
-	MediaType     Field[string]                    "json:\"media_type,omitzero\""
-	Role          Field[string]                    "json:\"role,omitzero\""
-	SatisfiesRefs Field[[]df9844a80a2596eb51a6523] "json:\"satisfies_refs,omitzero\""
-	Sensitivity   Field[string]                    "json:\"sensitivity,omitzero\""
-	SizeBytes     Field[json.Number]               "json:\"size_bytes,omitzero\""
-	Source        Field[string]                    "json:\"source,omitzero\""
-	Uri           Field[string]                    "json:\"uri,omitzero\""
-}
-
-type df9844a80a2dc1a1136dd22 struct {
-	RefId      Field[string]          "json:\"ref_id,omitzero\""
-	RefKind    Field[string]          "json:\"ref_kind,omitzero\""
-	RefVersion Field[json.RawMessage] "json:\"ref_version,omitzero\""
-}
-
-type df9844a80a2dd69d260d7e6 df9844a80a2cbbfb08ccc0e
-
-type df9844a80a2f75d0643adce struct {
-	Category   Field[string]          "json:\"category,omitzero\""
-	Mitigation Field[json.RawMessage] "json:\"mitigation,omitzero\""
-	Note       Field[string]          "json:\"note,omitzero\""
+	ValidityNotes       Field[[]d0dbc1561376193f37d86f2]          "json:\"validity_notes,omitzero\""
 }
 
 var _ json.RawMessage

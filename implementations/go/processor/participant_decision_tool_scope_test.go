@@ -11,6 +11,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func TestParticipantDecisionSurfaceV1RefusesScopedToolProfiles(t *testing.T) {
@@ -69,8 +70,8 @@ func TestParticipantDecisionSurfaceV2PreservesViewForFullProfileSelector(t *test
 	fullView, _ := full.ParticipantView.Value()
 	unscopedAssurance, _ := unscoped.Assurance.Value()
 	fullAssurance, _ := full.Assurance.Value()
-	digest := fieldValue(unscopedAssurance.ParticipantViewDigest)
-	if digest == "" || digest != fieldValue(fullAssurance.ParticipantViewDigest) ||
+	digest := contractvalue.FieldValue(unscopedAssurance.ParticipantViewDigest)
+	if digest == "" || digest != contractvalue.FieldValue(fullAssurance.ParticipantViewDigest) ||
 		string(rawJSON(unscopedView)) != string(rawJSON(fullView)) {
 		t.Fatal("a selector covering the entire profile changed the participant view or its digest")
 	}
@@ -99,7 +100,7 @@ func TestParticipantDecisionSurfaceV2FiltersToolsBeforeVisibilityCheck(t *testin
 		t.Run(test.name, func(t *testing.T) {
 			view, _ := request.ParticipantView.Value()
 			entries, _ := view.ActionEntries.Value()
-			model := decisionFixtureModel(fieldValue(entries[0].SelectionShapeRef))
+			model := decisionFixtureModel(contractvalue.FieldValue(entries[0].SelectionShapeRef))
 			spec := model.participants.specifications[decisionFixtureSpec]
 			spec.ParticipantAddresses = append(spec.ParticipantAddresses, otherParticipant)
 			spec.ToolAffordanceAddresses = append(spec.ToolAffordanceAddresses, hiddenTool)
@@ -120,8 +121,8 @@ func TestParticipantDecisionSurfaceV2FiltersToolsBeforeVisibilityCheck(t *testin
 			projected, _ := got.ParticipantView.Value()
 			actions, _ := projected.ActionEntries.Value()
 			want := []string{decisionFixtureTool}
-			if err != nil || len(actions) != 1 || !slices.Equal(fieldValue(projected.AffordanceRefs), want) ||
-				!slices.Equal(fieldValue(actions[0].AffordanceRefs), want) {
+			if err != nil || len(actions) != 1 || !slices.Equal(contractvalue.FieldValue(projected.AffordanceRefs), want) ||
+				!slices.Equal(contractvalue.FieldValue(actions[0].AffordanceRefs), want) {
 				t.Fatalf("foreign hidden tool changed the expected action and tool: %v", err)
 			}
 		})
@@ -164,10 +165,9 @@ func TestParticipantDecisionSurfaceV2DisclosesOnlyTheScopedActionTool(t *testing
 	view, _ := got.ParticipantView.Value()
 	actions, _ := view.ActionEntries.Value()
 	want := []string{decisionFixtureTool}
-	if len(actions) != 2 || fieldValue(actions[0].ActionContractAddress) != decisionFixtureAction ||
-		fieldValue(actions[1].ActionContractAddress) != disclosedToolAction || fieldValue(actions[1].Visibility) != termDisclosed ||
-		len(fieldValue(actions[0].AffordanceRefs)) != 0 || !slices.Equal(fieldValue(actions[1].AffordanceRefs), want) ||
-		!slices.Equal(fieldValue(view.AffordanceRefs), want) {
+	if len(actions) != 2 || contractvalue.FieldValue(actions[0].ActionContractAddress) != decisionFixtureAction || contractvalue.FieldValue(actions[1].ActionContractAddress) != disclosedToolAction || contractvalue.FieldValue(actions[1].Visibility) != termDisclosed ||
+		len(contractvalue.FieldValue(actions[0].AffordanceRefs)) != 0 || !slices.Equal(contractvalue.FieldValue(actions[1].AffordanceRefs), want) ||
+		!slices.Equal(contractvalue.FieldValue(view.AffordanceRefs), want) {
 		t.Fatal("disclosure did not expose only the passive action's participant-scoped tool")
 	}
 }
@@ -260,8 +260,8 @@ func checkDecisionToolScope(t *testing.T, role string, selected, want []string) 
 	projected, _ := got.ParticipantView.Value()
 	actions, _ := projected.ActionEntries.Value()
 	affordances, _ := projected.AffordanceRefs.Value()
-	if len(actions) != 1 || fieldValue(actions[0].ActionContractAddress) != decisionFixtureAction ||
-		!slices.Equal(affordances, want) || !slices.Equal(fieldValue(actions[0].AffordanceRefs), want) {
+	if len(actions) != 1 || contractvalue.FieldValue(actions[0].ActionContractAddress) != decisionFixtureAction ||
+		!slices.Equal(affordances, want) || !slices.Equal(contractvalue.FieldValue(actions[0].AffordanceRefs), want) {
 		t.Fatalf("projection returned %v with %v surface affordances", actions, affordances)
 	}
 	return got

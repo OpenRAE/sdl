@@ -10,6 +10,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
@@ -32,7 +33,7 @@ func materializationRefusal(kind string) diagnostic.Diagnostic {
 const materializationAllPhases = "all-phases"
 
 func plannedMaterializationSource(model processor.CompiledScenario, manifest binding.BackendManifestV2, scope *Scope, reportingScope string) (json.RawMessage, []diagnostic.Diagnostic, error) {
-	versions := fieldValue(manifest.SupportedContractVersions)
+	versions := contractvalue.FieldValue(manifest.SupportedContractVersions)
 	required := model.AugmentationScopeRequired
 	reporting := slices.Contains(versions, materializationContract)
 	findings := []diagnostic.Diagnostic{}

@@ -112,7 +112,7 @@ func schemaIdentity(v any) bool {
 			return false
 		}
 	}
-	return maps.Equal(required, setOf(listed))
+	return maps.Equal(required, basevalue.SetOf(listed))
 }
 
 func definitionDigestMatches(v any) bool {
@@ -239,14 +239,6 @@ func texts(v any) []string {
 	result := make([]string, 0, len(basevalue.Array(v)))
 	for _, value := range basevalue.Array(v) {
 		result = append(result, basevalue.Text(value))
-	}
-	return result
-}
-
-func setOf(values []string) map[string]bool {
-	result := make(map[string]bool, len(values))
-	for _, value := range values {
-		result[value] = true
 	}
 	return result
 }

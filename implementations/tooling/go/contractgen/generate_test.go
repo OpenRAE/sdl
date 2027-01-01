@@ -217,7 +217,7 @@ func TestGeneratedBindingsStayBelowTheSourceFileCap(t *testing.T) {
 			t.Errorf("%s is not marked as generated", name)
 		}
 	}
-	if files < 2 || declarations != 601 {
+	if files < 2 || declarations != 301 {
 		t.Fatalf("files=%d declarations=%d", files, declarations)
 	}
 }

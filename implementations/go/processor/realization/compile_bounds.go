@@ -12,7 +12,7 @@ import (
 func (s *realizationSource) compileComputeSubstrate(result *Resolution) error {
 	for _, name := range s.sections[termNodes].names {
 		node := sourceValue(s.model.Nodes)[name]
-		if string(sourceValue(node.Type)) == termSwitch {
+		if sourceValue(node.Type) == termSwitch {
 			continue
 		}
 		pointer := jsonpointer.FromTokens([]string{termNodes, name})
@@ -37,10 +37,10 @@ func (s *realizationSource) compileComputeSubstrate(result *Resolution) error {
 
 func (s *realizationSource) substrateBounds(requirement *Requirement, pointer string, posture, origin *string) error {
 	for _, record := range sourceValue(sourceValue(s.model.InstantiationProvenance).RealizationConstraints) {
-		if string(sourceValue(record.Concern)) != termComputeSubstrate || sourceValue(record.FieldPointer) != pointer {
+		if sourceValue(record.Concern) != termComputeSubstrate || sourceValue(record.FieldPointer) != pointer {
 			continue
 		}
-		*posture, *origin = string(sourceValue(record.Posture)), sourceValue(record.Provenance)
+		*posture, *origin = sourceValue(record.Posture), sourceValue(record.Provenance)
 		if raw := sourceValue(record.Domain); len(raw) > 0 {
 			value, err := nativeValue(raw)
 			if err != nil {

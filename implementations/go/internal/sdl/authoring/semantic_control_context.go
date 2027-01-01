@@ -8,6 +8,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/base/digest"
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticControlPin struct {
@@ -35,7 +36,7 @@ type semanticControlOwner struct {
 
 func (m *semanticModel) controlFacts() error {
 	m.controlAssets = map[string]semanticControlAsset{}
-	values := fieldValue(m.transport.ControlContextAssets)
+	values := contractvalue.FieldValue(m.transport.ControlContextAssets)
 	for _, name := range m.keys(controlAssetsSection) {
 		var asset semanticControlAsset
 		if err := json.Unmarshal(values[name], &asset); err != nil {
@@ -54,12 +55,12 @@ func (m *semanticModel) controlFacts() error {
 		m.controlAssets[name] = asset
 	}
 	for _, name := range m.keys(agentsSection) {
-		if err := m.controlOwnerFacts(semanticOwner{agentsSection, name}, fieldValue(fieldValue(m.transport.Agents)[name].ControlContext)); err != nil {
+		if err := m.controlOwnerFacts(semanticOwner{agentsSection, name}, contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].ControlContext)); err != nil {
 			return err
 		}
 	}
 	for _, name := range m.keys(behaviorSection) {
-		if err := m.controlOwnerFacts(semanticOwner{behaviorSection, name}, fieldValue(fieldValue(m.transport.BehaviorSpecifications)[name].ControlContext)); err != nil {
+		if err := m.controlOwnerFacts(semanticOwner{behaviorSection, name}, contractvalue.FieldValue(contractvalue.FieldValue(m.transport.BehaviorSpecifications)[name].ControlContext)); err != nil {
 			return err
 		}
 	}

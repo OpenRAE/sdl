@@ -175,7 +175,7 @@ func TestPRBodyOutput(t *testing.T) {
 		t.Fatalf("success output=%q, %q", stdout, stderr)
 	}
 	stdout, stderr = invoke(t, 1, bodyArguments(t, "")...)
-	if stdout != "" || !strings.HasPrefix(stderr, "pr-body-guard: rejected pull request body\n- [required-section]") {
+	if stdout != "" || !strings.HasPrefix(stderr, "pr-body-guard: rejected pull request body\n- [substantive-summary]") {
 		t.Fatalf("rejection output=%q, %q", stdout, stderr)
 	}
 	args := bodyArguments(t, validBody())

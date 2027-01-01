@@ -11,19 +11,17 @@ type RandomStreamVectorV1 struct {
 	Description              Field[string]                  "json:\"description,omitzero\""
 	ProfileId                Field[string]                  "json:\"profile_id,omitzero\""
 	RawBlockHex              Field[string]                  "json:\"raw_block_hex,omitzero\""
-	RootEntropy              Field[dbcdc61d8debd22fce97340] "json:\"root_entropy,omitzero\""
+	RootEntropy              Field[d8030c9b24726fabff3785b] "json:\"root_entropy,omitzero\""
 	SchemaVersion            Field[string]                  "json:\"schema_version,omitzero\""
 	StreamKeyHex             Field[string]                  "json:\"stream_key_hex,omitzero\""
 	Transform                Field[json.RawMessage]         "json:\"transform,omitzero\""
 	VectorId                 Field[string]                  "json:\"vector_id,omitzero\""
 }
 
-type dbcdc61d8de37bec84f49c6 struct {
+type d8030c9b24726fabff3785b struct {
 	Encoding Field[string] "json:\"encoding,omitzero\""
 	Kind     Field[string] "json:\"kind,omitzero\""
 	Value    Field[string] "json:\"value,omitzero\""
 }
-
-type dbcdc61d8debd22fce97340 dbcdc61d8de37bec84f49c6
 
 var _ json.RawMessage

@@ -6,6 +6,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticDescriptor struct {
@@ -28,7 +29,7 @@ func (m *semanticModel) addDescriptor(owner semanticOwner, path []string, family
 }
 func (m *semanticModel) descriptorFacts() error {
 	for _, name := range m.keys(identityFacadesField) {
-		if err := m.addDescriptor(semanticOwner{identityFacadesField, name}, []string{identityFacadesField, name, protocolField}, "identities", "identity-facade-protocol", fieldValue(fieldValue(m.transport.IdentityFacades)[name].Protocol)); err != nil {
+		if err := m.addDescriptor(semanticOwner{identityFacadesField, name}, []string{identityFacadesField, name, protocolField}, "identities", "identity-facade-protocol", contractvalue.FieldValue(contractvalue.FieldValue(m.transport.IdentityFacades)[name].Protocol)); err != nil {
 			return err
 		}
 	}
@@ -36,7 +37,7 @@ func (m *semanticModel) descriptorFacts() error {
 		return err
 	}
 	for _, name := range m.keys(agentsSection) {
-		accesses := fieldValue(fieldValue(m.transport.Agents)[name].InteractiveAccess)
+		accesses := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].InteractiveAccess)
 		for _, id := range m.keys(agentsSection, name, "interactive_access") {
 			var access struct {
 				Channel json.RawMessage `json:"channel"`
@@ -70,10 +71,10 @@ func (m *semanticModel) relationshipDescriptorFacts() error {
 	return nil
 }
 func (m *semanticModel) relationshipDescriptorField(name, field, leaf string) (json.RawMessage, error) {
-	value := fieldValue(m.transport.Relationships)[name]
-	raw := fieldValue(value.ForestTrust)
+	value := contractvalue.FieldValue(m.transport.Relationships)[name]
+	raw := contractvalue.FieldValue(value.ForestTrust)
 	if field == identityFederationField {
-		raw = fieldValue(value.IdentityFederation)
+		raw = contractvalue.FieldValue(value.IdentityFederation)
 	}
 	if len(raw) == 0 {
 		return nil, nil
@@ -116,13 +117,13 @@ func descriptorOwned(row semanticDescriptor) bool {
 		if count > 256 || current.depth > 16 || !descriptorBindingOwner(current.binding, row) {
 			return false
 		}
-		children := fieldValue(current.binding.Children)
+		children := contractvalue.FieldValue(current.binding.Children)
 		if len(children) > 256-count-len(pending) {
 			return false
 		}
 		seen := map[string]bool{}
 		for _, child := range children {
-			id := fieldValue(child.BindingId)
+			id := contractvalue.FieldValue(child.BindingId)
 			if seen[id] {
 				return false
 			}
@@ -133,6 +134,6 @@ func descriptorOwned(row semanticDescriptor) bool {
 	return true
 }
 func descriptorBindingOwner(value binding.DomainProfileBindingV1, row semanticDescriptor) bool {
-	owner := fieldValue(value.Owner)
-	return fieldValue(owner.OwningContractId) == authoringContract && fieldValue(owner.CanonicalAddress) == row.pointer && fieldValue(owner.ConceptFamily) == row.family && fieldValue(owner.LifecyclePhase) == "authoring" && fieldValue(owner.Context) == row.context && string(fieldValue(owner.Use)) == "constraint" && string(fieldValue(fieldValue(value.Provenance).Basis)) == "author-supplied"
+	owner := contractvalue.FieldValue(value.Owner)
+	return contractvalue.FieldValue(owner.OwningContractId) == authoringContract && contractvalue.FieldValue(owner.CanonicalAddress) == row.pointer && contractvalue.FieldValue(owner.ConceptFamily) == row.family && contractvalue.FieldValue(owner.LifecyclePhase) == "authoring" && contractvalue.FieldValue(owner.Context) == row.context && contractvalue.FieldValue(owner.Use) == "constraint" && contractvalue.FieldValue(contractvalue.FieldValue(value.Provenance).Basis) == "author-supplied"
 }

@@ -10,15 +10,13 @@ type BackendAugmentationScopeV1 struct {
 	Content         Field[string]                    "json:\"content,omitzero\""
 	ContractId      Field[string]                    "json:\"contract_id,omitzero\""
 	CoverageProfile Field[string]                    "json:\"coverage_profile,omitzero\""
-	Effects         Field[[]d50ca6ed552a023ed7f0cdf] "json:\"effects,omitzero\""
+	Effects         Field[[]d2f3da65301f434204e0116] "json:\"effects,omitzero\""
 }
 
-type d50ca6ed552171e10916d40 struct {
+type d2f3da65301f434204e0116 struct {
 	AffectedScopes  Field[[]string] "json:\"affected_scopes,omitzero\""
 	FieldPointer    Field[string]   "json:\"field_pointer,omitzero\""
 	RequirementRefs Field[[]string] "json:\"requirement_refs,omitzero\""
 }
-
-type d50ca6ed552a023ed7f0cdf d50ca6ed552171e10916d40
 
 var _ json.RawMessage

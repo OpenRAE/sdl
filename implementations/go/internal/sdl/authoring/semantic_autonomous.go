@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticAutonomous struct {
@@ -33,7 +35,7 @@ type semanticAutonomous struct {
 }
 
 func (m *semanticModel) autonomousFacts(name string) (semanticAutonomous, error) {
-	raw := fieldValue(fieldValue(m.transport.BehaviorSpecifications)[name].AutonomousExecution)
+	raw := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.BehaviorSpecifications)[name].AutonomousExecution)
 	var policy semanticAutonomous
 	if err := json.Unmarshal(raw, &policy); err != nil {
 		return semanticAutonomous{}, invalid()
@@ -88,7 +90,7 @@ func (a semanticAutonomousCheck) references() {
 			a.reportf("autonomous action '%s' widens its action contracts", ref)
 		}
 		for _, name := range a.participants {
-			if !slices.Contains(fieldValue(fieldValue(a.model.transport.Agents)[name].Actions), ref) {
+			if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(a.model.transport.Agents)[name].Actions), ref) {
 				a.reportf("autonomous action '%s' is outside participant '%s' actions", ref, name)
 			}
 		}
@@ -104,7 +106,7 @@ func (a semanticAutonomousCheck) boundary() {
 		a.reportf("autonomous observation boundary '%s' widens its observation boundaries", ref)
 	}
 	for _, name := range a.participants {
-		if !slices.Contains(fieldValue(fieldValue(a.model.transport.Agents)[name].ObservationBoundaries), ref) {
+		if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(a.model.transport.Agents)[name].ObservationBoundaries), ref) {
 			a.reportf("autonomous observation boundary '%s' is outside participant '%s' observation boundaries", ref, name)
 		}
 	}

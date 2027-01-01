@@ -283,6 +283,13 @@ Raw JSON and number root bindings use Go aliases.
 The aliases keep the standard JSON methods and exact number text.
 A new named byte slice would lose those methods.
 
+The generator declares each Go type form once.
+A nested type takes its name from its form, so a new validation rule does not rename it.
+A nested type with the form of a contract root uses the root type.
+The shared binding files hold the other types that more than one contract uses.
+Structs with ten or more identical fields embed one struct that holds those fields.
+Embedding does not change the JSON members.
+
 ## Verification
 
 Schema parity compares recorded structural verdicts.

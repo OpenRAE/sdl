@@ -4,18 +4,20 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (m *semanticModel) checkEnterpriseIdentity(c *semanticCollector) {
 	m.checkForestMemberships(c)
-	facades := fieldValue(m.transport.IdentityFacades)
+	facades := contractvalue.FieldValue(m.transport.IdentityFacades)
 	for _, name := range m.keys(identityFacadesField) {
-		ref := fieldValue(facades[name].ServiceRef)
+		ref := contractvalue.FieldValue(facades[name].ServiceRef)
 		if !variable(ref) && !m.namedService(ref) {
 			c.report(semanticOwner{identityFacadesField, name}, fmt.Sprintf("Identity facade '%s' service_ref '%s' does not resolve to a named compute service", name, ref))
 		}
 	}
-	values := fieldValue(m.transport.Relationships)
+	values := contractvalue.FieldValue(m.transport.Relationships)
 	for _, row := range m.relationships {
 		raw := values[row.name]
 		checkEnterpriseDetails(c, row.name, row.kind, raw.ForestTrust.Present() && !raw.ForestTrust.Null(), raw.IdentityFederation.Present() && !raw.IdentityFederation.Null())
@@ -37,13 +39,13 @@ func (m *semanticModel) findService(ref string) (string, string, bool) {
 	return "", "", false
 }
 func (m *semanticModel) checkForestMemberships(c *semanticCollector) {
-	forests := fieldValue(m.transport.IdentityForests)
+	forests := contractvalue.FieldValue(m.transport.IdentityForests)
 	memberships := map[string][]string{}
 	var membershipOrder []string
 	for _, name := range m.keys(identityForestsField) {
 		forest := forests[name]
 		members := map[string]bool{}
-		for _, ref := range fieldValue(forest.DomainRefs) {
+		for _, ref := range contractvalue.FieldValue(forest.DomainRefs) {
 			domain, known := m.forestMember(c, name, ref)
 			if !known {
 				continue
@@ -54,7 +56,7 @@ func (m *semanticModel) checkForestMemberships(c *semanticCollector) {
 			}
 			memberships[domain] = append(memberships[domain], name)
 		}
-		m.checkForestRoot(c, name, fieldValue(forest.RootDomainRef), members)
+		m.checkForestRoot(c, name, contractvalue.FieldValue(forest.RootDomainRef), members)
 	}
 	m.checkForestDomainMemberships(c, memberships, membershipOrder, len(forests) != 0)
 }

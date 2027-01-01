@@ -7,6 +7,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/canonjson"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -44,7 +45,7 @@ func artifactCapabilityDiagnostics(resources []processor.Resource, kinds []json.
 func artifactCapabilityGap(facts *processor.ArtifactFacts, allowed map[string]bool, modes, scopes []string) (string, string) {
 	kind := rawProjection(facts.Kind)
 	if facts.GeneratorBinding != nil {
-		kind = rawProjection(fieldValue(facts.GeneratorBinding.Coordinate))
+		kind = rawProjection(contractvalue.FieldValue(facts.GeneratorBinding.Coordinate))
 	}
 	canonical, err := canonjson.JCS(kind)
 	if err != nil || bytes.Equal(canonical, []byte(termNull)) {

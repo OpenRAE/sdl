@@ -92,7 +92,7 @@ func loadRealizationSource(scenario sdl.InstantiatedScenario) (*realizationSourc
 	provenance := sourceValue(result.model.InstantiationProvenance)
 	for _, record := range sourceValue(provenance.Explicitness) {
 		path := sourceValue(record.ModelPath)
-		result.explicitness[path] = explicitnessRecord{path, string(sourceValue(record.Classification)), string(sourceValue(record.Provenance))}
+		result.explicitness[path] = explicitnessRecord{path, sourceValue(record.Classification), sourceValue(record.Provenance)}
 	}
 	for _, record := range sourceValue(provenance.CapabilityConstraints) {
 		pointer := sourceValue(record.FieldPointer)
@@ -106,7 +106,7 @@ func (s *realizationSource) resourceAddress(section, name string) (string, error
 	kind := termContent
 	if section == termNodes {
 		kind = termNode
-		if string(sourceValue(sourceValue(s.model.Nodes)[name].Type)) == termSwitch {
+		if sourceValue(sourceValue(s.model.Nodes)[name].Type) == termSwitch {
 			kind = termNetwork
 		}
 	}

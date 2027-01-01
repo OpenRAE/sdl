@@ -17,16 +17,14 @@ type BehavioralRelationProfileV1 struct {
 	ProfileRevision               Field[string]                    "json:\"profile_revision,omitzero\""
 	RelationId                    Field[string]                    "json:\"relation_id,omitzero\""
 	SchemaVersion                 Field[string]                    "json:\"schema_version,omitzero\""
-	SourceRefs                    Field[[]dfee871edf63cc10b13336e] "json:\"source_refs,omitzero\""
+	SourceRefs                    Field[[]d86a57b01661da8bfa9b85d] "json:\"source_refs,omitzero\""
 	TaxonomyId                    Field[string]                    "json:\"taxonomy_id,omitzero\""
 	TaxonomyRevision              Field[string]                    "json:\"taxonomy_revision,omitzero\""
 }
 
-type dfee871edf6373a59b6b9fe struct {
+type d86a57b01661da8bfa9b85d struct {
 	SourceDigest Field[json.RawMessage] "json:\"source_digest,omitzero\""
 	SourceRef    Field[string]          "json:\"source_ref,omitzero\""
 }
-
-type dfee871edf63cc10b13336e dfee871edf6373a59b6b9fe
 
 var _ json.RawMessage

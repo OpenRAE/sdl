@@ -8,32 +8,26 @@ import "encoding/json"
 type ObservationDemandV1 struct {
 	ContractId    Field[string]                    "json:\"contract_id,omitzero\""
 	DocumentId    Field[string]                    "json:\"document_id,omitzero\""
-	Rules         Field[[]dad864386db87d533fa42bd] "json:\"rules,omitzero\""
+	Rules         Field[[]ddc8bacfd52698256c407c9] "json:\"rules,omitzero\""
 	SchemaVersion Field[string]                    "json:\"schema_version,omitzero\""
 	ScopeProfile  Field[string]                    "json:\"scope_profile,omitzero\""
 }
 
-type dad864386db52852f08c56d string
-
-type dad864386db7ed586b67941 struct {
-	AuthorityRef     Field[string]                    "json:\"authority_ref,omitzero\""
-	Basis            Field[json.RawMessage]           "json:\"basis,omitzero\""
-	Collection       Field[json.RawMessage]           "json:\"collection,omitzero\""
-	Export           Field[json.RawMessage]           "json:\"export,omitzero\""
-	Integrity        Field[json.RawMessage]           "json:\"integrity,omitzero\""
-	Mode             Field[json.RawMessage]           "json:\"mode,omitzero\""
-	ProhibitedStages Field[[]dad864386db85589e917e48] "json:\"prohibited_stages,omitzero\""
-	Purpose          Field[dad864386db52852f08c56d]   "json:\"purpose,omitzero\""
-	Redaction        Field[json.RawMessage]           "json:\"redaction,omitzero\""
-	Required         Field[bool]                      "json:\"required,omitzero\""
-	Retention        Field[json.RawMessage]           "json:\"retention,omitzero\""
-	RuleId           Field[string]                    "json:\"rule_id,omitzero\""
-	Scope            Field[string]                    "json:\"scope,omitzero\""
-	Selector         Field[json.RawMessage]           "json:\"selector,omitzero\""
+type ddc8bacfd52698256c407c9 struct {
+	AuthorityRef     Field[string]          "json:\"authority_ref,omitzero\""
+	Basis            Field[json.RawMessage] "json:\"basis,omitzero\""
+	Collection       Field[json.RawMessage] "json:\"collection,omitzero\""
+	Export           Field[json.RawMessage] "json:\"export,omitzero\""
+	Integrity        Field[json.RawMessage] "json:\"integrity,omitzero\""
+	Mode             Field[json.RawMessage] "json:\"mode,omitzero\""
+	ProhibitedStages Field[[]string]        "json:\"prohibited_stages,omitzero\""
+	Purpose          Field[string]          "json:\"purpose,omitzero\""
+	Redaction        Field[json.RawMessage] "json:\"redaction,omitzero\""
+	Required         Field[bool]            "json:\"required,omitzero\""
+	Retention        Field[json.RawMessage] "json:\"retention,omitzero\""
+	RuleId           Field[string]          "json:\"rule_id,omitzero\""
+	Scope            Field[string]          "json:\"scope,omitzero\""
+	Selector         Field[json.RawMessage] "json:\"selector,omitzero\""
 }
-
-type dad864386db85589e917e48 string
-
-type dad864386db87d533fa42bd dad864386db7ed586b67941
 
 var _ json.RawMessage

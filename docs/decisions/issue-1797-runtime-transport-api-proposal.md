@@ -225,7 +225,7 @@ Duplicate declarations remain visible to exact comparison.
 Tests cover growth beyond the old limits.
 They also check shared reads, separate package lists, and the retained checks.
 
-<!-- go-api implementations/go/internal/app/processing a01c30fc01207121780034cc37de43def12cffcf44fa9ecb26086c98542a23f1 -->
+<!-- go-api implementations/go/internal/app/processing 4a7e865c3c9671fe311365d8c7f439d24f809990bd97ec5cfeede329166eafd4 -->
 <!-- go-api implementations/go/runtime/control 782ee9f4bd33599f1663f9ba97aa9f7a4b18278b4d66761a5ef587fcb7621709 -->
 <!-- go-api implementations/go/runtime/httpapi f97314be59a58bd85e4c552fb70ff54f93568699ef00c14904927d86fe2fcd80 -->
 <!-- go-api implementations/go/runtime/archive 91be19db4a58b31721074dad70b5244750b12e5af8c19c26dc3da96a1a956024 -->

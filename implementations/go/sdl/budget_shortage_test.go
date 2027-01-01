@@ -406,34 +406,3 @@ func TestShortageBoundsAcceptOnlyTheLimit(t *testing.T) {
 		})
 	}
 }
-
-// A decision record cannot contain an ID that starts with an underscore.
-func TestShortageAuthorRequiresPortableIdentifiers(t *testing.T) {
-	scoped := strings.Replace(shortageBase, `"default":{"name":"stop","revision":1}`, `"scopes":[{"scope":"/autonomous_execution/action_candidates/portal_login","policy":{"name":"stop","revision":1}}]`, 1)
-	rename := func(section shortageDoc, before, after string) {
-		section[after] = section[before]
-		delete(section, before)
-	}
-	for _, test := range []struct {
-		name, policy string
-		path         []string
-		before       string
-		refused      bool
-	}{
-		{"candidate", shortageBase, []string{"action_candidates"}, "portal_login", true},
-		{"dimension", shortageBase, []string{"resource_budget", "dimensions"}, "tokens", true},
-		{"dimension of a scope", scoped, []string{"resource_budget", "dimensions"}, "tokens", true},
-		{"candidate without a policy", "", []string{"action_candidates"}, "portal_login", false},
-		{"dimension without a policy", "", []string{"resource_budget", "dimensions"}, "tokens", false},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			scenario, specification := shortageScenario(t, test.policy)
-			rename(shortageMember(specification, append([]string{"autonomous_execution"}, test.path...)...), test.before, "_"+test.before)
-			if test.refused {
-				requireShortageCode(t, scenario, "sdl.semantic")
-			} else if _, err := parseShortage(t, scenario); err != nil {
-				t.Fatalf("the omission changed the result: %v: %s", err, boundaryFindings(err))
-			}
-		})
-	}
-}

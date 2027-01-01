@@ -6,45 +6,46 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
 
 func (state *compilerState) compileTimeModel() {
 	model := state.input.model
 	compiled := CompiledTimeModel{Domains: []TimeDomain{}, Clocks: []Clock{}, Mappings: []TimeMapping{}, ProgressionPolicies: []TimePolicy{}, Constraints: []TemporalConstraint{}}
-	domains := fieldValue(model.TimeDomains)
+	domains := contractvalue.FieldValue(model.TimeDomains)
 	for _, name := range orderedNames(domains, state.names("time_domains")) {
 		domain := domains[name]
-		ratio := fieldValue(domain.TickPeriodSeconds)
-		compiled.Domains = append(compiled.Domains, TimeDomain{Address: state.address("time", "domain", name), Kind: string(fieldValue(domain.Kind)), Epoch: string(fieldValue(domain.Epoch)), Visibility: string(fieldValue(domain.Visibility)), Description: fieldValue(domain.Description), TickNumerator: fieldValue(ratio.Numerator), TickDenominator: fieldValue(ratio.Denominator)})
+		ratio := contractvalue.FieldValue(domain.TickPeriodSeconds)
+		compiled.Domains = append(compiled.Domains, TimeDomain{Address: state.address("time", "domain", name), Kind: contractvalue.FieldValue(domain.Kind), Epoch: contractvalue.FieldValue(domain.Epoch), Visibility: contractvalue.FieldValue(domain.Visibility), Description: contractvalue.FieldValue(domain.Description), TickNumerator: contractvalue.FieldValue(ratio.Numerator), TickDenominator: contractvalue.FieldValue(ratio.Denominator)})
 	}
-	clocks := fieldValue(model.Clocks)
+	clocks := contractvalue.FieldValue(model.Clocks)
 	for _, name := range orderedNames(clocks, state.names("clocks")) {
 		clock := clocks[name]
-		compiled.Clocks = append(compiled.Clocks, Clock{Address: state.address("time", "clock", name), TimeDomainAddress: state.address("time", "domain", fieldValue(clock.TimeDomainRef)), AuthorityKind: string(fieldValue(clock.AuthorityKind)), AuthorityRef: fieldValue(clock.AuthorityRef), Monotonicity: string(fieldValue(clock.Monotonicity)), SupportsPause: fieldValue(clock.SupportsPause), SupportsReset: fieldValue(clock.SupportsReset), SupportsJump: fieldValue(clock.SupportsJump), Description: fieldValue(clock.Description)})
+		compiled.Clocks = append(compiled.Clocks, Clock{Address: state.address("time", "clock", name), TimeDomainAddress: state.address("time", "domain", contractvalue.FieldValue(clock.TimeDomainRef)), AuthorityKind: contractvalue.FieldValue(clock.AuthorityKind), AuthorityRef: contractvalue.FieldValue(clock.AuthorityRef), Monotonicity: contractvalue.FieldValue(clock.Monotonicity), SupportsPause: contractvalue.FieldValue(clock.SupportsPause), SupportsReset: contractvalue.FieldValue(clock.SupportsReset), SupportsJump: contractvalue.FieldValue(clock.SupportsJump), Description: contractvalue.FieldValue(clock.Description)})
 	}
-	mappings := fieldValue(model.TimeDomainMappings)
+	mappings := contractvalue.FieldValue(model.TimeDomainMappings)
 	for _, name := range orderedNames(mappings, state.names("time_domain_mappings")) {
 		mapping := mappings[name]
-		scale := fieldValue(mapping.Scale)
-		compiled.Mappings = append(compiled.Mappings, TimeMapping{Address: state.address("time", "mapping", name), SourceDomainAddress: state.address("time", "domain", fieldValue(mapping.SourceDomainRef)), TargetDomainAddress: state.address("time", "domain", fieldValue(mapping.TargetDomainRef)), Kind: string(fieldValue(mapping.MappingKind)), Description: fieldValue(mapping.Description), ScaleNumerator: fieldValue(scale.Numerator), ScaleDenominator: fieldValue(scale.Denominator), OffsetTicks: fieldValue(mapping.OffsetTicks)})
+		scale := contractvalue.FieldValue(mapping.Scale)
+		compiled.Mappings = append(compiled.Mappings, TimeMapping{Address: state.address("time", "mapping", name), SourceDomainAddress: state.address("time", "domain", contractvalue.FieldValue(mapping.SourceDomainRef)), TargetDomainAddress: state.address("time", "domain", contractvalue.FieldValue(mapping.TargetDomainRef)), Kind: contractvalue.FieldValue(mapping.MappingKind), Description: contractvalue.FieldValue(mapping.Description), ScaleNumerator: contractvalue.FieldValue(scale.Numerator), ScaleDenominator: contractvalue.FieldValue(scale.Denominator), OffsetTicks: contractvalue.FieldValue(mapping.OffsetTicks)})
 	}
-	policies := fieldValue(model.TimeProgressionPolicies)
+	policies := contractvalue.FieldValue(model.TimeProgressionPolicies)
 	for _, name := range orderedNames(policies, state.names("time_progression_policies")) {
 		policy := policies[name]
-		pacing := fieldValue(policy.PacingRatio)
-		compiled.ProgressionPolicies = append(compiled.ProgressionPolicies, TimePolicy{Address: state.address("time", "policy", name), ClockAddress: state.address("time", "clock", fieldValue(policy.ClockRef)), AdvancementMode: string(fieldValue(policy.AdvancementMode)), SynchronizationMode: string(fieldValue(policy.SynchronizationMode)), ResetBehavior: string(fieldValue(policy.ResetBehavior)), ReplayBehavior: string(fieldValue(policy.ReplayBehavior)), Description: fieldValue(policy.Description), PacingNumerator: fieldValue(pacing.Numerator), PacingDenominator: fieldValue(pacing.Denominator), StepTicks: optionalNumber(fieldValue(policy.StepTicks)), DriftBoundTicks: optionalNumber(fieldValue(policy.DriftBoundTicks))})
+		pacing := contractvalue.FieldValue(policy.PacingRatio)
+		compiled.ProgressionPolicies = append(compiled.ProgressionPolicies, TimePolicy{Address: state.address("time", "policy", name), ClockAddress: state.address("time", "clock", contractvalue.FieldValue(policy.ClockRef)), AdvancementMode: contractvalue.FieldValue(policy.AdvancementMode), SynchronizationMode: contractvalue.FieldValue(policy.SynchronizationMode), ResetBehavior: contractvalue.FieldValue(policy.ResetBehavior), ReplayBehavior: contractvalue.FieldValue(policy.ReplayBehavior), Description: contractvalue.FieldValue(policy.Description), PacingNumerator: contractvalue.FieldValue(pacing.Numerator), PacingDenominator: contractvalue.FieldValue(pacing.Denominator), StepTicks: optionalNumber(contractvalue.FieldValue(policy.StepTicks)), DriftBoundTicks: optionalNumber(contractvalue.FieldValue(policy.DriftBoundTicks))})
 	}
-	constraints := fieldValue(model.TemporalConstraints)
+	constraints := contractvalue.FieldValue(model.TemporalConstraints)
 	for _, name := range orderedNames(constraints, state.names("temporal_constraints")) {
 		constraint := constraints[name]
 		subjectAddresses := []string{}
-		for _, ref := range fieldValue(constraint.SubjectRefs) {
+		for _, ref := range contractvalue.FieldValue(constraint.SubjectRefs) {
 			subjectAddresses = append(subjectAddresses, state.temporalSubject(ref))
 		}
-		startTick, startMicrostep := timeCoordinate(fieldValue(constraint.Start))
-		endTick, endMicrostep := timeCoordinate(fieldValue(constraint.End))
-		compiled.Constraints = append(compiled.Constraints, TemporalConstraint{Address: state.address("time", "constraint", name), Kind: string(fieldValue(constraint.ConstraintKind)), ClockAddress: state.address("time", "clock", fieldValue(constraint.ClockRef)), Description: fieldValue(constraint.Description), SubjectAddresses: subjectAddresses, StartTick: startTick, StartMicrostep: startMicrostep, EndTick: endTick, EndMicrostep: endMicrostep, DurationTicks: optionalNumber(fieldValue(constraint.DurationTicks)), CadenceTicks: optionalNumber(fieldValue(constraint.CadenceTicks))})
+		startTick, startMicrostep := timeCoordinate(contractvalue.FieldValue(constraint.Start))
+		endTick, endMicrostep := timeCoordinate(contractvalue.FieldValue(constraint.End))
+		compiled.Constraints = append(compiled.Constraints, TemporalConstraint{Address: state.address("time", "constraint", name), Kind: contractvalue.FieldValue(constraint.ConstraintKind), ClockAddress: state.address("time", "clock", contractvalue.FieldValue(constraint.ClockRef)), Description: contractvalue.FieldValue(constraint.Description), SubjectAddresses: subjectAddresses, StartTick: startTick, StartMicrostep: startMicrostep, EndTick: endTick, EndMicrostep: endMicrostep, DurationTicks: optionalNumber(contractvalue.FieldValue(constraint.DurationTicks)), CadenceTicks: optionalNumber(contractvalue.FieldValue(constraint.CadenceTicks))})
 	}
 	state.model.TimeModel = compiled
 	state.model.HasTimeModel = len(compiled.Domains) > 0 || len(compiled.Clocks) > 0
@@ -96,10 +97,10 @@ func (state *compilerState) temporalSubject(ref string) string {
 }
 
 func (state *compilerState) temporalWorkflowStepSubject(ref string) string {
-	workflows := fieldValue(state.input.model.Workflows)
+	workflows := contractvalue.FieldValue(state.input.model.Workflows)
 	for _, name := range orderedNames(workflows, state.names(termWorkflows)) {
 		if suffix, found := strings.CutPrefix(ref, name+"."); found {
-			if _, exists := fieldValue(workflows[name].Steps)[suffix]; exists {
+			if _, exists := contractvalue.FieldValue(workflows[name].Steps)[suffix]; exists {
 				return state.address("sdl", "workflow-step", name, suffix)
 			}
 		}

@@ -6,36 +6,25 @@ import "encoding/json"
 
 // SemanticProfileV1 is the transport representation of semantic-profile-v1.
 type SemanticProfileV1 struct {
-	Authoring             Field[d6205d943e024c8a1e23540] "json:\"authoring,omitzero\""
+	Authoring             Field[d3debe0e9492379ab87ae9a] "json:\"authoring,omitzero\""
 	ConceptCatalogVersion Field[string]                  "json:\"concept_catalog_version,omitzero\""
 	Description           Field[string]                  "json:\"description,omitzero\""
-	Exchange              Field[d6205d943e024c8a1e23540] "json:\"exchange,omitzero\""
-	Execution             Field[d6205d943e024c8a1e23540] "json:\"execution,omitzero\""
-	Processing            Field[d6205d943e024c8a1e23540] "json:\"processing,omitzero\""
+	Exchange              Field[d3debe0e9492379ab87ae9a] "json:\"exchange,omitzero\""
+	Execution             Field[d3debe0e9492379ab87ae9a] "json:\"execution,omitzero\""
+	Processing            Field[d3debe0e9492379ab87ae9a] "json:\"processing,omitzero\""
 	ProfileId             Field[string]                  "json:\"profile_id,omitzero\""
 	SchemaVersion         Field[string]                  "json:\"schema_version,omitzero\""
 	Title                 Field[string]                  "json:\"title,omitzero\""
 }
 
-type d6205d943e0173659e64965 struct {
-	Family Field[string] "json:\"family,omitzero\""
-	Scope  Field[string] "json:\"scope,omitzero\""
-}
-
-type d6205d943e024c8a1e23540 d6205d943e0baf5da145ef2
-
-type d6205d943e043c5a50c0521 d6205d943e0ff2da5a6e7e2
-
-type d6205d943e0baf5da145ef2 struct {
-	BehaviorAssumptions     Field[[]d6205d943e043c5a50c0521] "json:\"behavior_assumptions,omitzero\""
-	RequiredBindings        Field[[]d6205d943e0c924d4252fbc] "json:\"required_bindings,omitzero\""
+type d3debe0e9492379ab87ae9a struct {
+	BehaviorAssumptions     Field[[]d9602dac35cbd97246cf2ff] "json:\"behavior_assumptions,omitzero\""
+	RequiredBindings        Field[[]d0cba485f31617b6e1301ca] "json:\"required_bindings,omitzero\""
 	RequiredConceptFamilies Field[[]string]                  "json:\"required_concept_families,omitzero\""
 	RequiredContracts       Field[[]string]                  "json:\"required_contracts,omitzero\""
 }
 
-type d6205d943e0c924d4252fbc d6205d943e0173659e64965
-
-type d6205d943e0ff2da5a6e7e2 struct {
+type d9602dac35cbd97246cf2ff struct {
 	Id        Field[string] "json:\"id,omitzero\""
 	Statement Field[string] "json:\"statement,omitzero\""
 }

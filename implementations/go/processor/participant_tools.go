@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type participantSelector struct {
@@ -119,14 +120,14 @@ func (state *compilerState) compileToolAffordance(name, id string, raw json.RawM
 }
 
 func (state *compilerState) compileToolAffordances() {
-	specifications := fieldValue(state.input.model.BehaviorSpecifications)
+	specifications := contractvalue.FieldValue(state.input.model.BehaviorSpecifications)
 	findings := []diagnostic.Diagnostic{}
 	state.tools = map[string]participantTool{}
 	for _, name := range orderedNames(specifications, state.names(termBehaviorSpecifications)) {
 		specification := specifications[name]
 		owner := state.address(termParticipant, termBehaviorSpecification, name)
-		parent, _ := state.selectParticipants(participantSelector{fieldValue(specification.ParticipantRefs), fieldValue(specification.ParticipantRoleRefs)}, owner, false)
-		bindings := fieldValue(specification.ToolAffordances)
+		parent, _ := state.selectParticipants(participantSelector{contractvalue.FieldValue(specification.ParticipantRefs), contractvalue.FieldValue(specification.ParticipantRoleRefs)}, owner, false)
+		bindings := contractvalue.FieldValue(specification.ToolAffordances)
 		for _, id := range slices.Sorted(maps.Keys(bindings)) {
 			findings = append(findings, state.compileToolAffordance(name, id, bindings[id], parent)...)
 			if state.err != nil {

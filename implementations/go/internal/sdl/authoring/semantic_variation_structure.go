@@ -3,6 +3,8 @@ package authoring
 import (
 	"fmt"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticConsumerSelector struct {
@@ -12,16 +14,16 @@ type semanticConsumerSelector struct {
 
 func (m *semanticModel) variationConsumerFacts() {
 	m.variationConsumers = map[semanticOwner][]semanticConsumerSelector{}
-	for name, resource := range fieldValue(m.transport.PersistentVolumes) {
-		for _, consumer := range fieldValue(resource.Consumers) {
+	for name, resource := range contractvalue.FieldValue(m.transport.PersistentVolumes) {
+		for _, consumer := range contractvalue.FieldValue(resource.Consumers) {
 			owner := semanticOwner{persistentVolumesField, name}
-			m.variationConsumers[owner] = append(m.variationConsumers[owner], semanticConsumerSelector{fieldValue(consumer.Node), fieldValue(consumer.MountDestination)})
+			m.variationConsumers[owner] = append(m.variationConsumers[owner], semanticConsumerSelector{contractvalue.FieldValue(consumer.Node), contractvalue.FieldValue(consumer.MountDestination)})
 		}
 	}
-	for name, resource := range fieldValue(m.transport.GeneratedArtifacts) {
-		for _, consumer := range fieldValue(resource.Consumers) {
+	for name, resource := range contractvalue.FieldValue(m.transport.GeneratedArtifacts) {
+		for _, consumer := range contractvalue.FieldValue(resource.Consumers) {
 			owner := semanticOwner{generatedArtifactsField, name}
-			m.variationConsumers[owner] = append(m.variationConsumers[owner], semanticConsumerSelector{fieldValue(consumer.Node), fieldValue(consumer.MountDestination)})
+			m.variationConsumers[owner] = append(m.variationConsumers[owner], semanticConsumerSelector{contractvalue.FieldValue(consumer.Node), contractvalue.FieldValue(consumer.MountDestination)})
 		}
 	}
 }

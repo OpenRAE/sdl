@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type compiledTopology struct {
@@ -21,7 +22,7 @@ func (state *compilerState) compileTopology() {
 		return
 	}
 	topology := compiledTopology{nodes: map[string]*DomainTopology{}, accountNodes: map[string]string{}}
-	domains := fieldValue(state.input.model.IdentityDomains)
+	domains := contractvalue.FieldValue(state.input.model.IdentityDomains)
 	for _, domain := range orderedNames(domains, state.names("identity_domains")) {
 		for _, node := range controllers[domain] {
 			state.addTopologyBinding(&topology, node, domain, "controller", controllers[domain])
@@ -42,23 +43,23 @@ type domainTopologyJoin struct {
 }
 
 func (state *compilerState) topologyRelations() (map[string][]string, map[string][]domainTopologyJoin, []string) {
-	relationships := fieldValue(state.input.model.Relationships)
+	relationships := contractvalue.FieldValue(state.input.model.Relationships)
 	controllers := map[string][]string{}
 	joins := map[string][]domainTopologyJoin{}
 	order := []string{}
 	for _, name := range orderedNames(relationships, state.names("relationships")) {
 		relation := relationships[name]
-		kind := string(fieldValue(relation.Type))
+		kind := contractvalue.FieldValue(relation.Type)
 		if kind != "domain_controller_for" && kind != "joins_domain" {
 			continue
 		}
-		node := state.sectionName(fieldValue(relation.Source), termNodes)
-		domain := state.sectionName(fieldValue(relation.Target), "identity_domains")
+		node := state.sectionName(contractvalue.FieldValue(relation.Source), termNodes)
+		domain := state.sectionName(contractvalue.FieldValue(relation.Target), "identity_domains")
 		if kind == "domain_controller_for" {
 			controllers[domain] = append(controllers[domain], node)
 			continue
 		}
-		names := state.joinControllerNames(fieldValue(relation.DomainJoin))
+		names := state.joinControllerNames(contractvalue.FieldValue(relation.DomainJoin))
 		if state.err != nil {
 			return nil, nil, nil
 		}
@@ -87,9 +88,9 @@ func (state *compilerState) addTopologyBinding(topology *compiledTopology, node,
 	if _, exists := topology.nodes[node]; exists {
 		return
 	}
-	declaration := fieldValue(state.input.model.IdentityDomains)[domain]
-	profile := fieldValue(declaration.Profile)
-	result := &DomainTopology{DomainID: domain, Profile: rawString(profile), DNSName: fieldValue(declaration.DnsName), NetBIOSName: fieldValue(declaration.NetbiosName), AuthorityAccountAddress: state.address(termProvision, "account", state.sectionName(fieldValue(declaration.AuthorityAccountRef), termAccounts)), Role: role, ControllerAddresses: []string{}}
+	declaration := contractvalue.FieldValue(state.input.model.IdentityDomains)[domain]
+	profile := contractvalue.FieldValue(declaration.Profile)
+	result := &DomainTopology{DomainID: domain, Profile: rawString(profile), DNSName: contractvalue.FieldValue(declaration.DnsName), NetBIOSName: contractvalue.FieldValue(declaration.NetbiosName), AuthorityAccountAddress: state.address(termProvision, "account", state.sectionName(contractvalue.FieldValue(declaration.AuthorityAccountRef), termAccounts)), Role: role, ControllerAddresses: []string{}}
 	if result.Profile == "" && len(profile) > 0 {
 		result.ProfileBinding = domainProfileBinding(profile)
 	}
@@ -100,17 +101,17 @@ func (state *compilerState) addTopologyBinding(topology *compiledTopology, node,
 	topology.nodeOrder = append(topology.nodeOrder, node)
 }
 func (state *compilerState) compileTopologyAccountNodes(topology *compiledTopology) {
-	accounts := fieldValue(state.input.model.Accounts)
+	accounts := contractvalue.FieldValue(state.input.model.Accounts)
 	for _, name := range orderedNames(accounts, state.names(termAccounts)) {
 		account := accounts[name]
-		if fieldValue(account.DomainRef) != "" {
-			topology.accountNodes[name] = state.sectionName(fieldValue(account.Node), termNodes)
+		if contractvalue.FieldValue(account.DomainRef) != "" {
+			topology.accountNodes[name] = state.sectionName(contractvalue.FieldValue(account.Node), termNodes)
 		}
 	}
-	domains := fieldValue(state.input.model.IdentityDomains)
+	domains := contractvalue.FieldValue(state.input.model.IdentityDomains)
 	for _, domain := range orderedNames(domains, state.names("identity_domains")) {
-		authority := state.sectionName(fieldValue(domains[domain].AuthorityAccountRef), termAccounts)
-		topology.accountNodes[authority] = state.sectionName(fieldValue(accounts[authority].Node), termNodes)
+		authority := state.sectionName(contractvalue.FieldValue(domains[domain].AuthorityAccountRef), termAccounts)
+		topology.accountNodes[authority] = state.sectionName(contractvalue.FieldValue(accounts[authority].Node), termNodes)
 	}
 }
 

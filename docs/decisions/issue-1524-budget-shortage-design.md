@@ -315,11 +315,11 @@ Keep values, observations and private pool data out of messages.
 
 | Earliest boundary | Refusal and diagnostic |
 | --- | --- |
-| Source and author model | Duplicate keys, variables, null, unknown fields or operations, invalid versions, ranges, lists and incomplete records fail source or schema checks. Use `sdl.model.invalid` for model errors. |
+| Source and author model | Duplicate keys, variables, null, unknown fields or operations, invalid versions, ranges, lists and incomplete records fail source or schema checks. Map keys that are not portable IDs fail the schema checks. Use `sdl.model.invalid` for model errors. |
 | Author model | `sdl.model.invalid` at the member for a span other than `dispatch`, an admission mode other than `per_dispatch`, atomic effects or compensation, even in unused definitions. Reject interruption, nested waits, missing exits and responses that erase success. |
 | Author semantics | `sdl.semantic` for missing V3, unknown definitions or revisions, invalid scopes, repeated rules, unresolved dimensions and exhaustion rules for gauges or leases. |
 | Instantiation | Repeat model checks after composition. Reject missing candidates, foreign owners, pool collisions, duplicate scopes, inconsistent units, invalid parents and impossible bounds. Use `sdl.semantic` or the existing model fault. |
-| Instantiation | Require the clock of the autonomous policy, a finite and reachable duration, portable IDs and an existing assertion in the named truncation condition. Reject contradictions with `sdl.semantic`. |
+| Instantiation | Require the clock of the autonomous policy, a finite and reachable duration and an existing assertion in the named truncation condition. Reject contradictions with `sdl.semantic`. |
 | Manifest | Reject malformed offers, duplicates, invalid graphs, absent V3 support and missing configured pools with schema errors or `contract-semantic-mismatch`. |
 | Planning | `participant.autonomous-execution-unsupported` for absent joint support, insufficient wait bounds, incompatible meters, missing evidence contracts or a selected truncation. No weaker plan is executable. |
 | Event | Schema or `contract-semantic-mismatch` for an invalid transition, measurement, local decision shape or retained copy. |
