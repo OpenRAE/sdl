@@ -163,7 +163,7 @@ The design follows [Effective Go](https://go.dev/doc/effective_go#interfaces_and
 It follows [Google Go best practices](https://google.github.io/styleguide/go/best-practices) for focused interfaces and test doubles.
 The [W3C conformance guidance](https://www.w3.org/TR/qaframe-spec/) supports explicit claim scope and evidence limits.
 
-<!-- go-api implementations/go/conformance 5825e4d3a7c564a393911fede4c5eac78fba9a0250cb09aab73eb1a00f0d2baf -->
+<!-- go-api implementations/go/conformance f5bef75f6a588a8009af71c1abe7c1279602a15036a137998951dbd4a5014a46 -->
 
 <!-- go-api implementations/go/conformance/realization a42b0cad3db1decb40fb548783e58d41cb66b394f3c8fa05be04ef7073a7b293 -->
 

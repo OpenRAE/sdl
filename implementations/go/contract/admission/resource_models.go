@@ -49,11 +49,26 @@ func resourceNumbersWithin(limit any, values ...any) bool {
 	return total.Cmp(bound) <= 0
 }
 
+// resourceEquals compares a recorded amount with an exact total.
+func resourceEquals(value any, total *big.Rat) bool {
+	amount, ok := number(value)
+	return ok && amount.Cmp(total) == 0
+}
+
+// resourceText gives one text for equal numbers.
+func resourceText(value any) string {
+	if amount, ok := number(value); ok {
+		return amount.RatString()
+	}
+	return ""
+}
+
 func resourceState(v any) error {
 	if err := resourceQuantity(v); err != nil {
 		return err
 	}
-	return require(stringAt(v, fieldStateRef) == resourceStateReference(v) && resourceNumbersWithin(at(v, "limit"), at(v, "reserved"), at(v, "current_use")) && resourceNumbersWithin(at(v, "configured_capacity"), at(v, "reserved"), at(v, "current_use")) && fieldsUnique(v, "evidence_refs"))
+	return require(stringAt(v, fieldStateRef) == resourceStateReference(v) && resourceNumbersWithin(at(v, "limit"), at(v, "reserved"), at(v, "current_use")) && resourceNumbersWithin(at(v, "configured_capacity"), at(v, "reserved"), at(v, "current_use")) &&
+		(at(v, fieldWindow) == nil || stringAt(v, "accounting_mode") == termWindowedCounter) && fieldsUnique(v, "evidence_refs"))
 }
 
 func resourceEvent(v any) error {

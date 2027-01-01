@@ -155,6 +155,83 @@ It must name the previous episode that the history retains.
 The execution generation and the episode sequence have separate meanings.
 An earlier action needs records from its own episode.
 
+## Window evidence
+
+[SEM-223](../../specs/formal/participant-semantics/autonomous-execution.md#window-rollover) defines when the use of a windowed budget expires.
+Two optional members record this fact in the draft contracts:
+
+| Record | Member | Content |
+| --- | --- | --- |
+| Budget event | `window` | Clock segment and window number of the transition |
+| Budget state | `window` | Clock address, `window_ticks` and current window number |
+
+A record without these members stays valid.
+Without them, no use expires, and each retained commit that the owner did not clear stays in the total.
+
+An earlier version of this design compared two snapshots and added no member.
+That comparison cannot show the window of a commit, so it had to infer each expiry.
+The window in the event removes that inference, and one snapshot is sufficient.
+
+```mermaid
+flowchart LR
+  Store[(Run records)] -->|Snapshot and policy| Consumer[Consumer]
+  Producer[Producer] -->|Untrusted event| B
+  Consumer -->|Snapshot, policy, clock and expected use| A
+  subgraph Admission boundary
+    A[Snapshot check] -->|Windows and retained events| B[Event attribution]
+    B -->|Bound event and pool| C[Proof of the pool balances]
+  end
+  A -->|Conflict in the records| Consumer
+  B -->|Missing or conflicting evidence| Consumer
+  C -->|Admitted event or fault| Consumer
+```
+
+The snapshot check needs no context. It refuses these records:
+
+- a budget window that is not the current window of its clock
+- a mixture of windowed budgets with and without a recorded window
+- an event in a window without a position in the clock history, or in an earlier window than its predecessor
+- a last event that a retained event follows
+- less use than the retained commits of the current window
+- fewer reservations than the open reservations
+- use and reservations above the limit.
+
+A commit leaves the total only if the clock history shows a later window in the segment of the commit.
+Use that expired before a change of segment thus stays expired.
+A reservation stays open until an event settles it or a reconciliation of its operation has a later generation.
+A second settlement of a reservation is a conflict for each accounting mode.
+So is a second reservation for one operation and generation.
+
+The snapshot does not contain the policy, so attribution compares `window_ticks` with the demand.
+The context also supplies `ResourceBudgetClock(policyAddress string) string`, and attribution compares it with the clock of the state.
+The additional method leaves the `ResourceBudgetContext` interface unchanged.
+The event must be the last event of its budget and must record the current window.
+
+Attribution then proves the balances of each budget in the pool.
+The snapshot must retain each event of these budgets, back to `initial:` with the state reference.
+The use must equal the commits of the current window, and the reservations must equal the open reservations.
+Missing events make the context insufficient. Other balances are a conflict.
+A reconciliation with measured use can set a total that no commit shows, so it also makes the context insufficient.
+
+`ResourceBudgetPools` applies the same proof to the pool of each demand.
+A refusal can thus depend only on current balances.
+`CheckBudgetShortage` gets the clock from the compiled policy.
+It compares the clock and accounting terms of each budget that records a window with the compiled model.
+
+A reservation and its release can occur before dispatch, so the snapshot can have no action for the operation.
+The consumer then selects the participant, episode and action, and the check compares the owner and the current episode.
+The request of a participant must equal the reservation of the demand.
+A refusal follows the [rule for a refused dispatch](issue-1524-budget-shortage-design.md#evidence-for-one-decision).
+A commit needs its action and measurement for each owner kind.
+
+Each event is checked against the current window when it is the last event of its budget.
+A snapshot alone cannot prove that an earlier event recorded the correct window.
+The consumer must thus attribute each event of a budget when it occurs.
+It must also refuse a later snapshot that changes an attributed event.
+The producer also writes the measured amounts and the clock history, so the same responsibility protects them.
+
+Direct attribution binds only the selected policy. `CheckBudgetShortage` binds the policy of each budget.
+
 ## Failure and protection
 
 Missing or ambiguous evidence gives `contract-semantic-context-required`.

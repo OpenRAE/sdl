@@ -323,6 +323,11 @@ type d95e0e62122fd4f62a3caa0 struct {
 	SupportClass          Field[string]                  "json:\"support_class,omitzero\""
 }
 
+type d9618e97826fdf33cf4a505 struct {
+	Number  Field[json.Number] "json:\"number,omitzero\""
+	Segment Field[json.Number] "json:\"segment,omitzero\""
+}
+
 type d981af46766d2a6d8d82a8e struct {
 	Attempt      Field[json.RawMessage]            "json:\"attempt,omitzero\""
 	BranchName   Field[json.RawMessage]            "json:\"branch_name,omitzero\""
@@ -660,6 +665,12 @@ type dc7f8312575a1aefdf95e3e struct {
 	AssertionIds Field[[]string] "json:\"assertion_ids,omitzero\""
 	AssumptionId Field[string]   "json:\"assumption_id,omitzero\""
 	Statement    Field[string]   "json:\"statement,omitzero\""
+}
+
+type dca1cc6a0454c3dc6c8d0b7 struct {
+	ClockAddress Field[string]      "json:\"clock_address,omitzero\""
+	Number       Field[json.Number] "json:\"number,omitzero\""
+	WindowTicks  Field[json.Number] "json:\"window_ticks,omitzero\""
 }
 
 type dcaec31416bfb8d51d157f1 struct {

@@ -26,6 +26,7 @@ type ParticipantResourceBudgetEventV1 struct {
 	Shortage            Field[d7d52ac4f7315d1635d5948] "json:\"shortage,omitzero\""
 	Transition          Field[string]                  "json:\"transition,omitzero\""
 	Unit                Field[string]                  "json:\"unit,omitzero\""
+	Window              Field[d9618e97826fdf33cf4a505] "json:\"window,omitzero\""
 }
 
 var _ json.RawMessage
