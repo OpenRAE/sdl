@@ -9,8 +9,8 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/app/modules"
+	"github.com/OpenRAE/rae/implementations/go/internal/app/pipeline"
 	"github.com/OpenRAE/rae/implementations/go/processor"
-	"github.com/OpenRAE/rae/implementations/go/processor/planning"
 	"github.com/OpenRAE/rae/implementations/go/sdl"
 )
 
@@ -38,27 +38,25 @@ type Report struct {
 // provisions and starts nothing. Account-placement payloads are projected
 // value-free. A refusal of the scenario is a classified error.
 func Plan(ctx context.Context, request PlanRequest) (Report, error) {
-	compiled, err := compileScenario(ctx, request.Files, request.Root, request.Cache)
+	flow, err := pipeline.PlanAuthored(func() (sdl.Scenario, error) {
+		return parseScenario(ctx, request.Files, request.Root, request.Cache, sdl.DefaultParseOptions())
+	}, request.Manifest)
 	if err != nil {
 		return Report{}, err
 	}
-	result, err := planning.PlanWithManifest(compiled, request.Manifest, planning.Options{})
-	if err != nil {
-		return Report{}, err
-	}
-	provisioning, err := valueFreeAccounts(result.Plan.Provisioning())
+	provisioning, err := valueFreeAccounts(flow.Plan.Plan.Provisioning())
 	if err != nil {
 		return Report{}, err
 	}
 	document, err := documentOf(map[string]any{
-		termScenarioName: compiled.Model().View().Name, "provisioning": provisioning,
-		"orchestration": result.Plan.Orchestration(), "evaluation": result.Plan.Evaluation(),
-		termDiagnostics: diagnosticPayloads(result.Diagnostics),
+		termScenarioName: flow.Compilation.Model().View().Name, "provisioning": provisioning,
+		"orchestration": flow.Plan.Plan.Orchestration(), "evaluation": flow.Plan.Plan.Evaluation(),
+		termDiagnostics: diagnosticPayloads(flow.Plan.Diagnostics),
 	})
 	if err != nil {
 		return Report{}, err
 	}
-	return Report{Document: document, Valid: result.Plan.Valid()}, nil
+	return Report{Document: document, Valid: flow.Plan.Plan.Valid()}, nil
 }
 
 // compileScenario parses and compiles a root source. The module registry

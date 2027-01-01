@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const reusableMixedSemantics = "mixed-control-policy-occurrence/rev1"
@@ -99,7 +100,7 @@ func (s semanticMixedCheck) policyChecks() {
 	if !slices.Contains(s.row.participants, s.policy.Participant) {
 		s.report(label, "must bind exactly one participant_ref owned by the behavior specification")
 	}
-	if s.policy.Revision != fieldValue(fieldValue(s.model.transport.BehaviorSpecifications)[s.row.name].SemanticVersion) {
+	if s.policy.Revision != contractvalue.FieldValue(contractvalue.FieldValue(s.model.transport.BehaviorSpecifications)[s.row.name].SemanticVersion) {
 		s.report(label, "policy_revision must match the behavior specification semantic_version")
 	}
 	scope := s.model.purposeReferences(s.row.authority, referenceAuthorityScope)
@@ -138,19 +139,19 @@ func resolvedControllerReference(controller, participant string) string {
 func (s semanticMixedCheck) state(id string, state semanticMixedState, ownerScope map[string]bool) {
 	label := s.label() + " controller state '" + id + "'"
 	name := s.controller(state)
-	agent, known := fieldValue(s.model.transport.Agents)[name]
+	agent, known := contractvalue.FieldValue(s.model.transport.Agents)[name]
 	if !known {
 		s.report(label, fmt.Sprintf("controller_ref '%s' must reference a declared agent or self", state.Controller))
 		return
 	}
-	allowed := s.model.purposeReferences(fieldValue(agent.AuthorityAnchors), referenceAuthorityAnchor)
+	allowed := s.model.purposeReferences(contractvalue.FieldValue(agent.AuthorityAnchors), referenceAuthorityAnchor)
 	for _, ref := range state.Authority {
 		s.reference(label, "authority_basis_ref", ref, referenceAuthorityAnchor)
 		if !refsWithin(s.model.purposeReferences([]string{ref}, referenceAuthorityAnchor), allowed) {
 			s.report(label, fmt.Sprintf("authority basis '%s' is not declared by controller '%s'", ref, state.Controller))
 		}
 	}
-	s.stateScopes(label, state, ownerScope, s.model.operatingReferences(fieldValue(agent.OperatingScope)))
+	s.stateScopes(label, state, ownerScope, s.model.operatingReferences(contractvalue.FieldValue(agent.OperatingScope)))
 	s.evidence(label, state.Evidence)
 }
 func (s semanticMixedCheck) stateScopes(label string, state semanticMixedState, ownerScope, controllerScope map[string]bool) {

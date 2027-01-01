@@ -11,6 +11,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 )
 
@@ -163,7 +164,7 @@ func (c *Checker) CheckContract(id string, data []byte, context any) ([]diagnost
 	if !slices.Contains(contextualContracts(), id) {
 		return nil, nil
 	}
-	required := []diagnostic.Diagnostic{newDiagnostic(CodeSemanticContext, id, "Trusted context is required for full conformance of this contract.")}
+	required := []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticContext, id, "Trusted context is required for full conformance of this contract.")}
 	if context == nil {
 		return required, nil
 	}
@@ -189,13 +190,13 @@ func contextualResult(id string, err error) ([]diagnostic.Diagnostic, error) {
 		return nil, nil
 	}
 	if contextOnly(err) {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticContext, id, "Trusted context is required for full conformance of this contract.")}, nil
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticContext, id, "Trusted context is required for full conformance of this contract.")}, nil
 	}
 	if category, known := fault.CategoryOf(err); known && category == fault.InvalidInput {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSemanticInvalid, id, "The trusted context does not support the payload.")}, nil
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSemanticInvalid, id, "The trusted context does not support the payload.")}, nil
 	}
 	if strings.HasPrefix(id, "participant-control-context-") {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeContextFailed, id, "The trusted context could not be resolved.")}, nil
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeContextFailed, id, "The trusted context could not be resolved.")}, nil
 	}
 	return nil, err
 }
@@ -205,23 +206,23 @@ func contextualResult(id string, err error) ([]diagnostic.Diagnostic, error) {
 func (c *Checker) schemaGate(id string, data []byte) []diagnostic.Diagnostic {
 	kind, ok := contractRegistry()[id]
 	if !ok {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeContractUnknown, id, "No conformance check is registered for this contract.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeContractUnknown, id, "No conformance check is registered for this contract.")}
 	}
 	if kind != kindStream {
 		if err := c.admission.CheckPortable(id, data, payloadLimits()); err != nil && !contextOnly(err) {
-			return []diagnostic.Diagnostic{newDiagnostic(CodeSchemaInvalid, id, "The payload failed contract validation.")}
+			return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSchemaInvalid, id, "The payload failed contract validation.")}
 		}
 		return nil
 	}
 	events, err := arrayItems(data)
 	if err != nil {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSchemaInvalid, id, "The history payload must be a list.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSchemaInvalid, id, "The history payload must be a list.")}
 	}
 	diagnostics := []diagnostic.Diagnostic{}
 	for index, event := range events {
 		single := append(append([]byte{'['}, event...), ']')
 		if c.admission.CheckPortable(id, single, payloadLimits()) != nil {
-			diagnostics = append(diagnostics, newDiagnostic(CodeSchemaInvalid, id+"["+strconv.Itoa(index)+"]", "The history event is invalid."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSchemaInvalid, id+"["+strconv.Itoa(index)+"]", "The history event is invalid."))
 		}
 	}
 	return diagnostics

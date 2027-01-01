@@ -4,6 +4,7 @@ import (
 	"maps"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // ProvisioningOnly retains provisioning authority and excludes the other phases.
@@ -30,7 +31,7 @@ func ProvisioningOnly(plan ExecutionPlan) (Result, error) {
 			projected.diagnostics = append(projected.diagnostics, finding)
 		}
 	}
-	projected.diagnostics = copyDiagnostics(projected.diagnostics)
+	projected.diagnostics = contractvalue.CopyDiagnostics(projected.diagnostics)
 	empty := map[string]any{"operations": []any{}, "diagnostics": []any{}, "startup_order": []string{}, "observation_demands": []any{}}
 	if err := emitPhase("orchestration-plan-v1", empty, &projected.orchestration); err != nil {
 		return Result{}, err
@@ -38,5 +39,5 @@ func ProvisioningOnly(plan ExecutionPlan) (Result, error) {
 	if err := emitPhase("evaluation-plan-v1", empty, &projected.evaluation); err != nil {
 		return Result{}, err
 	}
-	return Result{Plan: &projected, Resources: map[string]int{termProvisioning: len(projected.resources)}, Diagnostics: copyDiagnostics(projected.diagnostics)}, nil
+	return Result{Plan: &projected, Resources: map[string]int{termProvisioning: len(projected.resources)}, Diagnostics: contractvalue.CopyDiagnostics(projected.diagnostics)}, nil
 }

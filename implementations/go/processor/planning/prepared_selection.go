@@ -9,6 +9,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/domain"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
 
@@ -92,7 +93,7 @@ func (selection *preparedSelection) indexAuthority() {
 	}
 }
 func preparedOperations(selected binding.ProvisioningPlanV1) ([]planOperation, error) {
-	raw, err := json.Marshal(fieldValue(selected.Operations))
+	raw, err := json.Marshal(contractvalue.FieldValue(selected.Operations))
 	if err != nil {
 		return nil, invalidPlan()
 	}
@@ -372,7 +373,7 @@ func (selection *preparedSelection) liveCollectionMembers() ([]realization.NodeC
 		}
 		members = append(members, member)
 	}
-	for address, raw := range fieldValue(selection.original.context.Snapshot.Entries) {
+	for address, raw := range contractvalue.FieldValue(selection.original.context.Snapshot.Entries) {
 		if submitted[address] {
 			continue
 		}
@@ -395,7 +396,7 @@ func (selection *preparedSelection) profileViolation() (string, error) {
 	bindings := []binding.DomainProfileBindingV1{}
 	for _, operation := range selection.operations {
 		for _, profile := range operation.Profiles {
-			if operation.Action == termDelete || fieldValue(fieldValue(profile.Owner).CanonicalAddress) != "#/resources/"+operation.Address {
+			if operation.Action == termDelete || contractvalue.FieldValue(contractvalue.FieldValue(profile.Owner).CanonicalAddress) != "#/resources/"+operation.Address {
 				return "Backend preparation changed a profile owner.", nil
 			}
 			bindings = append(bindings, profile)

@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 )
 
 // observabilityDiagnostics ties the run carriers together: an augmentation
@@ -22,7 +23,7 @@ func observabilityDiagnostics(data []byte) []diagnostic.Diagnostic {
 		} `json:"realized_form_disclosures"`
 	}
 	if json.Unmarshal(data, &run) != nil {
-		return []diagnostic.Diagnostic{newDiagnostic(CodeSchemaInvalid, contractExperimentRun, "The run could not be read.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(CodeSchemaInvalid, contractExperimentRun, "The run could not be read.")}
 	}
 	diagnostics := []diagnostic.Diagnostic{}
 	for _, item := range run.Augmentations {
@@ -34,10 +35,10 @@ func observabilityDiagnostics(data []byte) []diagnostic.Diagnostic {
 		}
 		address := "experiment-run-v1.realized_form_disclosures." + item.ID
 		if len(item.Authored) == 0 || string(item.Authored) == "null" {
-			diagnostics = append(diagnostics, newDiagnostic(CodeObservabilityInvalid, address+".authored_ref", "Run-level requirement refinements must keep the authored reference."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeObservabilityInvalid, address+".authored_ref", "Run-level requirement refinements must keep the authored reference."))
 		}
 		if len(item.Evidence) == 0 {
-			diagnostics = append(diagnostics, newDiagnostic(CodeObservabilityInvalid, address+".evidence_refs", "Run-level requirement refinements must keep their supporting evidence references."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeObservabilityInvalid, address+".evidence_refs", "Run-level requirement refinements must keep their supporting evidence references."))
 		}
 	}
 	return diagnostics
@@ -61,17 +62,17 @@ func (d augmentationDisclosure) diagnostics() []diagnostic.Diagnostic {
 	address := "experiment-run-v1.augmentation_disclosures." + d.ID
 	diagnostics := []diagnostic.Diagnostic{}
 	if len(d.Affected) == 0 {
-		diagnostics = append(diagnostics, newDiagnostic(CodeObservabilityInvalid, address+".affected_refs", "Augmentation disclosures must name their affected references."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeObservabilityInvalid, address+".affected_refs", "Augmentation disclosures must name their affected references."))
 	}
 	carried := false
 	for _, carrier := range d.Carriers {
 		carried = carried || slices.Contains(portable, carrier.Kind)
 	}
 	if !carried {
-		diagnostics = append(diagnostics, newDiagnostic(CodeObservabilityInvalid, address+".carrier_refs", "Augmentation disclosures must cite at least one portable carrier reference."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeObservabilityInvalid, address+".carrier_refs", "Augmentation disclosures must cite at least one portable carrier reference."))
 	}
 	if (d.Purpose == "evidence" || d.Purpose == "evaluation" || d.Purpose == "comparability") && len(d.Evidence) == 0 {
-		diagnostics = append(diagnostics, newDiagnostic(CodeObservabilityInvalid, address+".evidence_refs", "This augmentation purpose must keep its supporting evidence references."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeObservabilityInvalid, address+".evidence_refs", "This augmentation purpose must keep its supporting evidence references."))
 	}
 	return diagnostics
 }

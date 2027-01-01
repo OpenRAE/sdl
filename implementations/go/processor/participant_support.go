@@ -10,6 +10,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 // ParticipantSupportDiagnostics separates tool, execution, and mixed-control support gaps.
@@ -96,7 +97,7 @@ func participantSupportInputs(input RuntimeModel, manifest binding.BackendManife
 			return nil, nil, nil, checkErr
 		}
 	}
-	component := fieldValue(fieldValue(manifest.Capabilities).ParticipantRuntime)
+	component := contractvalue.FieldValue(contractvalue.FieldValue(manifest.Capabilities).ParticipantRuntime)
 	var capability *participantRuntimeCapability
 	if len(component) > 0 && json.Unmarshal(component, &capability) != nil {
 		return nil, nil, nil, invalidCompiled()
@@ -258,15 +259,15 @@ func (model *runtimeModel) processorToolSupport(processorManifest *binding.Proce
 	} else {
 		selected = *processorManifest
 	}
-	caps := fieldValue(selected.Capabilities)
+	caps := contractvalue.FieldValue(selected.Capabilities)
 	var profiles *participantToolProfiles
-	raw := fieldValue(caps.ParticipantTools)
+	raw := contractvalue.FieldValue(caps.ParticipantTools)
 	if len(raw) > 0 && json.Unmarshal(raw, &profiles) != nil {
 		return false, invalidCompiled()
 	}
-	supported := profiles != nil && participantToolCapacity(model, profiles) && slices.Contains(profiles.SemanticVersions, "participant-tool-profile/v1") && slices.Contains(fieldValue(caps.SupportedSdlVersions), "sdl-authoring-input-v1")
+	supported := profiles != nil && participantToolCapacity(model, profiles) && slices.Contains(profiles.SemanticVersions, "participant-tool-profile/v1") && slices.Contains(contractvalue.FieldValue(caps.SupportedSdlVersions), "sdl-authoring-input-v1")
 	compilation, planning := false, false
-	for _, feature := range fieldValue(caps.SupportedFeatures) {
+	for _, feature := range contractvalue.FieldValue(caps.SupportedFeatures) {
 		compilation = compilation || feature == "compilation"
 		planning = planning || feature == "planning"
 	}

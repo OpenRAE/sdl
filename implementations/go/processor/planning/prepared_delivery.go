@@ -6,6 +6,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
 
@@ -31,7 +32,7 @@ func CheckPreparedDelivery(input PreparedSelection, snapshot binding.RuntimeSnap
 			continue
 		}
 		operation, hasOperation := operations[authority.Address]
-		raw, hasEntry := fieldValue(snapshot.Entries)[authority.Address]
+		raw, hasEntry := contractvalue.FieldValue(snapshot.Entries)[authority.Address]
 		if !hasOperation || !hasEntry {
 			continue
 		}
@@ -131,12 +132,12 @@ func preparedDeliveredValue(authority realization.Authority, snapshot binding.Ru
 	if !operatingSystem {
 		return fallback, present
 	}
-	for _, observation := range fieldValue(snapshot.RealizationObservations) {
-		if fieldValue(observation.Address) != authority.Address || fieldValue(observation.Domain) != authority.Domain || fieldValue(observation.RequirementKind) != "operating-system" {
+	for _, observation := range contractvalue.FieldValue(snapshot.RealizationObservations) {
+		if contractvalue.FieldValue(observation.Address) != authority.Address || contractvalue.FieldValue(observation.Domain) != authority.Domain || contractvalue.FieldValue(observation.RequirementKind) != "operating-system" {
 			continue
 		}
 		var identity map[string]json.RawMessage
-		if json.Unmarshal(fieldValue(observation.OperatingSystem), &identity) != nil || identity == nil {
+		if json.Unmarshal(contractvalue.FieldValue(observation.OperatingSystem), &identity) != nil || identity == nil {
 			return fallback, present
 		}
 		raw, found := identity[field]
@@ -165,11 +166,11 @@ func (selection *preparedSelection) additionalDeliveryViolation(snapshot binding
 		return "", err
 	}
 	for _, operation := range selection.additionalNodeOperations() {
-		raw, present := fieldValue(safe.Entries)[operation.Address]
+		raw, present := contractvalue.FieldValue(safe.Entries)[operation.Address]
 		if !present {
 			return "Backend did not deliver its admitted portable node completion.", nil
 		}
-		matches, err := preparedEntryPayloadsEqual(fieldValue(expectedSafe.Entries)[operation.Address], raw)
+		matches, err := preparedEntryPayloadsEqual(contractvalue.FieldValue(expectedSafe.Entries)[operation.Address], raw)
 		if err != nil {
 			return "", err
 		}

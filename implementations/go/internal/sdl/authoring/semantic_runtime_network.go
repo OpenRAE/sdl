@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func nodeLabel(name string) string {
@@ -60,8 +62,8 @@ func singletonInfrastructure(entry semanticInfrastructure) bool {
 }
 func (m *semanticModel) checkSharedNamespaceState(c *semanticCollector, source semanticNode) {
 	owner, label := semanticOwner{nodesSection, source.name}, nodeLabel(source.name)+" sharing a network namespace cannot declare independent "
-	entry := fieldValue(m.transport.Infrastructure)[source.name]
-	if len(fieldValue(entry.Links)) > 0 || hasField(entry.Properties) || len(fieldValue(entry.Acls)) > 0 {
+	entry := contractvalue.FieldValue(m.transport.Infrastructure)[source.name]
+	if len(contractvalue.FieldValue(entry.Links)) > 0 || hasField(entry.Properties) || len(contractvalue.FieldValue(entry.Acls)) > 0 {
 		c.report(owner, label+"infrastructure network state")
 	}
 	network := source.runtime.Network

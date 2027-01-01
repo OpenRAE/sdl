@@ -6,6 +6,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const (
@@ -59,8 +60,6 @@ type environmentBinding struct {
 	Classification *string         `json:"value_classification"`
 }
 
-//nolint:ireturn // Each call returns its concrete schema-derived field type, without a runtime interface.
-func fieldValue[T any](field binding.Field[T]) T { result, _ := field.Value(); return result }
 func orderedKeys[T any](values map[string]T, order map[string][]string, tokens ...string) []string {
 	if keys, present := order[jsonpointer.FromTokens(tokens)]; present {
 		return keys
@@ -86,15 +85,15 @@ func decodeStateful(data []byte, order map[string][]string) (*statefulModel, err
 	return m, nil
 }
 func (m *statefulModel) nodeFacts() error {
-	values := fieldValue(m.input.Nodes)
+	values := contractvalue.FieldValue(m.input.Nodes)
 	for _, name := range orderedKeys(values, m.order, nodesSection) {
 		value := values[name]
-		os, err := textScalar(fieldValue(value.Os))
+		os, err := textScalar(contractvalue.FieldValue(value.Os))
 		if err != nil {
 			return err
 		}
 		row := statefulNode{name: name, os: os}
-		if err := row.runtimeFacts(fieldValue(value.Runtime)); err != nil {
+		if err := row.runtimeFacts(contractvalue.FieldValue(value.Runtime)); err != nil {
 			return err
 		}
 		m.nodeIndex[name] = len(m.nodes)
@@ -138,62 +137,62 @@ func (row *statefulNode) runtimeFacts(raw json.RawMessage) error {
 	return nil
 }
 func (m *statefulModel) resourceFacts() {
-	generated := fieldValue(m.input.GeneratedArtifacts)
+	generated := contractvalue.FieldValue(m.input.GeneratedArtifacts)
 	for _, name := range orderedKeys(generated, m.order, generatedSection) {
 		value := generated[name]
-		row := resource{owner: Owner{generatedSection, name}, dependencies: append(slices.Clone(fieldValue(value.OrderingDependencies)), fieldValue(value.RefreshDependencies)...)}
-		for _, consumer := range fieldValue(value.Consumers) {
-			row.consumers = append(row.consumers, resourceConsumer{fieldValue(consumer.Node), fieldValue(consumer.MountDestination)})
+		row := resource{owner: Owner{generatedSection, name}, dependencies: append(slices.Clone(contractvalue.FieldValue(value.OrderingDependencies)), contractvalue.FieldValue(value.RefreshDependencies)...)}
+		for _, consumer := range contractvalue.FieldValue(value.Consumers) {
+			row.consumers = append(row.consumers, resourceConsumer{contractvalue.FieldValue(consumer.Node), contractvalue.FieldValue(consumer.MountDestination)})
 		}
-		for _, output := range fieldValue(value.Outputs) {
-			row.outputs = append(row.outputs, artifactOutput{fieldValue(output.Name), fieldValue(output.Sensitivity), fieldValue(output.Disposition)})
+		for _, output := range contractvalue.FieldValue(value.Outputs) {
+			row.outputs = append(row.outputs, artifactOutput{contractvalue.FieldValue(output.Name), contractvalue.FieldValue(output.Sensitivity), contractvalue.FieldValue(output.Disposition)})
 		}
 		m.resources = append(m.resources, row)
 		// Each resource has separate stable storage for generated-output lookup.
 		m.generated[name] = &row
 	}
-	volumes := fieldValue(m.input.PersistentVolumes)
+	volumes := contractvalue.FieldValue(m.input.PersistentVolumes)
 	for _, name := range orderedKeys(volumes, m.order, volumesSection) {
 		value := volumes[name]
-		row := resource{owner: Owner{volumesSection, name}, dependencies: append(slices.Clone(fieldValue(value.OrderingDependencies)), fieldValue(value.RefreshDependencies)...)}
-		for _, consumer := range fieldValue(value.Consumers) {
-			row.consumers = append(row.consumers, resourceConsumer{fieldValue(consumer.Node), fieldValue(consumer.MountDestination)})
+		row := resource{owner: Owner{volumesSection, name}, dependencies: append(slices.Clone(contractvalue.FieldValue(value.OrderingDependencies)), contractvalue.FieldValue(value.RefreshDependencies)...)}
+		for _, consumer := range contractvalue.FieldValue(value.Consumers) {
+			row.consumers = append(row.consumers, resourceConsumer{contractvalue.FieldValue(consumer.Node), contractvalue.FieldValue(consumer.MountDestination)})
 		}
 		m.resources = append(m.resources, row)
 		m.volumes[name] = true
 	}
 }
 func (m *statefulModel) contentFacts() error {
-	values := fieldValue(m.input.Content)
+	values := contractvalue.FieldValue(m.input.Content)
 	for _, name := range orderedKeys(values, m.order, contentSection) {
 		value := values[name]
 		var source *artifactSource
-		if raw := fieldValue(value.TextFrom); len(raw) > 0 && json.Unmarshal(raw, &source) != nil {
+		if raw := contractvalue.FieldValue(value.TextFrom); len(raw) > 0 && json.Unmarshal(raw, &source) != nil {
 			return projectionInvalid()
 		}
 		if source == nil {
 			continue
 		}
-		sensitivity := fieldValue(value.Sensitive)
+		sensitivity := contractvalue.FieldValue(value.Sensitive)
 		m.content = append(m.content, artifactBinding{owner: Owner{contentSection, name}, label: "content " + quoted(name) + " text_from", source: *source, sensitiveFalse: len(sensitivity) == 0 || string(sensitivity) == "false"})
 	}
 	return nil
 }
 func (m *statefulModel) propositionFacts() error {
-	values := fieldValue(m.input.Propositions)
+	values := contractvalue.FieldValue(m.input.Propositions)
 	for _, name := range orderedKeys(values, m.order, "propositions") {
 		value := values[name]
 		var predicate struct {
 			Kind   string          `json:"kind"`
 			Source *artifactSource `json:"expected_from"`
 		}
-		if raw := fieldValue(value.Predicate); len(raw) > 0 && json.Unmarshal(raw, &predicate) != nil {
+		if raw := contractvalue.FieldValue(value.Predicate); len(raw) > 0 && json.Unmarshal(raw, &predicate) != nil {
 			return projectionInvalid()
 		}
 		if predicate.Kind != "string" || predicate.Source == nil {
 			continue
 		}
-		m.propositions = append(m.propositions, artifactBinding{owner: Owner{"propositions", name}, label: "proposition " + quoted(name) + " expected_from", source: *predicate.Source, wrongBasis: fieldValue(value.Basis) != "observed_state"})
+		m.propositions = append(m.propositions, artifactBinding{owner: Owner{"propositions", name}, label: "proposition " + quoted(name) + " expected_from", source: *predicate.Source, wrongBasis: contractvalue.FieldValue(value.Basis) != "observed_state"})
 	}
 	return nil
 }

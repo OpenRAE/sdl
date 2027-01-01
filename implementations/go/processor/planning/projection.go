@@ -6,6 +6,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
 
@@ -64,7 +65,7 @@ func (plan *executionPlan) project(resolved realization.Resolution) error {
 	}
 	provisioning["realization_authority"] = authority
 	provisioning["realization_constraints"] = constraints
-	provisioning["realization_envelope"] = fieldValue(plan.manifest.RealizationEnvelope)
+	provisioning["realization_envelope"] = contractvalue.FieldValue(plan.manifest.RealizationEnvelope)
 	provisioning["run_id"], provisioning["instantiation_id"], provisioning["operation_id"] = runID, instantiationID, nil
 	orchestration := plan.phaseProjection(termOrchestration)
 	orchestration["startup_order"] = applyOrder(plan.operations[termOrchestration])

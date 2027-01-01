@@ -3,6 +3,8 @@ package authoring
 import (
 	"fmt"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 func (r *semanticParticipantRelationCheck) uniqueNamed(field string, refs []string, operating bool) {
@@ -30,7 +32,7 @@ func (r *semanticParticipantRelationCheck) uniqueNamed(field string, refs []stri
 }
 func (r *semanticParticipantRelationCheck) authority() {
 	r.uniqueNamed("authority_basis_refs", r.detail.Authority, false)
-	anchors := fieldValue(fieldValue(r.model.transport.Agents)[r.source].AuthorityAnchors)
+	anchors := contractvalue.FieldValue(contractvalue.FieldValue(r.model.transport.Agents)[r.source].AuthorityAnchors)
 	allowed := r.model.purposeReferences(anchors, referenceAuthorityAnchor)
 	for _, ref := range r.detail.Authority {
 		if variable(ref) {
@@ -53,7 +55,7 @@ func (r *semanticParticipantRelationCheck) scope() {
 			if name == "" {
 				continue
 			}
-			refs := fieldValue(fieldValue(r.model.transport.Agents)[name].OperatingScope)
+			refs := contractvalue.FieldValue(contractvalue.FieldValue(r.model.transport.Agents)[name].OperatingScope)
 			if !hasVariableReference(refs) && !refsWithin(r.model.operatingReferences([]string{ref}), r.model.operatingReferences(refs)) {
 				r.report(fmt.Sprintf("scope_refs must stay within participant '%s' operating_scope", name))
 			}
@@ -64,7 +66,7 @@ func (r *semanticParticipantRelationCheck) visibility() {
 	if r.source == "" {
 		return
 	}
-	available := fieldValue(fieldValue(r.model.transport.Agents)[r.source].ObservationBoundaries)
+	available := contractvalue.FieldValue(contractvalue.FieldValue(r.model.transport.Agents)[r.source].ObservationBoundaries)
 	if hasVariableReference(available) {
 		return
 	}

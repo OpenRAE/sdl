@@ -1,6 +1,10 @@
 package processor
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 type entityMetadata struct {
 	Role     json.RawMessage            `json:"role"`
@@ -25,23 +29,23 @@ func (state *compilerState) compileMetadata() {
 		}
 	}
 	roots := map[string]json.RawMessage{}
-	for name, entity := range fieldValue(state.input.model.Entities) {
+	for name, entity := range contractvalue.FieldValue(state.input.model.Entities) {
 		roots[name] = rawJSON(entity)
 	}
 	entities(roots, "", "/entities")
-	agents := fieldValue(state.input.model.Agents)
+	agents := contractvalue.FieldValue(state.input.model.Agents)
 	state.participantRoles = map[string]string{}
 	for _, name := range orderedNames(agents, state.names("agents")) {
 		agent := agents[name]
-		role := rawString(fieldValue(agent.Role))
-		affiliations := fieldValue(agent.Affiliations)
+		role := rawString(contractvalue.FieldValue(agent.Role))
+		affiliations := contractvalue.FieldValue(agent.Affiliations)
 		if role == "" && len(affiliations) == 1 {
 			role = rawString(state.entities[affiliations[0]].Role)
 		}
 		state.participantRoles[name] = role
 		state.model.Definitions = append(state.model.Definitions, Definition{Address: "agents." + name, Name: name, Kind: "agent", Payload: ResourcePayload{data: state.participantAgentSource(name)}})
 	}
-	relationships := fieldValue(state.input.model.Relationships)
+	relationships := contractvalue.FieldValue(state.input.model.Relationships)
 	for _, name := range orderedNames(relationships, state.names("relationships")) {
 		state.model.Definitions = append(state.model.Definitions, Definition{Address: "relationships." + name, Name: name, Kind: "relationship", Payload: ResourcePayload{data: rawJSON(relationships[name])}})
 	}

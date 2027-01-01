@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticParticipantRelation struct {
@@ -99,7 +101,7 @@ func (r *semanticParticipantRelationCheck) actions() {
 		if side.participant == "" {
 			continue
 		}
-		available := fieldValue(fieldValue(r.model.transport.Agents)[side.participant].Actions)
+		available := contractvalue.FieldValue(contractvalue.FieldValue(r.model.transport.Agents)[side.participant].Actions)
 		if !hasVariableReference(available) && !refsWithin(side.refs, referenceSet(available)) {
 			r.report(fmt.Sprintf("%s must be available to participant '%s'", side.field, side.participant))
 		}
@@ -116,16 +118,16 @@ func (r *semanticParticipantRelationCheck) actions() {
 }
 func (r *semanticParticipantRelationCheck) coordinationActions(name string) []string {
 	var related []string
-	action := fieldValue(r.model.transport.ActionContracts)[name]
-	for _, interaction := range fieldValue(action.Interactions) {
-		if fieldValue(interaction.InteractionClass) != "coordination" {
+	action := contractvalue.FieldValue(r.model.transport.ActionContracts)[name]
+	for _, interaction := range contractvalue.FieldValue(action.Interactions) {
+		if contractvalue.FieldValue(interaction.InteractionClass) != "coordination" {
 			continue
 		}
-		peer, known := r.model.sectionReference(fieldValue(interaction.Target), agentsSection)
+		peer, known := r.model.sectionReference(contractvalue.FieldValue(interaction.Target), agentsSection)
 		if r.target != "" && known && peer != r.target {
 			continue
 		}
-		related = append(related, fieldValue(interaction.RelatedActions)...)
+		related = append(related, contractvalue.FieldValue(interaction.RelatedActions)...)
 	}
 	return related
 }
@@ -148,8 +150,8 @@ func (r *semanticParticipantRelationCheck) behaviors() {
 }
 
 func (r *semanticParticipantRelationCheck) behaviorSelected(name string, roles []string) bool {
-	row := fieldValue(r.model.transport.BehaviorSpecifications)[name]
-	participants, selectedRoles := fieldValue(row.ParticipantRefs), fieldValue(row.ParticipantRoleRefs)
+	row := contractvalue.FieldValue(r.model.transport.BehaviorSpecifications)[name]
+	participants, selectedRoles := contractvalue.FieldValue(row.ParticipantRefs), contractvalue.FieldValue(row.ParticipantRoleRefs)
 	if hasVariableReference(participants) || hasVariableReference(selectedRoles) {
 		return true
 	}

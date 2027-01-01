@@ -3,6 +3,8 @@ package profile
 import (
 	"maps"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/base/value"
 )
 
 // codeCompletenessJoinMismatch is the fault code of an assessment that does
@@ -128,12 +130,12 @@ func EvaluateCompleteness(taxonomy CompletenessTaxonomy, assessment Completeness
 	for _, concern := range taxonomy.Concerns {
 		concerns[concern] = true
 	}
-	if !maps.Equal(concerns, setOf(slices.Collect(maps.Keys(assessment.Statuses)))) {
+	if !maps.Equal(concerns, value.SetOf(slices.Collect(maps.Keys(assessment.Statuses)))) {
 		return nil, invalid(codeCompletenessJoinMismatch)
 	}
 	results := make([]CompletenessResult, 0, len(taxonomy.Profiles))
 	for _, profile := range taxonomy.Profiles {
-		if !maps.Equal(concerns, setOf(slices.Collect(maps.Keys(profile.Dispositions)))) {
+		if !maps.Equal(concerns, value.SetOf(slices.Collect(maps.Keys(profile.Dispositions)))) {
 			return nil, invalid(codeCompletenessJoinMismatch)
 		}
 		blocking := []string{}
@@ -146,12 +148,4 @@ func EvaluateCompleteness(taxonomy CompletenessTaxonomy, assessment Completeness
 		results = append(results, CompletenessResult{ProfileID: profile.ID, Complete: len(blocking) == 0, BlockingConcerns: blocking})
 	}
 	return results, nil
-}
-
-func setOf(values []string) map[string]bool {
-	result := make(map[string]bool, len(values))
-	for _, value := range values {
-		result[value] = true
-	}
-	return result
 }

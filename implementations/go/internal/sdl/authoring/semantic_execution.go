@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticExecutionDocument struct {
@@ -67,16 +68,16 @@ type semanticWorkflowPredicate struct {
 }
 
 func (m *semanticModel) executionFacts() error {
-	raw := fieldValue(m.transport.ExecutionPolicy)
+	raw := contractvalue.FieldValue(m.transport.ExecutionPolicy)
 	if len(raw) > 0 && string(raw) != nullType {
 		if err := json.Unmarshal(raw, &m.execution); err != nil {
 			return invalid()
 		}
 	}
-	values := fieldValue(m.transport.Workflows)
+	values := contractvalue.FieldValue(m.transport.Workflows)
 	for _, name := range m.keys(workflowsSection) {
-		row := semanticWorkflow{name: name, start: fieldValue(values[name].Start), steps: map[string]semanticWorkflowStep{}, order: m.keys(workflowsSection, name, "steps")}
-		for step, raw := range fieldValue(values[name].Steps) {
+		row := semanticWorkflow{name: name, start: contractvalue.FieldValue(values[name].Start), steps: map[string]semanticWorkflowStep{}, order: m.keys(workflowsSection, name, "steps")}
+		for step, raw := range contractvalue.FieldValue(values[name].Steps) {
 			var value semanticWorkflowStep
 			if err := json.Unmarshal(raw, &value); err != nil {
 				return invalid()
@@ -137,7 +138,7 @@ func (m *semanticModel) scopeNamespace(pointer string) string {
 	if tokens[0] != forwardingSection {
 		return lexicalNamespace(tokens[1])
 	}
-	for i := range fieldValue(m.transport.ForwardingAgents) {
+	for i := range contractvalue.FieldValue(m.transport.ForwardingAgents) {
 		canonical, err := m.scopes.resolve("/" + forwardingSection + "/" + strconv.Itoa(i))
 		if err == nil && (pointer == canonical || strings.HasPrefix(pointer, canonical+"/")) {
 			// Construction checked this same typed ID while indexing forwarders.

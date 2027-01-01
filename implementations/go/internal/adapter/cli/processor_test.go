@@ -65,6 +65,47 @@ func TestPlanEmitsTheContractEnvelope(t *testing.T) {
 	}
 }
 
+// TestPlanPreservesCLIResults verifies default and explicit targets, valid and
+// invalid plans, invalid flags, and stdout/stderr/exit parity.
+func TestPlanPreservesCLIResults(t *testing.T) {
+	stub, err := os.ReadFile(repo + "contracts/fixtures/backend-manifest/backend-manifest-v2/valid/stub.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invalidPlan, err := os.ReadFile("../../app/processing/testdata/invalid-plan.sdl.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := newWorkspace(t, map[string]string{
+		"valid.yaml":   minimal,
+		"invalid.yaml": string(invalidPlan),
+		"stub.json":    string(stub),
+	})
+
+	defaultValid := run(t, host, []string{"processor", "plan", "valid.yaml", "--format", "json"}, "")
+	if defaultValid.code != 0 || defaultValid.stderr != "" || decode(t, defaultValid.stdout)["scenario_name"] != "example" {
+		t.Fatalf("default target valid plan = %+v", defaultValid)
+	}
+
+	explicitValid := run(t, host, []string{"processor", "plan", "valid.yaml", "--format", "json", "--manifest", "stub.json"}, "")
+	if explicitValid.code != 0 || explicitValid.stderr != "" || decode(t, explicitValid.stdout)["scenario_name"] != "example" {
+		t.Fatalf("explicit target valid plan = %+v", explicitValid)
+	}
+
+	invalidResult := run(t, host, []string{"processor", "plan", "invalid.yaml", "--format", "json"}, "")
+	if invalidResult.code != 1 || invalidResult.stderr != "" || invalidResult.stdout == "" {
+		t.Fatalf("invalid plan = %+v", invalidResult)
+	}
+	if report := decode(t, invalidResult.stdout); report["diagnostics"] == nil {
+		t.Fatalf("invalid plan missing diagnostics: %+v", report)
+	}
+
+	badFlag := run(t, host, []string{"processor", "plan", "valid.yaml", "--format", "yaml"}, "")
+	if badFlag.code != 2 || badFlag.stdout != "" || badFlag.stderr == "" {
+		t.Fatalf("invalid --format = %+v", badFlag)
+	}
+}
+
 // TestManifestInputRefusals keeps each manifest rule a usage error without
 // the rejected value.
 func TestManifestInputRefusals(t *testing.T) {

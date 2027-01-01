@@ -7,6 +7,7 @@ import (
 
 	"github.com/OpenRAE/rae/implementations/go/base/ingress"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type policyOrigin struct {
@@ -18,14 +19,14 @@ type policyOrigin struct {
 // opaque identities and are never split to recover an SDL owner.
 func (state *compilerState) bindingPolicyOrigins() map[string]policyOrigin {
 	result := map[string]policyOrigin{}
-	for nodeName, node := range fieldValue(state.input.model.Nodes) {
+	for nodeName, node := range contractvalue.FieldValue(state.input.model.Nodes) {
 		for _, group := range []struct {
 			section, domain, kind string
 			bindings              map[string]string
 		}{
-			{termFeatures, termProvision, "feature", fieldValue(node.Features)},
-			{termConditions, termEvaluation, "condition", fieldValue(node.Conditions)},
-			{termInjects, termOrchestration, termInjectBinding, fieldValue(node.Injects)},
+			{termFeatures, termProvision, "feature", contractvalue.FieldValue(node.Features)},
+			{termConditions, termEvaluation, "condition", contractvalue.FieldValue(node.Conditions)},
+			{termInjects, termOrchestration, termInjectBinding, contractvalue.FieldValue(node.Injects)},
 		} {
 			for name := range group.bindings {
 				result[state.address(group.domain, group.kind, nodeName, name)] = policyOrigin{
@@ -52,7 +53,7 @@ func policyNamespaceFor(pointer string) []string {
 
 func (state *compilerState) compileExecutionPolicies() {
 	state.model.ExecutionPolicies = []ExecutionPolicy{}
-	raw := fieldValue(state.input.model.ExecutionPolicy)
+	raw := contractvalue.FieldValue(state.input.model.ExecutionPolicy)
 	if len(raw) == 0 || bytes.Equal(raw, []byte(termNull)) || state.err != nil {
 		return
 	}
@@ -91,7 +92,7 @@ func (state *compilerState) executionPolicyResolver(owner *admission.Validator, 
 		return nil, err
 	}
 	evidence := map[string]admission.Fragment{}
-	for ref, requirement := range fieldValue(state.input.model.EvidenceRequirements) {
+	for ref, requirement := range contractvalue.FieldValue(state.input.model.EvidenceRequirements) {
 		fragment, err := admitPolicyFragment(owner, admission.RealizationValue, rawJSON(requirement))
 		if err != nil {
 			return nil, err

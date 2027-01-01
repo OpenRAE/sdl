@@ -649,7 +649,7 @@
       "dir": "implementations/go/internal/base/value",
       "layer": "base",
       "public": true,
-      "doc": "Bounded JSON values and rejection of unsupported snapshot carriers.",
+      "doc": "Bounded JSON values, string sets and conversion of string slices to JSON arrays.",
       "imports": [
         "implementations/go/base/fault",
         "implementations/go/base/canonjson"
@@ -668,6 +668,8 @@
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Object(input any) map[string]any",
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Plan() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Runtime() github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.SetOf(values []string) map[string]bool",
+          "func github.com/OpenRAE/rae/implementations/go/internal/base/value.StringValues(items []string) []any",
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Text(input any) string",
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.Validate(value any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits) error",
           "func github.com/OpenRAE/rae/implementations/go/internal/base/value.ValidateProjected(root any, limits github.com/OpenRAE/rae/implementations/go/internal/base/value.Limits, project func(any) (any, error)) error",
@@ -944,7 +946,8 @@
         "implementations/go/contract/validation",
         "implementations/go/internal/contract/corpus",
         "implementations/go/internal/contract/domainprofile",
-        "implementations/go/internal/contract/packaged"
+        "implementations/go/internal/contract/packaged",
+        "implementations/go/internal/base/value"
       ],
       "design": "docs/decisions/issue-1804-sdl-activation-design.md",
       "api_files": {
@@ -1184,7 +1187,8 @@
         "implementations/go/internal/contract/corpus",
         "implementations/go/internal/contract/sdlrules",
         "implementations/go/internal/sdl/source",
-        "implementations/go/sdl/module"
+        "implementations/go/sdl/module",
+        "implementations/go/internal/contract/contractvalue"
       ],
       "design": "docs/decisions/issue-1788-experiments-design.md",
       "api_files": {
@@ -1457,6 +1461,41 @@
       }
     },
     {
+      "dir": "implementations/go/internal/contract/contractvalue",
+      "layer": "contract",
+      "public": true,
+      "doc": "Field values and independent copies of contract diagnostics.",
+      "imports": [
+        "implementations/go/contract/binding",
+        "implementations/go/contract/diagnostic"
+      ],
+      "design": "docs/decisions/issue-1783-sdl-semantics-design.md",
+      "api": {
+        "linux-amd64": [
+          "func github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue.CopyDiagnostics(input []github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Diagnostic) []github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Diagnostic",
+          "func github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue.FieldValue[T any](field github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]) T",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (*github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).UnmarshalJSON(data []byte) error selected=func(data []byte) error",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).IsZero() bool selected=func() bool",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).MarshalJSON() ([]byte, error) selected=func() ([]byte, error)",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Null() bool selected=func() bool",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Present() bool selected=func() bool",
+          "method *github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Value() (T, bool) selected=func() (T, bool)",
+          "method error func (error).Error() string selected=func() string",
+          "method github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).IsZero() bool selected=func() bool",
+          "method github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).MarshalJSON() ([]byte, error) selected=func() ([]byte, error)",
+          "method github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Null() bool selected=func() bool",
+          "method github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Present() bool selected=func() bool",
+          "method github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] func (github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T]).Value() (T, bool) selected=func() (T, bool)",
+          "package contractvalue",
+          "type any = interface{}",
+          "type error constraints[] interface{Error() string} comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/contract/binding.Field[T] constraints[T any] struct{} unexported-fields=true comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Diagnostic constraints[] struct{Code string \"\" embedded=false; Severity string \"\" embedded=false; Stage string \"\" embedded=false; Source string \"\" embedded=false; Pointer string \"\" embedded=false; OriginalPointer string \"json:\\\"original_path,omitempty\\\"\" embedded=false; Message string \"\" embedded=false; Domain string \"\" embedded=false; Address string \"\" embedded=false; Range *github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Range \"\" embedded=false} unexported-fields=false comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Range constraints[] struct{StartLine int \"\" embedded=false; StartColumn int \"\" embedded=false; EndLine int \"\" embedded=false; EndColumn int \"\" embedded=false} unexported-fields=false comparable=true"
+        ]
+      }
+    },
+    {
       "dir": "implementations/go/internal/contract/sdlrules",
       "layer": "contract",
       "public": true,
@@ -1465,7 +1504,8 @@
         "implementations/go/base/fault",
         "implementations/go/contract/binding",
         "implementations/go/internal/base/jsonpointer",
-        "implementations/go/internal/base/pyrepr"
+        "implementations/go/internal/base/pyrepr",
+        "implementations/go/internal/contract/contractvalue"
       ],
       "design": "docs/decisions/issue-1784-runtime-inventory-design.md",
       "api_files": {
@@ -1597,7 +1637,8 @@
         "implementations/go/sdl",
         "implementations/go/internal/contract/capture",
         "implementations/go/internal/contract/behavior",
-        "implementations/go/internal/contract/runtimestate"
+        "implementations/go/internal/contract/runtimestate",
+        "implementations/go/internal/contract/contractvalue"
       ],
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
@@ -1745,7 +1786,8 @@
         "implementations/go/sdl",
         "implementations/go/internal/base/jsonpointer",
         "implementations/go/internal/base/domain",
-        "implementations/go/internal/contract/capture"
+        "implementations/go/internal/contract/capture",
+        "implementations/go/internal/contract/contractvalue"
       ],
       "design": "docs/decisions/issue-1787-processor-design.md",
       "api_files": {
@@ -2300,7 +2342,7 @@
       "dir": "implementations/go/internal/app/pipeline",
       "layer": "app",
       "public": true,
-      "doc": "The one parse-to-plan flow for authoring surfaces and its failure classification.",
+      "doc": "The shared parse-to-plan flow for authoring services and the processor plan command.",
       "imports": [
         "implementations/go/base/fault",
         "implementations/go/contract/binding",
@@ -2366,7 +2408,8 @@
           "implementations/architecture-api/shared/c39478ae62fac3cac90449b8798f0b21681990341ab80a49ee3d71f584ddbcf7.json",
           "implementations/architecture-api/shared/c66916a83add5c6534879b7d4059503ac1aa10d085d892f11369de458c4ae7b2.json",
           "implementations/architecture-api/shared/e449633ad39b1fd2e7d2a929bc96e0871be2113a2b39fd70a5baa8aa7ea87a94.json",
-          "implementations/architecture-api/shared/fd622a56ab69fb0670f52eb9c5b660bf3260f5e4bd641db6cda1543275cc3b50.json"
+          "implementations/architecture-api/shared/fd622a56ab69fb0670f52eb9c5b660bf3260f5e4bd641db6cda1543275cc3b50.json",
+          "implementations/architecture-api/shared/2c95878d89bb264cd9a2e1800e0be0ca1a12c7519c7994757f4c46d8e27c722a.json"
         ]
       }
     },
@@ -2511,7 +2554,8 @@
         "implementations/go/processor/planning",
         "implementations/go/sdl",
         "implementations/go/internal/base/pyrepr",
-        "implementations/go/internal/base/value"
+        "implementations/go/internal/base/value",
+        "implementations/go/internal/conformance/confcheck"
       ],
       "design": "docs/decisions/issue-1796-public-api-proposal.md",
       "api_files": {
@@ -2573,6 +2617,25 @@
       }
     },
     {
+      "dir": "implementations/go/internal/conformance/confcheck",
+      "layer": "conformance",
+      "public": false,
+      "doc": "String set comparisons and error diagnostics for conformance checks.",
+      "imports": [
+        "implementations/go/contract/diagnostic"
+      ],
+      "design": "docs/decisions/issue-2079-portable-conformance-design.md",
+      "api": {
+        "linux-amd64": [
+          "func github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck.NewDiagnostic(code string, address string, message string) github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Diagnostic",
+          "func github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck.SameSet(left []string, right []string) bool",
+          "package confcheck",
+          "type github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Diagnostic constraints[] struct{Code string \"\" embedded=false; Severity string \"\" embedded=false; Stage string \"\" embedded=false; Source string \"\" embedded=false; Pointer string \"\" embedded=false; OriginalPointer string \"json:\\\"original_path,omitempty\\\"\" embedded=false; Message string \"\" embedded=false; Domain string \"\" embedded=false; Address string \"\" embedded=false; Range *github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Range \"\" embedded=false} unexported-fields=false comparable=true",
+          "type github.com/OpenRAE/rae/implementations/go/contract/diagnostic.Range constraints[] struct{StartLine int \"\" embedded=false; StartColumn int \"\" embedded=false; EndLine int \"\" embedded=false; EndColumn int \"\" embedded=false} unexported-fields=false comparable=true"
+        ]
+      }
+    },
+    {
       "dir": "implementations/go/internal/conformance/evidence",
       "layer": "conformance",
       "public": false,
@@ -2584,7 +2647,8 @@
         "implementations/go/contract/admission",
         "implementations/go/contract/diagnostic",
         "implementations/go/contract/validation",
-        "implementations/go/conformance"
+        "implementations/go/conformance",
+        "implementations/go/internal/conformance/confcheck"
       ],
       "design": "docs/decisions/issue-2079-portable-conformance-design.md",
       "api_files": {
@@ -2650,7 +2714,8 @@
       "doc": "Realization probe records and their diagnostics.",
       "imports": [
         "implementations/go/contract/binding",
-        "implementations/go/contract/diagnostic"
+        "implementations/go/contract/diagnostic",
+        "implementations/go/internal/conformance/confcheck"
       ],
       "design": "docs/decisions/issue-1796-public-api-proposal.md",
       "api_files": {
@@ -2827,7 +2892,8 @@
         "implementations/go/processor/analysis",
         "implementations/go/processor/planning",
         "implementations/go/sdl",
-        "implementations/go/internal/app/modules"
+        "implementations/go/internal/app/modules",
+        "implementations/go/internal/app/pipeline"
       ],
       "design": "docs/decisions/issue-1797-runtime-transport-api-proposal.md",
       "api_files": {
@@ -3220,7 +3286,7 @@
     "specs/sdl/diagnostics.md": "899a8b8328e73928cbd4fb927a67145a4b6e231a0b07048e87904ad87aa2ddef",
     "docs/decisions/adrs/adr-119-consumer-parse-of-supplied-sdl-sources.md": "b29df4c1c6dcb690d540532011f498a0a1afbe794877ec38e5b80d8cb66b5442",
     "docs/decisions/issue-1799-go-governance-design.md": "8364e15ccd20629ddf0911e0d1bef435e0b3a1b4e6c09187572c8651f95bafb5",
-    "docs/decisions/issue-1783-sdl-semantics-design.md": "7f38b653fd3d9c0001ca14035cdb97159b7dafc3af9a45990fa8650c77624615",
+    "docs/decisions/issue-1783-sdl-semantics-design.md": "c0f2a792d8d27686a41a091d7dd29e60417826b01e0ecf2e0ced9a0ac1f6ee6c",
     "docs/decisions/issue-1785-sdl-operations-design.md": "bff6349419cdd813b61c9179d40a9eef08f6ac2a805b85c22171212391cef6e5",
     "docs/decisions/issue-1784-runtime-inventory-design.md": "de85ca76b1c263f93f6d27b2883167e08ce0af8b01b2d7a6de90f300df8fe2e9",
     "docs/decisions/issue-2008-sdl-semantic-fixtures-design.md": "45af4be21e8b66f9db0005c5eba7fa0e97fcf48f8092a54df5191e173395b8be",

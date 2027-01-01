@@ -3,6 +3,8 @@ package authoring
 import (
 	"encoding/json"
 	"fmt"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticLocalOutcome struct {
@@ -15,8 +17,8 @@ type semanticLocalOutcome struct {
 
 func (m *semanticModel) outcomeFacts() error {
 	m.localOutcomes = map[string]semanticLocalOutcome{}
-	for name, row := range fieldValue(m.transport.OutcomeInterpretationRules) {
-		raw := fieldValue(row.LocalOutcome)
+	for name, row := range contractvalue.FieldValue(m.transport.OutcomeInterpretationRules) {
+		raw := contractvalue.FieldValue(row.LocalOutcome)
 		if len(raw) == 0 || string(raw) == nullType {
 			continue
 		}
@@ -30,32 +32,32 @@ func (m *semanticModel) outcomeFacts() error {
 }
 func (m *semanticModel) checkOutcomes(c *semanticCollector) {
 	effects := m.declaredEffects()
-	values := fieldValue(m.transport.OutcomeInterpretationRules)
+	values := contractvalue.FieldValue(m.transport.OutcomeInterpretationRules)
 	for _, name := range m.keys(outcomeRulesSection) {
 		row := values[name]
 		m.checkLocalEffects(c, name, effects)
-		for _, source := range fieldValue(row.SourceBindings) {
-			m.outcomeReference(c, name, sourceField, fieldValue(source.SourceLayer), fieldValue(source.Ref))
+		for _, source := range contractvalue.FieldValue(row.SourceBindings) {
+			m.outcomeReference(c, name, sourceField, contractvalue.FieldValue(source.SourceLayer), contractvalue.FieldValue(source.Ref))
 		}
-		for _, target := range fieldValue(row.TargetBindings) {
-			m.outcomeReference(c, name, targetField, fieldValue(target.TargetLayer), fieldValue(target.Ref))
+		for _, target := range contractvalue.FieldValue(row.TargetBindings) {
+			m.outcomeReference(c, name, targetField, contractvalue.FieldValue(target.TargetLayer), contractvalue.FieldValue(target.Ref))
 		}
 	}
 }
 func (m *semanticModel) declaredEffects() map[string]map[string]bool {
 	effects := map[string]map[string]bool{}
-	for name, action := range fieldValue(m.transport.ActionContracts) {
+	for name, action := range contractvalue.FieldValue(m.transport.ActionContracts) {
 		effects[name] = map[string]bool{}
-		for _, effect := range fieldValue(action.Effects) {
-			effects[name][fieldValue(effect.EffectId)] = true
+		for _, effect := range contractvalue.FieldValue(action.Effects) {
+			effects[name][contractvalue.FieldValue(effect.EffectId)] = true
 		}
 	}
 	return effects
 }
 func (m *semanticModel) checkLocalEffects(c *semanticCollector, name string, effects map[string]map[string]bool) {
 	sources := map[string]string{}
-	for _, source := range fieldValue(fieldValue(m.transport.OutcomeInterpretationRules)[name].SourceBindings) {
-		sources[fieldValue(source.SourceId)] = fieldValue(source.Ref)
+	for _, source := range contractvalue.FieldValue(contractvalue.FieldValue(m.transport.OutcomeInterpretationRules)[name].SourceBindings) {
+		sources[contractvalue.FieldValue(source.SourceId)] = contractvalue.FieldValue(source.Ref)
 	}
 	for _, criterion := range m.localOutcomes[name].Criteria {
 		if available, known := effects[sources[criterion.Source]]; known && !available[criterion.Effect] {

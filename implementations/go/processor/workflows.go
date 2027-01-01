@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 const workflowStateVersion = "workflow-step-state/v1"
@@ -138,7 +139,7 @@ func (state *compilerState) compileWorkflowStepReferences(source workflowStepSou
 }
 
 func (state *compilerState) compileWorkflows() {
-	workflows := fieldValue(state.input.model.Workflows)
+	workflows := contractvalue.FieldValue(state.input.model.Workflows)
 	findings := []diagnostic.Diagnostic{}
 	for _, name := range orderedNames(workflows, state.names(termWorkflows)) {
 		findings = append(findings, state.compileWorkflow(name)...)
@@ -155,8 +156,8 @@ func sortedTerms(input []string) []string {
 }
 
 func (state *compilerState) workflowExecutionOptions(name string, output *workflowCompilation) {
-	workflow := fieldValue(state.input.model.Workflows)[name]
-	if raw := fieldValue(workflow.Timeout); len(raw) > 0 && string(raw) != termNull {
+	workflow := contractvalue.FieldValue(state.input.model.Workflows)[name]
+	if raw := contractvalue.FieldValue(workflow.Timeout); len(raw) > 0 && string(raw) != termNull {
 		var timeout struct {
 			Seconds *json.Number `json:"seconds"`
 		}
@@ -166,7 +167,7 @@ func (state *compilerState) workflowExecutionOptions(name string, output *workfl
 		}
 		output.payload.ExecutionContract.TimeoutSeconds = timeout.Seconds
 	}
-	if raw := fieldValue(workflow.Compensation); len(raw) > 0 && string(raw) != termNull {
+	if raw := contractvalue.FieldValue(workflow.Compensation); len(raw) > 0 && string(raw) != termNull {
 		var policy struct {
 			Mode          string   `json:"mode"`
 			On            []string `json:"on"`
@@ -222,11 +223,11 @@ func (state *compilerState) compileWorkflowSteps(steps map[string]workflowStepSo
 }
 
 func (state *compilerState) compileWorkflow(name string) []diagnostic.Diagnostic {
-	workflow := fieldValue(state.input.model.Workflows)[name]
+	workflow := contractvalue.FieldValue(state.input.model.Workflows)[name]
 	owner := state.address(termOrchestration, termWorkflow, name)
-	sources := fieldValue(workflow.Steps)
+	sources := contractvalue.FieldValue(workflow.Steps)
 	stepNames := orderedNames(sources, state.input.order["/workflows/"+escapePointer(name)+"/steps"])
-	output := workflowCompilation{payload: workflowPayload{Name: name, Spec: rawJSON(workflow), StartStep: fieldValue(workflow.Start), ControlSteps: map[string]workflowRuntimeStep{}, ControlEdges: map[string][]string{}, JoinOwners: map[string]string{}, StepAssertionAddresses: map[string][]string{}, StepPredicateAddresses: map[string][]string{}, StateSchemaVersion: workflowStateVersion}}
+	output := workflowCompilation{payload: workflowPayload{Name: name, Spec: rawJSON(workflow), StartStep: contractvalue.FieldValue(workflow.Start), ControlSteps: map[string]workflowRuntimeStep{}, ControlEdges: map[string][]string{}, JoinOwners: map[string]string{}, StepAssertionAddresses: map[string][]string{}, StepPredicateAddresses: map[string][]string{}, StateSchemaVersion: workflowStateVersion}}
 	output.payload.ExecutionContract = workflowExecution{StateSchemaVersion: workflowStateVersion, StartStep: output.payload.StartStep, Steps: map[string]workflowStepState{}, StepTypes: map[string]string{}, CallSteps: map[string]string{}, CompensationTargets: map[string]string{}, CompensationMode: termDisabled, CompensationTriggers: []string{}, CompensationOrdering: "reverse_completion", CompensationFailurePolicy: "fail_workflow"}
 	state.workflowExecutionOptions(name, &output)
 	if state.err != nil {

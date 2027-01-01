@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticAccess struct {
@@ -14,7 +16,7 @@ type semanticAccess struct {
 }
 
 func (m *semanticModel) accessFacts(name string) ([]semanticAccess, error) {
-	values := fieldValue(fieldValue(m.transport.Agents)[name].InteractiveAccess)
+	values := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].InteractiveAccess)
 	var result []semanticAccess
 	for _, id := range m.keys(agentsSection, name, "interactive_access") {
 		row := semanticAccess{name: id}
@@ -123,7 +125,7 @@ func (m *semanticModel) accessAccount(c *semanticCollector, owner semanticOwner,
 		c.report(owner, fmt.Sprintf("%s account_ref '%s' does not reference a declared account", label, *ref))
 		return
 	}
-	nodeRef := fieldValue(fieldValue(m.transport.Accounts)[name].Node)
+	nodeRef := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Accounts)[name].Node)
 	if !variable(nodeRef) {
 		if node, present := m.sectionReference(nodeRef, nodesSection); present && target != "" && node != target {
 			c.report(owner, fmt.Sprintf("%s account_ref '%s' belongs to node '%s', not target '%s'", label, *ref, node, target))

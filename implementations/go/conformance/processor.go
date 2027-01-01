@@ -16,6 +16,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/conformance/confcheck"
 	"github.com/OpenRAE/rae/implementations/go/processor/planning"
 )
 
@@ -317,7 +318,7 @@ func allPassed(cases []Case) bool {
 // manifest checks the processor manifest. A refused manifest gives a
 // diagnostic, and the suite runs no probe.
 func (p processorRun) manifest(ctx context.Context) (*processorManifest, []diagnostic.Diagnostic) {
-	refused := []diagnostic.Diagnostic{newDiagnostic(codeProcessorManifest, addressProcessor, "The processor manifest failed contract validation.")}
+	refused := []diagnostic.Diagnostic{confcheck.NewDiagnostic(codeProcessorManifest, addressProcessor, "The processor manifest failed contract validation.")}
 	transport, err := p.target.Manifest()
 	if err != nil {
 		slog.ErrorContext(ctx, "processor manifest failed", slog.String("failure_class", "foreign"))
@@ -392,7 +393,7 @@ func unsupportedFeature(feature string, declared bool, ordinal int) Case {
 	return Case{
 		Name: "support-" + strconv.Itoa(ordinal), Contract: processorContract, Valid: true, Outcome: OutcomeUnsupported,
 		Feature: feature, Declared: level, Limitations: []string{"No behavioral check is available for this requested feature in this suite."},
-		Diagnostics: []diagnostic.Diagnostic{newDiagnostic(codeProcessorUnverified, addressProcessor, "Select an available and declared feature, or supply a governed specialist check.")},
+		Diagnostics: []diagnostic.Diagnostic{confcheck.NewDiagnostic(codeProcessorUnverified, addressProcessor, "Select an available and declared feature, or supply a governed specialist check.")},
 	}
 }
 
@@ -402,12 +403,12 @@ func (p processorRun) scopeDiagnostics(semantic semanticProcessing, manifest pro
 	var diagnostics []diagnostic.Diagnostic
 	for _, required := range semantic.Bindings {
 		if !slices.Contains(manifest.Bindings, required) {
-			diagnostics = append(diagnostics, newDiagnostic(codeProcessorBindings, addressProcessor, "Declare the processing profile's required concept bindings."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(codeProcessorBindings, addressProcessor, "Declare the processing profile's required concept bindings."))
 			break
 		}
 	}
 	if !slices.ContainsFunc(p.probes, func(probe Probe) bool { return probe.Valid }) {
-		diagnostics = append(diagnostics, newDiagnostic(codeProcessorProbesMissing, addressProcessor, "Select at least one positive processor probe; absent execution cannot qualify support."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(codeProcessorProbesMissing, addressProcessor, "Select at least one positive processor probe; absent execution cannot qualify support."))
 	}
 	return diagnostics
 }
@@ -416,7 +417,7 @@ func (p processorRun) scopeDiagnostics(semantic semanticProcessing, manifest pro
 func (p processorRun) probeCase(ctx context.Context, probe Probe, feature, manifestDigest string) Case {
 	passed, diagnostics := p.evaluate(ctx, probe, feature)
 	if !passed {
-		diagnostics = append(diagnostics, newDiagnostic(codeProcessorCheckFailed, addressProcessor, "The requested processor check did not meet its expectation. Repair the implementation or narrow its declaration."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(codeProcessorCheckFailed, addressProcessor, "The requested processor check did not meet its expectation. Repair the implementation or narrow its declaration."))
 	}
 	probeDigest, err := jcsDigest(probe)
 	if err != nil {
@@ -439,11 +440,11 @@ func (p processorRun) probeCase(ctx context.Context, probe Probe, feature, manif
 func (p processorRun) evaluate(ctx context.Context, probe Probe, feature string) (bool, []diagnostic.Diagnostic) {
 	result, err := p.target.Realize(ctx, []byte(probe.Source), p.backend)
 	if errors.Is(err, ErrParseRefused) {
-		return !probe.Valid && len(probe.ExpectedErrorCodes) == 0, []diagnostic.Diagnostic{newDiagnostic(codeProcessorParseRefused, addressProcessor, "The SDL parser refused the source.")}
+		return !probe.Valid && len(probe.ExpectedErrorCodes) == 0, []diagnostic.Diagnostic{confcheck.NewDiagnostic(codeProcessorParseRefused, addressProcessor, "The SDL parser refused the source.")}
 	}
 	if err != nil {
 		slog.ErrorContext(ctx, "processor conformance call failed", slog.String("failure_class", "foreign"))
-		return false, []diagnostic.Diagnostic{newDiagnostic(codeProcessorCheckFailed, addressProcessor, "The processor call failed.")}
+		return false, []diagnostic.Diagnostic{confcheck.NewDiagnostic(codeProcessorCheckFailed, addressProcessor, "The processor call failed.")}
 	}
 	diagnostics := stageDiagnostics(result)
 	if feature == featureCompilation {
@@ -518,7 +519,7 @@ func stageDiagnostics(result Realization) []diagnostic.Diagnostic {
 // expected plan addresses and the backend manifest of the plan.
 func (p processorRun) planningDiagnostics(result Realization, probe Probe) []diagnostic.Diagnostic {
 	if result.Plan == nil {
-		return []diagnostic.Diagnostic{newDiagnostic(codeProcessorPlan, addressProcessor, "The processor returned no plan.")}
+		return []diagnostic.Diagnostic{confcheck.NewDiagnostic(codeProcessorPlan, addressProcessor, "The processor returned no plan.")}
 	}
 	var diagnostics []diagnostic.Diagnostic
 	addresses := []string{}
@@ -532,17 +533,17 @@ func (p processorRun) planningDiagnostics(result Realization, probe Probe) []dia
 	} {
 		raw, err := json.Marshal(phase.plan)
 		if err != nil {
-			diagnostics = append(diagnostics, newDiagnostic(CodeSchemaInvalid, phase.contract, "The plan could not be encoded."))
+			diagnostics = append(diagnostics, confcheck.NewDiagnostic(CodeSchemaInvalid, phase.contract, "The plan could not be encoded."))
 			continue
 		}
 		diagnostics = append(diagnostics, p.checker.schemaGate(phase.contract, raw)...)
 		addresses = append(addresses, planAddresses(raw)...)
 	}
 	if !containsAll(addresses, probe.ExpectedPlanAddresses) {
-		diagnostics = append(diagnostics, newDiagnostic(codeProcessorPlan, addressProcessor, "The plan omits an expected probe address. Repair planning coverage."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(codeProcessorPlan, addressProcessor, "The plan omits an expected probe address. Repair planning coverage."))
 	}
 	if planDigest, err := p.checker.backendDigest(result.Plan.Manifest()); err != nil || planDigest != p.backendDigest {
-		diagnostics = append(diagnostics, newDiagnostic(codeProcessorBackend, addressProcessor, "The returned plan uses a different backend declaration."))
+		diagnostics = append(diagnostics, confcheck.NewDiagnostic(codeProcessorBackend, addressProcessor, "The returned plan uses a different backend declaration."))
 	}
 	return diagnostics
 }

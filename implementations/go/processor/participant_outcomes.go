@@ -1,6 +1,10 @@
 package processor
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
+)
 
 type participantOutcomeRule struct {
 	sources               []participantOutcomeSourceDeclaration
@@ -36,22 +40,22 @@ func (state *compilerState) outcomeReference(layer, ref string, source bool) str
 	return ref
 }
 func (state *compilerState) compileOutcomeRules() {
-	rules := fieldValue(state.input.model.OutcomeInterpretationRules)
+	rules := contractvalue.FieldValue(state.input.model.OutcomeInterpretationRules)
 	state.outcomes = map[string]participantOutcomeRule{}
 	for _, name := range orderedNames(rules, state.names(termOutcomeInterpretationRules)) {
 		source := rules[name]
-		output := participantOutcomeRule{Name: name, Spec: rawJSON(source), RuleName: name, SemanticVersion: fieldValue(source.SemanticVersion), ParticipantScope: fieldValue(source.ParticipantScope), ObservationPointBasis: fieldValue(source.ObservationPointBasis), InterpretationBasis: fieldValue(source.InterpretationBasis), SourceLayers: []string{}, SourceRefs: []string{}, TargetLayers: []string{}, TargetRefs: []string{}, EvidenceRefs: nonNilStrings(fieldValue(source.EvidenceRefs)), Limitations: nonNilStrings(fieldValue(source.Limitations))}
-		for _, binding := range fieldValue(source.SourceBindings) {
-			layer := fieldValue(binding.SourceLayer)
+		output := participantOutcomeRule{Name: name, Spec: rawJSON(source), RuleName: name, SemanticVersion: contractvalue.FieldValue(source.SemanticVersion), ParticipantScope: contractvalue.FieldValue(source.ParticipantScope), ObservationPointBasis: contractvalue.FieldValue(source.ObservationPointBasis), InterpretationBasis: contractvalue.FieldValue(source.InterpretationBasis), SourceLayers: []string{}, SourceRefs: []string{}, TargetLayers: []string{}, TargetRefs: []string{}, EvidenceRefs: nonNilStrings(contractvalue.FieldValue(source.EvidenceRefs)), Limitations: nonNilStrings(contractvalue.FieldValue(source.Limitations))}
+		for _, binding := range contractvalue.FieldValue(source.SourceBindings) {
+			layer := contractvalue.FieldValue(binding.SourceLayer)
 			output.SourceLayers = append(output.SourceLayers, layer)
-			output.SourceRefs = append(output.SourceRefs, state.outcomeReference(layer, fieldValue(binding.Ref), true))
-			output.sources = append(output.sources, participantOutcomeSourceDeclaration{ID: fieldValue(binding.SourceId), Layer: layer, Ref: output.SourceRefs[len(output.SourceRefs)-1], EvidenceRefs: fieldValue(binding.EvidenceRefs), ProvenanceRefs: fieldValue(binding.ProvenanceRefs)})
+			output.SourceRefs = append(output.SourceRefs, state.outcomeReference(layer, contractvalue.FieldValue(binding.Ref), true))
+			output.sources = append(output.sources, participantOutcomeSourceDeclaration{ID: contractvalue.FieldValue(binding.SourceId), Layer: layer, Ref: output.SourceRefs[len(output.SourceRefs)-1], EvidenceRefs: contractvalue.FieldValue(binding.EvidenceRefs), ProvenanceRefs: contractvalue.FieldValue(binding.ProvenanceRefs)})
 		}
-		for _, binding := range fieldValue(source.TargetBindings) {
-			layer := fieldValue(binding.TargetLayer)
+		for _, binding := range contractvalue.FieldValue(source.TargetBindings) {
+			layer := contractvalue.FieldValue(binding.TargetLayer)
 			output.TargetLayers = append(output.TargetLayers, layer)
-			output.TargetRefs = append(output.TargetRefs, state.outcomeReference(layer, fieldValue(binding.Ref), false))
-			output.targets = append(output.targets, participantOutcomeTargetDeclaration{ID: fieldValue(binding.TargetId), Layer: layer, Ref: output.TargetRefs[len(output.TargetRefs)-1], EvidenceRefs: fieldValue(binding.EvidenceRefs), Limitations: fieldValue(binding.Limitations), Governance: participantOptionalString(fieldValue(binding.GovernanceRef))})
+			output.TargetRefs = append(output.TargetRefs, state.outcomeReference(layer, contractvalue.FieldValue(binding.Ref), false))
+			output.targets = append(output.targets, participantOutcomeTargetDeclaration{ID: contractvalue.FieldValue(binding.TargetId), Layer: layer, Ref: output.TargetRefs[len(output.TargetRefs)-1], EvidenceRefs: contractvalue.FieldValue(binding.EvidenceRefs), Limitations: contractvalue.FieldValue(binding.Limitations), Governance: participantOptionalString(contractvalue.FieldValue(binding.GovernanceRef))})
 		}
 		address := state.address(termParticipant, termOutcomeInterpretationRule, name)
 		state.outcomes[address] = output

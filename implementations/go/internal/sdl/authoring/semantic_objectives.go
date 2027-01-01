@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/OpenRAE/rae/implementations/go/internal/base/graph"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticObjective struct {
@@ -29,7 +30,7 @@ type semanticObjectiveWindow struct {
 }
 
 func (m *semanticModel) objectiveFacts() error {
-	values := fieldValue(m.transport.Objectives)
+	values := contractvalue.FieldValue(m.transport.Objectives)
 	for _, name := range m.keys(objectivesSection) {
 		row := semanticObjective{name: name}
 		if err := json.Unmarshal(values[name], &row); err != nil {
@@ -73,7 +74,7 @@ func (m *semanticModel) checkObjectiveRelations(c *semanticCollector, row semant
 		if !m.definitions[agentsSection][row.Participant] {
 			c.report(owner, fmt.Sprintf("Objective '%s' references undefined agent '%s'", row.name, row.Participant))
 		} else {
-			allowed := fieldValue(fieldValue(m.transport.Agents)[row.Participant].Actions)
+			allowed := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[row.Participant].Actions)
 			for _, ref := range row.Actions {
 				if !variable(ref) && !slices.Contains(allowed, ref) {
 					c.report(owner, fmt.Sprintf("Objective '%s' action '%s' is not declared by agent '%s'", row.name, ref, row.Participant))
@@ -107,7 +108,7 @@ func (m *semanticModel) checkObjectiveDependencies(c *semanticCollector, row sem
 	return result
 }
 func (m *semanticModel) checkObjectiveAssertionRoles(c *semanticCollector) {
-	assertions := fieldValue(m.transport.Assertions)
+	assertions := contractvalue.FieldValue(m.transport.Assertions)
 	for _, row := range m.objectives {
 		for _, ref := range row.Success.Assertions {
 			if variable(ref) {
@@ -118,7 +119,7 @@ func (m *semanticModel) checkObjectiveAssertionRoles(c *semanticCollector) {
 			switch {
 			case !present:
 				c.report(owner, fmt.Sprintf("Objective '%s' success assertion '%s' not in assertions section", row.name, ref))
-			case fieldValue(value.Role) != roleInvariant && fieldValue(value.Role) != rolePostcondition:
+			case contractvalue.FieldValue(value.Role) != roleInvariant && contractvalue.FieldValue(value.Role) != rolePostcondition:
 				c.report(owner, fmt.Sprintf("Objective '%s' success assertion '%s' must be an invariant or postcondition", row.name, ref))
 			}
 		}
@@ -126,14 +127,14 @@ func (m *semanticModel) checkObjectiveAssertionRoles(c *semanticCollector) {
 }
 func (m *semanticModel) checkPreconditionAssertionUses(c *semanticCollector) {
 	for _, name := range m.keys(eventsSection) {
-		m.checkPreconditionUses(c, semanticOwner{eventsSection, name}, "Event '"+name+"'", "event trigger", fieldValue(fieldValue(m.transport.Events)[name].Assertions))
+		m.checkPreconditionUses(c, semanticOwner{eventsSection, name}, "Event '"+name+"'", "event trigger", contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Events)[name].Assertions))
 	}
 	for _, name := range m.keys(agentsSection) {
-		m.checkPreconditionUses(c, semanticOwner{agentsSection, name}, "Agent '"+name+"'", "agent starting state", fieldValue(fieldValue(m.transport.Agents)[name].StartingAssertions))
+		m.checkPreconditionUses(c, semanticOwner{agentsSection, name}, "Agent '"+name+"'", "agent starting state", contractvalue.FieldValue(contractvalue.FieldValue(m.transport.Agents)[name].StartingAssertions))
 	}
 }
 func (m *semanticModel) checkPreconditionUses(c *semanticCollector, owner semanticOwner, label, use string, refs []string) {
-	assertions := fieldValue(m.transport.Assertions)
+	assertions := contractvalue.FieldValue(m.transport.Assertions)
 	for _, ref := range refs {
 		if variable(ref) {
 			continue
@@ -142,7 +143,7 @@ func (m *semanticModel) checkPreconditionUses(c *semanticCollector, owner semant
 		switch {
 		case !present:
 			c.report(owner, fmt.Sprintf("%s assertion '%s' not in assertions section", label, ref))
-		case fieldValue(value.Role) != rolePrecondition:
+		case contractvalue.FieldValue(value.Role) != rolePrecondition:
 			c.report(owner, fmt.Sprintf("%s assertion '%s' %s must be a precondition", label, ref, use))
 		}
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/contract/binding"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/graph"
 	"github.com/OpenRAE/rae/implementations/go/internal/base/jsonpointer"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/internal/contract/sdlrules"
 )
 
@@ -127,9 +128,9 @@ func (p *Parser) newSemanticModel(document *Document) (*semanticModel, error) {
 	for _, finding := range serviceFindings {
 		model.serviceContent[finding.Owner.Name] = append(model.serviceContent[finding.Owner.Name], finding)
 	}
-	features := fieldValue(transport.Features)
+	features := contractvalue.FieldValue(transport.Features)
 	for _, name := range model.keys(featuresSection) {
-		model.features = append(model.features, semanticFeature{name, fieldValue(features[name].Dependencies)})
+		model.features = append(model.features, semanticFeature{name, contractvalue.FieldValue(features[name].Dependencies)})
 	}
 	return model, nil
 }
@@ -153,42 +154,42 @@ func (m *semanticModel) nodeFacts() error {
 	return nil
 }
 func (m *semanticModel) nodeFact(name string) (semanticNode, error) {
-	raw := fieldValue(m.transport.Nodes)[name]
-	resources := fieldValue(raw.Resources)
-	node := semanticNode{name: name, kind: fieldValue(raw.Type), resources: len(resources) != 0 && string(resources) != nullType, roles: map[string]bool{}}
+	raw := contractvalue.FieldValue(m.transport.Nodes)[name]
+	resources := contractvalue.FieldValue(raw.Resources)
+	node := semanticNode{name: name, kind: contractvalue.FieldValue(raw.Type), resources: len(resources) != 0 && string(resources) != nullType, roles: map[string]bool{}}
 	var err error
 	if loadErr := m.nodeRuntimeFacts(name, &node); loadErr != nil {
 		return semanticNode{}, loadErr
 	}
 	node.os, node.distribution = raw.Os.Present() && !raw.Os.Null(), raw.OsDistribution.Present() && !raw.OsDistribution.Null()
-	node.osVersion = fieldValue(raw.OsVersion)
-	node.architecture, err = scalarText(fieldValue(raw.Architecture), "")
+	node.osVersion = contractvalue.FieldValue(raw.OsVersion)
+	node.architecture, err = scalarText(contractvalue.FieldValue(raw.Architecture), "")
 	if err != nil {
 		return semanticNode{}, err
 	}
-	node.persona, err = scalarText(fieldValue(raw.EndpointPersona), "")
+	node.persona, err = scalarText(contractvalue.FieldValue(raw.EndpointPersona), "")
 	if err != nil {
 		return semanticNode{}, err
 	}
-	node.packages, err = semanticPackages(fieldValue(raw.Runtime))
+	node.packages, err = semanticPackages(contractvalue.FieldValue(raw.Runtime))
 	if err != nil {
 		return semanticNode{}, err
 	}
 	if serviceErr := m.nodeServiceFacts(name, &node); serviceErr != nil {
 		return semanticNode{}, serviceErr
 	}
-	node.roleDefinitions, err = m.roleFacts(name, fieldValue(raw.Roles))
+	node.roleDefinitions, err = m.roleFacts(name, contractvalue.FieldValue(raw.Roles))
 	if err != nil {
 		return semanticNode{}, err
 	}
-	for name := range fieldValue(raw.Roles) {
+	for name := range contractvalue.FieldValue(raw.Roles) {
 		node.roles[name] = true
 	}
 	for _, section := range []struct {
 		name   string
 		values map[string]string
 	}{
-		{featuresSection, fieldValue(raw.Features)}, {conditionsSection, fieldValue(raw.Conditions)}, {injectsSection, fieldValue(raw.Injects)},
+		{featuresSection, contractvalue.FieldValue(raw.Features)}, {conditionsSection, contractvalue.FieldValue(raw.Conditions)}, {injectsSection, contractvalue.FieldValue(raw.Injects)},
 	} {
 		for _, ref := range m.keys(nodesSection, name, section.name) {
 			node.bindings = append(node.bindings, semanticBinding{section.name, ref, section.values[ref]})

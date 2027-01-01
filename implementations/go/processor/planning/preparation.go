@@ -9,6 +9,7 @@ import (
 	"github.com/OpenRAE/rae/implementations/go/base/fault"
 	"github.com/OpenRAE/rae/implementations/go/contract/admission"
 	"github.com/OpenRAE/rae/implementations/go/contract/diagnostic"
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 	"github.com/OpenRAE/rae/implementations/go/processor"
 	"github.com/OpenRAE/rae/implementations/go/processor/realization"
 )
@@ -22,7 +23,7 @@ type preparationAuthority struct {
 }
 
 func (plan *executionPlan) attachPreparation(model processor.CompiledScenario, entries map[string]snapshotEntry) ([]diagnostic.Diagnostic, error) {
-	if !slices.Contains(fieldValue(plan.manifest.SupportedContractVersions), preparationContract) {
+	if !slices.Contains(contractvalue.FieldValue(plan.manifest.SupportedContractVersions), preparationContract) {
 		return nil, nil
 	}
 	owner, err := planOwner()

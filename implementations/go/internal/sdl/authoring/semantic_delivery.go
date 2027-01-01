@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"github.com/OpenRAE/rae/implementations/go/internal/contract/contractvalue"
 )
 
 type semanticDelivery struct {
@@ -51,7 +53,7 @@ type semanticDeliveryCheck struct {
 }
 
 func (m *semanticModel) deliveryFacts(name string) ([]semanticDelivery, error) {
-	values := fieldValue(fieldValue(m.transport.BehaviorSpecifications)[name].ParticipantInjectDeliveries)
+	values := contractvalue.FieldValue(contractvalue.FieldValue(m.transport.BehaviorSpecifications)[name].ParticipantInjectDeliveries)
 	var result []semanticDelivery
 	for _, id := range m.keys(behaviorSection, name, participantInjectDeliveriesField) {
 		row := semanticDelivery{id: id}
@@ -88,7 +90,7 @@ func (d semanticDeliveryCheck) participant() {
 	if variable(b.Participant) {
 		return
 	}
-	agent, known := fieldValue(d.model.transport.Agents)[b.Participant]
+	agent, known := contractvalue.FieldValue(d.model.transport.Agents)[b.Participant]
 	if !known {
 		d.reportf("participant_ref '%s' does not reference a declared agent", b.Participant)
 		return
@@ -102,7 +104,7 @@ func (d semanticDeliveryCheck) participant() {
 	if !slices.Contains(d.row.boundaries, b.Boundary) {
 		d.reportf("observation_boundary_ref '%s' is outside the owning behavior specification", b.Boundary)
 	}
-	if !slices.Contains(fieldValue(agent.ObservationBoundaries), b.Boundary) {
+	if !slices.Contains(contractvalue.FieldValue(agent.ObservationBoundaries), b.Boundary) {
 		d.reportf("observation_boundary_ref '%s' is outside participant '%s'", b.Boundary, b.Participant)
 	}
 }
@@ -122,13 +124,13 @@ func (d semanticDeliveryCheck) occurrence() {
 	if missing {
 		return
 	}
-	if !slices.Contains(fieldValue(fieldValue(d.model.transport.Events)[b.Occurrence.Event].Injects), b.Inject) {
+	if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(d.model.transport.Events)[b.Occurrence.Event].Injects), b.Inject) {
 		d.reportf("event_ref '%s' does not contain inject '%s'", b.Occurrence.Event, b.Inject)
 	}
-	if _, known := fieldValue(fieldValue(d.model.transport.Scripts)[b.Occurrence.Script].Events)[b.Occurrence.Event]; !known {
+	if _, known := contractvalue.FieldValue(contractvalue.FieldValue(d.model.transport.Scripts)[b.Occurrence.Script].Events)[b.Occurrence.Event]; !known {
 		d.reportf("script_ref '%s' does not contain event '%s'", b.Occurrence.Script, b.Occurrence.Event)
 	}
-	if !slices.Contains(fieldValue(fieldValue(d.model.transport.Stories)[b.Occurrence.Story].Scripts), b.Occurrence.Script) {
+	if !slices.Contains(contractvalue.FieldValue(contractvalue.FieldValue(d.model.transport.Stories)[b.Occurrence.Story].Scripts), b.Occurrence.Script) {
 		d.reportf("story_ref '%s' does not contain script '%s'", b.Occurrence.Story, b.Occurrence.Script)
 	}
 }
@@ -142,7 +144,7 @@ func (d semanticDeliveryCheck) observation() {
 	if variable(b.Boundary) {
 		return
 	}
-	_, known := fieldValue(d.model.transport.ObservationBoundaries)[b.Boundary]
+	_, known := contractvalue.FieldValue(d.model.transport.ObservationBoundaries)[b.Boundary]
 	if !known {
 		d.reportf("observation_boundary_ref '%s' does not reference a declared boundary", b.Boundary)
 		return
@@ -180,12 +182,12 @@ func (m *semanticModel) referencesOverlap(left, right string) bool {
 }
 func (d semanticDeliveryCheck) registries() {
 	for _, ref := range d.binding.Constraints {
-		row, known := fieldValue(d.model.transport.TemporalConstraints)[ref]
-		d.registryReference("temporal_constraint_ref", ref, fieldValue(row.SubjectRefs), known)
+		row, known := contractvalue.FieldValue(d.model.transport.TemporalConstraints)[ref]
+		d.registryReference("temporal_constraint_ref", ref, contractvalue.FieldValue(row.SubjectRefs), known)
 	}
 	for _, ref := range d.binding.Requirements {
-		row, known := fieldValue(d.model.transport.EvidenceRequirements)[ref]
-		d.registryReference("evidence_requirement_ref", ref, fieldValue(row.SourceRefs), known)
+		row, known := contractvalue.FieldValue(d.model.transport.EvidenceRequirements)[ref]
+		d.registryReference("evidence_requirement_ref", ref, contractvalue.FieldValue(row.SourceRefs), known)
 	}
 }
 func (d semanticDeliveryCheck) registryReference(field, ref string, subjects []string, known bool) {
